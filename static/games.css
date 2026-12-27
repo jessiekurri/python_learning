@@ -44,6 +44,7 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 .reward-card{background:white;border:1px solid #efe4db;border-radius:20px;padding:10px;text-align:left;
   scroll-snap-align:center;transition:opacity .12s linear}
 .reward-image{display:block;width:100%;height:clamp(88px,27cqw,160px);object-fit:contain;border-radius:14px}
+.reward-image[src$="/axolotl.jpg"]{transform:translateY(-4px);filter:saturate(1.45) hue-rotate(-8deg)}
 .reward-card b{display:block;margin:8px 0;color:#25204a}
 .reward-card div{color:#674416;font-size:.9rem}
 .reward-track{position:absolute;right:0;top:0;bottom:0;width:10px;background:#ece3da;border-radius:12px;touch-action:none;cursor:pointer}
