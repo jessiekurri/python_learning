@@ -110,20 +110,29 @@ function showEffects(happy) {
 
 // Keep the fifth click pending across form submissions until the dialog closes.
 const clickKey = 'calculatorClicks';
-const savedClicks = sessionStorage.getItem(clickKey);
-let clicks = savedClicks === 'done' ? 5 : Number(savedClicks);
+const resumeKey = 'calculatorRatingResumeAt';
+const cooldown = 10 * 60 * 1000;
 
 dialog.addEventListener('close', () => {
-  sessionStorage.setItem(clickKey, 'done');
+  sessionStorage.setItem(clickKey, '0');
+  sessionStorage.setItem(resumeKey, Date.now() + cooldown);
   if (/^[1-5]$/.test(dialog.returnValue)) showEffects(dialog.returnValue === '5');
 });
 
+function showPendingRating() {
+  if (sessionStorage.getItem(clickKey) === '5' && !dialog.open) {
+    dialog.returnValue = '';
+    dialog.showModal();
+  }
+}
+
 document.addEventListener('click', event => {
-  // A label can forward a second, synthetic click to its input.
-  if (!event.detail || clicks >= 5) return;
-  clicks += 1;
-  sessionStorage.setItem(clickKey, clicks);
-  if (clicks === 5) dialog.showModal();
+  if (!event.detail || dialog.open || Date.now() < Number(sessionStorage.getItem(resumeKey))) return;
+  // The old one-time 'done' marker starts a fresh round.
+  const clicks = Number(sessionStorage.getItem(clickKey)) || 0;
+  if (clicks < 5) sessionStorage.setItem(clickKey, clicks + 1);
+  showPendingRating();
 });
 
-if (savedClicks === '5') dialog.showModal();
+window.addEventListener('pageshow', showPendingRating);
+showPendingRating();
