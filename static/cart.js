@@ -33,7 +33,9 @@
   function load() {
     let saved;
     try {
-      saved = shopState.read().items;
+      const state = shopState.read();
+      saved = state.items;
+      document.querySelector('#balance').textContent = (state.cents / 100).toFixed(2);
     } catch {
       render();
       return;
@@ -135,10 +137,12 @@
         checkout.querySelector('#order-wallet').textContent = money(state.cents);
         checkout.querySelector('#order-left').textContent = money(left);
         checkout.querySelector('#order-after').hidden = left < 0;
-        if (left < 0) status.textContent = 'You need ' + money(-left) + ' more.';
-        pay.textContent = left < 0 ? 'Edit wallet' : 'Pay now';
-        pay.hidden = false;
-        review = {snapshot: JSON.stringify(state), left};
+        if (left < 0) {
+          status.textContent = 'You need ' + money(-left) + ' more.';
+        } else {
+          pay.hidden = false;
+          review = {snapshot: JSON.stringify(state), left};
+        }
       }
     } catch {
       status.textContent = 'Enable browser storage to check out.';
@@ -150,11 +154,6 @@
   checkout.querySelector('#order-cancel').addEventListener('click', () => checkout.close());
   pay.addEventListener('click', () => {
     if (!review) return;
-    if (review.left < 0) {
-      checkout.close();
-      document.querySelector('#wallet-open').click();
-      return;
-    }
     const {snapshot, left} = review;
     review = null;
     pay.hidden = true;

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jessie's Shop | Menu</title>
 <link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css">
+<link rel="stylesheet" href="static/cart.css?v=617a18617068">
 <script defer src="static/shop-state.js"></script>
-<script defer src="static/cart.js"></script>
+<script defer src="static/cart.js?v=aa1db6f7d940"></script>
 <link rel="stylesheet" href="static/menu.css">
 </head>
 <body>
@@ -163,23 +163,9 @@
 <script defer src="static/admin.js"></script>
 <script defer src="static/menu.js"></script>
 <div class="shop-tools">
-  <button id="wallet-open" aria-haspopup="dialog" aria-controls="wallet">🪙 Wallet $<b id="balance">0.00</b></button>
+  <div id="wallet-balance" role="status">🪙 Wallet $<b id="balance">0.00</b></div>
   <button id="cart-open" aria-haspopup="dialog" aria-controls="cart">🛒 Cart (<b id="cart-count" aria-live="polite">0</b>)</button>
 </div>
-<dialog id="wallet" aria-labelledby="wallet-title">
-  <h2 id="wallet-title">My wallet</h2>
-  <p>Virtual dollars for this browser only. No real money.</p>
-  <form id="wallet-form">
-    <label for="coins">Set balance (USD)</label>
-    <input id="coins" type="number" inputmode="decimal" min="0" step="0.01" required autofocus>
-    <div id="wallet-error" role="alert"></div>
-    <div class="wallet-actions">
-      <button type="button" id="wallet-cancel">Cancel</button>
-      <button type="submit">Save balance</button>
-    </div>
-  </form>
-</dialog>
-<script defer src="static/wallet.js"></script>
 <dialog id="cart" aria-labelledby="cart-title">
   <div class="cart-bar">
     <h2 id="cart-title">Your cart</h2>
