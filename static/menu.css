@@ -18,7 +18,7 @@ span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-rad
 @media(max-width:640px){ #menu{grid-template-columns:repeat(2,1fr);gap:10px}button{padding:8px 12px}a{padding:6px}footer{font-size:.9rem}}
 #menu a{position:relative}
 .recommended{position:absolute;z-index:1;top:-8px;left:8px;padding:4px 10px;border-radius:14px;background:#ffce63;color:#512d04;font:700 .75rem/1.25 system-ui;pointer-events:none}
-.product-search{display:flex;align-items:center;gap:10px;margin:22px auto 0;width:min(100%,460px);padding:0 16px;border:1px solid #dfd7cb;border-radius:28px;background:white;color:#625774}
+.product-search{display:flex;align-items:center;gap:10px;margin:22px auto 0;width:min(100%,360px);padding:0 16px;border:1px solid #dfd7cb;border-radius:28px;background:white;color:#625774}
 .product-search:focus-within{outline:2px solid #664acf;outline-offset:2px}
 #product-search{flex:1;min-width:0;padding:13px 0;background:transparent;border:none;outline:none;font:inherit;color:#25204a}
 .product-search+nav{margin-top:16px}
