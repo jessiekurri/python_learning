@@ -1,0 +1,110 @@
+(() => {
+  const byId = id => document.getElementById(id);
+  const search = byId('product-search');
+  const panel = byId('admin-panel');
+  const grip = byId('admin-grip');
+  const tab = byId('admin-tab');
+  const usd = byId('admin-usd');
+  const points = byId('admin-points');
+  const status = byId('admin-status');
+  const key = 'jessies-shop.game-points.v2';
+  const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  let drag;
+
+  function scores() {
+    return JSON.parse(localStorage.getItem(key)) ?? {
+      points: Number(localStorage.getItem('jessies-shop.game-points.v1')), redeemed: []
+    };
+  }
+
+  function refresh() {
+    try {
+      if (document.activeElement !== usd) usd.value = (shopState.read().cents / 100).toFixed(2);
+      if (document.activeElement !== points) points.value = scores().points;
+    } catch {
+      status.textContent = 'Browser storage unavailable.';
+    }
+  }
+
+  function editor(form, input, scale, save, message) {
+    form.onsubmit = event => {
+      event.preventDefault();
+      const amount = input.valueAsNumber;
+      const value = Math.round(amount * scale);
+      if (!Number.isSafeInteger(value) || value < 0 || value / scale !== amount) {
+        status.textContent = 'Enter a valid nonnegative amount.';
+        return;
+      }
+      try {
+        save(value);
+        input.value = scale === 100 ? amount.toFixed(2) : amount;
+        status.textContent = message;
+      } catch {
+        status.textContent = 'Could not save to browser storage.';
+      }
+    };
+  }
+  editor(byId('admin-wallet'), usd, 100, cents =>
+    shopState.save({...shopState.read(), cents}), 'Wallet updated.');
+  editor(byId('admin-score'), points, 1, value =>
+    localStorage.setItem(key, JSON.stringify({...scores(), points:value})), 'Points updated.');
+
+  function move(x,y) {
+    panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px';
+    panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px';
+  }
+  function dock(side) {
+    const top = panel.offsetTop;
+    panel.hidden = true;
+    tab.hidden = false;
+    tab.dataset.side = side;
+    tab.style.left = side === 'left' ? '0' : 'auto';
+    tab.style.right = side === 'right' ? '0' : 'auto';
+    tab.style.top = clamp(top, innerHeight - tab.offsetHeight) + 'px';
+  }
+  for (const button of grip.querySelectorAll('[data-side]')) {
+    button.onclick = () => dock(button.dataset.side);
+  }
+  tab.onclick = () => {
+    panel.hidden = false;
+    move(tab.dataset.side === 'left' ? 8 : innerWidth - panel.offsetWidth - 8, tab.offsetTop);
+    tab.hidden = true;
+  };
+  grip.onpointerdown = event => {
+    if (event.button !== 0 || event.target.closest('button') || drag) return;
+    drag = {id:event.pointerId, x:event.clientX - panel.offsetLeft, y:event.clientY - panel.offsetTop};
+    grip.setPointerCapture(event.pointerId);
+  };
+  grip.onpointermove = event => {
+    if (event.pointerId === drag?.id) move(event.clientX - drag.x, event.clientY - drag.y);
+  };
+  grip.onpointerup = event => {
+    if (event.pointerId !== drag?.id) return;
+    const x = event.clientX - drag.x;
+    if (x < -24) dock('left');
+    else if (x + panel.offsetWidth > innerWidth + 24) dock('right');
+  };
+  grip.onlostpointercapture = () => { drag = null; };
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
+    if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
+  });
+  byId('admin-close').onclick = () => {
+    panel.hidden = tab.hidden = true;
+    search.focus();
+  };
+  search.addEventListener('input', () => {
+    if (search.value !== 'Jessie') return;
+    search.value = '';
+    panel.hidden = false;
+    tab.hidden = true;
+    status.textContent = 'This browser only';
+    refresh();
+    move(innerWidth - panel.offsetWidth - 20, 80);
+  });
+  for (const event of ['storage','shopchange','pageshow']) {
+    window.addEventListener(event, () => {
+      if (!panel.hidden || !tab.hidden) refresh();
+    });
+  }
+})();

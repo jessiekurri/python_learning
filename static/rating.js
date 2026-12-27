@@ -106,7 +106,7 @@ review.addEventListener('submit', event => {
 });
 
 document.addEventListener('click', event => {
-  if (rating.open || review.open || event.target.closest('.shop-feedback') ||
+  if (rating.open || review.open || event.target.closest('.shop-feedback, #admin-panel, #admin-tab') ||
       !event.target.closest('button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, [role="button"], #board') ||
       Date.now() < Number(sessionStorage.getItem(resumeKey)) || completed()) return;
   const count = Math.min(5, Number(sessionStorage.getItem(clickKey)) + 1);

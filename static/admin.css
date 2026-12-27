@@ -1,0 +1,14 @@
+#admin-panel,#admin-tab{position:fixed;z-index:12;background:#fffaf3;color:#25204a;box-shadow:0 10px 36px #22184e33}
+#admin-panel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;border-radius:20px;border:1px solid #ded9ec}
+#admin-grip{display:flex;align-items:center;gap:6px;padding:10px;background:#25204a;color:white;cursor:grab;touch-action:none;user-select:none}
+#admin-grip:active{cursor:grabbing}
+#admin-title{flex:1;padding-left:5px}
+#admin-grip button{background:#ffffff17;color:white;font-size:21px;border:0;padding:0;width:32px;height:32px}
+#admin-grip button:hover{background:#ffffff42}
+#admin-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:14px 18px}
+#admin-panel label{grid-column:1/-1;font-size:.9rem;font-weight:650}
+#admin-panel input{border:1px solid #d6cfea;border-radius:12px;min-width:0;padding:10px;color:inherit;font:600 1rem system-ui}
+#admin-panel form button{background:#5041bd;color:white;border:0;border-radius:12px}
+#admin-status{padding:0 18px 14px;font-size:.82rem;color:#615b76}
+#admin-tab{writing-mode:vertical-rl;padding:14px 8px;background:#5041bd;color:white;border:none;border-radius:12px 0 0 12px}
+#admin-tab[data-side=left]{border-radius:0 12px 12px 0}

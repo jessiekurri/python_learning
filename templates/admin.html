@@ -1,0 +1,22 @@
+<link rel="stylesheet" href="/static/admin.css">
+<aside id="admin-panel" aria-labelledby="admin-title" hidden>
+  <div id="admin-grip">
+    <button id="admin-close" aria-label="Close admin panel">×</button>
+    <strong id="admin-title">Admin panel</strong>
+    <button data-side="left" aria-label="Dock left">‹</button>
+    <button data-side="right" aria-label="Dock right">›</button>
+  </div>
+  <form id="admin-wallet">
+    <label for="admin-usd">Wallet · USD</label>
+    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
+    <button>Set</button>
+  </form>
+  <form id="admin-score">
+    <label for="admin-points">Game points</label>
+    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
+    <button>Set</button>
+  </form>
+  <div role="status" id="admin-status">This browser only</div>
+</aside>
+<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
+<script defer src="/static/admin.js"></script>
