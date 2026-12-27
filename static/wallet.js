@@ -1,5 +1,4 @@
 (() => {
-  const key = 'jessies-shop.wallet.v1';
   const wallet = document.querySelector('#wallet');
   const coins = document.querySelector('#coins');
   const balance = document.querySelector('#balance');
@@ -7,8 +6,7 @@
 
   function load() {
     try {
-      const saved = localStorage.getItem(key);
-      balance.textContent = saved && /^\d+\.\d{2}$/.test(saved) ? saved : '0.00';
+      balance.textContent = (shopState.read().cents / 100).toFixed(2);
     } catch {
       error.textContent = 'Enable browser storage to save your balance.';
     }
@@ -33,7 +31,7 @@
       return;
     }
     try {
-      localStorage.setItem(key, amount.toFixed(2));
+      shopState.save({...shopState.read(), cents: Math.round(amount * 100)});
     } catch {
       error.textContent = 'Could not save. Please enable browser storage.';
       return;
@@ -41,6 +39,7 @@
     load();
     wallet.close();
   });
+  window.addEventListener('shopchange', load);
   window.addEventListener('storage', load);
   window.addEventListener('pageshow', load);
   load();
