@@ -1,4 +1,4 @@
-const dialog = document.querySelector('#shop-review');
+(() => {
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function showEffects(happy) {
@@ -27,81 +27,102 @@ function showEffects(happy) {
   }
 }
 
-const clickKey = 'calculatorClicks';
+const rating = document.querySelector('#shop-rating');
+const review = document.querySelector('#shop-review');
+const comment = review.querySelector('textarea');
+const clickKey = 'shopControlClicks';
 const resumeKey = 'calculatorRatingResumeAt';
+const pendingKey = 'shopPendingStars';
 const cooldown = 10 * 60 * 1000;
 
-const form = dialog.querySelector('form');
-const ratingStep = dialog.querySelector('#rating-step');
-const reviewStep = dialog.querySelector('#review-step');
-const comment = dialog.querySelector('#comment');
-const secondary = dialog.querySelector('#review-secondary');
-const confirmReview = dialog.querySelector('#review-confirm');
-const saveError = dialog.querySelector('#review-error');
-
-function setReviewStep(writing) {
-  ratingStep.hidden = writing;
-  reviewStep.hidden = comment.disabled = !writing;
-  saveError.hidden = true;
-  secondary.textContent = writing ? 'Back' : 'Maybe later';
-  confirmReview.textContent = writing ? 'Submit review' : 'Confirm';
+function completed() {
+  return JSON.parse(localStorage.getItem('shopReviews') || '[]')
+    .some(entry => entry.stars && entry.comment?.trim());
 }
 
-secondary.addEventListener('click', () => {
-  if (reviewStep.hidden) return dialog.close('later');
-  setReviewStep(false);
-  form.querySelector('input:checked').focus();
+function showPending() {
+  if (rating.open || review.open || completed() ||
+      Date.now() < Number(sessionStorage.getItem(resumeKey)) ||
+      Number(sessionStorage.getItem(clickKey)) < 5) return;
+  const dialog = localStorage.getItem(pendingKey) ? review : rating;
+  dialog.querySelector('.feedback-error').hidden = true;
+  if (dialog === rating) rating.querySelector('form').reset();
+  document.dispatchEvent(new Event('feedbackopen'));
+  dialog.showModal();
+}
+
+function deferFeedback() {
+  sessionStorage.setItem(clickKey, '0');
+  sessionStorage.setItem(resumeKey, Date.now() + cooldown);
+}
+
+for (const dialog of [rating, review]) {
+  dialog.querySelector('button[type=button]').onclick = () => {
+    deferFeedback();
+    dialog.close();
+  };
+  dialog.addEventListener('cancel', deferFeedback);
+}
+
+rating.addEventListener('submit', event => {
+  event.preventDefault();
+  try {
+    localStorage.setItem(pendingKey, event.target.elements.stars.value);
+  } catch {
+    rating.querySelector('.feedback-error').hidden = false;
+    return;
+  }
+  rating.close();
+  showPending();
 });
 
 comment.addEventListener('input', () => comment.setCustomValidity(''));
-form.addEventListener('submit', event => {
+review.addEventListener('submit', event => {
   event.preventDefault();
-  if (reviewStep.hidden) {
-    setReviewStep(true);
-    comment.focus();
-    return;
-  }
   const text = comment.value.trim();
   if (!text) {
     comment.setCustomValidity('Please write a review.');
     comment.reportValidity();
     return;
   }
-  const stars = form.elements.stars.value;
+  const stars = Number(localStorage.getItem(pendingKey));
+  if (!stars || completed()) return review.close();
   try {
     const reviews = JSON.parse(localStorage.getItem('shopReviews') || '[]');
-    reviews.push({stars: Number(stars), comment: text});
+    reviews.push({stars, comment: text});
     localStorage.setItem('shopReviews', JSON.stringify(reviews));
+    localStorage.removeItem(pendingKey);
   } catch {
-    saveError.hidden = false;
+    review.querySelector('.feedback-error').hidden = false;
     return;
   }
-  dialog.close(stars);
+  review.close();
+  sessionStorage.removeItem(clickKey);
+  showEffects(stars === 5);
 });
-
-dialog.addEventListener('close', () => {
-  sessionStorage.setItem(clickKey, '0');
-  sessionStorage.setItem(resumeKey, Date.now() + cooldown);
-  if (/^[1-5]$/.test(dialog.returnValue)) showEffects(dialog.returnValue === '5');
-});
-
-function showPendingRating() {
-  if (sessionStorage.getItem(clickKey) === '5' && !dialog.open) {
-    form.reset();
-    comment.setCustomValidity('');
-    setReviewStep(false);
-    dialog.returnValue = '';
-    dialog.showModal();
-  }
-}
 
 document.addEventListener('click', event => {
-  if (!event.detail || dialog.contains(event.target) || dialog.open || Date.now() < Number(sessionStorage.getItem(resumeKey))) return;
-  // The old one-time 'done' marker starts a fresh round.
-  const clicks = Number(sessionStorage.getItem(clickKey)) || 0;
-  if (clicks < 5) sessionStorage.setItem(clickKey, clicks + 1);
-  showPendingRating();
-});
+  if (rating.open || review.open || event.target.closest('.shop-feedback') ||
+      !event.target.closest('button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, [role="button"], #board') ||
+      Date.now() < Number(sessionStorage.getItem(resumeKey)) || completed()) return;
+  const count = Math.min(5, Number(sessionStorage.getItem(clickKey)) + 1);
+  sessionStorage.setItem(clickKey, count);
+  if (count === 5) setTimeout(showPending, 0);
+}, true);
 
-window.addEventListener('pageshow', showPendingRating);
-showPendingRating();
+function syncFeedback() {
+  if (completed() || Date.now() < Number(sessionStorage.getItem(resumeKey))) {
+    rating.close();
+    review.close();
+    return;
+  }
+  if (localStorage.getItem(pendingKey)) rating.close();
+  showPending();
+}
+
+window.addEventListener('pageshow', syncFeedback);
+window.addEventListener('storage', event => {
+  if (event.key === 'shopReviews' || event.key === pendingKey) syncFeedback();
+});
+showPending();
+})();

@@ -90,5 +90,56 @@
 </aside>
 <link rel="stylesheet" href="static/ad.css">
 <script defer src="static/cats.js"></script>
+<link rel="stylesheet" href="static/rating.css">
+<script defer src="static/rating.js"></script>
+
+<dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
+<h2 id="rating-title">Rate Jessie’s Shop</h2>
+<form method="dialog">
+<div class="feedback-content">
+
+<p id="star-question">How many stars would you give us?</p>
+<div id="stars" role="radiogroup" aria-labelledby="star-question">
+
+<label><input type="radio" name="stars" value="1" aria-label="1 star"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="2" aria-label="2 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="3" aria-label="3 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="4" aria-label="4 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="5" aria-label="5 stars" checked><span aria-hidden="true">★</span></label>
+
+</div>
+
+</div>
+<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
+<div class="review-actions">
+<button type="button">Maybe later</button>
+<button type="submit">Confirm</button>
+</div>
+</form>
+</dialog>
+
+<dialog class="shop-feedback" id="shop-review" aria-labelledby="review-title">
+<h2 id="review-title">Review Jessie’s Shop</h2>
+<form method="dialog">
+<div class="feedback-content">
+
+<textarea id="comment" aria-label="Your review" placeholder="Tell us about your experience…" required></textarea>
+<p>Saved only in this browser.</p>
+
+</div>
+<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
+<div class="review-actions">
+<button type="button">Maybe later</button>
+<button type="submit">Confirm</button>
+</div>
+</form>
+</dialog>
+
+<div id="effects" aria-hidden="true"></div>
+
 </body>
 </html>
