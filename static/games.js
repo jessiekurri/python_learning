@@ -135,41 +135,99 @@
     drawPoints();
   }
   // Game coins are independent of the editable checkout wallet.
-  const pointsKey = 'jessies-shop.game-points.v1';
+  const pointsKey = 'jessies-shop.game-points.v2';
+  const rewardCost = 80;
+  const shop = $('points-shop');
   let points = 0;
+  let redeemed = [];
+
   function renderPoints() {
     $('points').textContent = $('shop-points').textContent = points;
+    if (!shop.open) return;
+    const grid = shop.querySelector('.reward-grid');
+    const cards = [...grid.children];
+    for (const card of cards) {
+      const sold = redeemed.includes(card.dataset.reward);
+      const button = card.querySelector('button');
+      card.classList.toggle('sold', sold);
+      button.disabled = sold;
+      button.textContent = sold ? 'Sold out' : 'Redeem';
+      button.setAttribute('aria-label', sold ? card.querySelector('b').textContent + ' sold out'
+        : 'Redeem ' + card.querySelector('b').textContent + ' for ' + rewardCost + ' points');
+    }
+    const ordered = cards.slice().sort((a,b) =>
+      redeemed.indexOf(a.dataset.reward) - redeemed.indexOf(b.dataset.reward));
+    if (ordered.some((card,i) => card !== cards[i])) {
+      grid.append(...ordered);
+      grid.dispatchEvent(new Event('scroll'));
+    }
   }
+
   function loadPoints() {
     if (!$('points-notice').hidden) return;
     try {
-      const saved = Number(localStorage.getItem(pointsKey));
-      if (Number.isSafeInteger(saved) && saved >= 0) points = saved;
+      const saved = JSON.parse(localStorage.getItem(pointsKey) || 'null');
+      const balance = saved?.points ?? Number(localStorage.getItem('jessies-shop.game-points.v1'));
+      if (Number.isSafeInteger(balance) && balance >= 0) points = balance;
+      redeemed = saved?.redeemed || [];
     } catch {
       $('points-notice').hidden = false;
     }
     renderPoints();
   }
+
+  function savePoints(balance, items) {
+    try {
+      localStorage.setItem(pointsKey, JSON.stringify({points:balance, redeemed:items}));
+    } catch {
+      $('points-notice').hidden = false;
+      return false;
+    }
+    return true;
+  }
+
   window.addEventListener('pageshow', loadPoints);
   window.addEventListener('storage', loadPoints);
   loadPoints();
   $('points-open').onclick = () => {
     pause();
+    $('reward-status').textContent = '';
+    shop.showModal();
     loadPoints();
-    $('points-shop').showModal();
+    renderPoints();
   };
-  $('points-close').onclick = () => $('points-shop').close();
+  $('points-close').onclick = () => shop.close();
+
+  let lastRedemption = -Infinity;
+  shop.addEventListener('click', event => {
+    const card = event.target.closest('[data-reward] button')?.closest('[data-reward]');
+    if (!card || performance.now() - lastRedemption < 400) return;
+    loadPoints();
+    const id = card.dataset.reward;
+    if (redeemed.includes(id)) return;
+    const status = $('reward-status');
+    if (points < rewardCost) {
+      status.textContent = 'You need ' + (rewardCost - points) + ' more points.';
+      return;
+    }
+    const next = [...redeemed, id];
+    if (!$('points-notice').hidden || !savePoints(points - rewardCost, next)) {
+      status.textContent = 'Unable to save. No points spent.';
+      return;
+    }
+    lastRedemption = performance.now();
+    points -= rewardCost;
+    redeemed = next;
+    renderPoints();
+    status.textContent = card.querySelector('b').textContent + ' redeemed!';
+  });
 
   function point(x, z) {
     popups.push({x: Math.max(18, Math.min(402, x)), y: z, age: 0});
     loadPoints();
     points++;
     renderPoints();
-    try {
-      localStorage.setItem(pointsKey, String(points));
-    } catch {
-      $('points-notice').hidden = false;
-    }
+    savePoints(points, redeemed);
     $('score').textContent=++score;
     if(score>best) {
       $('best').textContent=best=score;

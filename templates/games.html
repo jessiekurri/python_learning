@@ -40,16 +40,18 @@
     <button id="points-close" aria-label="Close points shop" autofocus>×</button>
   </div>
   <p class="points-balance">🟡 <b id="shop-points">0</b> points</p>
+  <div id="reward-status" role="status"></div>
   <div class="reward-window">
     <div class="reward-grid" tabindex="0" role="region" aria-label="Plush rewards">
-      {% for image, name, cost in [
-        ('axolotl', 'Axolotl', 60), ('bee', 'Bee', 30), ('wolf', 'Tamed Wolf', 80),
-        ('pig', 'Pig', 40), ('fox', 'Fox', 50), ('armadillo', 'Armadillo', 70)
+      {% for image, name in [
+        ('axolotl', 'Axolotl'), ('bee', 'Bee'), ('wolf', 'Tamed Wolf'),
+        ('pig', 'Pig'), ('fox', 'Fox'), ('armadillo', 'Armadillo')
       ] %}
-      <article class="reward-card">
+      <article class="reward-card" data-reward="{{ image }}">
         <img class="reward-image" src="{{ url_for('static', filename='images/rewards/' + image + '.jpg') }}" alt="">
         <b>{{ name }} Plush</b>
-        <div>🟡 {{ cost }} points</div>
+        <div>🟡 80 points</div>
+        <button type="button" aria-label="Redeem {{ name }} Plush for 80 points">Redeem</button>
       </article>
       {% endfor %}
     </div>
