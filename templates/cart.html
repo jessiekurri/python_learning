@@ -38,6 +38,7 @@
   </div>
   {% endfor %}
   <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
+  <button id="checkout-open" hidden>Checkout</button>
   <button id="cart-back">Continue shopping</button>
 </dialog>
 <dialog id="add-item" aria-labelledby="add-name">
@@ -54,4 +55,16 @@
     </div>
   </div>
   <button id="add-confirm"></button>
+</dialog>
+<dialog id="checkout" aria-labelledby="checkout-title">
+  <h2 id="checkout-title">Checkout</h2>
+  <p>Virtual payment only · 1 coin = $1</p>
+  <div class="cart-bar">Order total <b id="order-total"></b></div>
+  <div class="cart-bar">Before payment <b id="order-wallet"></b></div>
+  <div class="cart-bar" id="order-after">After payment <b id="order-left"></b></div>
+  <p role="status" id="order-status"></p>
+  <div class="wallet-actions">
+    <button id="order-cancel" autofocus>Cancel</button>
+    <button id="order-pay">Pay now</button>
+  </div>
 </dialog>

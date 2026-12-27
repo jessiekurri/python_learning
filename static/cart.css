@@ -48,3 +48,14 @@ main [data-add]{margin-top:10px}
 .wallet-actions button:hover{filter:brightness(.92)}
 @media(max-width:1050px){body:has(#menu){padding-top:68px}}
 @media(max-width:420px){#cart-open,#wallet-open{padding:10px;font-size:.85rem}}
+#cart #checkout-open{width:100%;margin-top:10px;padding:13px;background:#5041bd;color:white}
+#cart #cart-back{background:#eeeaff;color:#44389c}
+#checkout{width:min(94vw,390px);padding:22px;border:none;border-radius:22px;text-align:left;color:#25204a}
+#checkout::backdrop{background:#16133688}
+#checkout h2{margin:0}
+#checkout p{margin:12px 0;color:#615b76;text-align:left}
+#checkout .cart-bar{font-size:1rem}
+#checkout [hidden]{display:none}
+#checkout #order-status{color:#aa2341}
+#checkout #order-cancel{background:#eeeaff;color:#44389c}
+#cart [hidden]{display:none}
