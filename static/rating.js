@@ -1,4 +1,4 @@
-const dialog = document.querySelector('dialog');
+const dialog = document.querySelector('#shop-review');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 function showEffects(happy) {
@@ -31,6 +31,54 @@ const clickKey = 'calculatorClicks';
 const resumeKey = 'calculatorRatingResumeAt';
 const cooldown = 10 * 60 * 1000;
 
+const form = dialog.querySelector('form');
+const ratingStep = dialog.querySelector('#rating-step');
+const reviewStep = dialog.querySelector('#review-step');
+const comment = dialog.querySelector('#comment');
+const secondary = dialog.querySelector('#review-secondary');
+const confirmReview = dialog.querySelector('#review-confirm');
+const saveError = dialog.querySelector('#review-error');
+
+function setReviewStep(writing) {
+  ratingStep.hidden = writing;
+  reviewStep.hidden = comment.disabled = !writing;
+  saveError.hidden = true;
+  secondary.textContent = writing ? 'Back' : 'Maybe later';
+  confirmReview.textContent = writing ? 'Submit review' : 'Confirm';
+}
+
+secondary.addEventListener('click', () => {
+  if (reviewStep.hidden) return dialog.close('later');
+  setReviewStep(false);
+  form.querySelector('input:checked').focus();
+});
+
+comment.addEventListener('input', () => comment.setCustomValidity(''));
+form.addEventListener('submit', event => {
+  event.preventDefault();
+  if (reviewStep.hidden) {
+    setReviewStep(true);
+    comment.focus();
+    return;
+  }
+  const text = comment.value.trim();
+  if (!text) {
+    comment.setCustomValidity('Please write a review.');
+    comment.reportValidity();
+    return;
+  }
+  const stars = form.elements.stars.value;
+  try {
+    const reviews = JSON.parse(localStorage.getItem('shopReviews') || '[]');
+    reviews.push({stars: Number(stars), comment: text});
+    localStorage.setItem('shopReviews', JSON.stringify(reviews));
+  } catch {
+    saveError.hidden = false;
+    return;
+  }
+  dialog.close(stars);
+});
+
 dialog.addEventListener('close', () => {
   sessionStorage.setItem(clickKey, '0');
   sessionStorage.setItem(resumeKey, Date.now() + cooldown);
@@ -39,13 +87,16 @@ dialog.addEventListener('close', () => {
 
 function showPendingRating() {
   if (sessionStorage.getItem(clickKey) === '5' && !dialog.open) {
+    form.reset();
+    comment.setCustomValidity('');
+    setReviewStep(false);
     dialog.returnValue = '';
     dialog.showModal();
   }
 }
 
 document.addEventListener('click', event => {
-  if (!event.detail || dialog.open || Date.now() < Number(sessionStorage.getItem(resumeKey))) return;
+  if (!event.detail || dialog.contains(event.target) || dialog.open || Date.now() < Number(sessionStorage.getItem(resumeKey))) return;
   // The old one-time 'done' marker starts a fresh round.
   const clicks = Number(sessionStorage.getItem(clickKey)) || 0;
   if (clicks < 5) sessionStorage.setItem(clickKey, clicks + 1);
