@@ -138,7 +138,6 @@
   byId('admin-close').onclick = () => {
     panel.hidden = tab.hidden = true;
     sessionStorage.removeItem(layoutKey);
-    search?.focus();
   };
   search?.addEventListener('keydown', event => {
     if (slide || event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
