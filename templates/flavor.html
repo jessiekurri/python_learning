@@ -1,8 +1,11 @@
-<label class="flavor-picker"{% if field == 'add-flavor' %} hidden{% endif %}>
-  Chocolate type
-  <select id="{{ field }}" required>
-    {% for flavor in chocolate_flavors %}
-    <option value="chocolate-{{ flavor|lower }}">{{ flavor }}</option>
-    {% endfor %}
-  </select>
-</label>
+<div class="flavor-picker"{% if field == 'add-flavor' %} hidden{% endif %}>
+  <div id="{{ field }}-title">Chocolate type</div>
+  <details id="{{ field }}">
+    <summary aria-labelledby="{{ field }}-title {{ field }}-value"><b id="{{ field }}-value">Choose a flavor</b></summary>
+    <div class="flavor-options">
+      {% for flavor in chocolate_flavors %}
+      <button type="button" value="chocolate-{{ flavor|lower }}" aria-pressed="false">{{ flavor }}</button>
+      {% endfor %}
+    </div>
+  </details>
+</div>

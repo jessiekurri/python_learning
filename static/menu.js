@@ -3,6 +3,7 @@
   const filters = document.querySelectorAll('nav button');
   const empty = document.querySelector('#no-results');
   const aliases = {
+    dango: '三色团子 三菜团子 团子 rice dumplings three color',
     chocolate: 'dark milk white 巧克力 黑巧 白巧 牛奶巧克力',
     'coconut-mango': '杨枝甘露 芒果椰子 喜茶',
     latte: '冰拿铁 咖啡 coffee',

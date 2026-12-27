@@ -22,3 +22,4 @@ rewards/pig.jpg https://www.hallmark.com/on/demandware.static/-/Sites-hallmark-m
 rewards/fox.jpg https://www.kroger.com/product/images/xlarge/front/0088796199347
 rewards/armadillo.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Armadillo-Toy-8-inch-Collectible-Soft-Doll-Inspired-by-Video-Game-Character_011efb52-f761-4ccf-b0f2-82017fad69af.f2d72dc518e08f6c613b4fbee98ff5e7.jpeg
 simulator/flat-white.jpg https://www.rawpixel.com/image/15250398/png-cup-flat-white-beverage-coffee-drink
+dango.jpg https://www.alamy.com/dango-3-colored-dumpling-rice-cake-japanese-confectionery-on-plate-isolated-on-white-background-image351249891.html

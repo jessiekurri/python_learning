@@ -49,9 +49,16 @@ main [data-add]{margin-top:10px}
 #checkout #order-status{color:#aa2341}
 #checkout #order-cancel{background:#eeeaff;color:#44389c}
 #cart [hidden]{display:none}
-.product.chocolate{background:white}
-.product.chocolate img{height:100%;object-fit:contain}
+.product:is(.chocolate,.dango){background:white}
+.product:is(.chocolate,.dango) img{height:100%;object-fit:contain}
 .flavor-picker:not([hidden]){position:relative;display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
-.flavor-picker select{width:100%;font:inherit;color:#25204a;padding:12px;border:1px solid #cfcbe2;background:white;border-radius:12px}
 main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
-.flavor-picker:has(select:invalid)::after{content:"Choose a flavor";position:absolute;left:16px;bottom:13px;color:#625774;pointer-events:none}
+.flavor-picker details{background:white;color:#25204a;border:1px solid #cfcbe2;border-radius:12px;overflow:hidden}
+.flavor-picker summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.flavor-picker summary::-webkit-details-marker{display:none}
+.flavor-picker summary b{font-weight:inherit}
+.flavor-picker summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flavor-picker details[open] summary::after{transform:rotate(225deg)}
+.flavor-options{border-top:1px solid #e5e2f2}
+:is(main,#add-item) .flavor-options button{display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
+:is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
