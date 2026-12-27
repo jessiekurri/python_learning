@@ -36,6 +36,11 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 #points-shop::backdrop{background:#16133688}
 #points-close{padding:4px 12px;font-size:1.3rem}
 .points-balance{display:inline-block;background:#ffebba;color:#633905;border-radius:24px;padding:8px 16px}
+#reward-status{height:22px;margin:-11px 0 0;font-size:.85rem;color:#574197}
+.reward-card button{width:100%;padding:7px 2px;margin-top:7px;background:#5041bd;color:white;border:none;font-size:.85rem}
+.reward-card button:enabled:hover{background:#372b99}
+.reward-card.sold{filter:grayscale(1);background:#ececec}
+.reward-card.sold button{background:#d2d2d2;color:#454545;cursor:default}
 .reward-window{position:relative;container-type:inline-size}
 .reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-right:18px;
   height:min(320px,calc(100svh - 200px));overflow-y:auto;overscroll-behavior:contain;
@@ -43,7 +48,7 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 .reward-grid::-webkit-scrollbar{display:none}
 .reward-card{background:white;border:1px solid #efe4db;border-radius:20px;padding:10px;text-align:left;
   scroll-snap-align:center;transition:opacity .12s linear}
-.reward-image{display:block;width:100%;height:clamp(88px,27cqw,160px);object-fit:contain;border-radius:14px}
+.reward-image{display:block;width:100%;height:clamp(74px,22cqw,130px);object-fit:contain;border-radius:14px}
 .reward-image[src$="/axolotl.jpg"]{transform:translateY(-4px);filter:saturate(1.45) hue-rotate(-8deg)}
 .reward-card b{display:block;margin:8px 0;color:#25204a}
 .reward-card div{color:#674416;font-size:.9rem}
@@ -60,7 +65,7 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
   .reward-grid{gap:6px;padding-right:14px;height:min(calc(29cqw + 142px),calc(100svh - 180px))}
   .reward-card{padding:5px;border-radius:12px;font-size:clamp(.75rem,3.1vw,.92rem)}
   .reward-card b{min-height:2.5em}
-  .reward-card div{font-size:.75rem}
+  .reward-card div,.reward-card button{font-size:.75rem}
 }
 #help{margin-bottom:0}
 #pause-hint{margin:4px 0;font-size:.9rem}
