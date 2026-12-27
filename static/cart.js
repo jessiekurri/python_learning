@@ -109,7 +109,6 @@
     const row = button.closest('[data-item]');
     change(row.dataset.item, {minus: -1, plus: 1, remove: 0}[button.dataset.action]);
   });
-  const coins = cents => (cents / 100).toFixed(2) + ' coins';
 
   function startCheckout() {
     review = null;
@@ -133,10 +132,10 @@
         load();
       } else {
         const left = state.cents - total;
-        checkout.querySelector('#order-wallet').textContent = coins(state.cents);
-        checkout.querySelector('#order-left').textContent = coins(left);
+        checkout.querySelector('#order-wallet').textContent = money(state.cents);
+        checkout.querySelector('#order-left').textContent = money(left);
         checkout.querySelector('#order-after').hidden = left < 0;
-        if (left < 0) status.textContent = 'You need ' + coins(-left) + ' more.';
+        if (left < 0) status.textContent = 'You need ' + money(-left) + ' more.';
         pay.textContent = left < 0 ? 'Edit wallet' : 'Pay now';
         pay.hidden = false;
         review = {snapshot: JSON.stringify(state), left};
@@ -167,7 +166,7 @@
       }
       shopState.save({cents: left, items: {}});
     } catch {
-      status.textContent = 'Payment failed. Your coins were not deducted.';
+      status.textContent = 'Payment failed. Your balance is unchanged.';
       return;
     }
     cart.close();

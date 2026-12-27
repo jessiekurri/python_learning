@@ -146,14 +146,14 @@ for (const button of filters) {
 }
 </script>
 <div class="shop-tools">
-  <button id="wallet-open" aria-haspopup="dialog" aria-controls="wallet">🪙 Wallet <b id="balance">0.00</b></button>
+  <button id="wallet-open" aria-haspopup="dialog" aria-controls="wallet">🪙 Wallet $<b id="balance">0.00</b></button>
   <button id="cart-open" aria-haspopup="dialog" aria-controls="cart">🛒 Cart (<b id="cart-count" aria-live="polite">0</b>)</button>
 </div>
 <dialog id="wallet" aria-labelledby="wallet-title">
   <h2 id="wallet-title">My wallet</h2>
-  <p>Virtual coins for this browser only. No real money.</p>
+  <p>Virtual dollars for this browser only. No real money.</p>
   <form id="wallet-form">
-    <label for="coins">Set balance (coins)</label>
+    <label for="coins">Set balance (USD)</label>
     <input id="coins" type="number" inputmode="decimal" min="0" step="0.01" required autofocus>
     <div id="wallet-error" role="alert"></div>
     <div class="wallet-actions">
@@ -331,7 +331,7 @@ for (const button of filters) {
 </dialog>
 <dialog id="checkout" aria-labelledby="checkout-title">
   <h2 id="checkout-title">Checkout</h2>
-  <p>Virtual payment only · 1 coin = $1</p>
+  <p>Virtual payment only · USD</p>
   <div class="cart-bar">Order total <b id="order-total"></b></div>
   <div class="cart-bar">Before payment <b id="order-wallet"></b></div>
   <div class="cart-bar" id="order-after">After payment <b id="order-left"></b></div>
