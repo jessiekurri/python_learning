@@ -36,3 +36,9 @@ span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-rad
 }
 #no-results{text-align:center;padding:24px 0}
 @media(max-width:390px){.menu-tools nav{grid-template-columns:repeat(2,1fr)}}
+.game-link{position:fixed;top:14px;left:14px;z-index:8;display:block;background:#25204a;color:white;font:600 .95rem system-ui;padding:10px 16px;border:0}
+.game-link:hover{background:#5041bd}
+@media(max-width:560px){
+  .game-link{padding:10px;font-size:.85rem}
+  body:has(#menu) .shop-tools{max-width:calc(100vw - 120px)}
+}

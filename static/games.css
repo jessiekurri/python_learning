@@ -1,0 +1,31 @@
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1080px;padding:18px;color:#25204a;background:#fff7ec;font:16px system-ui,sans-serif}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+button,a{cursor:pointer;color:#44389c;font:600 .95rem system-ui;background:white;border:1px solid #dfd7cb;border-radius:24px;padding:10px 16px;text-decoration:none;touch-action:manipulation}
+button:hover,a:hover{border-color:#664acf}
+main{text-align:center}
+h1{font:bold clamp(3rem,8vw,5rem)/1 Georgia;letter-spacing:-.055em;margin:7vh 0 0}
+em{color:#664acf}
+p{color:#625774;line-height:1.45}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:36px auto}
+.games button{min-width:0;padding:10px 10px 24px;box-shadow:0 8px 24px #25204a0d;color:#625774;font-weight:400}
+.games b{display:block;margin:18px 0 6px;color:#25204a;font-size:1.25rem}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:18px}
+#play{max-width:min(100%,480px);margin:16px auto}
+#play button{padding:8px 14px}
+h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
+.stats{margin:14px 4px;font-variant-numeric:tabular-nums}
+.stats b,#clock{color:#5041bd}
+.stage{position:relative;width:min(100%,max(260px,100svh - 260px));margin:auto}
+#board{touch-action:none;user-select:none;outline-offset:3px}
+#overlay{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:14px;background:#25204a44;border-radius:18px}
+#message{font-size:1.35rem;color:white;text-shadow:0 2px 6px #161336}
+#overlay button{background:#5041bd;color:white;padding:12px 32px;border:2px solid white}
+@media(max-width:720px){
+  .games{grid-template-columns:1fr;max-width:440px;gap:12px;margin:22px auto}
+  .games button{padding:10px;text-align:left;display:grid;grid-template-columns:32% 1fr;column-gap:14px;align-content:center}
+  .games canvas{grid-row:span 2}
+  .games b{align-self:end;margin:0 0 4px;font-size:1.1rem}
+  h1{margin-top:4vh}
+}
