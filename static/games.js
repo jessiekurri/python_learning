@@ -201,6 +201,7 @@
     shop.showModal();
     loadPoints();
     renderPoints();
+    shop.querySelector('.reward-grid').scrollTop = 0;
   };
   $('points-close').onclick = () => shop.close();
 
