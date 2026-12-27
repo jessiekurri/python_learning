@@ -9,7 +9,7 @@
 </head>
 <body>
 <header><a href="/">‹ Back to shop</a><div class="points-tools">
-  <b>🪙 <span id="points">0</span></b>
+  <b>🟡 <span id="points">0</span></b>
   <button id="points-open" aria-haspopup="dialog" aria-controls="points-shop">Points Shop</button>
 </div></header>
 <main>
@@ -30,6 +30,7 @@
 <div id="overlay"><strong id="message" role="status"></strong><button id="start">Start</button></div>
 </div>
 <p id="help"></p>
+<p id="pause-hint">Press Esc to pause.</p>
 </section>
 </main>
 <dialog id="points-shop" aria-labelledby="shop-title">
@@ -37,13 +38,13 @@
     <h2 id="shop-title">Points Shop</h2>
     <button id="points-close" aria-label="Close points shop" autofocus>×</button>
   </div>
-  <p class="points-balance">🪙 <b id="shop-points">0</b> points</p>
+  <p class="points-balance">🟡 <b id="shop-points">0</b> points</p>
   <div class="reward-grid">
     {% for slot in range(3) %}
     <div class="reward-card">
       <div class="reward-image" aria-hidden="true"></div>
       <b>Item name</b>
-      <div>🪙 — points</div>
+      <div>🟡 — points</div>
     </div>
     {% endfor %}
   </div>
