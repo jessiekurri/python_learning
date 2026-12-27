@@ -9,7 +9,7 @@
 #stars label{position:relative;flex:1;cursor:pointer;font-size:clamp(1.7rem,9vw,2.7rem);color:#ffb800}
 #stars input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
 #stars label:has(input:checked) ~ label{color:#c7cbd7}
-#stars span{display:block;pointer-events:none}
+#stars span{display:block;pointer-events:none;background:none;padding:0;color:inherit;font:inherit;line-height:1.2}
 #stars input:focus-visible + span{outline:2px solid #504bdf;border-radius:8px}
 #stars label:hover span{transform:scale(1.1)}
 .review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
