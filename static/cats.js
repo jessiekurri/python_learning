@@ -1,4 +1,5 @@
 (() => {
+  const scriptUrl = document.currentScript.src;
   const ad = document.querySelector('#cat-ad');
   const video = ad.querySelector('video');
   const clips = [1779, 15262, 9949, 26374, 14184, 32471, 26370, 26381];
@@ -28,7 +29,7 @@
     const options = clips.filter(id => String(id) !== last);
     last = String(options[Math.floor(Math.random() * options.length)]);
     sessionStorage.setItem('catLast', last);
-    video.src = '/static/cats/' + last + '.mp4';
+    video.src = new URL('cats/' + last + '.mp4', scriptUrl).href;
     skip.hidden = true;
     countdown.hidden = false;
     countdown.textContent = 'Loading…';
