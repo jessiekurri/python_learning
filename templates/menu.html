@@ -13,17 +13,19 @@
 <body>
 <header><h1>Jessie's <em>Shop</em></h1>
 <p>Pick a treat to calculate its price × rating.</p></header>
+<div class="menu-tools">
+<nav aria-label="Filter menu">
+{% for category in ['All', 'Coffee', 'Matcha', 'Ice cream', 'Slushies', 'Desserts'] %}
+<button aria-pressed="{{ loop.first|tojson }}">{{ category }}</button>
+{% endfor %}
+</nav>
 <div class="product-search" role="search">
   <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
     <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
   </svg>
   <input id="product-search" type="search" aria-label="Search products" placeholder="Search products…" autocomplete="off">
 </div>
-<nav aria-label="Filter menu">
-{% for category in ['All', 'Coffee', 'Matcha', 'Ice cream', 'Slushies', 'Desserts'] %}
-<button aria-pressed="{{ loop.first|tojson }}">{{ category }}</button>
-{% endfor %}
-</nav>
+</div>
 <div id="menu">
 {% for slug, (name, category, price, rating, photo) in menu.items() %}
 <div class="menu-item">
