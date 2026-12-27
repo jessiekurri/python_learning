@@ -1,0 +1,40 @@
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(#eac7ba 1px,transparent 1px) 0 0/20px 20px,#fff2df;color:#182341;font:16px system-ui,sans-serif}
+main{width:min(100%,460px);background:white;border:1px solid #dce0ed;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 16px 45px #19235212}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:1.65rem;letter-spacing:-1px;margin:0}
+a{color:#4454bd;font-weight:600;font-size:.9rem}
+section{background:#202853;color:white;border-radius:18px;margin:26px 0;padding:24px;overflow-wrap:anywhere}
+small{color:#c6cdff;font:600 .8rem monospace;letter-spacing:2px}
+output{display:block;color:#c9ff87;font:bold 4rem system-ui;letter-spacing:-3px}
+code{font-size:1rem}
+label{flex:1 1 110px;font-weight:600}
+input,button{width:100%;padding:14px;border-radius:12px;font:inherit}
+input{margin-top:8px;border:1px solid #cfd4e2;color:inherit;font-size:1.2rem}
+button{cursor:pointer;background:#504bdf;color:white;border:none;font-weight:650;margin-top:6px}
+button:hover{background:#3934b8}
+p{color:#58627b;font-size:.9rem;text-align:center;margin:18px 0 0}
+.photos{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:-1}
+.photos img{position:absolute;width:clamp(230px,24vw,420px);height:min(38vh,30vw);object-fit:cover;border:10px solid white;border-bottom-width:32px;box-shadow:0 10px 30px #67382426}
+.photos img:nth-child(1){left:4%;top:5%;transform:rotate(-11deg)}
+.photos img:nth-child(2){right:3%;top:6%;transform:rotate(9deg);object-position:72% center}
+.photos img:nth-child(3){left:2%;bottom:5%;transform:rotate(8deg)}
+.photos img:nth-child(4){right:5%;bottom:4%;transform:rotate(-10deg)}
+@media(max-width:850px){
+body{position:relative;padding-block:120px}
+.photos{position:absolute;min-height:740px}
+.photos img{width:47vw;height:32vh;border-width:6px}
+.photos img:nth-child(-n+2){top:-3%}
+.photos img:nth-child(n+3){bottom:-3%}
+}
+input[aria-invalid=true]{border-color:#c51c38;box-shadow:0 2px #c51c38;outline-color:#c51c38}
+#error,#price-error{width:100%;color:#b81530;font-weight:600;font-size:.9rem}
+dialog{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:inherit}
+dialog::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
+h2{margin:0}
+#stars{display:flex;width:100%;margin:16px 0}
+#stars button{background:none;font-size:clamp(1.6rem,8vw,2.7rem);padding:5px 0;color:#b56a00}
+#stars button:hover,#stars button:focus-visible{color:#ffa600;transform:scale(1.15)}
+#effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+#effects span{position:absolute;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+.product-heading{display:flex;align-items:center;gap:16px;margin-top:22px}
