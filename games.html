@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game room · Jessie's Shop</title>
 <link rel="stylesheet" href="static/games.css">
+<script defer src="static/shop-state.js"></script>
 <script defer src="static/games.js"></script>
 <script defer src="static/rewards.js"></script>
 </head>
@@ -102,6 +103,28 @@
   </div>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
+<link rel="stylesheet" href="static/admin.css">
+<aside id="admin-panel" aria-labelledby="admin-title" hidden>
+  <div id="admin-grip">
+    <button id="admin-close" aria-label="Close admin panel">×</button>
+    <strong id="admin-title">Admin panel</strong>
+    <button data-side="left" aria-label="Dock left">‹</button>
+    <button data-side="right" aria-label="Dock right">›</button>
+  </div>
+  <form id="admin-wallet">
+    <label for="admin-usd">Wallet · USD</label>
+    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
+    <button>Set</button>
+  </form>
+  <form id="admin-score">
+    <label for="admin-points">Game points</label>
+    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
+    <button>Set</button>
+  </form>
+  <div role="status" id="admin-status">This browser only</div>
+</aside>
+<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
+<script defer src="static/admin.js"></script>
 <aside id="cat-ad" hidden aria-label="Cat video ad">
   <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
   <video muted playsinline preload="none" aria-label="Cat video"></video>
