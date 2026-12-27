@@ -1,4 +1,4 @@
-from flask import Flask, abort, render_template, request
+from flask import Flask, abort, render_template
 
 app = Flask(__name__)
 
@@ -33,28 +33,12 @@ def home():
     return render_template("menu.html", menu=menu)
 
 
-@app.route("/item/<slug>", methods=["GET", "POST"])
-def calculator(slug):
+@app.get("/item/<slug>")
+def product(slug):
     if slug not in menu:
         abort(404)
-    name, category, default_price, default_rating, photo = menu[slug]
-    price = request.form.get("price", f"{default_price:.2f}")
-    rating = request.form.get("rating", str(default_rating))
-    invalid_price = invalid_rating = False
-    try:
-        price = f"{float(price):.2f}"
-        amount = float(price)
-        invalid_price = amount <= 0
-        score = float(rating)
-        invalid_rating = not 0 <= score <= 5
-        result = None if invalid_price or invalid_rating else int(amount * score)
-    except (ValueError, OverflowError):
-        result = None
-
-    return render_template(
-        "index.html", menu=menu, price=price, rating=rating, result=result,
-        invalid_price=invalid_price, invalid_rating=invalid_rating, name=name, slug=slug, photo=photo,
-    )
+    name, _, _, _, photo = menu[slug]
+    return render_template("index.html", menu=menu, name=name, slug=slug, photo=photo)
 
 
 if __name__ == "__main__":

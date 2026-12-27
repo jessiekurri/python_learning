@@ -20,8 +20,6 @@ def export(destination):
         for path, target in pages.items():
             html = html.replace(f'href="{path}"', f'href="{target}"')
         html = html.replace('"/static/', '"static/')
-        if route.startswith("/item/"):
-            html = html.replace('</main>', '</main>\n<script defer src="static/pages-calculator.js"></script>')
         (destination / filename).write_text(html, encoding="utf-8")
 
     shutil.copytree(static, destination / "static", ignore=shutil.ignore_patterns(".*"))

@@ -12,8 +12,7 @@
 </head>
 <body>
 <a class="game-link" href="{{ url_for('games') }}">🎮 Game</a>
-<header><h1>Jessie's <em>Shop</em></h1>
-<p>Pick a treat to calculate its price × rating.</p></header>
+<header><h1>Jessie's <em>Shop</em></h1></header>
 <div class="menu-tools">
 <nav aria-label="Filter menu">
 {% for category in ['All', 'Drinks', 'Desserts', 'Ice Cream'] %}
@@ -30,7 +29,7 @@
 <div id="menu">
 {% for slug, (name, category, price, rating, photo) in menu.items() %}
 <div class="menu-item">
-<a href="{{ url_for('calculator',slug=slug) }}" data-category="{{ category }}">
+<a href="{{ url_for('product',slug=slug) }}" data-category="{{ category }}">
 {% if slug == "coconut-mango" %}<span class="recommended">Recommended</span>{% endif %}
 {% include 'photo.html' %}
 <strong>{{ name }}</strong>
