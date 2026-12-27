@@ -276,8 +276,14 @@
     if(Math.max(Math.abs(x),Math.abs(z))>8) steer(Math.abs(x)>Math.abs(z)?[Math.sign(x),0]:[0,Math.sign(z)]);
   });
   document.addEventListener('keydown',event=>{
-    if(state!=='running' || $('points-shop').open) return;
-    if(event.key==='Escape') return pause();
+    if ($('points-shop').open) return;
+    if (event.key === 'Escape') {
+      if (event.repeat) return;
+      if (state === 'paused') startOrResume();
+      else if (state === 'running') pause();
+      return;
+    }
+    if (state !== 'running') return;
     if(game==='snake' && directions[event.key]){event.preventDefault();steer(directions[event.key])}
     if(game==='mole' && !event.repeat && /^[1-9]$/.test(event.key)) whack(Number(event.key)-1);
     if(game==='bird' && event.code==='Space' && event.target===board){
@@ -286,12 +292,13 @@
   });
   $('pause').onclick=pause;
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
-  $('start').onclick=()=>{
+  function startOrResume() {
     if(state!=='paused') reset();
     state='running';last=performance.now();
     $('overlay').hidden=true;$('pause').disabled=false;
     board.focus({preventScroll:true});
-  };
+  }
+  $('start').onclick = startOrResume;
   $('back').onclick=()=>{
     state='lobby';$('play').hidden=true;$('lobby').hidden=false;
     document.querySelector('[data-game="'+game+'"]').focus({preventScroll:true});
