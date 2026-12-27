@@ -13,6 +13,12 @@
 <body>
 <header><h1>Jessie's <em>Shop</em></h1>
 <p>Pick a treat to calculate its price × rating.</p></header>
+<div class="product-search" role="search">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+  </svg>
+  <input id="product-search" type="search" aria-label="Search products" placeholder="Search products…" autocomplete="off">
+</div>
 <nav aria-label="Filter menu">
 {% for category in ['All', 'Coffee', 'Matcha', 'Ice cream', 'Slushies', 'Desserts'] %}
 <button aria-pressed="{{ loop.first|tojson }}">{{ category }}</button>
@@ -31,20 +37,8 @@
 </div>
 {% endfor %}
 </div>
-<script>
-const filters = document.querySelectorAll('nav button');
-for (const button of filters) {
-  button.onclick = () => {
-    const choice = button.textContent;
-    for (const option of filters) option.setAttribute('aria-pressed', option === button);
-    for (const card of document.querySelectorAll('#menu a')) {
-      card.parentElement.hidden = choice !== 'All' && card.dataset.category !== choice &&
-        !(choice === 'Matcha' && card.querySelector('.matcha-scoop')) &&
-        !(choice === 'Coffee' && card.querySelector('.coffee-ice'));
-    }
-  };
-}
-</script>
+<p id="no-results" role="status" hidden>No matches. Try another name or select All.</p>
+<script defer src="/static/menu.js"></script>
 {% include "cart.html" %}
 {% include "ad.html" %}
 </body>
