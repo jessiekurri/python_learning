@@ -93,14 +93,17 @@
     panel.hidden = tab.hidden = true;
     search.focus();
   };
-  search.addEventListener('input', () => {
-    if (search.value !== 'jessie') return;
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
+    event.preventDefault();
     search.value = '';
+    search.dispatchEvent(new Event('input', {bubbles:true}));
+    search.blur();
     panel.hidden = false;
     tab.hidden = true;
     status.textContent = 'This browser only';
     refresh();
-    move(innerWidth - panel.offsetWidth - 20, 80);
+    move(20, (innerHeight - panel.offsetHeight) / 2);
   });
   for (const event of ['storage','shopchange','pageshow']) {
     window.addEventListener(event, () => {
