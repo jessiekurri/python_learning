@@ -1,6 +1,7 @@
 from flask import Flask, abort, render_template
 
 app = Flask(__name__)
+app.jinja_env.globals["chocolate_flavors"] = ("Dark", "Milk", "White")
 
 
 # Name, category, sample price in USD, rating, photo
@@ -14,6 +15,7 @@ menu = {
     "cappuccino": ("Cappuccino", "Drinks", 6, 4.8, "menu/cappuccino.png"),
     "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice Cream", 4, 4.7, "menu/coffee-ice.jpg"),
     "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/tiramisu.png"),
+    "chocolate": ("Chocolate Bar", "Desserts", 4.50, 4.8, "menu/chocolate.jpeg"),
     "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/coconut-jelly.png"),
 }
 

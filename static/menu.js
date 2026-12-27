@@ -3,6 +3,7 @@
   const filters = document.querySelectorAll('nav button');
   const empty = document.querySelector('#no-results');
   const aliases = {
+    chocolate: 'dark milk white 巧克力 黑巧 白巧 牛奶巧克力',
     'coconut-mango': '杨枝甘露 芒果椰子 喜茶',
     latte: '冰拿铁 咖啡 coffee',
     matcha: '冰抹茶拿铁',

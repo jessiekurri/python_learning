@@ -68,6 +68,18 @@
   const picker = document.querySelector('#add-item');
   const less = picker.querySelector('#add-less');
   const confirm = picker.querySelector('#add-confirm');
+  const flavor = picker.querySelector('#add-flavor');
+  const detail = document.querySelector('#detail-flavor');
+  if (detail) {
+    const add = document.querySelector('main [data-add="chocolate"]');
+    const sync = () => { add.disabled = !detail.value; };
+    detail.addEventListener('change', sync);
+    window.addEventListener('pageshow', sync);
+    sync();
+  }
+  flavor.addEventListener('change', () => {
+    confirm.disabled = !flavor.value;
+  });
   let selected;
   let amount;
 
@@ -83,15 +95,22 @@
   picker.querySelector('#add-more').addEventListener('click', () => setAmount(amount + 1));
   picker.querySelector('#add-cancel').addEventListener('click', () => picker.close());
   confirm.addEventListener('click', () => {
-    change(selected.dataset.item, amount);
+    const item = flavor.disabled ? selected.dataset.item : flavor.value;
+    if (!item) return;
+    change(item, amount);
     picker.close();
   });
 
   for (const button of document.querySelectorAll('[data-add]')) {
     button.addEventListener('click', event => {
       event.stopPropagation();
-      selected = rows.find(row => row.dataset.item === button.dataset.add);
-      picker.querySelector('#add-name').textContent = selected.querySelector('b').textContent;
+      const chocolate = button.dataset.add === 'chocolate';
+      flavor.disabled = flavor.parentElement.hidden = !chocolate;
+      flavor.value = chocolate && detail ? detail.value : '';
+      confirm.disabled = chocolate && !flavor.value;
+      const id = chocolate ? flavor.options[1].value : button.dataset.add;
+      selected = rows.find(row => row.dataset.item === id);
+      picker.querySelector('#add-name').textContent = chocolate ? 'Chocolate Bar' : selected.querySelector('b').textContent;
       setAmount(1);
       picker.showModal();
     });

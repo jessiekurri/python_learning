@@ -13,7 +13,10 @@
 <div class="product-heading">
 {% include "photo.html" %}
 <h1>{{ name }}</h1></div>
-<button type="button" data-add="{{ slug }}">Add to cart · ${{ "%.2f"|format(menu[slug][2]) }}</button>
+{% if slug == 'chocolate' %}
+{% with field="detail-flavor" %}{% include 'flavor.html' %}{% endwith %}
+{% endif %}
+<button type="button" data-add="{{ slug }}"{% if slug == 'chocolate' %} disabled{% endif %}>Add to cart · ${{ "%.2f"|format(menu[slug][2]) }}</button>
 </main>
 {% include "cart.html" %}
 {% include "ad.html" %}
