@@ -10,7 +10,7 @@ from test import app, menu
 def export(destination):
     destination.mkdir(parents=True)
     static = Path(app.static_folder)
-    pages = {"/": "index.html", "/cat-food": "cat-food.html"}
+    pages = {"/": "index.html", "/cat-food": "cat-food.html", "/games": "games.html"}
     pages.update({f"/item/{slug}": f"{slug}.html" for slug in menu})
     client = app.test_client()
     for route, filename in pages.items():

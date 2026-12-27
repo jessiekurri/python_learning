@@ -18,6 +18,11 @@ menu = {
 }
 
 
+@app.get("/games")
+def games():
+    return render_template("games.html")
+
+
 @app.get("/cat-food")
 def cat_food():
     return render_template("cat-food.html")
