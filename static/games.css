@@ -29,3 +29,23 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
   .games b{align-self:end;margin:0 0 4px;font-size:1.1rem}
   h1{margin-top:4vh}
 }
+.points-tools{display:flex;align-items:center;gap:10px}
+#points-open{background:#5041bd;color:white;border-color:transparent}
+#points-open:hover{background:#392e98}
+#points-shop{width:min(94vw,640px);border:none;border-radius:24px;padding:24px;background:#fff7ec;color:#25204a;text-align:center}
+#points-shop::backdrop{background:#16133688}
+#points-close{padding:4px 12px;font-size:1.3rem}
+.points-balance{display:inline-block;background:#ffebba;color:#633905;border-radius:24px;padding:8px 16px}
+.reward-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.reward-card{background:white;border:1px solid #efe4db;border-radius:20px;padding:10px;text-align:left}
+.reward-image{aspect-ratio:1;border-radius:14px;background:#f6f2fb;border:1px dashed #d9cfea}
+.reward-card b{display:block;margin:10px 0;color:#726689}
+.reward-card div:last-child{color:#674416;font-size:.9rem}
+#points-notice{text-align:center}
+@media(max-width:540px){
+  header{flex-wrap:wrap;gap:8px}
+  header a,#points-open{padding:9px;font-size:.85rem}
+  .reward-grid{grid-template-columns:1fr}
+  .reward-card{display:grid;grid-template-columns:68px 1fr;column-gap:14px}
+  .reward-image{grid-row:span 2}
+}

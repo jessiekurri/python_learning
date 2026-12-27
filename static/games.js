@@ -114,7 +114,41 @@
     if(game==='mole') drawMoles();
     if(game==='bird') drawBird();
   }
+  // Game coins are independent of the editable checkout wallet.
+  const pointsKey = 'jessies-shop.game-points.v1';
+  let points = 0;
+  function renderPoints() {
+    $('points').textContent = $('shop-points').textContent = points;
+  }
+  function loadPoints() {
+    if (!$('points-notice').hidden) return;
+    try {
+      const saved = Number(localStorage.getItem(pointsKey));
+      if (Number.isSafeInteger(saved) && saved >= 0) points = saved;
+    } catch {
+      $('points-notice').hidden = false;
+    }
+    renderPoints();
+  }
+  window.addEventListener('pageshow', loadPoints);
+  window.addEventListener('storage', loadPoints);
+  loadPoints();
+  $('points-open').onclick = () => {
+    pause();
+    loadPoints();
+    $('points-shop').showModal();
+  };
+  $('points-close').onclick = () => $('points-shop').close();
+
   function point() {
+    loadPoints();
+    points++;
+    renderPoints();
+    try {
+      localStorage.setItem(pointsKey, String(points));
+    } catch {
+      $('points-notice').hidden = false;
+    }
     $('score').textContent=++score;
     if(score>best) {
       $('best').textContent=best=score;
@@ -218,7 +252,7 @@
     if(Math.max(Math.abs(x),Math.abs(z))>8) steer(Math.abs(x)>Math.abs(z)?[Math.sign(x),0]:[0,Math.sign(z)]);
   });
   document.addEventListener('keydown',event=>{
-    if(state!=='running') return;
+    if(state!=='running' || $('points-shop').open) return;
     if(event.key==='Escape') return pause();
     if(game==='snake' && directions[event.key]){event.preventDefault();steer(directions[event.key])}
     if(game==='mole' && !event.repeat && /^[1-9]$/.test(event.key)) whack(Number(event.key)-1);
