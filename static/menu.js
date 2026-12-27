@@ -3,6 +3,7 @@
   const filters = document.querySelectorAll('nav button');
   const empty = document.querySelector('#no-results');
   const aliases = {
+    cheesecake: '原味芝士蛋糕 起司蛋糕 奶酪蛋糕 cheese cake',
     dango: '三色团子 三菜团子 团子 rice dumplings three color',
     chocolate: 'dark milk white 巧克力 黑巧 白巧 牛奶巧克力',
     'coconut-mango': '杨枝甘露 芒果椰子 喜茶',
