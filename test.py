@@ -15,7 +15,7 @@ menu = {
     "cappuccino": ("Cappuccino", "Drinks", 6, 4.8, "menu/cappuccino.png"),
     "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice Cream", 4, 4.7, "menu/coffee-ice.jpg"),
     "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/tiramisu.png"),
-    "cheesecake": ("Plain Cheesecake", "Desserts", 5.50, 4.8, "menu/cheesecake.png"),
+    "cheesecake": ("Plain Cheesecake", "Desserts", 5.50, 4.8, "menu/cheesecake.jpeg"),
     "dango": ("Hanami Dango", "Desserts", 4.50, 4.8, "menu/dango.jpg"),
     "chocolate": ("Chocolate Bar", "Desserts", 4.50, 4.8, "menu/chocolate.jpeg"),
     "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/coconut-jelly.png"),

@@ -63,4 +63,4 @@ main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
 :is(main,#add-item) .flavor-options button{display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
 :is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
 .product.cheesecake{background:white}
-.product.cheesecake img{inset:0;width:85%;height:85%;margin:auto;object-fit:contain}
+.product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
