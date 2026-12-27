@@ -4,15 +4,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cappuccino · Jessie's Shop</title>
 <link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css?v=617a18617068">
+<link rel="stylesheet" href="static/cart.css?v=ecdec56c6d80">
 <script defer src="static/shop-state.js"></script>
-<script defer src="static/cart.js?v=aa1db6f7d940"></script>
+<script defer src="static/cart.js?v=d5926c1cbcbb"></script>
 <link rel="stylesheet" href="static/index.css">
 <main>
 <header><a href="shop.html">Back to menu</a></header>
 <div class="product-heading">
 <div class="product cappuccino"><img src="static/images/menu/cappuccino.png" alt=""></div>
 <h1>Cappuccino</h1></div>
+
 <button type="button" data-add="cappuccino">Add to cart · $6.00</button>
 </main>
 <div class="shop-tools">
@@ -25,7 +26,10 @@
     <button id="cart-close" aria-label="Close cart" autofocus>×</button>
   </div>
   <p id="cart-empty">Your cart is empty.</p>
-  
+
+
+
+
   <div class="cart-row" data-item="coconut-mango" data-cents="1000" hidden>
     <div class="product coconut-mango"><img src="static/images/menu/boom.jpg" alt=""></div>
     <div>
@@ -39,7 +43,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="peach" data-cents="600" hidden>
     <div class="product peach"><img src="static/images/menu/peach-clean.png" alt=""></div>
     <div>
@@ -53,7 +61,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="matcha" data-cents="650" hidden>
     <div class="product matcha"><img src="static/images/menu/matcha-clean.png" alt=""></div>
     <div>
@@ -67,7 +79,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="matcha-scoop" data-cents="500" hidden>
     <div class="product matcha-scoop"><img src="static/images/menu/matcha-cone.png" alt=""></div>
     <div>
@@ -81,7 +97,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="milk-cone" data-cents="450" hidden>
     <div class="product milk-cone"><img src="static/images/menu/milk-cone.png" alt=""></div>
     <div>
@@ -95,7 +115,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="latte" data-cents="550" hidden>
     <div class="product latte"><img src="static/images/menu/latte-clean.png" alt=""></div>
     <div>
@@ -109,7 +133,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="cappuccino" data-cents="600" hidden>
     <div class="product cappuccino"><img src="static/images/menu/cappuccino.png" alt=""></div>
     <div>
@@ -123,7 +151,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="coffee-ice" data-cents="400" hidden>
     <div class="product coffee-ice"><img src="static/images/menu/coffee-ice.jpg" alt=""></div>
     <div>
@@ -137,7 +169,11 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
   <div class="cart-row" data-item="tiramisu-cup" data-cents="650" hidden>
     <div class="product tiramisu-cup"><img src="static/images/menu/tiramisu.png" alt=""></div>
     <div>
@@ -151,7 +187,61 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
+
+
+
+  <div class="cart-row" data-item="chocolate-dark" data-cents="450" hidden>
+    <div class="product chocolate"><img src="static/images/menu/chocolate.jpeg" alt=""></div>
+    <div>
+      <b>Chocolate Bar · Dark</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · Dark quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · Dark quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · Dark">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+  <div class="cart-row" data-item="chocolate-milk" data-cents="450" hidden>
+    <div class="product chocolate"><img src="static/images/menu/chocolate.jpeg" alt=""></div>
+    <div>
+      <b>Chocolate Bar · Milk</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · Milk quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · Milk quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · Milk">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+  <div class="cart-row" data-item="chocolate-white" data-cents="450" hidden>
+    <div class="product chocolate"><img src="static/images/menu/chocolate.jpeg" alt=""></div>
+    <div>
+      <b>Chocolate Bar · White</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · White quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · White quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · White">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
   <div class="cart-row" data-item="coconut-jelly" data-cents="625" hidden>
     <div class="product coconut-jelly"><img src="static/images/menu/coconut-jelly.png" alt=""></div>
     <div>
@@ -165,7 +255,8 @@
     </div>
     <b class="subtotal"></b>
   </div>
-  
+
+
   <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
   <button id="checkout-open" hidden>Checkout</button>
   <button id="cart-back">Continue shopping</button>
@@ -175,6 +266,19 @@
     <h2 id="add-name"></h2>
     <button id="add-cancel" aria-label="Cancel">×</button>
   </div>
+  <label class="flavor-picker" hidden>
+  Chocolate type
+  <select id="add-flavor" required>
+    <option value="" disabled selected>Choose a flavor</option>
+
+    <option value="chocolate-dark">Dark</option>
+
+    <option value="chocolate-milk">Milk</option>
+
+    <option value="chocolate-white">White</option>
+
+  </select>
+</label>
   <div class="cart-bar">
     Quantity
     <div class="cart-controls">
@@ -253,5 +357,4 @@
 </dialog>
 
 <div id="effects" aria-hidden="true"></div>
-
 </html>
