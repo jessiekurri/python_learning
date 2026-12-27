@@ -138,11 +138,15 @@
   const pointsKey = 'jessies-shop.game-points.v2';
   const rewardCost = 80;
   const shop = $('points-shop');
+  const redemption = $('redeem-dialog');
+  const confirmReward = $('redeem-confirm');
+  let selectedReward;
   let points = 0;
   let redeemed = [];
 
   function renderPoints() {
     $('points').textContent = $('shop-points').textContent = points;
+    if (redemption.open) renderRedemption();
     if (!shop.open) return;
     const grid = shop.querySelector('.reward-grid');
     const cards = [...grid.children];
@@ -198,29 +202,47 @@
   };
   $('points-close').onclick = () => shop.close();
 
-  let lastRedemption = -Infinity;
+  function renderRedemption() {
+    $('redeem-balance').textContent = points + ' points';
+    const missing = rewardCost - points;
+    let error = '';
+    if (redeemed.includes(selectedReward)) error = 'This reward is sold out.';
+    else if (!$('points-notice').hidden) error = 'Unable to save. No points spent.';
+    else if (missing > 0) error = 'You need ' + missing + (missing === 1 ? ' more point.' : ' more points.');
+    confirmReward.disabled = Boolean(error);
+    const message = $('redeem-message');
+    message.classList.toggle('error', Boolean(error));
+    message.textContent = error || 'Balance after redemption: ' + (points - rewardCost) + ' points';
+  }
+
   shop.addEventListener('click', event => {
     const card = event.target.closest('[data-reward] button')?.closest('[data-reward]');
-    if (!card || performance.now() - lastRedemption < 400) return;
+    if (!card || redemption.open) return;
+    selectedReward = card.dataset.reward;
+    $('reward-status').textContent = '';
+    $('redeem-photo').src = card.querySelector('img').src;
+    $('redeem-name').textContent = card.querySelector('b').textContent;
     loadPoints();
-    const id = card.dataset.reward;
-    if (redeemed.includes(id)) return;
-    const status = $('reward-status');
-    if (points < rewardCost) {
-      status.textContent = 'You need ' + (rewardCost - points) + ' more points.';
+    renderRedemption();
+    redemption.showModal();
+  });
+
+  $('redeem-cancel').onclick = () => redemption.close();
+  confirmReward.onclick = () => {
+    if (!redemption.open) return;
+    loadPoints();
+    if (confirmReward.disabled) return;
+    const next = [...redeemed, selectedReward];
+    if (!savePoints(points - rewardCost, next)) {
+      renderRedemption();
       return;
     }
-    const next = [...redeemed, id];
-    if (!$('points-notice').hidden || !savePoints(points - rewardCost, next)) {
-      status.textContent = 'Unable to save. No points spent.';
-      return;
-    }
-    lastRedemption = performance.now();
+    redemption.close();
     points -= rewardCost;
     redeemed = next;
     renderPoints();
-    status.textContent = card.querySelector('b').textContent + ' redeemed!';
-  });
+    $('reward-status').textContent = $('redeem-name').textContent + ' redeemed!';
+  };
 
   function point(x, z) {
     popups.push({x: Math.max(18, Math.min(402, x)), y: z, age: 0});

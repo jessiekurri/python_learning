@@ -48,46 +48,57 @@
         <img class="reward-image" src="static/images/rewards/axolotl.jpg" alt="">
         <b>Axolotl Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Axolotl Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Axolotl Plush for 80 points">Redeem</button>
       </article>
 
       <article class="reward-card" data-reward="bee">
         <img class="reward-image" src="static/images/rewards/bee.jpg" alt="">
         <b>Bee Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Bee Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Bee Plush for 80 points">Redeem</button>
       </article>
 
       <article class="reward-card" data-reward="wolf">
         <img class="reward-image" src="static/images/rewards/wolf.jpg" alt="">
         <b>Tamed Wolf Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Tamed Wolf Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Tamed Wolf Plush for 80 points">Redeem</button>
       </article>
 
       <article class="reward-card" data-reward="pig">
         <img class="reward-image" src="static/images/rewards/pig.jpg" alt="">
         <b>Pig Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Pig Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Pig Plush for 80 points">Redeem</button>
       </article>
 
       <article class="reward-card" data-reward="fox">
         <img class="reward-image" src="static/images/rewards/fox.jpg" alt="">
         <b>Fox Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Fox Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Fox Plush for 80 points">Redeem</button>
       </article>
 
       <article class="reward-card" data-reward="armadillo">
         <img class="reward-image" src="static/images/rewards/armadillo.jpg" alt="">
         <b>Armadillo Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem Armadillo Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Armadillo Plush for 80 points">Redeem</button>
       </article>
 
     </div>
     <div class="reward-track" aria-hidden="true"><div class="reward-thumb"></div></div>
+  </div>
+</dialog>
+<dialog id="redeem-dialog" aria-labelledby="redeem-title" aria-describedby="redeem-name redeem-message">
+  <h2 id="redeem-title">Confirm redemption</h2>
+  <div class="redeem-product"><img id="redeem-photo" alt=""><strong id="redeem-name"></strong></div>
+  <div class="bar">Cost <b>🟡 80 points</b></div>
+  <div class="bar">Your balance <b id="redeem-balance"></b></div>
+  <p id="redeem-message" role="status"></p>
+  <div class="redeem-actions">
+    <button id="redeem-cancel" autofocus>Cancel</button>
+    <button id="redeem-confirm">Confirm</button>
   </div>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
