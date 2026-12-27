@@ -18,6 +18,7 @@
 <div id="menu">
 {% for slug, (name, category, price, rating, photo) in menu.items() %}
 <a href="{{ url_for('calculator',slug=slug) }}" data-category="{{ category }}">
+{% if slug == "coconut-mango" %}<span class="recommended">Recommended</span>{% endif %}
 {% include 'photo.html' %}
 <strong>{{ name }}</strong>
 <footer>${{ "%.2f"|format(price) }} <span>★ {{ rating }}</span></footer>

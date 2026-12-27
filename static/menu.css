@@ -16,3 +16,5 @@ footer{display:flex;justify-content:space-between;align-items:center;margin:auto
 span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-radius:14px}
 @media(max-width:1000px){ #menu{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:640px){ #menu{grid-template-columns:repeat(2,1fr);gap:10px}button{padding:8px 12px}a{padding:6px}footer{font-size:.9rem}}
+#menu a{position:relative}
+.recommended{position:absolute;z-index:1;top:-8px;left:8px;padding:4px 10px;border-radius:14px;background:#ffce63;color:#512d04;font:700 .75rem/1.25 system-ui;pointer-events:none}

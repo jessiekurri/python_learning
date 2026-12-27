@@ -11,7 +11,7 @@ menu = {
     "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice cream", 4, 4.7, "menu/coffee-ice.jpg"),
     "peach": ("Peach Slush", "Slushies", 6, 4.8, "menu/peach-clean.png"),
     "mocha": ("Iced Mocha", "Coffee", 6.25, 4.7, "menu/1.jpg"),
-    "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/3.jpg"),
+    "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/matcha-cone.png"),
     "mango": ("Mango Lime Slush", "Slushies", 6.75, 4.9, "menu/5.jpg"),
     "milk-cone": ("Milk Ice Cream Cone", "Ice cream", 4.50, 4.6, "menu/milk-cone.png"),
     "cappuccino": ("Cappuccino", "Coffee", 6, 4.8, "menu/cappuccino.png"),

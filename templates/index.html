@@ -8,7 +8,7 @@
 <script defer src="/static/rating.js"></script>
 <div class="photos" aria-hidden="true">
 {% for photo in ['cone', 'heytea', 'menu/boom', 'menu/coffee-ice'] %}
-<img src="{{ url_for('static', filename=photo + '.jpg') }}" alt="">
+<img src="{{ url_for('static', filename='images/' + photo + '.jpg') }}" alt="">
 {% endfor %}
 </div>
 <main>
