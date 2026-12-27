@@ -276,7 +276,7 @@
     if(Math.max(Math.abs(x),Math.abs(z))>8) steer(Math.abs(x)>Math.abs(z)?[Math.sign(x),0]:[0,Math.sign(z)]);
   });
   document.addEventListener('keydown',event=>{
-    if ($('points-shop').open) return;
+    if ($('points-shop').open || event.target?.closest?.('.shop-feedback')) return;
     if (event.key === 'Escape') {
       if (event.repeat) return;
       if (state === 'paused') startOrResume();
@@ -290,6 +290,7 @@
       event.preventDefault();if(!event.repeat) speed=-312;
     }
   });
+  document.addEventListener('feedbackopen', pause);
   $('pause').onclick=pause;
   document.addEventListener('visibilitychange',()=>{if(document.hidden) pause()});
   function startOrResume() {

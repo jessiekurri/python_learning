@@ -1,0 +1,28 @@
+<link rel="stylesheet" href="/static/rating.css">
+<script defer src="/static/rating.js"></script>
+{% for step, title in [('rating', 'Rate'), ('review', 'Review')] %}
+<dialog class="shop-feedback" id="shop-{{ step }}" aria-labelledby="{{ step }}-title">
+<h2 id="{{ step }}-title">{{ title }} Jessie’s Shop</h2>
+<form method="dialog">
+<div class="feedback-content">
+{% if step == 'rating' %}
+<p id="star-question">How many stars would you give us?</p>
+<div id="stars" role="radiogroup" aria-labelledby="star-question">
+{% for n in range(1, 6) %}
+<label><input type="radio" name="stars" value="{{ n }}" aria-label="{{ n }} star{{ 's' if n != 1 }}"{% if n == 5 %} checked{% endif %}><span aria-hidden="true">★</span></label>
+{% endfor %}
+</div>
+{% else %}
+<textarea id="comment" aria-label="Your review" placeholder="Tell us about your experience…" required></textarea>
+<p>Saved only in this browser.</p>
+{% endif %}
+</div>
+<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
+<div class="review-actions">
+<button type="button">Maybe later</button>
+<button type="submit">Confirm</button>
+</div>
+</form>
+</dialog>
+{% endfor %}
+<div id="effects" aria-hidden="true"></div>
