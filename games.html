@@ -8,11 +8,14 @@
 <script defer src="static/games.js"></script>
 </head>
 <body>
-<header><a href="index.html">‹ Back to shop</a><strong>Jessie's Shop</strong></header>
+<header><a href="index.html">‹ Back to shop</a><div class="points-tools">
+  <b>🪙 <span id="points">0</span></b>
+  <button id="points-open" aria-haspopup="dialog" aria-controls="points-shop">Points Shop</button>
+</div></header>
 <main>
 <section id="lobby">
 <h1>Game <em>room</em></h1>
-<p>Pick a game to play.</p>
+<p>Earn 1 coin for every point you score.</p>
 <div class="games">
 <button data-game="snake"><canvas aria-hidden="true"></canvas><b>Matcha Snake</b>Collect the strawberries.</button>
 <button data-game="mole"><canvas aria-hidden="true"></canvas><b>Whack-a-Mole</b>Catch the moles in 30 seconds.</button>
@@ -29,5 +32,35 @@
 <p id="help"></p>
 </section>
 </main>
+<dialog id="points-shop" aria-labelledby="shop-title">
+  <div class="bar">
+    <h2 id="shop-title">Points Shop</h2>
+    <button id="points-close" aria-label="Close points shop" autofocus>×</button>
+  </div>
+  <p class="points-balance">🪙 <b id="shop-points">0</b> points</p>
+  <div class="reward-grid">
+    
+    <div class="reward-card">
+      <div class="reward-image" aria-hidden="true"></div>
+      <b>Item name</b>
+      <div>🪙 — points</div>
+    </div>
+    
+    <div class="reward-card">
+      <div class="reward-image" aria-hidden="true"></div>
+      <b>Item name</b>
+      <div>🪙 — points</div>
+    </div>
+    
+    <div class="reward-card">
+      <div class="reward-image" aria-hidden="true"></div>
+      <b>Item name</b>
+      <div>🪙 — points</div>
+    </div>
+    
+  </div>
+  <p>Items coming soon</p>
+</dialog>
+<p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
 </body>
 </html>
