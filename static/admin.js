@@ -94,7 +94,7 @@
     search.focus();
   };
   search.addEventListener('input', () => {
-    if (search.value !== 'Jessie') return;
+    if (search.value !== 'jessie') return;
     search.value = '';
     panel.hidden = false;
     tab.hidden = true;
