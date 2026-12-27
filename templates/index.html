@@ -8,11 +8,6 @@
 <script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/index.css">
 <script defer src="/static/rating.js"></script>
-<div class="photos" aria-hidden="true">
-{% for photo in ['cone', 'heytea', 'menu/boom', 'menu/coffee-ice'] %}
-<img src="{{ url_for('static', filename='images/' + photo + '.jpg') }}" alt="">
-{% endfor %}
-</div>
 <main>
 <header><a href="/">Back to menu</a><a href="{{ request.path }}">Reset</a></header>
 <div class="product-heading">
