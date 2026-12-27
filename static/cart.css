@@ -51,6 +51,7 @@ main [data-add]{margin-top:10px}
 #cart [hidden]{display:none}
 .product.chocolate{background:white}
 .product.chocolate img{height:100%;object-fit:contain}
-.flavor-picker:not([hidden]){display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
+.flavor-picker:not([hidden]){position:relative;display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
 .flavor-picker select{width:100%;font:inherit;color:#25204a;padding:12px;border:1px solid #cfcbe2;background:white;border-radius:12px}
 main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
+.flavor-picker:has(select:invalid)::after{content:"Choose a flavor";position:absolute;left:16px;bottom:13px;color:#625774;pointer-events:none}

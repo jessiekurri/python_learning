@@ -71,6 +71,7 @@
   const flavor = picker.querySelector('#add-flavor');
   const detail = document.querySelector('#detail-flavor');
   if (detail) {
+    detail.selectedIndex = -1;
     const add = document.querySelector('main [data-add="chocolate"]');
     const sync = () => { add.disabled = !detail.value; };
     detail.addEventListener('change', sync);
@@ -108,7 +109,7 @@
       flavor.disabled = flavor.parentElement.hidden = !chocolate;
       flavor.value = chocolate && detail ? detail.value : '';
       confirm.disabled = chocolate && !flavor.value;
-      const id = chocolate ? flavor.options[1].value : button.dataset.add;
+      const id = chocolate ? flavor.options[0].value : button.dataset.add;
       selected = rows.find(row => row.dataset.item === id);
       picker.querySelector('#add-name').textContent = chocolate ? 'Chocolate Bar' : selected.querySelector('b').textContent;
       setAmount(1);
