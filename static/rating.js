@@ -1,86 +1,5 @@
-const rating = document.querySelector('#rating');
-const warning = document.querySelector('#error');
 const dialog = document.querySelector('dialog');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-
-const price = document.querySelector('#price');
-const priceWarning = document.querySelector('#price-error');
-
-function checkPrice() {
-  const invalid = price.valueAsNumber <= 0;
-  priceWarning.hidden = !invalid;
-  price.setAttribute('aria-invalid', String(invalid));
-  price.setCustomValidity(invalid ? 'Price must be greater than $0.' : '');
-  if (invalid) shake(price);
-}
-
-function formatPrice() {
-  if (Number.isFinite(price.valueAsNumber)) {
-    price.value = Math.max(0, price.valueAsNumber).toFixed(2);
-    price.defaultValue = price.value;
-  }
-  checkPrice();
-}
-
-price.addEventListener('input', event => {
-  // With no minimum, the value attribute anchors the native 0.50 step.
-  // Let a typed price like 6.25 establish its own starting point.
-  if (event.inputType) {
-    price.defaultValue = price.value;
-    checkPrice();
-  } else {
-    formatPrice();
-  }
-});
-price.addEventListener('change', formatPrice);
-price.addEventListener('blur', formatPrice);
-price.addEventListener('invalid', event => {
-  if (price.valueAsNumber <= 0) {
-    event.preventDefault();
-    price.focus();
-    checkPrice();
-  }
-});
-checkPrice();
-
-// Native limits suppress input events when the spinner hits a boundary.
-const lower = Number(rating.min);
-const upper = Number(rating.max);
-rating.removeAttribute('min');
-rating.removeAttribute('max');
-let clearWarning;
-
-function checkRating(event) {
-  clearTimeout(clearWarning);
-  const value = rating.valueAsNumber;
-  const outside = value < lower || value > upper;
-  const stepped = outside && event?.type === 'input' && !event.inputType;
-  if (stepped) {
-    rating.value = String(value < lower ? lower : upper);
-    clearWarning = setTimeout(checkRating, 2000);
-  }
-  warning.hidden = !outside;
-  rating.setAttribute('aria-invalid', String(outside));
-  rating.setCustomValidity(outside && !stepped ? warning.textContent : '');
-  if (outside) shake(rating);
-}
-
-function shake(field) {
-  if (!reduced.matches) {
-    field.animate([0, -4, 4, -3, 3, 0].map(x => ({
-      transform: 'translateX(' + x + 'px)'
-    })), 320);
-  }
-}
-rating.addEventListener('input', checkRating);
-rating.addEventListener('invalid', event => {
-  if (rating.validity.customError) {
-    event.preventDefault();
-    rating.focus();
-    checkRating();
-  }
-});
-checkRating();
 
 function showEffects(happy) {
   const layer = document.querySelector('#effects');
@@ -108,7 +27,6 @@ function showEffects(happy) {
   }
 }
 
-// Keep the fifth click pending across form submissions until the dialog closes.
 const clickKey = 'calculatorClicks';
 const resumeKey = 'calculatorRatingResumeAt';
 const cooldown = 10 * 60 * 1000;

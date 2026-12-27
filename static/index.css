@@ -4,11 +4,6 @@ main{width:min(100%,460px);background:white;border:1px solid #dce0ed;border-radi
 header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
 h1{font-size:1.65rem;letter-spacing:-1px;margin:0}
 a{color:#4454bd;font-weight:600;font-size:.9rem}
-section{background:#202853;color:white;border-radius:18px;margin:26px 0;padding:24px;overflow-wrap:anywhere}
-small{color:#c6cdff;font:600 .8rem monospace;letter-spacing:2px}
-output{display:block;color:#c9ff87;font:bold 4rem system-ui;letter-spacing:-3px}
-code{font-size:1rem}
-label{flex:1 1 110px;font-weight:600}
 input,button{width:100%;padding:14px;border-radius:12px;font:inherit}
 input{margin-top:8px;border:1px solid #cfd4e2;color:inherit;font-size:1.2rem}
 button{cursor:pointer;background:#504bdf;color:white;border:none;font-weight:650;margin-top:6px}
@@ -17,8 +12,6 @@ p{color:#58627b;font-size:.9rem;text-align:center;margin:18px 0 0}
 @media(max-width:850px){
 body{padding-top:68px}
 }
-input[aria-invalid=true]{border-color:#c51c38;box-shadow:0 2px #c51c38;outline-color:#c51c38}
-#error,#price-error{width:100%;color:#b81530;font-weight:600;font-size:.9rem}
 dialog{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:inherit}
 dialog::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
 h2{margin:0}
@@ -27,4 +20,4 @@ h2{margin:0}
 #stars button:hover,#stars button:focus-visible{color:#ffa600;transform:scale(1.15)}
 #effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
 #effects span{position:absolute;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
-.product-heading{display:flex;align-items:center;gap:16px;margin-top:22px}
+.product-heading{display:flex;align-items:center;gap:16px;margin:22px 0}
