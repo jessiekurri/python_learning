@@ -40,7 +40,11 @@ function completed() {
     .some(entry => entry.stars && entry.comment?.trim());
 }
 
+const redemptionDialog = document.querySelector('#redeem-dialog');
+redemptionDialog?.addEventListener('close', showPending);
+
 function showPending() {
+  if (redemptionDialog?.open) return;
   if (rating.open || review.open || completed() ||
       Date.now() < Number(sessionStorage.getItem(resumeKey)) ||
       Number(sessionStorage.getItem(clickKey)) < 5) return;

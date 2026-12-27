@@ -51,11 +51,22 @@
         <img class="reward-image" src="{{ url_for('static', filename='images/rewards/' + image + '.jpg') }}" alt="">
         <b>{{ name }} Plush</b>
         <div>🟡 80 points</div>
-        <button type="button" aria-label="Redeem {{ name }} Plush for 80 points">Redeem</button>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem {{ name }} Plush for 80 points">Redeem</button>
       </article>
       {% endfor %}
     </div>
     <div class="reward-track" aria-hidden="true"><div class="reward-thumb"></div></div>
+  </div>
+</dialog>
+<dialog id="redeem-dialog" aria-labelledby="redeem-title" aria-describedby="redeem-name redeem-message">
+  <h2 id="redeem-title">Confirm redemption</h2>
+  <div class="redeem-product"><img id="redeem-photo" alt=""><strong id="redeem-name"></strong></div>
+  <div class="bar">Cost <b>🟡 80 points</b></div>
+  <div class="bar">Your balance <b id="redeem-balance"></b></div>
+  <p id="redeem-message" role="status"></p>
+  <div class="redeem-actions">
+    <button id="redeem-cancel" autofocus>Cancel</button>
+    <button id="redeem-confirm">Confirm</button>
   </div>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>

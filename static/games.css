@@ -33,7 +33,7 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 #points-open{background:#5041bd;color:white;border-color:transparent}
 #points-open:hover{background:#392e98}
 #points-shop{width:min(94vw,640px);border:none;border-radius:24px;padding:24px;background:#fff7ec;color:#25204a;text-align:center}
-#points-shop::backdrop{background:#16133688}
+#points-shop::backdrop,#redeem-dialog::backdrop{background:#16133688}
 #points-close{padding:4px 12px;font-size:1.3rem}
 .points-balance{display:inline-block;background:#ffebba;color:#633905;border-radius:24px;padding:8px 16px}
 #reward-status{height:22px;margin:-11px 0 0;font-size:.85rem;color:#574197}
@@ -69,3 +69,15 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 }
 #help{margin-bottom:0}
 #pause-hint{margin:4px 0;font-size:.9rem}
+
+#redeem-dialog{width:min(94vw,390px);padding:22px;border:0;border-radius:22px;color:#25204a}
+.redeem-product{display:flex;align-items:center;gap:14px;margin:16px 0;background:#fff7ec;border-radius:16px;padding:10px}
+#redeem-photo{width:72px;height:72px;object-fit:contain;background:white;border-radius:12px}
+#redeem-dialog .bar{margin:10px 0}
+#redeem-message{font-size:.92rem}
+#redeem-message.error{color:#aa2341;font-weight:600}
+.redeem-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.redeem-actions button{border:none;background:#eeeaff;padding:13px 4px}
+#redeem-confirm{background:#5041bd;color:white}
+#redeem-confirm:enabled:hover{background:#392e98}
+#redeem-confirm:disabled{opacity:.45;cursor:default}
