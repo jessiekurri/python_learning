@@ -21,3 +21,4 @@ rewards/wolf.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Tamed-Wolf-Toy
 rewards/pig.jpg https://www.hallmark.com/on/demandware.static/-/Sites-hallmark-master/default/dw1f4195db/images/finished-goods/products/1NIT1028/Minecraft-Pink-Plush-Pig-With-Sound-and-Motion_1NIT1028_01.jpg
 rewards/fox.jpg https://www.kroger.com/product/images/xlarge/front/0088796199347
 rewards/armadillo.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Armadillo-Toy-8-inch-Collectible-Soft-Doll-Inspired-by-Video-Game-Character_011efb52-f761-4ccf-b0f2-82017fad69af.f2d72dc518e08f6c613b4fbee98ff5e7.jpeg
+simulator/flat-white.jpg https://www.rawpixel.com/image/15250398/png-cup-flat-white-beverage-coffee-drink
