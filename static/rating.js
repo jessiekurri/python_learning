@@ -43,11 +43,26 @@ price.addEventListener('invalid', event => {
 });
 checkPrice();
 
-function checkRating() {
-  const high = rating.validity.rangeOverflow;
-  warning.hidden = !high;
-  rating.setAttribute('aria-invalid', String(high));
-  if (high) shake(rating);
+// Native limits suppress input events when the spinner hits a boundary.
+const lower = Number(rating.min);
+const upper = Number(rating.max);
+rating.removeAttribute('min');
+rating.removeAttribute('max');
+let clearWarning;
+
+function checkRating(event) {
+  clearTimeout(clearWarning);
+  const value = rating.valueAsNumber;
+  const outside = value < lower || value > upper;
+  const stepped = outside && event?.type === 'input' && !event.inputType;
+  if (stepped) {
+    rating.value = String(value < lower ? lower : upper);
+    clearWarning = setTimeout(checkRating, 2000);
+  }
+  warning.hidden = !outside;
+  rating.setAttribute('aria-invalid', String(outside));
+  rating.setCustomValidity(outside && !stepped ? warning.textContent : '');
+  if (outside) shake(rating);
 }
 
 function shake(field) {
@@ -59,7 +74,7 @@ function shake(field) {
 }
 rating.addEventListener('input', checkRating);
 rating.addEventListener('invalid', event => {
-  if (rating.validity.rangeOverflow) {
+  if (rating.validity.customError) {
     event.preventDefault();
     rating.focus();
     checkRating();

@@ -63,20 +63,19 @@ h2{margin:0}
 <code>int({{ price }} × {{ rating }})</code>
 {% elif invalid_price %}
 <div>Price must be greater than $0.</div>
-{% elif too_high %}
-<div>Rating must be 5 or less.</div>
+{% elif invalid_rating %}
+<div>Rating must be between 0 and 5.</div>
 {% else %}
 <div role="alert">Enter valid numbers with a finite product.</div>
 {% endif %}
 </section>
 <form method="post">
 <label>Price<input id="price" name="price" type="number" step="0.50" required value="{{ price }}" aria-invalid="{{ invalid_price|tojson }}" aria-describedby="price-error"></label>
-<label>Rating (out of 5)<input id="rating" max="5" aria-describedby="error" aria-invalid="{{ too_high|tojson }}" name="rating" type="number" step="0.1" required value="{{ rating }}"></label>
+<label>Rating (out of 5)<input id="rating" min="0" max="5" aria-describedby="error" aria-invalid="{{ invalid_rating|tojson }}" name="rating" type="number" step="0.1" required value="{{ rating }}"></label>
 <div id="price-error" role="alert" {% if not invalid_price %}hidden{% endif %}>You cannot do that. Price must be greater than $0.</div>
-<div id="error" role="alert" {% if not too_high %}hidden{% endif %}>You cannot do that. The maximum rating is 5.</div>
+<div id="error" role="alert" {% if not invalid_rating %}hidden{% endif %}>You cannot do that. Rating must be between 0 and 5.</div>
 <button>Calculate</button>
 </form>
-<p>Python’s <code>int()</code> drops the decimal part.</p>
 </main>
 <dialog aria-labelledby="question">
 <h2 id="question">Rate this calculator</h2>

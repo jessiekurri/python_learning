@@ -13,7 +13,7 @@ menu = {
     "mocha": ("Iced Mocha", "Coffee", 6.25, 4.7, "menu/1.jpg"),
     "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/3.jpg"),
     "mango": ("Mango Lime Slush", "Slushies", 6.75, 4.9, "menu/5.jpg"),
-    "berry": ("Strawberry Milk Cone", "Ice cream", 4.50, 4.6, "cone.jpg"),
+    "milk-cone": ("Milk Ice Cream Cone", "Ice cream", 4.50, 4.6, "menu/milk-cone.png"),
     "cappuccino": ("Cappuccino", "Coffee", 6, 4.8, "menu/cappuccino.png"),
 }
 
@@ -35,20 +35,20 @@ def calculator(slug):
     name, category, default_price, default_rating, photo = menu[slug]
     price = request.form.get("price", f"{default_price:.2f}")
     rating = request.form.get("rating", str(default_rating))
-    invalid_price = too_high = False
+    invalid_price = invalid_rating = False
     try:
         price = f"{float(price):.2f}"
         amount = float(price)
         invalid_price = amount <= 0
         score = float(rating)
-        too_high = score > 5
-        result = None if invalid_price or too_high else int(amount * score)
+        invalid_rating = not 0 <= score <= 5
+        result = None if invalid_price or invalid_rating else int(amount * score)
     except (ValueError, OverflowError):
         result = None
 
     return render_template(
         "index.html", price=price, rating=rating, result=result,
-        invalid_price=invalid_price, too_high=too_high, name=name, slug=slug, photo=photo,
+        invalid_price=invalid_price, invalid_rating=invalid_rating, name=name, slug=slug, photo=photo,
     )
 
 

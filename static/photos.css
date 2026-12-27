@@ -3,5 +3,7 @@ main .product{flex:0 0 80px}
 .product img{position:absolute;width:100%;left:0;top:0}
 .mocha img{width:218%;left:-59%;top:-42%}
 .matcha-scoop img{width:190%;top:-76%}
-.berry img{top:-10%}
 .product:is(.latte,.matcha,.peach,.cappuccino){background:white}
+.product.coconut-mango img{transform:translateY(-5%) scale(1.1)}
+
+main input[aria-invalid="true"]{box-shadow:none}
