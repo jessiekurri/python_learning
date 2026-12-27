@@ -23,6 +23,13 @@ span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-rad
 .product-search{display:flex;align-items:center;gap:10px;flex:1 1 clamp(200px,22vw,300px);min-width:0;padding:0 16px;border:1px solid #dfd7cb;border-radius:28px;background:white;color:#625774}
 .product-search:focus-within{outline:2px solid #664acf;outline-offset:2px}
 #product-search{flex:1;min-width:0;padding:8px 0;background:transparent;border:none;outline:none;font:inherit;color:#25204a}
+/* Keep the search field's 1/5 share of spare width and split off side margins. */
+@media(min-width:901px){
+  .menu-tools nav{flex-grow:2}
+  .menu-tools::before,.menu-tools::after{content:"";flex:1 0 0}
+  .menu-tools::before{margin-right:calc(-1 * var(--gap))}
+  .menu-tools::after{margin-left:calc(-1 * var(--gap))}
+}
 @media(max-width:640px){
   .menu-tools nav{display:grid;grid-template-columns:repeat(3,1fr);flex-basis:100%}
   .menu-tools nav button{padding-inline:4px}
