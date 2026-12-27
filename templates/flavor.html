@@ -1,7 +1,6 @@
 <label class="flavor-picker"{% if field == 'add-flavor' %} hidden{% endif %}>
   Chocolate type
   <select id="{{ field }}" required>
-    <option value="" disabled selected>Choose a flavor</option>
     {% for flavor in chocolate_flavors %}
     <option value="chocolate-{{ flavor|lower }}">{{ flavor }}</option>
     {% endfor %}
