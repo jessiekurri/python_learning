@@ -11,7 +11,8 @@ from test import app, menu
 def export(destination):
     destination.mkdir(parents=True)
     static = Path(app.static_folder)
-    start_version = sha256((static / "start.css").read_bytes()).hexdigest()[:12]
+    versions = {name: sha256((static / name).read_bytes()).hexdigest()[:12]
+                for name in ("start.css", "rating.css")}
     pages = {"/": "index.html", "/shop": "shop.html", "/cat-food": "cat-food.html", "/games": "games.html"}
     pages.update({f"/item/{slug}": f"{slug}.html" for slug in menu})
     client = app.test_client()
@@ -22,8 +23,8 @@ def export(destination):
         for path, target in pages.items():
             html = html.replace(f'href="{path}"', f'href="{target}"')
         html = html.replace('"/static/', '"static/')
-        if route == "/":
-            html = html.replace('href="static/start.css"', f'href="static/start.css?v={start_version}"')
+        for name, version in versions.items():
+            html = html.replace(f'href="static/{name}"', f'href="static/{name}?v={version}"')
         (destination / filename).write_text(html, encoding="utf-8")
 
     shutil.copytree(static, destination / "static", ignore=shutil.ignore_patterns(".*"))
