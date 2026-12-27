@@ -15,7 +15,7 @@
 <p>Pick a treat to calculate its price × rating.</p></header>
 <div class="menu-tools">
 <nav aria-label="Filter menu">
-{% for category in ['All', 'Drink', 'Desserts', 'Ice Cream'] %}
+{% for category in ['All', 'Drinks', 'Desserts', 'Ice Cream'] %}
 <button aria-pressed="{{ loop.first|tojson }}">{{ category }}</button>
 {% endfor %}
 </nav>
