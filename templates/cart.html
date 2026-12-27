@@ -23,3 +23,18 @@
   <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
   <button id="cart-back">Continue shopping</button>
 </dialog>
+<dialog id="add-item" aria-labelledby="add-name">
+  <div class="cart-bar">
+    <h2 id="add-name"></h2>
+    <button id="add-cancel" aria-label="Cancel">×</button>
+  </div>
+  <div class="cart-bar">
+    Quantity
+    <div class="cart-controls">
+      <button id="add-less" aria-label="Decrease quantity">−</button>
+      <b id="add-count" aria-live="polite">1</b>
+      <button id="add-more" aria-label="Increase quantity">+</button>
+    </div>
+  </div>
+  <button id="add-confirm"></button>
+</dialog>

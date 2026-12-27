@@ -58,11 +58,35 @@
     event.stopPropagation();
     cart.showModal();
   });
+  const picker = document.querySelector('#add-item');
+  const less = picker.querySelector('#add-less');
+  const confirm = picker.querySelector('#add-confirm');
+  let selected;
+  let amount;
+
+  function setAmount(value) {
+    amount = Math.max(1, value);
+    less.disabled = amount === 1;
+    picker.querySelector('#add-count').textContent = amount;
+    confirm.textContent = 'Add to cart · ' + money(amount * Number(selected.dataset.cents));
+  }
+
+  picker.addEventListener('click', event => event.stopPropagation());
+  less.addEventListener('click', () => setAmount(amount - 1));
+  picker.querySelector('#add-more').addEventListener('click', () => setAmount(amount + 1));
+  picker.querySelector('#add-cancel').addEventListener('click', () => picker.close());
+  confirm.addEventListener('click', () => {
+    change(selected.dataset.item, amount);
+    picker.close();
+  });
+
   for (const button of document.querySelectorAll('[data-add]')) {
     button.addEventListener('click', event => {
       event.stopPropagation();
-      change(button.dataset.add, 1);
-      cart.showModal();
+      selected = rows.find(row => row.dataset.item === button.dataset.add);
+      picker.querySelector('#add-name').textContent = selected.querySelector('b').textContent;
+      setAmount(1);
+      picker.showModal();
     });
   }
   cart.addEventListener('click', event => {
