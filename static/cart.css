@@ -1,5 +1,5 @@
 .shop-tools{position:fixed;top:14px;right:14px;z-index:8;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);white-space:nowrap}
-#cart-open,#wallet-open{width:auto;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#5041bd;color:white;font:600 .95rem system-ui;box-shadow:0 3px 12px #25204a22}
+#cart-open,#wallet-balance{width:auto;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#5041bd;color:white;font:600 .95rem system-ui;box-shadow:0 3px 12px #25204a22}
 .menu-item:not([hidden]){display:flex;flex-direction:column;gap:6px}
 .menu-item>a{flex:1}
 [data-add]{background:#ede9ff;color:#423399;border:0;padding:10px;font:600 .9rem system-ui}
@@ -32,22 +32,12 @@ main [data-add]{margin-top:10px}
 #add-count{min-width:2ch;text-align:center}
 #add-item #add-confirm{width:100%;margin-top:16px;background:#5041bd;color:white;padding:13px}
 #add-item #add-confirm:hover{background:#392e98}
-#wallet-open{background:#ffdc8a;color:#512d04;min-width:0;overflow:hidden;text-overflow:ellipsis}
-#wallet-open:hover{background:#ffce63}
-#wallet{width:min(92vw,370px);padding:24px;border:0;border-radius:22px;color:#25204a;text-align:left}
-#wallet::backdrop{background:#16133688}
-#wallet h2{margin:0}
-#wallet p{margin:10px 0 20px;color:#615b76;line-height:1.45;font-size:.95rem;text-align:left}
-#wallet form{display:block}
-#wallet label{font-weight:600}
-#coins{width:100%;margin:8px 0 0;padding:12px;border:1px solid #cfd4e2;border-radius:12px;font:600 1.2rem system-ui;color:inherit}
-#wallet-error{color:#b81530;font-size:.9rem}
+#wallet-balance{background:#ffdc8a;color:#512d04;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .wallet-actions{display:flex;gap:10px;margin-top:20px}
 .wallet-actions button{width:auto;flex:1;margin:0;padding:12px 4px;border:none;border-radius:12px;background:#5041bd;color:white;font:600 .95rem system-ui}
-#wallet-cancel{background:#eeeaff;color:#44389c}
 .wallet-actions button:hover{filter:brightness(.92)}
 @media(max-width:1050px){body:has(#menu){padding-top:68px}}
-@media(max-width:420px){#cart-open,#wallet-open{padding:10px;font-size:.85rem}}
+@media(max-width:420px){#cart-open,#wallet-balance{padding:10px;font-size:.85rem}}
 #cart #checkout-open{width:100%;margin-top:10px;padding:13px;background:#5041bd;color:white}
 #cart #cart-back{background:#eeeaff;color:#44389c}
 #checkout{width:min(94vw,390px);padding:22px;border:none;border-radius:22px;text-align:left;color:#25204a}
