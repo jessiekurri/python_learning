@@ -6,6 +6,7 @@
 <title>Game room · Jessie's Shop</title>
 <link rel="stylesheet" href="static/games.css">
 <script defer src="static/games.js"></script>
+<script defer src="static/rewards.js"></script>
 </head>
 <body>
 <header><a href="index.html">‹ Back to shop</a><div class="points-tools">
@@ -39,28 +40,48 @@
     <button id="points-close" aria-label="Close points shop" autofocus>×</button>
   </div>
   <p class="points-balance">🟡 <b id="shop-points">0</b> points</p>
-  <div class="reward-grid">
-    
-    <div class="reward-card">
-      <div class="reward-image" aria-hidden="true"></div>
-      <b>Item name</b>
-      <div>🟡 — points</div>
+  <div class="reward-window">
+    <div class="reward-grid" tabindex="0" role="region" aria-label="Plush rewards">
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/axolotl.jpg" alt="">
+        <b>Axolotl Plush</b>
+        <div>🟡 60 points</div>
+      </article>
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/bee.jpg" alt="">
+        <b>Bee Plush</b>
+        <div>🟡 30 points</div>
+      </article>
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/wolf.jpg" alt="">
+        <b>Tamed Wolf Plush</b>
+        <div>🟡 80 points</div>
+      </article>
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/pig.jpg" alt="">
+        <b>Pig Plush</b>
+        <div>🟡 40 points</div>
+      </article>
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/fox.jpg" alt="">
+        <b>Fox Plush</b>
+        <div>🟡 50 points</div>
+      </article>
+
+      <article class="reward-card">
+        <img class="reward-image" src="static/images/rewards/armadillo.jpg" alt="">
+        <b>Armadillo Plush</b>
+        <div>🟡 70 points</div>
+      </article>
+
     </div>
-    
-    <div class="reward-card">
-      <div class="reward-image" aria-hidden="true"></div>
-      <b>Item name</b>
-      <div>🟡 — points</div>
-    </div>
-    
-    <div class="reward-card">
-      <div class="reward-image" aria-hidden="true"></div>
-      <b>Item name</b>
-      <div>🟡 — points</div>
-    </div>
-    
+    <div class="reward-track" aria-hidden="true"><div class="reward-thumb"></div></div>
   </div>
-  <p>Items coming soon</p>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
 </body>
