@@ -18,7 +18,7 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
 .stats{margin:14px 4px;font-variant-numeric:tabular-nums}
 .stats b,#clock{color:#5041bd}
 .stage{position:relative;width:min(100%,max(260px,100svh - 260px));margin:auto}
-#board{touch-action:none;user-select:none;outline-offset:3px}
+#board{touch-action:none;user-select:none;outline:none}
 #overlay{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:14px;background:#25204a44;border-radius:18px}
 #message{font-size:1.35rem;color:white;text-shadow:0 2px 6px #161336}
 #overlay button{background:#5041bd;color:white;padding:12px 32px;border:2px solid white}
