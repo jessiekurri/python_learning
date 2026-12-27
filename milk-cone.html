@@ -16,24 +16,35 @@
 <h1>Milk Ice Cream Cone</h1></div>
 <button type="button" data-add="milk-cone">Add to cart · $4.50</button>
 </main>
-<dialog aria-labelledby="question">
+<dialog id="shop-review" aria-labelledby="question">
 <h2 id="question">Rate Jessie’s Shop</h2>
-<p>How many stars would you give it?</p>
 <form method="dialog">
-<div id="stars">
+<div id="rating-step">
+<p id="star-question">How many stars would you give us?</p>
+<div id="stars" role="radiogroup" aria-labelledby="star-question">
 
-<button value="1" aria-label="1 star">★</button>
+<label><input type="radio" name="stars" value="1" aria-label="1 star"><span aria-hidden="true">★</span></label>
 
-<button value="2" aria-label="2 stars">★</button>
+<label><input type="radio" name="stars" value="2" aria-label="2 stars"><span aria-hidden="true">★</span></label>
 
-<button value="3" aria-label="3 stars">★</button>
+<label><input type="radio" name="stars" value="3" aria-label="3 stars"><span aria-hidden="true">★</span></label>
 
-<button value="4" aria-label="4 stars">★</button>
+<label><input type="radio" name="stars" value="4" aria-label="4 stars"><span aria-hidden="true">★</span></label>
 
-<button value="5" aria-label="5 stars">★</button>
+<label><input type="radio" name="stars" value="5" aria-label="5 stars" checked><span aria-hidden="true">★</span></label>
 
 </div>
-<button value="skip">No thanks</button>
+</div>
+<div id="review-step" hidden>
+<label for="comment">Tell us about your experience</label>
+<textarea id="comment" rows="4" required disabled></textarea>
+<p>Reviews are saved only in this browser.</p>
+<p id="review-error" role="alert" hidden>Couldn’t save your review. Check your browser storage.</p>
+</div>
+<div class="review-actions">
+<button type="button" id="review-secondary">Maybe later</button>
+<button id="review-confirm">Confirm</button>
+</div>
 </form>
 </dialog>
 <div id="effects" aria-hidden="true"></div>
