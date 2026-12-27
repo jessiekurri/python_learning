@@ -4,14 +4,14 @@
   const empty = document.querySelector('#no-results');
   const aliases = {
     'coconut-mango': '杨枝甘露 芒果椰子 喜茶',
-    latte: '冰拿铁 咖啡',
+    latte: '冰拿铁 咖啡 coffee',
     matcha: '冰抹茶拿铁',
     'coffee-ice': '哈根达斯 咖啡冰淇淋 冰激凌',
     peach: '桃子芒果冰沙 蜜桃',
     'coconut-jelly': '椰果 椰子冻 nata de coco',
     'matcha-scoop': '抹茶冰淇淋 冰激凌 甜筒',
     'milk-cone': '牛奶冰淇淋 冰激凌 甜筒',
-    cappuccino: '卡布奇诺 咖啡',
+    cappuccino: '卡布奇诺 咖啡 coffee',
     'tiramisu-cup': '提拉米苏杯'
   };
   const normalize = text => text.toLowerCase().normalize('NFD')
@@ -20,17 +20,15 @@
     const id = card.querySelector('[data-add]').dataset.add;
     const name = card.querySelector('strong').textContent;
     const category = card.querySelector('a').dataset.category;
-    return {card, id, category, text: normalize(name + ' ' + (aliases[id] || ''))};
+    return {card, category, text: normalize(name + ' ' + (aliases[id] || ''))};
   });
   let choice = 'All';
 
   function filterProducts() {
     const terms = normalize(search.value).split(' ');
     let matches = 0;
-    for (const {card, id, category, text} of products) {
-      const inCategory = choice === 'All' || choice === category ||
-        (choice === 'Matcha' && id === 'matcha-scoop') ||
-        (choice === 'Coffee' && id === 'coffee-ice');
+    for (const {card, category, text} of products) {
+      const inCategory = choice === 'All' || choice === category;
       card.hidden = !inCategory || !terms.every(term => text.includes(term));
       if (!card.hidden) matches++;
     }

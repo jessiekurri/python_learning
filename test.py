@@ -5,16 +5,16 @@ app = Flask(__name__)
 
 # Name, category, sample price in USD, rating, photo
 menu = {
-    "coconut-mango": ("Coconut Mango Boom", "Slushies", 10, 4.9, "menu/boom.jpg"),
-    "latte": ("Iced Latte", "Coffee", 5.50, 4.6, "menu/latte-clean.png"),
-    "matcha": ("Iced Matcha Latte", "Matcha", 6.50, 4.8, "menu/matcha-clean.png"),
-    "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice cream", 4, 4.7, "menu/coffee-ice.jpg"),
-    "peach": ("Peach Mango Slush", "Slushies", 6, 4.8, "menu/peach-clean.png"),
-    "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/coconut-jelly.png"),
-    "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/matcha-cone.png"),
-    "milk-cone": ("Milk Ice Cream Cone", "Ice cream", 4.50, 4.6, "menu/milk-cone.png"),
-    "cappuccino": ("Cappuccino", "Coffee", 6, 4.8, "menu/cappuccino.png"),
+    "coconut-mango": ("Coconut Mango Boom", "Drink", 10, 4.9, "menu/boom.jpg"),
+    "peach": ("Peach Mango Slush", "Drink", 6, 4.8, "menu/peach-clean.png"),
+    "matcha": ("Iced Matcha Latte", "Drink", 6.50, 4.8, "menu/matcha-clean.png"),
+    "matcha-scoop": ("Matcha Ice Cream", "Ice Cream", 5, 4.9, "menu/matcha-cone.png"),
+    "milk-cone": ("Milk Ice Cream Cone", "Ice Cream", 4.50, 4.6, "menu/milk-cone.png"),
+    "latte": ("Iced Latte", "Drink", 5.50, 4.6, "menu/latte-clean.png"),
+    "cappuccino": ("Cappuccino", "Drink", 6, 4.8, "menu/cappuccino.png"),
+    "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice Cream", 4, 4.7, "menu/coffee-ice.jpg"),
     "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/tiramisu.png"),
+    "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/coconut-jelly.png"),
 }
 
 
