@@ -49,3 +49,5 @@ h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
   .reward-card{display:grid;grid-template-columns:68px 1fr;column-gap:14px}
   .reward-image{grid-row:span 2}
 }
+#help{margin-bottom:0}
+#pause-hint{margin:4px 0;font-size:.9rem}

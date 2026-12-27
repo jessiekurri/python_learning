@@ -77,7 +77,6 @@
       ctx.font='bold 16px system-ui';
       ctx.fillStyle='#754435';
       ctx.fillText(String(i+1),x,z+39);
-      if(i===hit){ctx.font='bold 26px system-ui';ctx.fillText('+1',x,z-27)}
     }
   }
   const gap=138, birdX=94, radius=14;
@@ -109,10 +108,31 @@
     oval(-4,-17,8,3,'#45996a');
     ctx.restore();
   }
+  const popups = [];
+  function drawPoints() {
+    if (!popups.length) return;
+    ctx.save();
+    ctx.font = 'bold 21px system-ui';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#804507';
+    ctx.fillStyle = '#ffdc49';
+    for (const popup of popups) {
+      const progress = popup.age / 0.85;
+      ctx.globalAlpha = 1 - progress * progress;
+      const top = Math.max(13, popup.y - 34 * progress);
+      ctx.strokeText('+1', popup.x, top);
+      ctx.fillText('+1', popup.x, top);
+    }
+    ctx.restore();
+  }
   function draw() {
     if(game==='snake') drawSnake();
     if(game==='mole') drawMoles();
     if(game==='bird') drawBird();
+    drawPoints();
   }
   // Game coins are independent of the editable checkout wallet.
   const pointsKey = 'jessies-shop.game-points.v1';
@@ -140,7 +160,8 @@
   };
   $('points-close').onclick = () => $('points-shop').close();
 
-  function point() {
+  function point(x, z) {
+    popups.push({x: Math.max(18, Math.min(402, x)), y: z, age: 0});
     loadPoints();
     points++;
     renderPoints();
@@ -170,6 +191,7 @@
     if(state==='running') overlay('paused','Paused','Resume');
   }
   function reset() {
+    popups.length = 0;
     elapsed=0;
     score=0;
     snake=[[6,7],[5,7],[4,7],[3,7]];
@@ -187,13 +209,15 @@
     if(x<0||z<0||x>=15||z>=15||body.some(([a,b])=>a===x&&b===z)) return finish();
     snake=[[x,z],...body];
     if(eating) {
-      point();
+      point(x*28+14, z*28+14);
       if(snake.length===225) return finish('You win!');
       do {food=[random(15),random(15)]}
       while(snake.some(([a,b])=>a===food[0]&&b===food[1]));
     }
   }
   function advance(dt) {
+    for (const popup of popups) popup.age += dt;
+    while (popups.length && popups[0].age >= 0.85) popups.shift();
     elapsed+=dt;
     if(game==='snake') {
       const step=Math.max(.09,.21-score*.006);
@@ -213,7 +237,7 @@
         pipe.x-=dt*Math.min(195,121+score*3);
         if(pipe.x<birdX+radius && pipe.x+58>birdX-radius &&
           Math.abs(y-pipe.mid)>gap/2-radius) return finish();
-        if(!pipe.passed && pipe.x+58<birdX-radius){pipe.passed=true;point()}
+        if(!pipe.passed && pipe.x+58<birdX-radius){pipe.passed=true;point(pipe.x+29, y)}
       }
       if(pipes.at(-1).x<192) pipes.push({x:420,mid:130+random(161)});
       if(pipes[0].x < -58) pipes.shift();
@@ -232,7 +256,7 @@
     if(!turn && direction[0]*dir[0]+direction[1]*dir[1]===0) turn=direction;
   }
   function whack(i) {
-    if(i===mole && mole>=0){point();hit=mole;mole=-1;delay=.22;draw()}
+    if(i===mole && mole>=0){point(i%3*140+70, Math.floor(i/3)*140+59);hit=mole;mole=-1;delay=.22;draw()}
   }
   let touch;
   board.addEventListener('pointerdown',event=>{
