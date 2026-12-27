@@ -10,7 +10,7 @@ from test import app, menu
 def export(destination):
     destination.mkdir(parents=True)
     static = Path(app.static_folder)
-    pages = {"/": "index.html", "/cat-food": "cat-food.html", "/games": "games.html"}
+    pages = {"/": "index.html", "/shop": "shop.html", "/cat-food": "cat-food.html", "/games": "games.html"}
     pages.update({f"/item/{slug}": f"{slug}.html" for slug in menu})
     client = app.test_client()
     for route, filename in pages.items():
@@ -26,7 +26,8 @@ def export(destination):
     (destination / ".nojekyll").touch()
     for page in destination.glob("*.html"):
         for link in re.findall(r'(?:src|href)="([^"]+)"', page.read_text(encoding="utf-8")):
-            assert not link.startswith("/") and (destination / link).is_file(), link
+            if not link.startswith("#"):
+                assert not link.startswith("/") and (destination / link).is_file(), link
 
 
 if __name__ == "__main__":

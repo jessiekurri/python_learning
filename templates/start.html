@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jessie's Shop | Start</title>
+<link rel="stylesheet" href="/static/start.css">
+<script defer src="/static/start.js"></script>
+</head>
+<body>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <div class="awning" aria-hidden="true"></div>
+  <h1>Jessie’s <em>Shop</em></h1>
+  <svg class="counter" viewBox="0 0 400 150" aria-hidden="true" fill="none" stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <g id="spark" fill="#ffcf54" stroke-width="2.5"><path d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z"/></g>
+      <g id="eye"><ellipse rx="6" ry="8" fill="#482f2a" stroke="none"/><circle cx="-2" cy="-3" r="2" fill="white" stroke="none"/></g>
+    </defs>
+    <use href="#spark" x="91" y="49"/><use href="#spark" x="307" y="30"/>
+    <path fill="#ffad54" d="M125 77Q118 37 133 11Q141 4 174 29Q200 22 226 29Q259 4 267 11Q282 37 275 77C301 146 99 146 125 77Z"/>
+    <path fill="#ff9385" stroke="none" d="M136 53L140 24L160 38ZM264 53L260 24L240 38Z"/>
+    <path stroke="#d97736" stroke-width="8" d="M200 31V47M180 34L184 44M220 34L216 44M127 72L139 75M273 72L261 75"/>
+    <path stroke="none" fill="#fff1d9" d="M138 107Q140 87 171 91Q185 91 200 74Q215 91 229 91Q260 87 262 107Q206 147 138 107"/>
+    <use href="#eye" x="166" y="72"/><use href="#eye" x="234" y="72"/>
+    <path fill="#f68670" stroke-width="3" d="M194 81Q200 78 206 81L200 87Z"/>
+    <path stroke-width="3" d="M200 87Q192 99 184 89M200 87Q208 99 216 89M137 87L113 84M138 94L114 100M263 87L287 84M262 94L286 100"/>
+    <path stroke="#fb9273" stroke-width="8" d="M149 85h7M244 85h7"/>
+    <path fill="#cda1ee" d="M146 110Q200 130 254 110V140H146Z"/>
+    <path fill="#e7ac72" d="M12 125H388V141H12Z"/>
+    <g fill="#fff0d6"><rect x="130" y="106" width="45" height="32" rx="16"/><rect x="225" y="106" width="45" height="32" rx="16"/></g>
+    <path stroke-width="2.5" d="M145 130v7m13-7v7m83-7v7m13-7v7"/>
+    <path fill="#ffc650" d="M49 72h42l-5 52H54Z"/>
+    <path stroke="#fff5dc" stroke-width="8" d="M56 85l27 12-24 11"/>
+    <path d="M71 68l-7-30" stroke="#f68e52" stroke-width="7"/>
+    <path fill="#fff8e8" d="M46 66h48v9H46Z"/>
+    <path fill="#fff6dd" d="M339 97q32-10 15 10l-17 8M303 91h43q0 33-21 33t-22-33Z"/>
+    <path stroke="#af8461" stroke-width="3" d="M318 80c-10-12 9-10 0-23M332 80c-10-12 9-10 0-23"/>
+  </svg>
+  <nav aria-label="Start menu">
+    <button type="button" aria-haspopup="dialog">Easy Mode</button>
+    <button type="button" aria-haspopup="dialog">Normal Mode</button>
+    <a href="/shop">View Shop</a>
+  </nav>
+</main>
+<dialog aria-labelledby="mode">
+  <h2 id="mode"></h2>
+  <p>Coming soon!</p>
+  <form method="dialog"><button>Back to start</button></form>
+</dialog>
+</body>
+</html>

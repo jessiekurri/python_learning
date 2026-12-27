@@ -29,6 +29,11 @@ def cat_food():
 
 
 @app.get("/")
+def start():
+    return render_template("start.html")
+
+
+@app.get("/shop")
 def home():
     return render_template("menu.html", menu=menu)
 
