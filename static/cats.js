@@ -13,6 +13,8 @@
 
   const toggle = document.querySelector('#admin-ads');
   const adsKey = 'jessies-shop.show-ads';
+  const resumeKey = 'jessies-shop.paused-cat-ad';
+  let pending = null;
   let enabled = true;
 
   function syncAds() {
@@ -20,6 +22,8 @@
     if (toggle) toggle.checked = enabled;
     if (!enabled) {
       hide();
+      pending = null;
+      sessionStorage.removeItem(resumeKey);
       remaining = interval;
       sessionStorage.removeItem('catRemaining30');
     }
@@ -60,13 +64,33 @@
     const options = clips.filter(id => String(id) !== last);
     last = String(options[Math.floor(Math.random() * options.length)]);
     sessionStorage.setItem('catLast', last);
+    playClip(0);
+  }
+
+  function playClip(time) {
     video.src = new URL('cats/' + last + '.mp4', scriptUrl).href;
+    if (time > 0) video.currentTime = time;
     skip.hidden = true;
     countdown.hidden = false;
     countdown.textContent = 'Loading…';
     video.muted = true;
     ad.hidden = false;
     video.play().catch(hide);
+  }
+
+  ad.querySelector('a').addEventListener('click', event => {
+    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    video.pause();
+    sessionStorage.setItem(resumeKey, JSON.stringify({clip:last, time:video.currentTime}));
+  });
+
+  function resumeClip() {
+    if (!pending || document.hidden || document.querySelector('dialog[open]')) return;
+    const {clip, time} = pending;
+    pending = null;
+    sessionStorage.removeItem(resumeKey);
+    last = clip;
+    playClip(time);
   }
 
   ad.addEventListener('click', event => event.stopPropagation());
@@ -87,6 +111,7 @@
       if (!ad.hidden) hide();
       return;
     }
+    if (pending) return resumeClip();
     if (!ad.hidden && video.paused) return;
     remaining -= elapsed;
     if (remaining <= 0 && ad.hidden) {
@@ -109,5 +134,7 @@
     remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
     last = sessionStorage.getItem('catLast');
     syncAds();
+    pending = JSON.parse(sessionStorage.getItem(resumeKey));
+    resumeClip();
   });
 })();
