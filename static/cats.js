@@ -11,6 +11,37 @@
 
   const countdown = ad.querySelector('span');
 
+  const toggle = document.querySelector('#admin-ads');
+  const adsKey = 'jessies-shop.show-ads';
+  let enabled = true;
+
+  function syncAds() {
+    enabled = localStorage.getItem(adsKey) !== 'false';
+    if (toggle) toggle.checked = enabled;
+    if (!enabled) {
+      hide();
+      remaining = interval;
+      sessionStorage.removeItem('catRemaining30');
+    }
+    previous = performance.now();
+  }
+
+  toggle?.addEventListener('change', () => {
+    const status = document.querySelector('#admin-status');
+    try {
+      localStorage.setItem(adsKey, String(toggle.checked));
+      syncAds();
+      status.textContent = enabled ? 'Ads enabled.' : 'Ads disabled.';
+    } catch {
+      toggle.checked = enabled;
+      status.textContent = 'Could not save ad settings.';
+    }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === adsKey || event.key === null) syncAds();
+  });
+  syncAds();
+
   function updateSkip() {
     const wait = video.duration - video.currentTime - 5;
     skip.hidden = !Number.isFinite(wait) || wait > 0;
@@ -48,6 +79,7 @@
   video.addEventListener('error', hide);
 
   function tick() {
+    if (!enabled) return;
     const now = performance.now();
     const elapsed = now - previous;
     previous = now;
@@ -76,5 +108,6 @@
     previous = performance.now();
     remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
     last = sessionStorage.getItem('catLast');
+    syncAds();
   });
 })();

@@ -12,3 +12,8 @@
 #admin-status{padding:0 18px 14px;font-size:.82rem;color:#615b76}
 #admin-tab{writing-mode:vertical-rl;padding:14px 8px;background:#5041bd;color:white;border:none;border-radius:12px 0 0 12px}
 #admin-tab[data-side=left]{border-radius:0 12px 12px 0}
+#admin-panel .admin-ads{display:flex;align-items:center;justify-content:space-between;margin:14px 18px;font-weight:650;font-size:.9rem;cursor:pointer}
+#admin-panel #admin-ads{appearance:none;cursor:pointer;margin:0;padding:3px;width:46px;height:26px;border:0;border-radius:16px;background:#827d91}
+#admin-ads::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
+#admin-panel #admin-ads:checked{background:#5041bd}
+#admin-ads:checked::before{transform:translateX(20px)}
