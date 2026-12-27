@@ -183,6 +183,7 @@
   function savePoints(balance, items) {
     try {
       localStorage.setItem(pointsKey, JSON.stringify({points:balance, redeemed:items}));
+      window.dispatchEvent(new Event('gamepoints'));
     } catch {
       $('points-notice').hidden = false;
       return false;
@@ -192,6 +193,7 @@
 
   window.addEventListener('pageshow', loadPoints);
   window.addEventListener('storage', loadPoints);
+  window.addEventListener('adminpoints', loadPoints);
   loadPoints();
   $('points-open').onclick = () => {
     pause();
@@ -356,7 +358,7 @@
     if(Math.max(Math.abs(x),Math.abs(z))>8) steer(Math.abs(x)>Math.abs(z)?[Math.sign(x),0]:[0,Math.sign(z)]);
   });
   document.addEventListener('keydown',event=>{
-    if ($('points-shop').open || event.target?.closest?.('.shop-feedback')) return;
+    if ($('points-shop').open || event.target?.closest?.('.shop-feedback, #admin-panel, #admin-tab')) return;
     if (event.key === 'Escape') {
       if (event.repeat) return;
       if (state === 'paused') startOrResume();

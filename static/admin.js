@@ -9,7 +9,8 @@
   const status = byId('admin-status');
   const key = 'jessies-shop.game-points.v2';
   const clamp = (value, max) => Math.max(0, Math.min(value, max));
-  let drag;
+  const layoutKey = 'jessies-shop.admin-layout';
+  let drag, slide, dockingSide;
 
   function scores() {
     return JSON.parse(localStorage.getItem(key)) ?? {
@@ -46,15 +47,16 @@
   }
   editor(byId('admin-wallet'), usd, 100, cents =>
     shopState.save({...shopState.read(), cents}), 'Wallet updated.');
-  editor(byId('admin-score'), points, 1, value =>
-    localStorage.setItem(key, JSON.stringify({...scores(), points:value})), 'Points updated.');
+  editor(byId('admin-score'), points, 1, value => {
+    localStorage.setItem(key, JSON.stringify({...scores(), points:value}));
+    window.dispatchEvent(new Event('adminpoints'));
+  }, 'Points updated.');
 
   function move(x,y) {
     panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px';
     panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px';
   }
-  function dock(side) {
-    const top = panel.offsetTop;
+  function showTab(side, top) {
     panel.hidden = true;
     tab.hidden = false;
     tab.dataset.side = side;
@@ -62,6 +64,48 @@
     tab.style.right = side === 'right' ? '0' : 'auto';
     tab.style.top = clamp(top, innerHeight - tab.offsetHeight) + 'px';
   }
+  function dock(side) {
+    if (slide) return;
+    const top = panel.offsetTop;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showTab(side, top);
+      return;
+    }
+    const dx = side === 'left' ? -panel.offsetLeft - panel.offsetWidth - 32
+      : innerWidth - panel.offsetLeft + 32;
+    dockingSide = side;
+    panel.inert = true;
+    slide = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(' + dx + 'px)'}],
+      {duration:360, easing:'cubic-bezier(.4,0,.2,1)'});
+    slide.onfinish = () => {
+      showTab(side, top);
+      panel.inert = false;
+      slide = dockingSide = null;
+    };
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (panel.hidden && tab.hidden) return;
+    const side = dockingSide || (tab.hidden ? null : tab.dataset.side);
+    const top = panel.hidden ? tab.offsetTop : panel.offsetTop;
+    sessionStorage.setItem(layoutKey, JSON.stringify({side, top, left:panel.offsetLeft}));
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+    panel.hidden = tab.hidden = true;
+  });
+  window.addEventListener('pageshow', () => {
+    const saved = JSON.parse(sessionStorage.getItem(layoutKey));
+    if (!saved) return;
+    refresh();
+    if (saved.side) return showTab(saved.side, saved.top);
+    panel.hidden = false;
+    move(saved.left, saved.top);
+    if (byId('lobby')) {
+      dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
+    }
+  });
+
   for (const button of grip.querySelectorAll('[data-side]')) {
     button.onclick = () => dock(button.dataset.side);
   }
@@ -72,6 +116,7 @@
   };
   grip.onpointerdown = event => {
     if (event.button !== 0 || event.target.closest('button') || drag) return;
+    event.preventDefault();
     drag = {id:event.pointerId, x:event.clientX - panel.offsetLeft, y:event.clientY - panel.offsetTop};
     grip.setPointerCapture(event.pointerId);
   };
@@ -81,6 +126,7 @@
   grip.onpointerup = event => {
     if (event.pointerId !== drag?.id) return;
     const x = event.clientX - drag.x;
+    move(x, event.clientY - drag.y);
     if (x < -24) dock('left');
     else if (x + panel.offsetWidth > innerWidth + 24) dock('right');
   };
@@ -91,10 +137,11 @@
   });
   byId('admin-close').onclick = () => {
     panel.hidden = tab.hidden = true;
-    search.focus();
+    sessionStorage.removeItem(layoutKey);
+    search?.focus();
   };
-  search.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
+  search?.addEventListener('keydown', event => {
+    if (slide || event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
     event.preventDefault();
     search.value = '';
     search.dispatchEvent(new Event('input', {bubbles:true}));
@@ -105,7 +152,7 @@
     refresh();
     move(20, (innerHeight - panel.offsetHeight) / 2);
   });
-  for (const event of ['storage','shopchange','pageshow']) {
+  for (const event of ['storage','shopchange','gamepoints']) {
     window.addEventListener(event, () => {
       if (!panel.hidden || !tab.hidden) refresh();
     });
