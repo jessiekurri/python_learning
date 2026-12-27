@@ -31,7 +31,8 @@ span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-rad
   .menu-tools::after{margin-left:calc(-1 * var(--gap))}
 }
 @media(max-width:640px){
-  .menu-tools nav{display:grid;grid-template-columns:repeat(3,1fr);flex-basis:100%}
+  .menu-tools nav{display:grid;grid-template-columns:auto 1fr 1fr 1fr;flex-basis:100%}
   .menu-tools nav button{padding-inline:4px}
 }
 #no-results{text-align:center;padding:24px 0}
+@media(max-width:390px){.menu-tools nav{grid-template-columns:repeat(2,1fr)}}
