@@ -11,8 +11,7 @@
 #stars label:has(input:checked) ~ label{color:#c7cbd7}
 #stars span{display:block;pointer-events:none;background:none;padding:0;color:inherit;font:inherit;line-height:1.2}
 #stars,#stars label,#stars input{-webkit-tap-highlight-color:transparent}
-#stars input:focus-visible + span{text-decoration:underline 2px #674416;text-underline-offset:3px}
-#stars label:hover span{transform:scale(1.1)}
+#stars input:focus-visible + span,#stars label:hover span{transform:scale(1.1)}
 .review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .review-actions button{width:100%;margin:6px 0 0;border:none;border-radius:12px;cursor:pointer;font:650 1rem system-ui;padding:13px 5px;background:#504bdf;color:white}
 .review-actions button:hover{background:#3934b8}
