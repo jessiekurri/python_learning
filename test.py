@@ -47,7 +47,7 @@ def calculator(slug):
         result = None
 
     return render_template(
-        "index.html", price=price, rating=rating, result=result,
+        "index.html", menu=menu, price=price, rating=rating, result=result,
         invalid_price=invalid_price, invalid_rating=invalid_rating, name=name, slug=slug, photo=photo,
     )
 

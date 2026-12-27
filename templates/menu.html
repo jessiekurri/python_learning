@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jessie's Shop | Menu</title>
 <link rel="stylesheet" href="/static/photos.css">
+<link rel="stylesheet" href="/static/cart.css">
+<script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/menu.css">
 </head>
 <body>
@@ -17,12 +19,15 @@
 </nav>
 <div id="menu">
 {% for slug, (name, category, price, rating, photo) in menu.items() %}
+<div class="menu-item">
 <a href="{{ url_for('calculator',slug=slug) }}" data-category="{{ category }}">
 {% if slug == "coconut-mango" %}<span class="recommended">Recommended</span>{% endif %}
 {% include 'photo.html' %}
 <strong>{{ name }}</strong>
 <footer>${{ "%.2f"|format(price) }} <span>★ {{ rating }}</span></footer>
 </a>
+<button data-add="{{ slug }}" aria-label="Add {{ name }} to cart">+ Add to cart</button>
+</div>
 {% endfor %}
 </div>
 <script>
@@ -32,13 +37,14 @@ for (const button of filters) {
     const choice = button.textContent;
     for (const option of filters) option.setAttribute('aria-pressed', option === button);
     for (const card of document.querySelectorAll('#menu a')) {
-      card.hidden = choice !== 'All' && card.dataset.category !== choice &&
+      card.parentElement.hidden = choice !== 'All' && card.dataset.category !== choice &&
         !(choice === 'Matcha' && card.querySelector('.matcha-scoop')) &&
         !(choice === 'Coffee' && card.querySelector('.coffee-ice'));
     }
   };
 }
 </script>
+{% include "cart.html" %}
 {% include "ad.html" %}
 </body>
 </html>

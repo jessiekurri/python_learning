@@ -1,0 +1,25 @@
+<button id="cart-open" aria-haspopup="dialog" aria-controls="cart">🛒 Cart (<b id="cart-count" aria-live="polite">0</b>)</button>
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="cart-bar">
+    <h2 id="cart-title">Your cart</h2>
+    <button id="cart-close" aria-label="Close cart" autofocus>×</button>
+  </div>
+  <p id="cart-empty">Your cart is empty.</p>
+  {% for slug, (name, category, price, rating, photo) in menu.items() %}
+  <div class="cart-row" data-item="{{ slug }}" data-cents="{{ (price * 100)|round|int }}" hidden>
+    {% include 'photo.html' %}
+    <div>
+      <b>{{ name }}</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease {{ name }} quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase {{ name }} quantity">+</button>
+        <button data-action="remove" aria-label="Remove {{ name }}">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+  {% endfor %}
+  <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
+  <button id="cart-back">Continue shopping</button>
+</dialog>
