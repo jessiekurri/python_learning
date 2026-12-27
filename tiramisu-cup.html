@@ -4,9 +4,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tiramisu Cup · Jessie's Shop</title>
 <link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css?v=e2d4d9564d6e">
+<link rel="stylesheet" href="static/cart.css?v=13ca875d4ce6">
 <script defer src="static/shop-state.js"></script>
-<script defer src="static/cart.js?v=87bd80f752aa"></script>
+<script defer src="static/cart.js?v=c4de2e4f1377"></script>
 <link rel="stylesheet" href="static/index.css">
 <main>
 <header><a href="shop.html">Back to menu</a></header>
@@ -192,6 +192,24 @@
 
 
 
+  <div class="cart-row" data-item="dango" data-cents="450" hidden>
+    <div class="product dango"><img src="static/images/menu/dango.jpg" alt=""></div>
+    <div>
+      <b>Hanami Dango</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Hanami Dango quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Hanami Dango quantity">+</button>
+        <button data-action="remove" aria-label="Remove Hanami Dango">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
   <div class="cart-row" data-item="chocolate-dark" data-cents="450" hidden>
     <div class="product chocolate"><img src="static/images/menu/chocolate.jpeg" alt=""></div>
     <div>
@@ -266,18 +284,21 @@
     <h2 id="add-name"></h2>
     <button id="add-cancel" aria-label="Cancel">×</button>
   </div>
-  <label class="flavor-picker" hidden>
-  Chocolate type
-  <select id="add-flavor" required>
+  <div class="flavor-picker" hidden>
+  <div id="add-flavor-title">Chocolate type</div>
+  <details id="add-flavor">
+    <summary aria-labelledby="add-flavor-title add-flavor-value"><b id="add-flavor-value">Choose a flavor</b></summary>
+    <div class="flavor-options">
 
-    <option value="chocolate-dark">Dark</option>
+      <button type="button" value="chocolate-dark" aria-pressed="false">Dark</button>
 
-    <option value="chocolate-milk">Milk</option>
+      <button type="button" value="chocolate-milk" aria-pressed="false">Milk</button>
 
-    <option value="chocolate-white">White</option>
+      <button type="button" value="chocolate-white" aria-pressed="false">White</button>
 
-  </select>
-</label>
+    </div>
+  </details>
+</div>
   <div class="cart-bar">
     Quantity
     <div class="cart-controls">
