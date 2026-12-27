@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Price × Rating</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(#cdd3de 1px,transparent 1px) 0 0/20px 20px,#f4f6fa;color:#182341;font:16px system-ui,sans-serif}
+main{width:min(100%,460px);background:white;border:1px solid #dce0ed;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 16px 45px #19235212}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:1.65rem;letter-spacing:-1px;margin:0}
+a{color:#4454bd;font-weight:600;font-size:.9rem}
+section{background:#202853;color:white;border-radius:18px;margin:26px 0;padding:24px;overflow-wrap:anywhere}
+small{color:#c6cdff;font:600 .8rem monospace;letter-spacing:2px}
+output{display:block;color:#c9ff87;font:bold 4rem system-ui;letter-spacing:-3px}
+code{font-size:1rem}
+label{flex:1 1 110px;font-weight:600}
+input,button{width:100%;padding:14px;border-radius:12px;font:inherit}
+input{margin-top:8px;border:1px solid #cfd4e2;color:inherit;font-size:1.2rem}
+button{cursor:pointer;background:#504bdf;color:white;border:none;font-weight:650;margin-top:6px}
+button:hover{background:#3934b8}
+p{color:#58627b;font-size:.9rem;text-align:center;margin:18px 0 0}
+</style>
+<main>
+<header><h1>Price × Rating</h1><a href="/">Reset</a></header>
+<section>
+<small>RESULT</small>
+{% if result is not none %}
+<output>{{ result }}</output>
+<code>int({{ price }} × {{ rating }})</code>
+{% else %}
+<div role="alert">Enter valid numbers with a finite product.</div>
+{% endif %}
+</section>
+<form method="post">
+<label>Price<input name="price" type="number" step="any" required value="{{ price }}"></label>
+<label>Rating<input name="rating" type="number" step="any" required value="{{ rating }}"></label>
+<button>Calculate</button>
+</form>
+<p>Python’s <code>int()</code> drops the decimal part.</p>
+</main>
+</html>
