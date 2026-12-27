@@ -3,414 +3,50 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Jessie's Shop | Menu</title>
-<link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css">
-<script defer src="static/shop-state.js"></script>
-<script defer src="static/cart.js"></script>
-<link rel="stylesheet" href="static/menu.css">
+<title>Jessie's Shop | Start</title>
+<link rel="stylesheet" href="static/start.css">
+<script defer src="static/start.js"></script>
 </head>
 <body>
-<a class="game-link" href="games.html">🎮 Game</a>
-<header><h1>Jessie's <em>Shop</em></h1></header>
-<div class="menu-tools">
-<nav aria-label="Filter menu">
-
-<button aria-pressed="true">All</button>
-
-<button aria-pressed="false">Drinks</button>
-
-<button aria-pressed="false">Desserts</button>
-
-<button aria-pressed="false">Ice Cream</button>
-
-</nav>
-<div class="product-search" role="search">
-  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+<div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+<main>
+  <div class="awning" aria-hidden="true"></div>
+  <h1>Jessie’s <em>Shop</em></h1>
+  <svg class="counter" viewBox="0 0 400 150" aria-hidden="true" fill="none" stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <defs>
+      <g id="spark" fill="#ffcf54" stroke-width="2.5"><path d="M0-12Q1-1 10 0Q1 1 0 12Q-1 1-10 0Q-1-1 0-12Z"/></g>
+      <g id="eye"><ellipse rx="6" ry="8" fill="#482f2a" stroke="none"/><circle cx="-2" cy="-3" r="2" fill="white" stroke="none"/></g>
+    </defs>
+    <use href="#spark" x="91" y="49"/><use href="#spark" x="307" y="30"/>
+    <path fill="#ffad54" d="M125 77Q118 37 133 11Q141 4 174 29Q200 22 226 29Q259 4 267 11Q282 37 275 77C301 146 99 146 125 77Z"/>
+    <path fill="#ff9385" stroke="none" d="M136 53L140 24L160 38ZM264 53L260 24L240 38Z"/>
+    <path stroke="#d97736" stroke-width="8" d="M200 31V47M180 34L184 44M220 34L216 44M127 72L139 75M273 72L261 75"/>
+    <path stroke="none" fill="#fff1d9" d="M138 107Q140 87 171 91Q185 91 200 74Q215 91 229 91Q260 87 262 107Q206 147 138 107"/>
+    <use href="#eye" x="166" y="72"/><use href="#eye" x="234" y="72"/>
+    <path fill="#f68670" stroke-width="3" d="M194 81Q200 78 206 81L200 87Z"/>
+    <path stroke-width="3" d="M200 87Q192 99 184 89M200 87Q208 99 216 89M137 87L113 84M138 94L114 100M263 87L287 84M262 94L286 100"/>
+    <path stroke="#fb9273" stroke-width="8" d="M149 85h7M244 85h7"/>
+    <path fill="#cda1ee" d="M146 110Q200 130 254 110V140H146Z"/>
+    <path fill="#e7ac72" d="M12 125H388V141H12Z"/>
+    <g fill="#fff0d6"><rect x="130" y="106" width="45" height="32" rx="16"/><rect x="225" y="106" width="45" height="32" rx="16"/></g>
+    <path stroke-width="2.5" d="M145 130v7m13-7v7m83-7v7m13-7v7"/>
+    <path fill="#ffc650" d="M49 72h42l-5 52H54Z"/>
+    <path stroke="#fff5dc" stroke-width="8" d="M56 85l27 12-24 11"/>
+    <path d="M71 68l-7-30" stroke="#f68e52" stroke-width="7"/>
+    <path fill="#fff8e8" d="M46 66h48v9H46Z"/>
+    <path fill="#fff6dd" d="M339 97q32-10 15 10l-17 8M303 91h43q0 33-21 33t-22-33Z"/>
+    <path stroke="#af8461" stroke-width="3" d="M318 80c-10-12 9-10 0-23M332 80c-10-12 9-10 0-23"/>
   </svg>
-  <input id="product-search" type="search" aria-label="Search products" placeholder="Search products…" autocomplete="off">
-</div>
-</div>
-<div id="menu">
-
-<div class="menu-item">
-<a href="coconut-mango.html" data-category="Drinks">
-<span class="recommended">Recommended</span>
-<div class="product coconut-mango"><img src="static/images/menu/boom.jpg" alt=""></div>
-<strong>Coconut Mango Boom</strong>
-<footer>$10.00 <span>★ 4.9</span></footer>
-</a>
-<button data-add="coconut-mango" aria-label="Add Coconut Mango Boom to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="peach.html" data-category="Drinks">
-
-<div class="product peach"><img src="static/images/menu/peach-clean.png" alt=""></div>
-<strong>Peach Mango Slush</strong>
-<footer>$6.00 <span>★ 4.8</span></footer>
-</a>
-<button data-add="peach" aria-label="Add Peach Mango Slush to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="matcha.html" data-category="Drinks">
-
-<div class="product matcha"><img src="static/images/menu/matcha-clean.png" alt=""></div>
-<strong>Iced Matcha Latte</strong>
-<footer>$6.50 <span>★ 4.8</span></footer>
-</a>
-<button data-add="matcha" aria-label="Add Iced Matcha Latte to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="matcha-scoop.html" data-category="Ice Cream">
-
-<div class="product matcha-scoop"><img src="static/images/menu/matcha-cone.png" alt=""></div>
-<strong>Matcha Ice Cream</strong>
-<footer>$5.00 <span>★ 4.9</span></footer>
-</a>
-<button data-add="matcha-scoop" aria-label="Add Matcha Ice Cream to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="milk-cone.html" data-category="Ice Cream">
-
-<div class="product milk-cone"><img src="static/images/menu/milk-cone.png" alt=""></div>
-<strong>Milk Ice Cream Cone</strong>
-<footer>$4.50 <span>★ 4.6</span></footer>
-</a>
-<button data-add="milk-cone" aria-label="Add Milk Ice Cream Cone to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="latte.html" data-category="Drinks">
-
-<div class="product latte"><img src="static/images/menu/latte-clean.png" alt=""></div>
-<strong>Iced Latte</strong>
-<footer>$5.50 <span>★ 4.6</span></footer>
-</a>
-<button data-add="latte" aria-label="Add Iced Latte to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="cappuccino.html" data-category="Drinks">
-
-<div class="product cappuccino"><img src="static/images/menu/cappuccino.png" alt=""></div>
-<strong>Cappuccino</strong>
-<footer>$6.00 <span>★ 4.8</span></footer>
-</a>
-<button data-add="cappuccino" aria-label="Add Cappuccino to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="coffee-ice.html" data-category="Ice Cream">
-
-<div class="product coffee-ice"><img src="static/images/menu/coffee-ice.jpg" alt=""></div>
-<strong>Häagen-Dazs Coffee Ice Cream</strong>
-<footer>$4.00 <span>★ 4.7</span></footer>
-</a>
-<button data-add="coffee-ice" aria-label="Add Häagen-Dazs Coffee Ice Cream to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="tiramisu-cup.html" data-category="Desserts">
-
-<div class="product tiramisu-cup"><img src="static/images/menu/tiramisu.png" alt=""></div>
-<strong>Tiramisu Cup</strong>
-<footer>$6.50 <span>★ 4.8</span></footer>
-</a>
-<button data-add="tiramisu-cup" aria-label="Add Tiramisu Cup to cart">+ Add to cart</button>
-</div>
-
-<div class="menu-item">
-<a href="coconut-jelly.html" data-category="Desserts">
-
-<div class="product coconut-jelly"><img src="static/images/menu/coconut-jelly.png" alt=""></div>
-<strong>Coconut Jelly</strong>
-<footer>$6.25 <span>★ 4.7</span></footer>
-</a>
-<button data-add="coconut-jelly" aria-label="Add Coconut Jelly to cart">+ Add to cart</button>
-</div>
-
-</div>
-<p id="no-results" role="status" hidden>No matches. Try another name or select All.</p>
-<link rel="stylesheet" href="static/admin.css">
-<aside id="admin-panel" aria-labelledby="admin-title" hidden>
-  <div id="admin-grip">
-    <button id="admin-close" aria-label="Close admin panel">×</button>
-    <strong id="admin-title">Admin panel</strong>
-    <button data-side="left" aria-label="Dock left">‹</button>
-    <button data-side="right" aria-label="Dock right">›</button>
-  </div>
-  <form id="admin-wallet">
-    <label for="admin-usd">Wallet · USD</label>
-    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
-    <button>Set</button>
-  </form>
-  <form id="admin-score">
-    <label for="admin-points">Game points</label>
-    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
-    <button>Set</button>
-  </form>
-  <div role="status" id="admin-status">This browser only</div>
-</aside>
-<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
-<script defer src="static/admin.js"></script>
-<script defer src="static/menu.js"></script>
-<div class="shop-tools">
-  <button id="wallet-open" aria-haspopup="dialog" aria-controls="wallet">🪙 Wallet $<b id="balance">0.00</b></button>
-  <button id="cart-open" aria-haspopup="dialog" aria-controls="cart">🛒 Cart (<b id="cart-count" aria-live="polite">0</b>)</button>
-</div>
-<dialog id="wallet" aria-labelledby="wallet-title">
-  <h2 id="wallet-title">My wallet</h2>
-  <p>Virtual dollars for this browser only. No real money.</p>
-  <form id="wallet-form">
-    <label for="coins">Set balance (USD)</label>
-    <input id="coins" type="number" inputmode="decimal" min="0" step="0.01" required autofocus>
-    <div id="wallet-error" role="alert"></div>
-    <div class="wallet-actions">
-      <button type="button" id="wallet-cancel">Cancel</button>
-      <button type="submit">Save balance</button>
-    </div>
-  </form>
+  <nav aria-label="Start menu">
+    <button type="button" aria-haspopup="dialog">Easy Mode</button>
+    <button type="button" aria-haspopup="dialog">Normal Mode</button>
+    <a href="shop.html">View Shop</a>
+  </nav>
+</main>
+<dialog aria-labelledby="mode">
+  <h2 id="mode"></h2>
+  <p>Coming soon!</p>
+  <form method="dialog"><button>Back to start</button></form>
 </dialog>
-<script defer src="static/wallet.js"></script>
-<dialog id="cart" aria-labelledby="cart-title">
-  <div class="cart-bar">
-    <h2 id="cart-title">Your cart</h2>
-    <button id="cart-close" aria-label="Close cart" autofocus>×</button>
-  </div>
-  <p id="cart-empty">Your cart is empty.</p>
-  
-  <div class="cart-row" data-item="coconut-mango" data-cents="1000" hidden>
-    <div class="product coconut-mango"><img src="static/images/menu/boom.jpg" alt=""></div>
-    <div>
-      <b>Coconut Mango Boom</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Coconut Mango Boom quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Coconut Mango Boom quantity">+</button>
-        <button data-action="remove" aria-label="Remove Coconut Mango Boom">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="peach" data-cents="600" hidden>
-    <div class="product peach"><img src="static/images/menu/peach-clean.png" alt=""></div>
-    <div>
-      <b>Peach Mango Slush</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Peach Mango Slush quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Peach Mango Slush quantity">+</button>
-        <button data-action="remove" aria-label="Remove Peach Mango Slush">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="matcha" data-cents="650" hidden>
-    <div class="product matcha"><img src="static/images/menu/matcha-clean.png" alt=""></div>
-    <div>
-      <b>Iced Matcha Latte</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Iced Matcha Latte quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Iced Matcha Latte quantity">+</button>
-        <button data-action="remove" aria-label="Remove Iced Matcha Latte">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="matcha-scoop" data-cents="500" hidden>
-    <div class="product matcha-scoop"><img src="static/images/menu/matcha-cone.png" alt=""></div>
-    <div>
-      <b>Matcha Ice Cream</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Matcha Ice Cream quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Matcha Ice Cream quantity">+</button>
-        <button data-action="remove" aria-label="Remove Matcha Ice Cream">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="milk-cone" data-cents="450" hidden>
-    <div class="product milk-cone"><img src="static/images/menu/milk-cone.png" alt=""></div>
-    <div>
-      <b>Milk Ice Cream Cone</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Milk Ice Cream Cone quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Milk Ice Cream Cone quantity">+</button>
-        <button data-action="remove" aria-label="Remove Milk Ice Cream Cone">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="latte" data-cents="550" hidden>
-    <div class="product latte"><img src="static/images/menu/latte-clean.png" alt=""></div>
-    <div>
-      <b>Iced Latte</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Iced Latte quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Iced Latte quantity">+</button>
-        <button data-action="remove" aria-label="Remove Iced Latte">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="cappuccino" data-cents="600" hidden>
-    <div class="product cappuccino"><img src="static/images/menu/cappuccino.png" alt=""></div>
-    <div>
-      <b>Cappuccino</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Cappuccino quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Cappuccino quantity">+</button>
-        <button data-action="remove" aria-label="Remove Cappuccino">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="coffee-ice" data-cents="400" hidden>
-    <div class="product coffee-ice"><img src="static/images/menu/coffee-ice.jpg" alt=""></div>
-    <div>
-      <b>Häagen-Dazs Coffee Ice Cream</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Häagen-Dazs Coffee Ice Cream quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Häagen-Dazs Coffee Ice Cream quantity">+</button>
-        <button data-action="remove" aria-label="Remove Häagen-Dazs Coffee Ice Cream">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="tiramisu-cup" data-cents="650" hidden>
-    <div class="product tiramisu-cup"><img src="static/images/menu/tiramisu.png" alt=""></div>
-    <div>
-      <b>Tiramisu Cup</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Tiramisu Cup quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Tiramisu Cup quantity">+</button>
-        <button data-action="remove" aria-label="Remove Tiramisu Cup">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-row" data-item="coconut-jelly" data-cents="625" hidden>
-    <div class="product coconut-jelly"><img src="static/images/menu/coconut-jelly.png" alt=""></div>
-    <div>
-      <b>Coconut Jelly</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Coconut Jelly quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Coconut Jelly quantity">+</button>
-        <button data-action="remove" aria-label="Remove Coconut Jelly">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-  
-  <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
-  <button id="checkout-open" hidden>Checkout</button>
-  <button id="cart-back">Continue shopping</button>
-</dialog>
-<dialog id="add-item" aria-labelledby="add-name">
-  <div class="cart-bar">
-    <h2 id="add-name"></h2>
-    <button id="add-cancel" aria-label="Cancel">×</button>
-  </div>
-  <div class="cart-bar">
-    Quantity
-    <div class="cart-controls">
-      <button id="add-less" aria-label="Decrease quantity">−</button>
-      <b id="add-count" aria-live="polite">1</b>
-      <button id="add-more" aria-label="Increase quantity">+</button>
-    </div>
-  </div>
-  <button id="add-confirm"></button>
-</dialog>
-<dialog id="checkout" aria-labelledby="checkout-title">
-  <h2 id="checkout-title">Checkout</h2>
-  <p>Virtual payment only · USD</p>
-  <div class="cart-bar">Order total <b id="order-total"></b></div>
-  <div class="cart-bar">Before payment <b id="order-wallet"></b></div>
-  <div class="cart-bar" id="order-after">After payment <b id="order-left"></b></div>
-  <p role="status" id="order-status"></p>
-  <div class="wallet-actions">
-    <button id="order-cancel" autofocus>Cancel</button>
-    <button id="order-pay">Pay now</button>
-  </div>
-</dialog>
-<aside id="cat-ad" hidden aria-label="Cat video ad">
-  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
-  <video muted playsinline preload="none" aria-label="Cat video"></video>
-</aside>
-<link rel="stylesheet" href="static/ad.css">
-<script defer src="static/cats.js"></script>
-<link rel="stylesheet" href="static/rating.css">
-<script defer src="static/rating.js"></script>
-
-<dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
-<h2 id="rating-title">Rate Jessie’s Shop</h2>
-<form method="dialog">
-<div class="feedback-content">
-
-<p id="star-question">How many stars would you give us?</p>
-<div id="stars" role="radiogroup" aria-labelledby="star-question">
-
-<label><input type="radio" name="stars" value="1" aria-label="1 star"><span aria-hidden="true">★</span></label>
-
-<label><input type="radio" name="stars" value="2" aria-label="2 stars"><span aria-hidden="true">★</span></label>
-
-<label><input type="radio" name="stars" value="3" aria-label="3 stars"><span aria-hidden="true">★</span></label>
-
-<label><input type="radio" name="stars" value="4" aria-label="4 stars"><span aria-hidden="true">★</span></label>
-
-<label><input type="radio" name="stars" value="5" aria-label="5 stars" checked><span aria-hidden="true">★</span></label>
-
-</div>
-
-</div>
-<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
-<div class="review-actions">
-<button type="button">Maybe later</button>
-<button type="submit">Confirm</button>
-</div>
-</form>
-</dialog>
-
-<dialog class="shop-feedback" id="shop-review" aria-labelledby="review-title">
-<h2 id="review-title">Review Jessie’s Shop</h2>
-<form method="dialog">
-<div class="feedback-content">
-
-<textarea id="comment" aria-label="Your review" placeholder="Tell us about your experience…" required></textarea>
-<p>Saved only in this browser.</p>
-
-</div>
-<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
-<div class="review-actions">
-<button type="button">Maybe later</button>
-<button type="submit">Confirm</button>
-</div>
-</form>
-</dialog>
-
-<div id="effects" aria-hidden="true"></div>
-
 </body>
 </html>
