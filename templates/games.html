@@ -6,6 +6,7 @@
 <title>Game room · Jessie's Shop</title>
 <link rel="stylesheet" href="/static/games.css">
 <script defer src="/static/games.js"></script>
+<script defer src="/static/rewards.js"></script>
 </head>
 <body>
 <header><a href="/">‹ Back to shop</a><div class="points-tools">
@@ -39,16 +40,21 @@
     <button id="points-close" aria-label="Close points shop" autofocus>×</button>
   </div>
   <p class="points-balance">🟡 <b id="shop-points">0</b> points</p>
-  <div class="reward-grid">
-    {% for slot in range(3) %}
-    <div class="reward-card">
-      <div class="reward-image" aria-hidden="true"></div>
-      <b>Item name</b>
-      <div>🟡 — points</div>
+  <div class="reward-window">
+    <div class="reward-grid" tabindex="0" role="region" aria-label="Plush rewards">
+      {% for image, name, cost in [
+        ('axolotl', 'Axolotl', 60), ('bee', 'Bee', 30), ('wolf', 'Tamed Wolf', 80),
+        ('pig', 'Pig', 40), ('fox', 'Fox', 50), ('armadillo', 'Armadillo', 70)
+      ] %}
+      <article class="reward-card">
+        <img class="reward-image" src="{{ url_for('static', filename='images/rewards/' + image + '.jpg') }}" alt="">
+        <b>{{ name }} Plush</b>
+        <div>🟡 {{ cost }} points</div>
+      </article>
+      {% endfor %}
     </div>
-    {% endfor %}
+    <div class="reward-track" aria-hidden="true"><div class="reward-thumb"></div></div>
   </div>
-  <p>Items coming soon</p>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
 </body>

@@ -15,3 +15,9 @@ milk-cone.png (AI edited) https://static.vecteezy.com/system/resources/previews/
 matcha-cone.png (AI edited) https://thumbs.dreamstime.com/b/delicious-green-soft-serve-ice-cream-waffle-cone-perfectly-swirled-rests-crispy-against-simple-backdrop-inviting-indulgence-361899096.jpg
 tiramisu.png https://www.sweethutbakery.com/menu/tiramisu-cup
 coconut-jelly.png (AI edited) https://www.abposters.com/nata-de-coco-or-coconut-gel-in-a-black-bowl-isolated-on-white-background-f684056967
+rewards/axolotl.jpg https://static.platform.michaels.com/2c-prd/4612156601305644176.jpeg
+rewards/bee.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Dolls-8-in-Plush-Dolls-Fan-Favorite-Collectible-Characters-for-Kids-3Y_dbf36ecb-34c7-4ce2-8f6f-28bf3e7ea9b8.6cdf41e159a72d5f2aadaa581f4522b9.jpeg?odnBg=FFFFFF&odnHeight=573&odnWidth=573
+rewards/wolf.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Tamed-Wolf-Toy-8-inch-Soft-Doll-Collectible-Inspired-by-the-Video-Game-Character_8b55d6c2-54d8-4078-b1a1-be21c8f900b3.bd4c9adf37864d240d3091196d565bce.jpeg?odnBg=FFFFFF&odnHeight=573&odnWidth=573
+rewards/pig.jpg https://www.hallmark.com/on/demandware.static/-/Sites-hallmark-master/default/dw1f4195db/images/finished-goods/products/1NIT1028/Minecraft-Pink-Plush-Pig-With-Sound-and-Motion_1NIT1028_01.jpg
+rewards/fox.jpg https://www.kroger.com/product/images/xlarge/front/0088796199347
+rewards/armadillo.jpg https://i5.walmartimages.com/seo/Minecraft-Plush-Armadillo-Toy-8-inch-Collectible-Soft-Doll-Inspired-by-Video-Game-Character_011efb52-f761-4ccf-b0f2-82017fad69af.f2d72dc518e08f6c613b4fbee98ff5e7.jpeg
