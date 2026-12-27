@@ -3,12 +3,56 @@ const warning = document.querySelector('#error');
 const dialog = document.querySelector('dialog');
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
+const price = document.querySelector('#price');
+const priceWarning = document.querySelector('#price-error');
+
+function checkPrice() {
+  const invalid = price.valueAsNumber <= 0;
+  priceWarning.hidden = !invalid;
+  price.setAttribute('aria-invalid', String(invalid));
+  price.setCustomValidity(invalid ? 'Price must be greater than $0.' : '');
+  if (invalid) shake(price);
+}
+
+function formatPrice() {
+  if (Number.isFinite(price.valueAsNumber)) {
+    price.value = Math.max(0, price.valueAsNumber).toFixed(2);
+    price.defaultValue = price.value;
+  }
+  checkPrice();
+}
+
+price.addEventListener('input', event => {
+  // With no minimum, the value attribute anchors the native 0.50 step.
+  // Let a typed price like 6.25 establish its own starting point.
+  if (event.inputType) {
+    price.defaultValue = price.value;
+    checkPrice();
+  } else {
+    formatPrice();
+  }
+});
+price.addEventListener('change', formatPrice);
+price.addEventListener('blur', formatPrice);
+price.addEventListener('invalid', event => {
+  if (price.valueAsNumber <= 0) {
+    event.preventDefault();
+    price.focus();
+    checkPrice();
+  }
+});
+checkPrice();
+
 function checkRating() {
   const high = rating.validity.rangeOverflow;
   warning.hidden = !high;
   rating.setAttribute('aria-invalid', String(high));
-  if (high && !reduced.matches) {
-    rating.animate([0, -4, 4, -3, 3, 0].map(x => ({
+  if (high) shake(rating);
+}
+
+function shake(field) {
+  if (!reduced.matches) {
+    field.animate([0, -4, 4, -3, 3, 0].map(x => ({
       transform: 'translateX(' + x + 'px)'
     })), 320);
   }

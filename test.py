@@ -1,23 +1,54 @@
-from flask import Flask, render_template, request
+from flask import Flask, abort, render_template, request
 
 app = Flask(__name__)
 
 
-@app.route("/", methods=["GET", "POST"])
-def calculator():
-    price = request.form.get("price", "10")
-    rating = request.form.get("rating", "4.9")
-    too_high = False
+# Name, category, sample price in USD, rating, photo
+menu = {
+    "coconut-mango": ("Coconut Mango Boom", "Slushies", 10, 4.9, "menu/boom.jpg"),
+    "latte": ("Iced Latte", "Coffee", 5.50, 4.6, "menu/latte-clean.png"),
+    "matcha": ("Iced Matcha Latte", "Matcha", 6.50, 4.8, "menu/matcha-clean.png"),
+    "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice cream", 4, 4.7, "menu/coffee-ice.jpg"),
+    "peach": ("Peach Slush", "Slushies", 6, 4.8, "menu/peach-clean.png"),
+    "mocha": ("Iced Mocha", "Coffee", 6.25, 4.7, "menu/1.jpg"),
+    "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/3.jpg"),
+    "mango": ("Mango Lime Slush", "Slushies", 6.75, 4.9, "menu/5.jpg"),
+    "berry": ("Strawberry Milk Cone", "Ice cream", 4.50, 4.6, "cone.jpg"),
+    "cappuccino": ("Cappuccino", "Coffee", 6, 4.8, "menu/cappuccino.png"),
+}
+
+
+@app.get("/cat-food")
+def cat_food():
+    return render_template("cat-food.html")
+
+
+@app.get("/")
+def home():
+    return render_template("menu.html", menu=menu)
+
+
+@app.route("/item/<slug>", methods=["GET", "POST"])
+def calculator(slug):
+    if slug not in menu:
+        abort(404)
+    name, category, default_price, default_rating, photo = menu[slug]
+    price = request.form.get("price", f"{default_price:.2f}")
+    rating = request.form.get("rating", str(default_rating))
+    invalid_price = too_high = False
     try:
+        price = f"{float(price):.2f}"
+        amount = float(price)
+        invalid_price = amount <= 0
         score = float(rating)
         too_high = score > 5
-        result = None if too_high else int(float(price) * score)
+        result = None if invalid_price or too_high else int(amount * score)
     except (ValueError, OverflowError):
         result = None
 
     return render_template(
         "index.html", price=price, rating=rating, result=result,
-        too_high=too_high,
+        invalid_price=invalid_price, too_high=too_high, name=name, slug=slug, photo=photo,
     )
 
 

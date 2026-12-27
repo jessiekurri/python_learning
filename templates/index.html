@@ -2,7 +2,8 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Price × Rating</title>
+<title>{{ name }} · Price × Rating</title>
+<link rel="stylesheet" href="/static/photos.css">
 <style>
 *{box-sizing:border-box}
 body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(#eac7ba 1px,transparent 1px) 0 0/20px 20px,#fff2df;color:#182341;font:16px system-ui,sans-serif}
@@ -34,7 +35,7 @@ body{position:relative;padding-block:120px}
 .photos img:nth-child(n+3){bottom:-3%}
 }
 input[aria-invalid=true]{border-color:#c51c38;box-shadow:0 2px #c51c38;outline-color:#c51c38}
-#error{width:100%;color:#b81530;font-weight:600;font-size:.9rem}
+#error,#price-error{width:100%;color:#b81530;font-weight:600;font-size:.9rem}
 dialog{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:inherit}
 dialog::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
 h2{margin:0}
@@ -46,17 +47,22 @@ h2{margin:0}
 </style>
 <script defer src="/static/rating.js"></script>
 <div class="photos" aria-hidden="true">
-{% for photo in ['cone', 'heytea', 'mango', 'vanilla'] %}
+{% for photo in ['cone', 'heytea', 'menu/boom', 'menu/coffee-ice'] %}
 <img src="{{ url_for('static', filename=photo + '.jpg') }}" alt="">
 {% endfor %}
 </div>
 <main>
-<header><h1>Price × Rating</h1><a href="/">Reset</a></header>
+<header><a href="/">Back to menu</a><a href="{{ request.path }}">Reset</a></header>
+<div style="display:flex;align-items:center;gap:16px;margin-top:22px">
+{% include "photo.html" %}
+<h1>{{ name }}</h1></div>
 <section>
-<small>RESULT</small>
+<small>PRICE × RATING</small>
 {% if result is not none %}
 <output>{{ result }}</output>
 <code>int({{ price }} × {{ rating }})</code>
+{% elif invalid_price %}
+<div>Price must be greater than $0.</div>
 {% elif too_high %}
 <div>Rating must be 5 or less.</div>
 {% else %}
@@ -64,8 +70,9 @@ h2{margin:0}
 {% endif %}
 </section>
 <form method="post">
-<label>Price<input name="price" type="number" step="any" required value="{{ price }}"></label>
+<label>Price<input id="price" name="price" type="number" step="0.50" required value="{{ price }}" aria-invalid="{{ invalid_price|tojson }}" aria-describedby="price-error"></label>
 <label>Rating (out of 5)<input id="rating" max="5" aria-describedby="error" aria-invalid="{{ too_high|tojson }}" name="rating" type="number" step="0.1" required value="{{ rating }}"></label>
+<div id="price-error" role="alert" {% if not invalid_price %}hidden{% endif %}>You cannot do that. Price must be greater than $0.</div>
 <div id="error" role="alert" {% if not too_high %}hidden{% endif %}>You cannot do that. The maximum rating is 5.</div>
 <button>Calculate</button>
 </form>
@@ -84,4 +91,5 @@ h2{margin:0}
 </form>
 </dialog>
 <div id="effects" aria-hidden="true"></div>
+{% include "ad.html" %}
 </html>
