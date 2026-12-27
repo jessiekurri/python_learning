@@ -1,4 +1,5 @@
 """Export Jessie's Shop for GitHub Pages into a new directory."""
+from hashlib import sha256
 import re
 import shutil
 import sys
@@ -10,6 +11,7 @@ from test import app, menu
 def export(destination):
     destination.mkdir(parents=True)
     static = Path(app.static_folder)
+    start_version = sha256((static / "start.css").read_bytes()).hexdigest()[:12]
     pages = {"/": "index.html", "/shop": "shop.html", "/cat-food": "cat-food.html", "/games": "games.html"}
     pages.update({f"/item/{slug}": f"{slug}.html" for slug in menu})
     client = app.test_client()
@@ -20,6 +22,8 @@ def export(destination):
         for path, target in pages.items():
             html = html.replace(f'href="{path}"', f'href="{target}"')
         html = html.replace('"/static/', '"static/')
+        if route == "/":
+            html = html.replace('href="static/start.css"', f'href="static/start.css?v={start_version}"')
         (destination / filename).write_text(html, encoding="utf-8")
 
     shutil.copytree(static, destination / "static", ignore=shutil.ignore_patterns(".*"))
@@ -27,7 +31,7 @@ def export(destination):
     for page in destination.glob("*.html"):
         for link in re.findall(r'(?:src|href)="([^"]+)"', page.read_text(encoding="utf-8")):
             if not link.startswith("#"):
-                assert not link.startswith("/") and (destination / link).is_file(), link
+                assert not link.startswith("/") and (destination / link.partition("?")[0]).is_file(), link
 
 
 if __name__ == "__main__":

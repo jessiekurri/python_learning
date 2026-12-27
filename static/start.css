@@ -35,7 +35,7 @@ dialog p{margin:12px 0 24px}
 }
 @media(min-width:900px) and (min-height:500px), (min-width:760px) and (min-height:650px){
   main{
-    width:min(89vw,1200px,195svh);
+    width:min(85vw,1140px,185svh);
     display:grid;
     grid-template-columns:56fr 38fr;
     column-gap:6%;
