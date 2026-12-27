@@ -20,6 +20,8 @@ a{background:#ded1ff}
 :is(button,a):hover{filter:brightness(1.045);transform:translateY(-2px)}
 :is(button,a):active{transform:translateY(3px);box-shadow:0 1px #673d31}
 :focus-visible{outline:3px solid #5542be;outline-offset:5px}
+dialog button:focus{outline:none}
+dialog button:focus-visible{text-decoration:underline;text-underline-offset:3px}
 dialog{color:inherit;padding:30px;width:min(86vw,340px)}
 dialog::backdrop{background:#24173866}
 h2{margin:0}
