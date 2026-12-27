@@ -14,6 +14,7 @@ menu = {
     "matcha-scoop": ("Matcha Ice Cream", "Ice cream", 5, 4.9, "menu/matcha-cone.png"),
     "milk-cone": ("Milk Ice Cream Cone", "Ice cream", 4.50, 4.6, "menu/milk-cone.png"),
     "cappuccino": ("Cappuccino", "Coffee", 6, 4.8, "menu/cappuccino.png"),
+    "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/tiramisu.png"),
 }
 
 

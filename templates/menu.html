@@ -11,7 +11,7 @@
 <header><h1>Jessie's <em>Shop</em></h1>
 <p>Pick a treat to calculate its price × rating.</p></header>
 <nav aria-label="Filter menu">
-{% for category in ['All', 'Coffee', 'Matcha', 'Ice cream', 'Slushies'] %}
+{% for category in ['All', 'Coffee', 'Matcha', 'Ice cream', 'Slushies', 'Desserts'] %}
 <button aria-pressed="{{ loop.first|tojson }}">{{ category }}</button>
 {% endfor %}
 </nav>
