@@ -77,25 +77,41 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Wheel events have no portable finger-up signal. Keep a room change locked
-// until the entire stream (including reversals and momentum) goes quiet.
-const roomQuietMs = 240;
-let lastRoomWheel = -Infinity;
-let roomTravel = 0;
-let roomLocked = false;
+// A wheel stream includes momentum. Ignore vertical scroll and let a run
+// of tiny tail events expire without unlocking on a single speed change.
+let roomStroke;
 function trackRoomWheel(event, dx) {
-  if (event.timeStamp - lastRoomWheel >= roomQuietMs) {
-    roomTravel = 0;
-    roomLocked = false;
-  }
-  lastRoomWheel = event.timeStamp;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !startsInside(event)) return;
   event.preventDefault();
-  if (roomLocked || gesture) return;
-  roomTravel += dx;
-  if (Math.abs(roomTravel) < 6) return;
-  roomLocked = true;
-  turnView(roomTravel);
+  if (gesture) return;
+  const now = event.timeStamp;
+  const speed = Math.abs(dx);
+  if (!roomStroke || now - roomStroke.last >= 135) {
+    roomStroke = {last:now, travel:0, locked:false, peak:0, tail:0};
+  }
+  const stroke = roomStroke;
+  stroke.last = now;
+  if (stroke.locked) {
+    if (speed <= 2 && stroke.peak >= 8) {
+      if (!stroke.tail) stroke.tailStart = now;
+      stroke.tail++;
+      return;
+    }
+    const newPush = stroke.tail >= 3 && now - stroke.tailStart >= 75 && speed >= 3;
+    stroke.tail = 0;
+    if (!newPush) {
+      stroke.peak = Math.max(stroke.peak,speed);
+      return;
+    }
+    stroke.travel = 0;
+    stroke.peak = 0;
+    stroke.locked = false;
+  }
+  stroke.peak = Math.max(stroke.peak,speed);
+  stroke.travel += dx;
+  if (Math.abs(stroke.travel) < 6) return;
+  stroke.locked = true;
+  turnView(stroke.travel);
 }
 
 let distance = 0;
