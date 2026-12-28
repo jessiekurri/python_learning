@@ -1,0 +1,47 @@
+// Run with Playwright and Chrome: node tests/room-swipes.cjs http://127.0.0.1:5050/van
+const { chromium } = require('playwright');
+const assert = require('node:assert/strict');
+
+async function check() {
+  const browser = await chromium.launch({channel:'chrome'});
+  try {
+    const page = await browser.newPage({viewport:{width:1100,height:800}});
+    await page.goto(process.argv[2] || 'http://127.0.0.1:5050/van');
+    await page.evaluate(() => {
+      game = freshGame();
+      current = 'bedroom';
+      render();
+      window.swipeStats = {moves:0, turns:0};
+      document.addEventListener('mousemove', () => swipeStats.moves++);
+      new MutationObserver(records => swipeStats.turns += records.length)
+        .observe(scene,{attributes:true,attributeFilter:['class']});
+    });
+    const box = await page.locator('#scene').boundingBox();
+    await page.mouse.move(box.x + box.width*.72, box.y + box.height*.79);
+    const moves = await page.evaluate(() => swipeStats.moves);
+    const expected = ['window','cockpit','bedroom','cockpit','window','bedroom'];
+    for (const [step,room] of expected.entries()) {
+      const dir = step < 3 ? -1 : 1;
+      for (const n of [2,9,14,4,1]) await page.mouse.wheel(dir*n,0);
+      // The pointer stays parked through all six swipes. Keep momentum
+      // arriving right up until the next deliberate horizontal push.
+      for (let i=0; i<9; i++) {
+        await page.mouse.wheel(dir,0);
+        await page.waitForTimeout(16);
+      }
+      assert.deepEqual(await page.evaluate(() => ({...swipeStats,room:current})),
+        {moves,turns:step+1,room});
+    }
+    await page.waitForTimeout(300);
+    // A single long swipe with changes in speed and direction.
+    for (const dx of [-8,-45,-4,12,25,-14,2,41,-11,-30,30,12,-50]) {
+      await page.mouse.wheel(dx,0);
+      await page.waitForTimeout(60);
+    }
+    assert.deepEqual(await page.evaluate(() => ({...swipeStats,room:current})),
+      {moves,turns:7,room:'window'});
+  } finally {
+    await browser.close();
+  }
+}
+check().catch(error => { console.error(error); process.exitCode = 1; });
