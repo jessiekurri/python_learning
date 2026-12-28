@@ -1968,10 +1968,41 @@ function turnView(dx) {
   render();
 }
 
+// Track touch on the persistent frame. A room swap can detach the touched
+// element, so do not rely on pointer capture or a final event from that element.
+const roomFrame = scene.closest('main');
+let finger = null;
+roomFrame.addEventListener('touchstart', event => {
+  finger = null;
+  if (event.touches.length !== 1 || !rooms.includes(current) || document.querySelector('dialog[open]')) return;
+  gesture = null;
+  const touch = event.touches[0];
+  finger = {x:touch.clientX, y:touch.clientY, id:touch.identifier};
+  swiped = false;
+}, {passive:true, capture:true});
+function touchRoom(event) {
+  if (!finger || !rooms.includes(current)) return;
+  const touch = Array.from(event.changedTouches).find(t => t.identifier === finger.id);
+  if (!touch) return;
+  const dx = touch.clientX - finger.x;
+  const dy = touch.clientY - finger.y;
+  if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy)*.85) return;
+  if (event.cancelable) event.preventDefault();
+  finger = null;
+  swiped = true;
+  turnView(dx);
+}
+roomFrame.addEventListener('touchmove',touchRoom,{passive:false,capture:true});
+roomFrame.addEventListener('touchend',event => {
+  touchRoom(event);
+  finger = null;
+}, {passive:false,capture:true});
+roomFrame.addEventListener('touchcancel',()=>{ finger = null; },true);
+
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
-  if (!event.isPrimary) return;
+  if (!event.isPrimary || (event.pointerType === 'touch' && 'ontouchstart' in window && rooms.includes(current))) return;
   swiped = false;
   gesture = null;
   if (event.button !== 0 || !startsInside(event)) return;
@@ -1992,7 +2023,7 @@ function trackSwipe(event) {
   if (!canTurn(dx)) return;
   swiped = true;
   const frame = scene.closest('main');
-  if (event.type === 'pointermove' && frame.isConnected) frame.setPointerCapture(event.pointerId);
+  if (event.type === 'pointermove' && frame.isConnected && event.buttons) frame.setPointerCapture(event.pointerId);
   turnView(dx);
 }
 document.addEventListener('pointermove', trackSwipe, true);
@@ -2011,6 +2042,7 @@ document.addEventListener('lostpointercapture', event => {
 window.addEventListener('blur', () => {
   gesture = null;
   swiped = false;
+  finger = null;
   roomStroke = null;
 });
 document.addEventListener('click', event => {
@@ -2021,37 +2053,32 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// A trackpad can keep emitting 1–2px deltas long after the fingers lift.
-// A quiet tail must neither turn the room nor postpone the next deliberate push.
-const roomIdleMs = 135;
+// Room navigation belongs to the active game, not the element under the
+// mouse. Track real elapsed time, including when event timestamps are coarse.
 let roomStroke = null;
 function trackRoomWheel(event, dx) {
-  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !startsInside(event)) return;
+  if (!dx || Math.abs(event.deltaX) < Math.abs(event.deltaY)*.8) return;
   event.preventDefault();
-  if (gesture && event.buttons) return;
-  gesture = null;
-  const now = event.timeStamp;
-  if (!roomStroke || now - roomStroke.last >= roomIdleMs) {
-    roomStroke = {travel:0, locked:false, tailCount:0, lastPush:now};
+  const now = event.timeStamp || performance.now();
+  if (!roomStroke || now - roomStroke.last >= 155) {
+    roomStroke = {travel:0, locked:false, lastPush:now, tail:0};
   }
   const stroke = roomStroke;
   stroke.last = now;
-  const speed = Math.abs(dx);
   if (stroke.locked) {
-    if (speed <= 2) {
-      stroke.tailCount++;
+    if (Math.abs(dx) <= 2) {
+      stroke.tail++;
       return;
     }
-    // One small delta in a continuous drag is not a release.
-    const rested = stroke.tailCount >= 4 && now - stroke.lastPush >= roomIdleMs;
-    stroke.tailCount = 0;
+    const rested = stroke.tail >= 4 && now - stroke.lastPush >= 135;
+    stroke.tail = 0;
     stroke.lastPush = now;
-    if (!rested || speed < 5) return;
+    if (!rested || Math.abs(dx) < 5) return;
     stroke.locked = false;
     stroke.travel = 0;
   }
   stroke.travel += dx;
-  if (Math.abs(stroke.travel) < 6) return;
+  if (Math.abs(stroke.travel) < 5) return;
   stroke.locked = true;
   stroke.lastPush = now;
   turnView(stroke.travel);
