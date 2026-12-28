@@ -1,10 +1,3 @@
-let cabinet = -1;
-const storageNames = ['小冰柜','水果篮','配料柜'];
-const storageArt = [
-  '<i class="fridge">❄</i>',
-  '<i class="basket">🍓🍊🍇</i>',
-  '<i class="pantry"><em></em><em></em><em></em></i>'
-];
 function needed(key) {
   return game.order==='mixing' && recipe()[3].includes(key) && !game.tray.includes(key);
 }
@@ -16,26 +9,28 @@ function kitchen() {
   const slush = active && name.endsWith('冰沙');
   const ticket = active ? `<b>${name} · $${price}</b> ${needs.map(k=>
     `<span class="${needed(k)?'':'checked'}">${ingredients[k][1]}</span>`).join(' ')}` : 'MIMI　✦　甜品操作台';
-  const storage = storageNames.map((label,i)=>
-    `<button class="unit ${aisles[i][2].some(needed)?'wanted':''}" data-act="cabinet" data-key="${i}">
-      ${storageArt[i]}${label}</button>`).join('');
-  const crusher = `<button class="unit crusher ${slush && complete?'wanted':''}" data-act="crush"
+  const crusher = `<button class="crusher" data-act="crush"
     ${slush && complete?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
   const tray = !active ? '🥣' : ready ? icon : game.tray.map(k=>ingredients[k][0]).join('') || '🥣';
   const action = !active ? '' : ready ? button('serve','递给顾客') :
     slush ? (complete ? '<b>点碎冰机</b>' : '<b>取食材</b>') : button('make','制作','',!complete);
   return `<div class="kitchen"><div class="ticket">${ticket}</div>
-    <div class="units">${storage}${crusher}</div>
-    <div class="plating"><span>${tray}</span>${action}</div>
-    ${cabinet<0?'':drawer()}</div>`;
+    <div class="countertop">
+      <div class="stock-row jars">${aisles[2][2].map(stockObject).join('')}</div>
+      <div class="stock-row chilled">${aisles[0][2].map(stockObject).join('')}</div>
+      <div class="stock-row fruit">${aisles[1][2].map(stockObject).join('')}</div>
+      ${crusher}
+    </div>
+    <div class="plating"><span>${tray}</span>${action}</div></div>`;
 }
-function drawer() {
-  const bins=aisles[cabinet][2];
-  return `<div class="drawer drawer-${cabinet}"><div>${storageNames[cabinet]} ${button('cabinet','收起',-1)}</div>
-    <div class="bins" style="--columns:${bins.length/2}">${bins.map(k=>{
-      const [icon,label]=ingredients[k];
-      return button('add',`<b>${icon}</b>${label} × ${game.stock[k]}`,k,!needed(k)||!game.stock[k]);
-    }).join('')}</div></div>`;
+function stockObject(key) {
+  const [icon,label] = ingredients[key];
+  const count = game.stock[key];
+  const wanted = needed(key);
+  return `<button data-act="add" data-key="${key}" class="${wanted?'wanted':''} ${count?'':'empty'}"
+    aria-label="${label}，库存 ${count}" ${wanted && count?'':'disabled'}>
+    <b aria-hidden="true"><i data-icon="${icon}">${icon}</i></b><small>${label}<sup>${count}</sup></small>
+  </button>`;
 }
 const animateKitchen = () => !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function crushIce(control) {

@@ -44,7 +44,6 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
-  if (previous !== current) cabinet = -1;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
     const turn = (previous === 'bedroom' && current === 'window') ||
@@ -160,9 +159,6 @@ document.addEventListener('click', async event => {
       current='map';
       render();
       return drive('store');
-    case 'cabinet':
-      cabinet=Number(key);
-      return render(cabinet<0?'':storageNames[cabinet]+' · 选择食材');
     case 'serve': return deliver(control);
     case 'crush': return crushIce(control);
     case 'aisle': return switchAisle(Number(key));
@@ -192,7 +188,6 @@ document.addEventListener('click', async event => {
     default: {
       const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
-      if (action==='add' && cabinet>=0 && !aisles[cabinet][2].some(k=>needed(k))) cabinet=-1;
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       if (target) reachIngredient(target);
       return;
