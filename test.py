@@ -4,7 +4,7 @@ app = Flask(__name__)
 # Each milkshake occupies a 100px strip starting at the given x coordinate.
 app.jinja_env.globals["flavors"] = {
     "chocolate": {"Dark": None, "Milk": None, "White": None},
-    "milkshake": {"Caramel": 17, "Strawberry": 117, "Chocolate": 218,
+    "milkshake": {"Strawberry": 117, "Chocolate": 218,
                   "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},
 }
 

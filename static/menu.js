@@ -3,7 +3,7 @@
   const filters = document.querySelectorAll('nav button');
   const empty = document.querySelector('#no-results');
   const aliases = {
-    milkshake: '奶昔 焦糖 草莓 巧克力 蜜桃 香草 黑巧克力 milk shake caramel strawberry chocolate peach vanilla dark',
+    milkshake: '奶昔 草莓 巧克力 蜜桃 香草 黑巧克力 milk shake strawberry chocolate peach vanilla dark',
     cheesecake: '原味芝士蛋糕 起司蛋糕 奶酪蛋糕 cheese cake',
     dango: '三色团子 三菜团子 团子 rice dumplings three color',
     chocolate: 'dark milk white 巧克力 黑巧 白巧 牛奶巧克力',
