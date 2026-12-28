@@ -12,7 +12,7 @@ def export(destination):
     destination.mkdir(parents=True)
     static = Path(app.static_folder)
     versions = {p.name: sha256(p.read_bytes()).hexdigest()[:12] for p in static.glob("*.js")}
-    pages = {"/van": "van.html", "/": "index.html", "/shop": "shop.html", "/cat-food": "cat-food.html", "/games": "games.html"}
+    pages = {"/desktop": "desktop.html", "/van": "van.html", "/": "index.html", "/shop": "shop.html", "/cat-food": "cat-food.html", "/games": "games.html"}
     pages.update({f"/item/{slug}": f"{slug}.html" for slug in menu})
     client = app.test_client()
     for route, filename in pages.items():

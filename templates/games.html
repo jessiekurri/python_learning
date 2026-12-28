@@ -4,26 +4,34 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game room · Mimi’s Shop</title>
-{% include 'page-fade.html' %}
+{% if not desktop %}{% include 'page-fade.html' %}{% endif %}
 <link rel="stylesheet" href="/static/games.css">
 <script defer src="/static/games.js"></script>
 <script defer src="/static/rewards.js"></script>
+{% if desktop %}
+<link rel="stylesheet" href="/static/desktop.css">
+{% else %}
 {% include 'overlay-head.html' %}
 <link rel="prefetch" href="{{ url_for('home') }}" as="document">
+{% endif %}
 </head>
 <body data-game-room>
-{% include 'overlays.html' %}
+{% if not desktop %}{% include 'overlays.html' %}{% endif %}
 <header>
-  <a href="/shop">‹ Back to shop</a>
-  <button id="back">‹ Back to Game Room</button>
+  {% if desktop %}<strong class="os">🐾 Mimi OS</strong>{% else %}<a href="/shop">‹ Back to shop</a>{% endif %}
+  <button id="back">{% if desktop %}‹ 桌面{% else %}‹ Back to Game Room{% endif %}</button>
   <div class="points-tools">
   <b>🟡 <span id="points">0</span></b>
   <button id="points-open" aria-haspopup="dialog" aria-controls="points-shop">Points Shop</button>
 </div></header>
 <main>
 <section id="lobby">
+{% if desktop %}
+<h1>我的游戏</h1>
+{% else %}
 <h1>Game <em>room</em></h1>
 <p>Play games to earn points and redeem them for rewards in the Points Shop.</p>
+{% endif %}
 <div class="games">
 <button data-game="snake"><canvas aria-hidden="true"></canvas><b>Matcha Snake</b>Collect the strawberries.</button>
 <button data-game="mole"><canvas aria-hidden="true"></canvas><b>Whack-a-Mochi</b>Catch the moles in 30 seconds.</button>
@@ -77,6 +85,6 @@
   </div>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
-{% include "review.html" %}
+{% if not desktop %}{% include "review.html" %}{% endif %}
 </body>
 </html>

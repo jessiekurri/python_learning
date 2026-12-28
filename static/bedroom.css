@@ -86,3 +86,10 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 :is(.morning,body:not(.evening) #night) .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
 #night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .42s .35s both ease-in-out}
 @keyframes rise{from{opacity:1}to{opacity:0}}
+
+#computer-screen{max-width:98vw;max-height:98svh;padding:0;overflow:hidden;background:#cbb8ff;border:4px solid #503e78;box-shadow:0 6px #503e78;color:#332658}
+#computer-screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#computer-screen form{display:flex;align-items:center;justify-content:space-between;padding:6px 14px}
+#computer-screen button{font-size:20px;border:2px solid #503e78;background:white;box-shadow:0 2px #503e78}
+#computer-screen iframe{width:100%;height:100%;border:0;border-block:2px solid #503e78;background:#edf4ff}
+#business{font-size:clamp(11px,2vw,14px);text-align:center;padding:7px}

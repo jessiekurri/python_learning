@@ -63,6 +63,11 @@ def van():
     return render_page("van.html")
 
 
+@app.get("/desktop")
+def desktop():
+    return render_page("games.html", desktop=True)
+
+
 @app.get("/games")
 def games():
     return render_page("games.html")
