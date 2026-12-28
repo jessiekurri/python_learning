@@ -45,8 +45,6 @@ function supermarket() {
 
 const storefronts = {
   fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
-  repair:['PIT STOP','🛞','🧰','🔧','🚐','#8cbfce'],
-  garage:['CUSTOM GARAGE','⚙️','🎨','🚐','🛠️','#bfa5ed'],
   fuel:['FUEL · 24','🛢️','⛽','⛽','🚘','#f9ad7f'],
   books:['PAPER & TALES','📚','📖','📚','🪴','#92be93'],
   bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db'],
@@ -54,6 +52,7 @@ const storefronts = {
 };
 function destination() {
   const [key,name,,,,,label] = parked();
+  if(key==='garage' || key==='repair') return workshop(key==='garage');
   const [english,a,b,c,d,color] = storefronts[key];
   return `<div class="street ${key==="market"?"fair":key}" style="--paint:${color}">
     <div class="facade"><h2>${name}<small>${english}</small></h2>

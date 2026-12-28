@@ -71,7 +71,10 @@ function render(message='') {
     }
     scene.className = current;
   }
+  studioResize.disconnect();
   scene.innerHTML = views[current]();
+  const camper = scene.querySelector('.studio canvas');
+  if (camper) mountCamper(camper);
   if (current === 'bedroom' || current === 'window') {
     scene.append($('#paws').content.cloneNode(true));
     const next = current === 'bedroom';
@@ -81,7 +84,10 @@ function render(message='') {
   if (current === 'map') {
     const [,,,x,y] = parked();
     Object.assign($('#camper').style,position(x,y));
+    const [roof,body,base]=game.trim.panels.map(paintColor);
+    $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
   }
+  if (camper) message = '左右拖动旋转房车' + (parked()[0]==='garage'?' · 先选部位，再点油漆':'');
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',
@@ -173,6 +179,7 @@ document.addEventListener('click', async event => {
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
     case 'rest': return $('#night').showModal();
+    case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': {
       const [key,name,,,,,,text] = parked();
       return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
