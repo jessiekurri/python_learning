@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game room · Mimi’s Shop</title>
+<link rel="stylesheet" href="static/page-fade.css?v=228af3d5cde2">
+<script>
+  // Back/forward cache restores an already painted document.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    const root = document.documentElement;
+    root.classList.add('restoring');
+    void root.offsetWidth;
+    root.classList.remove('restoring');
+  });
+</script>
 <link rel="stylesheet" href="static/games.css?v=d3d2f17ad9e2">
 <script defer src="static/games.js"></script>
 <script defer src="static/rewards.js"></script>

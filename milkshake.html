@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Milkshake · Mimi’s Shop</title>
+<link rel="stylesheet" href="static/page-fade.css?v=228af3d5cde2">
+<script>
+  // Back/forward cache restores an already painted document.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    const root = document.documentElement;
+    root.classList.add('restoring');
+    void root.offsetWidth;
+    root.classList.remove('restoring');
+  });
+</script>
 <link rel="stylesheet" href="static/photos.css">
 <link rel="stylesheet" href="static/cart.css?v=d94b3b86fd2d">
 <script defer src="static/cart.js?v=57835218b2e3"></script>

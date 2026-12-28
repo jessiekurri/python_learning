@@ -4,6 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mimi’s Shop | Start</title>
+<link rel="stylesheet" href="static/page-fade.css?v=228af3d5cde2">
+<script>
+  // Back/forward cache restores an already painted document.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    const root = document.documentElement;
+    root.classList.add('restoring');
+    void root.offsetWidth;
+    root.classList.remove('restoring');
+  });
+</script>
 <link rel="stylesheet" href="static/start.css?v=2e53e5c46854">
 <script defer src="static/start.js?v=dc156009c402"></script>
 </head>

@@ -4,10 +4,21 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mimi’s Shop | Menu</title>
+<link rel="stylesheet" href="static/page-fade.css?v=228af3d5cde2">
+<script>
+  // Back/forward cache restores an already painted document.
+  window.addEventListener('pageshow', event => {
+    if (!event.persisted) return;
+    const root = document.documentElement;
+    root.classList.add('restoring');
+    void root.offsetWidth;
+    root.classList.remove('restoring');
+  });
+</script>
 <link rel="stylesheet" href="static/photos.css">
 <link rel="stylesheet" href="static/cart.css?v=d94b3b86fd2d">
 <script defer src="static/cart.js?v=57835218b2e3"></script>
-<link rel="stylesheet" href="static/menu.css?v=5376deaa396c">
+<link rel="stylesheet" href="static/menu.css?v=f0023cd80c39">
 <link rel="stylesheet" href="static/admin.css?v=346257aea754">
 <script src="static/shop-state.js"></script>
 <script src="static/admin.js?v=cb38aaf58148"></script>
@@ -20,7 +31,7 @@
     sessionStorage.removeItem('shop-entry');
     document.body.classList.add('shop-entry');
     document.body.addEventListener('animationend', event => {
-      if (event.target === document.body) document.body.classList.remove('shop-entry');
+      if (event.animationName === 'page-in') document.body.classList.remove('shop-entry');
     });
   }
 </script>
