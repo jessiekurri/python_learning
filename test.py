@@ -1,3 +1,6 @@
+import re
+from pathlib import Path
+
 from flask import Flask, abort, render_template
 
 app = Flask(__name__)
@@ -39,24 +42,40 @@ menu = {
 }
 
 
+def render_page(template, **context):
+    """Use the same first-paint assets in Flask and the GitHub Pages export."""
+    static = Path(app.static_folder)
+    # Keep source files separate, but ship render-blocking assets with the HTML.
+    def inline_asset(match):
+        name = match[1] or match[2]
+        tag = "style" if match[1] else "script"
+        return f"<{tag}>\n{(static / name).read_text(encoding='utf-8')}\n</{tag}>"
+
+    critical = re.compile(
+        r'<link rel="stylesheet" href="/static/([\w-]+\.css)">'
+        r'|<script src="/static/([\w-]+\.js)"></script>'
+    )
+    return critical.sub(inline_asset, render_template(template, **context))
+
+
 @app.get("/games")
 def games():
-    return render_template("games.html")
+    return render_page("games.html")
 
 
 @app.get("/cat-food")
 def cat_food():
-    return render_template("cat-food.html")
+    return render_page("cat-food.html")
 
 
 @app.get("/")
 def start():
-    return render_template("start.html")
+    return render_page("start.html")
 
 
 @app.get("/shop")
 def home():
-    return render_template("menu.html", menu=menu)
+    return render_page("menu.html", menu=menu)
 
 
 @app.get("/item/<slug>")
@@ -64,7 +83,7 @@ def product(slug):
     if slug not in menu:
         abort(404)
     name, _, _, _, photo = menu[slug]
-    return render_template("index.html", menu=menu, name=name, slug=slug, photo=photo)
+    return render_page("index.html", menu=menu, name=name, slug=slug, photo=photo)
 
 
 if __name__ == "__main__":

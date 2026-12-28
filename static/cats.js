@@ -1,4 +1,4 @@
-const catScriptUrl = document.currentScript.src || new URL('static/cats.js', document.baseURI);
+const catScriptUrl = document.currentScript.src || new URL("/static/cats.js", document.baseURI);
 function initCatAd() {
   const ad = document.querySelector('#cat-ad');
   const video = ad.querySelector('video');
