@@ -169,7 +169,6 @@ function initCatAd() {
     if (!ad.hidden && video.paused) {
       return playVideo();
     }
-    if (ad.hasAttribute('data-resume-only')) return;
     remaining -= elapsed;
     if (remaining <= 0 && ad.hidden) {
       remaining = interval;
