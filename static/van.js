@@ -41,9 +41,11 @@ const views = {
 function toolbar() {
   if (current === 'lobby') return '';
   const inside = current === 'window' || current === 'bedroom';
-  return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
+  const atShop = !inside && current !== 'map';
+  const location = parked()[1] + (atShop ? '' : '旁');
+  return `<div class="controls"><strong>📍 ${location}</strong>
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
-    ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
+    ${current === 'map' ? '' : button('go',inside ? '🗺️ 地图' : '退出','map')}</div>`;
 }
 function render(message='') {
   const playing = current !== 'lobby';
@@ -53,6 +55,7 @@ function render(message='') {
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
   $('header [data-key=lobby]').hidden = !playing;
+  $('main').classList.toggle('playing', playing);
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
@@ -75,7 +78,7 @@ function render(message='') {
     const [,,,x,y] = parked();
     Object.assign($('#camper').style,position(x,y));
   }
-  $('footer').textContent = message || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
+  $('footer').textContent = message || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
