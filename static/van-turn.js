@@ -1,24 +1,57 @@
-// Keep taps on the furniture and ingredients separate from horizontal swipes.
+// Capture the starting point, including the rounded corners of the scene.
+const inVan = () => current === 'bedroom' || current === 'window';
+function startsInside(event) {
+  if (!inVan() || document.querySelector('dialog[open]')) return false;
+  const r = scene.getBoundingClientRect();
+  return event.clientX >= r.left && event.clientX <= r.right &&
+    event.clientY >= r.top && event.clientY <= r.bottom;
+}
+function canTurn(dx) {
+  return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
+}
+function previewTurn(dx) {
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    scene.style.translate = canTurn(dx) ? dx + 'px' : '';
+  }
+}
+function turnView(dx) {
+  scene.style.translate = '';
+  if (!canTurn(dx)) return;
+  current = dx < 0 ? 'window' : 'bedroom';
+  render();
+}
+
 let gesture = null;
 let swiped = false;
-scene.addEventListener('pointerdown', event => {
+document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
-  if (event.pointerType === 'mouse' || !event.isPrimary || event.button !== 0 || !['bedroom','window'].includes(current)) return;
+  if (event.pointerType === 'mouse' || !event.isPrimary || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
-});
-scene.addEventListener('pointercancel', () => { gesture = null; });
-scene.addEventListener('pointerup', event => {
-  if (!gesture || event.pointerId !== gesture.id) return;
+}, true);
+function trackSwipe(event) {
+  if (!gesture || event.pointerId !== gesture.id || swiped) return;
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
-  gesture = null;
-  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)*1.3) return;
+  if (Math.abs(dx) <= Math.abs(dy)) {
+    scene.style.translate = '';
+    return;
+  }
+  if (Math.abs(dx) < 10) return previewTurn(dx);
   swiped = true;
   turnView(dx);
-});
-scene.addEventListener('click', event => {
+}
+document.addEventListener('pointermove', trackSwipe, true);
+function endSwipe(event) {
+  if (gesture?.id !== event.pointerId) return;
+  if (event.type === 'pointerup') trackSwipe(event);
+  scene.style.translate = '';
+  gesture = null;
+}
+document.addEventListener('pointerup', endSwipe, true);
+document.addEventListener('pointercancel', endSwipe, true);
+document.addEventListener('click', event => {
   if (swiped && event.detail) {
     event.preventDefault();
     event.stopPropagation();
@@ -26,35 +59,28 @@ scene.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-function turnView(dx) {
-  if ((current === 'bedroom' && dx < 0) || (current === 'window' && dx > 0)) {
-    current = dx < 0 ? 'window' : 'bedroom';
-    render();
-  }
-}
-
-// Trackpads report horizontal scrolling as wheel deltas, including momentum.
+// Keep a trackpad gesture active even when the pointer crosses the frame.
 let distance = 0;
 let turned = false;
-let lastScroll = -Infinity;
-scene.addEventListener('wheel', event => {
-  if (!['bedroom','window'].includes(current) || event.ctrlKey ||
-      Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+let wheelEnd;
+document.addEventListener('wheel', event => {
+  if (!inVan() || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  if (!wheelEnd && !startsInside(event)) return;
   event.preventDefault();
-  const now = performance.now();
-  if (now - lastScroll > 160) {
+  clearTimeout(wheelEnd);
+  wheelEnd = setTimeout(() => {
+    scene.style.translate = '';
+    wheelEnd = null;
     distance = 0;
     turned = false;
-  }
-  lastScroll = now;
+  }, 140);
   if (turned) return;
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
-  distance += event.deltaX * unit;
-  if (Math.abs(distance) >= 42) {
-    turned = true;
-    turnView(-distance);
-  }
-}, {passive:false});
+  distance -= event.deltaX * unit;
+  if (Math.abs(distance) < 10) return previewTurn(distance);
+  turned = true;
+  turnView(distance);
+}, {passive:false,capture:true});
 
 // Anchor each paw at its toes. The long foreleg stays clipped below the counter.
 function reachIngredient(target) {
