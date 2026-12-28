@@ -17,3 +17,9 @@
 #admin-ads::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
 #admin-panel #admin-ads:checked{background:#5041bd}
 #admin-ads:checked::before{transform:translateX(20px)}
+/* Keep page-wide button and strong rules out of the floating controls. */
+#admin-panel,#admin-tab{font:16px/1.25 system-ui;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#admin-title{margin:0;font:700 16px/20px system-ui}
+#admin-panel button,#admin-tab{font:600 15px/20px system-ui;cursor:pointer;margin:0}
+#admin-grip button{font-size:21px;border-radius:50%}
+#admin-panel form button{padding:10px 18px}

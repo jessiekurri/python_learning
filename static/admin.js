@@ -94,7 +94,7 @@
     panel.inert = false;
     panel.hidden = tab.hidden = true;
   });
-  window.addEventListener('pageshow', () => {
+  function restoreLayout() {
     const saved = JSON.parse(sessionStorage.getItem(layoutKey));
     if (!saved) return;
     refresh();
@@ -104,6 +104,10 @@
     if (byId('lobby')) {
       dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
     }
+  }
+  restoreLayout();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreLayout();
   });
 
   for (const button of grip.querySelectorAll('[data-side]')) {
