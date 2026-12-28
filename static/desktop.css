@@ -6,15 +6,21 @@ header{padding:7px 14px;background:#ffffffab;border-bottom:1px solid #55439b36}
 body:has(#lobby[hidden]) .os{display:none}
 #back,#points-open{padding:7px 12px;font-size:14px}
 h1{font:750 clamp(20px,4vw,28px)/1.2 system-ui;letter-spacing:.05em;margin:clamp(12px,6svh,35px) auto 15px}
-.games{max-width:720px;margin:0 auto;padding:0 15px;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.games{max-width:min(98%,1040px,145svh + 140px);margin:0 auto;padding:0 15px;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
 .games button{display:block;padding:10px 10px 16px;text-align:center;border:2px solid #877ab7;background:#fffc;box-shadow:0 4px #8a79ad;font-size:0}
-.games canvas{margin:auto;width:min(100%,32svh)}
-.games b{margin:12px 0 0;font-size:clamp(13px,2vw,17px)}
+.games canvas{margin:auto;width:min(100%,46svh)}
+.games b{margin:12px 0 0;font-size:clamp(15px,2vw,21px)}
 #play{margin:7px auto;padding:0 8px}
 #play button{padding:5px 12px}
 .stats{margin:4px auto}
 .stage{width:min(100%,max(160px,100svh - 176px))}
 #help,#pause-hint{font-size:12px;margin:3px 0}
+@media(min-width:551px){
+ #lobby{display:grid;align-content:center;min-height:calc(100svh - 56px);padding-bottom:4svh}
+ h1{margin:10px auto 4svh}
+ .games{width:100%;gap:2vw;padding:0 3vw}
+ .games button:hover{background:#fff;border-color:#564091}
+}
 @media(max-width:550px){
  header{font-size:13px;padding:7px}
  #points-open,#back{padding:6px 8px;font-size:12px}

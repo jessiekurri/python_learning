@@ -19,7 +19,7 @@
 /* The desk SVG uses a 300 × 280 viewBox. Only painted computer parts accept taps. */
 .computer,.computer:enabled:active{
  position:absolute;left:4.6667%;top:1.7857%;width:64.3333%;padding:0;
- background:none;border:none;box-shadow:none;transform:none;transform-origin:bottom center;
+ background:none;border:none;box-shadow:none;
  pointer-events:none;
 }
 .computer svg :is(path,rect){pointer-events:visiblePainted}
@@ -93,3 +93,11 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 #computer-screen button{font-size:20px;border:2px solid #503e78;background:white;box-shadow:0 2px #503e78}
 #computer-screen iframe{width:100%;height:100%;border:0;border-block:2px solid #503e78;background:#edf4ff}
 #business{font-size:clamp(11px,2vw,14px);text-align:center;padding:7px}
+
+#computer-screen::backdrop{background:black;opacity:.58}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #computer-screen[open]::backdrop{animation:power-on .56s ease-in-out both}
+ body:not(.still) #computer-screen[open]{animation:screen-light .32s .24s ease-out both}
+ @keyframes power-on{0%{opacity:0}35%,48%{opacity:1}100%{opacity:.58}}
+ @keyframes screen-light{from{opacity:0}to{opacity:1}}
+}

@@ -135,7 +135,9 @@
     drawPoints();
   }
   // Game coins are independent of the editable checkout wallet.
-  const pointsKey = 'jessies-shop.game-points.v2';
+  const inCamper = document.body.hasAttribute('data-camper');
+  const pointsKey = inCamper ? 'mimi.camper.points.v1' : 'jessies-shop.game-points.v2';
+  const bestKey = inCamper ? 'mimi.camper.best.' : 'shop.best.';
   const rewardCost = 80;
   const shop = $('points-shop');
   const redemption = $('redeem-dialog');
@@ -171,7 +173,7 @@
     if (!$('points-notice').hidden) return;
     try {
       const saved = JSON.parse(localStorage.getItem(pointsKey) || 'null');
-      const balance = saved?.points ?? Number(localStorage.getItem('jessies-shop.game-points.v1'));
+      const balance = saved?.points ?? (inCamper ? 0 : Number(localStorage.getItem('jessies-shop.game-points.v1')));
       if (Number.isSafeInteger(balance) && balance >= 0) points = balance;
       redeemed = saved?.redeemed || [];
     } catch {
@@ -256,7 +258,7 @@
     $('score').textContent=++score;
     if(score>best) {
       $('best').textContent=best=score;
-      try {localStorage.setItem('shop.best.'+game,best)} catch {}
+      try {localStorage.setItem(bestKey+game,best)} catch {}
     }
   }
   function overlay(mode,message,label) {
@@ -398,7 +400,7 @@
       game=button.dataset.game;
       surface(board);reset();draw();
       best=0;
-      try {best=Number(localStorage.getItem('shop.best.'+game))||0} catch {}
+      try {best=Number(localStorage.getItem(bestKey+game))||0} catch {}
       $('best').textContent=best;
       $('lobby').hidden=true;$('play').hidden=false;
       $('help').textContent=instructions[game];

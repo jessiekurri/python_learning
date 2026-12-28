@@ -15,7 +15,7 @@
 <link rel="prefetch" href="{{ url_for('home') }}" as="document">
 {% endif %}
 </head>
-<body data-game-room>
+<body data-game-room{% if desktop %} data-camper{% endif %}>
 {% if not desktop %}{% include 'overlays.html' %}{% endif %}
 <header>
   {% if desktop %}<strong class="os">🐾 Mimi OS</strong>{% else %}<a href="/shop">‹ Back to shop</a>{% endif %}

@@ -186,14 +186,7 @@ document.addEventListener('click', async event => {
       return;
     }
     case 'computer':
-      if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
-      if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        await control.animate([
-          {transform:'scale(1)'},
-          {transform:'translateY(-5px) scale(1.045)'},
-          {transform:'scale(1)'}
-        ], {duration:190, easing:'ease-in-out'}).finished;
-      }
+      if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       $('#business').textContent = `接待 ${game.served} 位 · 售出 ${game.found.length} 种 · ${game.order==='waiting'?'暂无订单':recipe()[1]}`;
       screenFrame.src = screenFrame.dataset.href;
