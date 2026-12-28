@@ -1,12 +1,4 @@
-const preview = document.querySelector('#mode-dialog');
-for (const button of document.querySelectorAll('#start-screen nav button')) {
-  button.addEventListener('click', () => {
-    document.querySelector('#mode').textContent = button.textContent;
-    preview.showModal();
-  });
-}
-
-const enterShop = document.querySelector('#start-screen nav a');
+const enterShop = document.querySelector('#start-screen .view-shop');
 const exitShop = document.querySelector('.exit-link');
 
 function switchScreen(start) {

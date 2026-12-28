@@ -30,7 +30,7 @@ body a[href]:active{filter:brightness(.9)}
   const warmed = new Set();
   function warmPage(event) {
     const link = event.target.closest('a[href]');
-    if (link?.matches('#start-screen a, .exit-link')) return;
+    if (link?.matches('.view-shop, .exit-link')) return;
     if (!link || link.origin !== location.origin || warmed.has(link.href) ||
         navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
     warmed.add(link.href);
