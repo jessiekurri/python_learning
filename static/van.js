@@ -1,7 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
 const bag = $('dialog');
-const places = {map:'🗺️ 地图', window:'🛎️ 营业窗口', home:'🛏️ 生活区', store:'🛒 超市'};
 let current = 'lobby';
 const button = (action, label, key='', disabled=false) =>
   `<button data-act="${action}" data-key="${key}" ${disabled?'disabled':''}>${label}</button>`;
@@ -16,12 +15,7 @@ const views = {
       ${button('load','读取存档','',!game)}${button('locked','🔒 无限模式','',true)}
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
-  map() {
-    return sign('晴风小镇') + `<div class="roads">
-      ${button('go',van+'营业窗口','window')}
-      ${button('go','<big>🏪</big>超市','store')}
-      ${button('go','<big>🏕️</big>生活区','home')}</div>`;
-  },
+  map: townMap,
   window() {
     const [face,guest] = guests[game.served % guests.length];
     const [icon,name,price,needs] = recipe();
@@ -38,18 +32,28 @@ const views = {
     return '<div class="awning"></div>'+sign('小镇超市')+'<div class="goods">'+
       items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k))+'</div>';
   },
-  home() {
-    return sign('房车 · 生活区')+`<div class="room"><big>🪴　🐈　🛏️</big>
-      <p>已招待 ${game.served} 位顾客</p>${button('sleep','睡到明早 08:00')}</div>`;
+  visit() {
+    const [,name,icon,,,,label] = parked();
+    return '<div class="awning"></div>'+sign(name)+`<big>${icon}</big>${button('visit',label)}`;
   }
 };
+function toolbar() {
+  if (current === 'lobby') return '';
+  const inside = current === 'window';
+  return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
+    ${inside ? button('computer','💻 电脑')+button('rest','🛏️ 睡觉') : button('go','回房车','window')}
+    ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
+}
 function render(message='') {
   const playing = current !== 'lobby';
   const time = game?.time || 0;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
-  $('nav').innerHTML = playing ? Object.entries(places).map(([key,label])=>button('go',label,key,key===current)).join('')+button('go','主菜单','lobby') : '';
+  $('header a').hidden = playing;
+  $('header [data-key=lobby]').hidden = !playing;
+  $('.controls')?.remove();
+  scene.insertAdjacentHTML('beforebegin', toolbar());
   if (scene.className !== current) {
     scene.className = current;
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -57,7 +61,11 @@ function render(message='') {
     }
   }
   scene.innerHTML = views[current]();
-  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',home:'睡觉后，未完成的订单会保留。'})[current];
+  if (current === 'map') {
+    const [,,,x,y] = parked();
+    Object.assign($('#camper').style,position(x,y));
+  }
+  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -66,7 +74,7 @@ function modal(title, content) {
 }
 document.addEventListener('click', event => {
   const control = event.target.closest('[data-act]');
-  if (!control) return;
+  if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
   switch(action) {
@@ -74,10 +82,17 @@ document.addEventListener('click', event => {
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
     case 'reset':
       game = freshGame();
-      current = 'map';
+      current = 'window';
       return render(saveGame()?'':'存档不可用，进度仅本次有效。');
-    case 'continue': current = 'map'; break;
+    case 'continue': current = 'window'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
+    case 'drive': return drive(key);
+    case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+    case 'rest': return modal('休息一下？','<p>睡醒后会保留未完成的订单。</p>'+button('sleep','睡到明早 08:00'));
+    case 'visit': {
+      const [key,name,,,,,,text] = parked();
+      return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
+    }
     case 'go': current = key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
