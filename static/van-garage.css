@@ -28,3 +28,30 @@
  .studio:before,.studio:after{width:13%}
  .shopplate{font-size:16px}
 }
+html:has(.workshop){overscroll-behavior-x:none}
+.station{--wall:#96d6c7}
+.tank-pin{position:absolute;transform:translate(-50%,calc(-100% - 16px));font-size:13px;padding:5px 9px;border-width:2px;white-space:nowrap;background:#ffdf72}
+.tank-pin:enabled:active{transform:translate(-50%,calc(-100% - 14px))}
+.tank-pin:after{content:'';position:absolute;top:100%;left:50%;translate:-50%;border:9px solid transparent;border-top:14px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ .tank-pin:enabled{animation:beacon 1.4s ease-in-out infinite alternate}
+ @keyframes beacon{to{background:#fff6ca;box-shadow:0 0 0 5px #fff6,0 0 18px 8px #ffd951aa}}
+}
+.pump-desk{background:#fff2d1;border-top:var(--line);display:flex;align-items:center;justify-content:space-evenly;padding:8px;min-height:118px;gap:10px;font-variant-numeric:tabular-nums}
+.fuel-level meter,.pump-flow progress{display:block;width:100%;height:20px;accent-color:#249777}
+.pump-flow,.pump-actions{display:flex;align-items:center;justify-content:center;gap:8px}
+.pump-actions button{margin:5px 0;padding:4px 12px;font-size:14px;border-width:2px}
+.confirm-fuel{background:#bde5a1}
+.quote{min-width:230px}
+@media(max-width:600px){
+ .pump-desk{flex-direction:column;min-height:144px;font-size:13px;gap:2px}
+ .fuel-level{display:flex;gap:8px;align-items:center}
+ .fuel-level meter{width:100px}
+ .tank-pin{font-size:12px;padding:4px 6px}
+}
+.studio{touch-action:none;user-select:none;-webkit-user-select:none}
+.hose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-linecap:round;fill:none}
+@media(prefers-reduced-motion:no-preference){
+ .hose path:last-child{animation:flow .55s linear infinite}
+ @keyframes flow{to{stroke-dashoffset:-36}}
+}

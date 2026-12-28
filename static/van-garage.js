@@ -10,16 +10,19 @@ const paintColor = index => paints[index][1];
 let angle = .57;
 let selectedPart = 2;
 
-function workshop(custom) {
+function workshop(key) {
+  const custom = key==='garage';
+  const fuel = key==='fuel';
   const trim = game.trim;
   const choices = (action,names,chosen) => names.map((name,i)=>
     `<button data-act="${action}" data-key="${i}" aria-pressed="${i===chosen}">${name}</button>`).join('');
-  return `<div class="workshop ${custom?'custom':'service'}">
+  return `<div class="workshop ${custom?'custom':fuel?'station':'service'}">
     <div class="studio">
-      <div class="shopplate">${custom?'改装店':'修车店'}<small>MIMI　/　${custom?'CUSTOMS':'SERVICE'}</small></div>
-      <canvas tabindex="0" aria-label="甜品房车，拖动或用左右方向键旋转"></canvas>
+      <div class="shopplate">${parked()[1]}<small>MIMI　/　${custom?'CUSTOMS':fuel?'FUEL':'SERVICE'}</small></div>
+      <canvas tabindex="0" aria-label="甜品房车，双指横滑或用左右方向键旋转"></canvas>
+      ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
-    ${custom ? `<div class="bench">
+    ${fuel ? pumpDesk() : custom ? `<div class="bench">
       <div class="part-row">${choices('part',trimParts,selectedPart)}</div>
       <div class="cans">${paints.map(([name,color],i)=>
         `<button style="--paint:${color}" data-act="paint" data-key="${i}" aria-pressed="${trim.panels[selectedPart]===i}"><i></i>${name}</button>`).join('')}</div>
@@ -85,12 +88,21 @@ function drawCamper(canvas) {
     box(x+.06,y+height-.15,width-.12,.08,'#407b983b',.02,null);
   }
   const near=c>=0?1:-1, front=s>=0;
+  const pin = canvas.parentElement.querySelector('.tank-pin');
+  if (pin) {
+    const x = 2.27*c + near*1.05*s;
+    const y = .32*v + u*(near*1.05*c-2.27*s);
+    pin.style.left = (w/2 + x*scale)+'px';
+    pin.style.top = (canvas.offsetTop+h*.52+y*scale)+'px';
+    positionHose(pin);
+  }
   plane(0,1.51,0,X,Z,()=>box(-2.8,-1.32,5.6,2.64,'#30274138',.55,null));
   for (const x of [-1.68,1.68]) wheel(x,-near);
   plane(0,0,near*1.05,X,Y,()=>{
     box(-2.55,-1.16,5.1,2.16,body,.13);
     box(-2.55,.04,5.1,.96,base,.08);
     box(-2.67,-1.37,5.34,.29,roof,.09);
+    if (pin) box(2.11,.18,.32,.28,'#ffdf77',.07);
     box(-2.49,.82,4.98,.14,'#56323c26',.045,null);
     glazing(-2.38,-.92,1.08,.87);
     box(-1.18,-1.05,.035,1.89,ink,0,null);
@@ -140,18 +152,35 @@ const studioResize = new ResizeObserver(entries=>{
 });
 function mountCamper(canvas) {
   studioResize.observe(canvas);
-  let lastX;
-  canvas.onpointerdown = event => {
-    if (!event.isPrimary) return;
-    lastX=event.clientX;
-    canvas.setPointerCapture(event.pointerId);
-  };
-  canvas.onpointermove = event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    angle+=(event.clientX-lastX)*Math.PI*2/canvas.clientWidth;
-    lastX=event.clientX;
+  const studio = canvas.parentElement;
+  const touches = new Map();
+  let rotating = false;
+  function rotate(dx) {
+    angle += dx * Math.PI * 2 / canvas.clientWidth;
     drawCamper(canvas);
+  }
+  studio.onpointerdown = event => {
+    if (event.pointerType !== 'touch') return;
+    touches.set(event.pointerId,event.clientX);
+    rotating = touches.size > 1;
+    event.target.setPointerCapture(event.pointerId);
   };
+  studio.onpointermove = event => {
+    if (!touches.has(event.pointerId)) return;
+    const dx = event.clientX - touches.get(event.pointerId);
+    touches.set(event.pointerId,event.clientX);
+    if (touches.size === 2) rotate(dx / 2);
+  };
+  studio.onpointerup = studio.onpointercancel = studio.onlostpointercapture =
+    event => touches.delete(event.pointerId);
+  studio.addEventListener('click',event=>{
+    if (rotating && event.pointerType === 'touch') event.stopPropagation();
+  }, true);
+  studio.addEventListener('wheel',event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    rotate(-event.deltaX * (event.deltaMode === 1 ? 16 : 1));
+  },{passive:false});
   canvas.onkeydown = event => {
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();
@@ -170,5 +199,5 @@ function customize(action,index) {
     btn.setAttribute('aria-pressed',Number(btn.dataset.key)===value);
   }
   drawCamper(scene.querySelector('canvas'));
-  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 拖动车身旋转查看':'改装仅本次有效';
+  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 双指横滑旋转查看':'改装仅本次有效';
 }

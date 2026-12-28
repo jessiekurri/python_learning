@@ -392,6 +392,33 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
  .studio:before,.studio:after{width:13%}
  .shopplate{font-size:16px}
 }
+html:has(.workshop){overscroll-behavior-x:none}
+.station{--wall:#96d6c7}
+.tank-pin{position:absolute;transform:translate(-50%,calc(-100% - 16px));font-size:13px;padding:5px 9px;border-width:2px;white-space:nowrap;background:#ffdf72}
+.tank-pin:enabled:active{transform:translate(-50%,calc(-100% - 14px))}
+.tank-pin:after{content:'';position:absolute;top:100%;left:50%;translate:-50%;border:9px solid transparent;border-top:14px solid var(--ink)}
+@media(prefers-reduced-motion:no-preference){
+ .tank-pin:enabled{animation:beacon 1.4s ease-in-out infinite alternate}
+ @keyframes beacon{to{background:#fff6ca;box-shadow:0 0 0 5px #fff6,0 0 18px 8px #ffd951aa}}
+}
+.pump-desk{background:#fff2d1;border-top:var(--line);display:flex;align-items:center;justify-content:space-evenly;padding:8px;min-height:118px;gap:10px;font-variant-numeric:tabular-nums}
+.fuel-level meter,.pump-flow progress{display:block;width:100%;height:20px;accent-color:#249777}
+.pump-flow,.pump-actions{display:flex;align-items:center;justify-content:center;gap:8px}
+.pump-actions button{margin:5px 0;padding:4px 12px;font-size:14px;border-width:2px}
+.confirm-fuel{background:#bde5a1}
+.quote{min-width:230px}
+@media(max-width:600px){
+ .pump-desk{flex-direction:column;min-height:144px;font-size:13px;gap:2px}
+ .fuel-level{display:flex;gap:8px;align-items:center}
+ .fuel-level meter{width:100px}
+ .tank-pin{font-size:12px;padding:4px 6px}
+}
+.studio{touch-action:none;user-select:none;-webkit-user-select:none}
+.hose{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;stroke-linecap:round;fill:none}
+@media(prefers-reduced-motion:no-preference){
+ .hose path:last-child{animation:flow .55s linear infinite}
+ @keyframes flow{to{stroke-dashoffset:-36}}
+}
 
 </style>
 </head>
@@ -501,6 +528,80 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 </main>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
+const tankCapacity = 30;
+const fuelPrice = 1;
+
+function pumpDesk() {
+  return `<div class="pump-desk">
+    <div class="fuel-level">当前油量　${game.fuel} / ${tankCapacity} L
+      <meter min="0" max="${tankCapacity}" value="${game.fuel}"></meter>
+    </div>
+    <div class="quote">$${fuelPrice.toFixed(2)} / L<br>点车上的油箱查看</div>
+  </div>`;
+}
+
+function previewFuel(pin) {
+  const quote = scene.querySelector('.quote');
+  const remaining = tankCapacity - game.fuel;
+  const litres = Math.min(remaining, Math.floor(game.cash / fuelPrice));
+  if (!remaining || !litres) {
+    quote.textContent = remaining ? '余额不足，无法加油。' : '目前油箱已满。';
+    return;
+  }
+  pin.disabled = true;
+  const studio = pin.parentElement;
+  studio.insertAdjacentHTML('beforeend', `<svg class="hose" aria-hidden="true">
+    <path stroke="#483645" stroke-width="9"/><path stroke="#ffcc52" stroke-width="4" stroke-dasharray="9 9"/>
+  </svg>`);
+  const hose = studio.querySelector('.hose');
+  positionHose(pin);
+  quote.innerHTML = `<div class="pump-preview">
+    <div class="pump-flow">⛽<progress max="1" value="0"></progress></div>
+    <output></output></div>
+    <div class="pump-actions"><button class="cancel-fuel">取消</button>
+    <button class="confirm-fuel" hidden>确认</button></div>`;
+  const bar = quote.querySelector('progress');
+  const output = quote.querySelector('output');
+  const confirm = quote.querySelector('.confirm-fuel');
+  const duration = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : Math.min(3500,1200+litres*150);
+  const start = performance.now();
+  // Only the preview changes during pumping. Leaving the scene discards this quote.
+  function animate(now) {
+    if (!bar.isConnected) return;
+    const fraction = duration ? Math.min(1, Math.max(0,(now-start)/duration)) : 1;
+    const amount = litres * fraction;
+    bar.value = fraction;
+    output.textContent = '+'+amount.toFixed(2)+' L × $'+fuelPrice.toFixed(2)+' = $'+(amount*fuelPrice).toFixed(2);
+    if (fraction < 1) return requestAnimationFrame(animate);
+    hose.remove();
+    confirm.hidden = false;
+    $('footer').textContent = '确认后才会扣款并更新油量';
+  }
+  quote.querySelector('.cancel-fuel').onclick = () => render('已取消，油量和余额不变。');
+  confirm.onclick = () => {
+    const cost = litres * fuelPrice;
+    if (!confirm.isConnected || confirm.hidden || game.cash < cost || game.fuel+litres > tankCapacity) return;
+    confirm.disabled = true;
+    game.cash -= cost;
+    game.fuel += litres;
+    render(saveGame() ? '加油完成 · 已加 '+litres+' L，支付 $'+cost : '进度仅本次有效。');
+  };
+  requestAnimationFrame(animate);
+}
+
+function positionHose(pin) {
+  const hose = pin.parentElement.querySelector('.hose');
+  if (!hose) return;
+  const x=pin.offsetLeft, y=pin.offsetTop;
+  const w=hose.clientWidth, h=hose.clientHeight;
+  const edge=x<w/2 ? 0 : w;
+  for (const path of hose.children) {
+    path.setAttribute('d',`M${edge} ${h} Q${edge} ${y} ${x} ${y}`);
+  }
+}
+
+</script>
+<script>
 // Orthographic model. Each panel has its own drawing plane, with flat lighting.
 const paints = [
   ['奶油白','#fff9ed'],['樱花粉','#ff99b3'],['薄荷绿','#81dbbc'],
@@ -513,16 +614,19 @@ const paintColor = index => paints[index][1];
 let angle = .57;
 let selectedPart = 2;
 
-function workshop(custom) {
+function workshop(key) {
+  const custom = key==='garage';
+  const fuel = key==='fuel';
   const trim = game.trim;
   const choices = (action,names,chosen) => names.map((name,i)=>
     `<button data-act="${action}" data-key="${i}" aria-pressed="${i===chosen}">${name}</button>`).join('');
-  return `<div class="workshop ${custom?'custom':'service'}">
+  return `<div class="workshop ${custom?'custom':fuel?'station':'service'}">
     <div class="studio">
-      <div class="shopplate">${custom?'改装店':'修车店'}<small>MIMI　/　${custom?'CUSTOMS':'SERVICE'}</small></div>
-      <canvas tabindex="0" aria-label="甜品房车，拖动或用左右方向键旋转"></canvas>
+      <div class="shopplate">${parked()[1]}<small>MIMI　/　${custom?'CUSTOMS':fuel?'FUEL':'SERVICE'}</small></div>
+      <canvas tabindex="0" aria-label="甜品房车，双指横滑或用左右方向键旋转"></canvas>
+      ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
-    ${custom ? `<div class="bench">
+    ${fuel ? pumpDesk() : custom ? `<div class="bench">
       <div class="part-row">${choices('part',trimParts,selectedPart)}</div>
       <div class="cans">${paints.map(([name,color],i)=>
         `<button style="--paint:${color}" data-act="paint" data-key="${i}" aria-pressed="${trim.panels[selectedPart]===i}"><i></i>${name}</button>`).join('')}</div>
@@ -588,12 +692,21 @@ function drawCamper(canvas) {
     box(x+.06,y+height-.15,width-.12,.08,'#407b983b',.02,null);
   }
   const near=c>=0?1:-1, front=s>=0;
+  const pin = canvas.parentElement.querySelector('.tank-pin');
+  if (pin) {
+    const x = 2.27*c + near*1.05*s;
+    const y = .32*v + u*(near*1.05*c-2.27*s);
+    pin.style.left = (w/2 + x*scale)+'px';
+    pin.style.top = (canvas.offsetTop+h*.52+y*scale)+'px';
+    positionHose(pin);
+  }
   plane(0,1.51,0,X,Z,()=>box(-2.8,-1.32,5.6,2.64,'#30274138',.55,null));
   for (const x of [-1.68,1.68]) wheel(x,-near);
   plane(0,0,near*1.05,X,Y,()=>{
     box(-2.55,-1.16,5.1,2.16,body,.13);
     box(-2.55,.04,5.1,.96,base,.08);
     box(-2.67,-1.37,5.34,.29,roof,.09);
+    if (pin) box(2.11,.18,.32,.28,'#ffdf77',.07);
     box(-2.49,.82,4.98,.14,'#56323c26',.045,null);
     glazing(-2.38,-.92,1.08,.87);
     box(-1.18,-1.05,.035,1.89,ink,0,null);
@@ -643,18 +756,35 @@ const studioResize = new ResizeObserver(entries=>{
 });
 function mountCamper(canvas) {
   studioResize.observe(canvas);
-  let lastX;
-  canvas.onpointerdown = event => {
-    if (!event.isPrimary) return;
-    lastX=event.clientX;
-    canvas.setPointerCapture(event.pointerId);
-  };
-  canvas.onpointermove = event => {
-    if (!canvas.hasPointerCapture(event.pointerId)) return;
-    angle+=(event.clientX-lastX)*Math.PI*2/canvas.clientWidth;
-    lastX=event.clientX;
+  const studio = canvas.parentElement;
+  const touches = new Map();
+  let rotating = false;
+  function rotate(dx) {
+    angle += dx * Math.PI * 2 / canvas.clientWidth;
     drawCamper(canvas);
+  }
+  studio.onpointerdown = event => {
+    if (event.pointerType !== 'touch') return;
+    touches.set(event.pointerId,event.clientX);
+    rotating = touches.size > 1;
+    event.target.setPointerCapture(event.pointerId);
   };
+  studio.onpointermove = event => {
+    if (!touches.has(event.pointerId)) return;
+    const dx = event.clientX - touches.get(event.pointerId);
+    touches.set(event.pointerId,event.clientX);
+    if (touches.size === 2) rotate(dx / 2);
+  };
+  studio.onpointerup = studio.onpointercancel = studio.onlostpointercapture =
+    event => touches.delete(event.pointerId);
+  studio.addEventListener('click',event=>{
+    if (rotating && event.pointerType === 'touch') event.stopPropagation();
+  }, true);
+  studio.addEventListener('wheel',event => {
+    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    event.preventDefault();
+    rotate(-event.deltaX * (event.deltaMode === 1 ? 16 : 1));
+  },{passive:false});
   canvas.onkeydown = event => {
     if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
     event.preventDefault();
@@ -673,7 +803,7 @@ function customize(action,index) {
     btn.setAttribute('aria-pressed',Number(btn.dataset.key)===value);
   }
   drawCamper(scene.querySelector('canvas'));
-  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 拖动车身旋转查看':'改装仅本次有效';
+  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 双指横滑旋转查看':'改装仅本次有效';
 }
 
 </script>
@@ -724,13 +854,14 @@ try {
 } catch { /* Storage may be unavailable in private browsing. */ }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame() {
-  return {trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  return {fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame(slot = activeSlot) {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey(slot)));
     if (!saved) return null;
+    saved.fuel ??= tankCapacity;
     saved.trim ??= defaultTrim();
     saved.stock = {...emptyStock(), ...saved.stock};
     if (!saved.queue) {
@@ -829,7 +960,7 @@ const stops = [
   ['fashion','服装店','👗',450,122,'C570 164 633 69 723 150','试戴蝴蝶结','🎀'],
   ['repair','修车店','🔧',723,150,'C773 186 709 249 789 301','检查车况','轮胎和车灯一切正常。'],
   ['garage','改装店','🛠️',789,301,'C862 372 789 455 710 449','预览新车漆','🎨 蜜桃粉 · 奶油黄 · 薄荷绿'],
-  ['fuel','加油站','⛽',710,449,'C583 444 548 505 450 478','查看油表','油箱已满，可以继续出发。'],
+  ['fuel','加油站','⛽',710,449,'C583 444 548 505 450 478','查看油箱'],
   ['books','书店','📚',450,478,'C319 453 301 508 183 453','翻开甜品手册','芒果和冰块各一份，就能做出芒果冰沙。'],
   ['bank','银行','🏦',183,453,'C72 402 159 359 111 301','查询余额'],
   ['market','集市','🎪',111,301,'C48 226 108 141 180 153','逛逛摊位','🐿️ 松鼠正在摆摊，空气里都是烤栗子的香味。']
@@ -894,6 +1025,7 @@ async function drive(key) {
     await $('#camper').animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
   }
   driving = false;
+  if (from !== to) game.fuel = Math.max(0, game.fuel - 1);
   game.stop = key;
   current = key==='store'?'store':'visit';
   render(saveGame()?'':'停车位置未保存。');
@@ -948,14 +1080,13 @@ function supermarket() {
 
 const storefronts = {
   fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
-  fuel:['FUEL · 24','🛢️','⛽','⛽','🚘','#f9ad7f'],
   books:['PAPER & TALES','📚','📖','📚','🪴','#92be93'],
   bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db'],
   market:['TOWN FAIR','🌽','🍎','🌻','🧺','#f18a82']
 };
 function destination() {
   const [key,name,,,,,label] = parked();
-  if(key==='garage' || key==='repair') return workshop(key==='garage');
+  if(['garage','repair','fuel'].includes(key)) return workshop(key);
   const [english,a,b,c,d,color] = storefronts[key];
   return `<div class="street ${key==="market"?"fair":key}" style="--paint:${color}">
     <div class="facade"><h2>${name}<small>${english}</small></h2>
@@ -1085,7 +1216,7 @@ function render(message='') {
     const [roof,body,base]=game.trim.panels.map(paintColor);
     $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
   }
-  if (camper) message = '左右拖动旋转房车' + (parked()[0]==='garage'?' · 先选部位，再点油漆':'');
+  if (camper && !message) message = '双指横滑旋转房车' + (parked()[0]==='garage'?' · 先选部位，再点油漆':'');
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',
@@ -1177,6 +1308,7 @@ document.addEventListener('click', async event => {
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
     case 'rest': return $('#night').showModal();
+    case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': {
       const [key,name,,,,,,text] = parked();

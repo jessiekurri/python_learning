@@ -44,13 +44,14 @@ try {
 } catch { /* Storage may be unavailable in private browsing. */ }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame() {
-  return {trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  return {fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame(slot = activeSlot) {
   try {
     const saved = JSON.parse(localStorage.getItem(saveKey(slot)));
     if (!saved) return null;
+    saved.fuel ??= tankCapacity;
     saved.trim ??= defaultTrim();
     saved.stock = {...emptyStock(), ...saved.stock};
     if (!saved.queue) {
