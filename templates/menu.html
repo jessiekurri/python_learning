@@ -6,11 +6,12 @@
 <title>Jessie's Shop | Menu</title>
 <link rel="stylesheet" href="/static/photos.css">
 <link rel="stylesheet" href="/static/cart.css">
-<script defer src="/static/shop-state.js"></script>
 <script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/menu.css">
+{% include 'overlay-head.html' %}
 </head>
 <body>
+{% include 'overlays.html' %}
 <div class="shop-nav">
   <a class="exit-link" href="{{ url_for('start') }}" aria-label="Exit to start" title="Exit to start">
     <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -47,10 +48,8 @@
 {% endfor %}
 </div>
 <p id="no-results" role="status" hidden>No matches. Try another name or select All.</p>
-{% include "admin.html" %}
 <script defer src="/static/menu.js"></script>
 {% include "cart.html" %}
-{% include "ad.html" %}
 {% include "review.html" %}
 </body>
 </html>

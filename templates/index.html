@@ -1,13 +1,17 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ name }} · Jessie's Shop</title>
 <link rel="stylesheet" href="/static/photos.css">
 <link rel="stylesheet" href="/static/cart.css">
-<script defer src="/static/shop-state.js"></script>
 <script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/index.css">
+{% include 'overlay-head.html' %}
+</head>
+<body>
+{% include 'overlays.html' %}
 <main>
 <header><a href="/shop">Back to menu</a></header>
 <div class="product-heading">
@@ -19,6 +23,6 @@
 <button type="button" data-add="{{ slug }}"{% if slug in flavors %} disabled{% endif %}>Add to cart · ${{ "%.2f"|format(menu[slug][2]) }}</button>
 </main>
 {% include "cart.html" %}
-{% include "ad.html" %}
 {% include "review.html" %}
+</body>
 </html>

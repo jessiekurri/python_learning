@@ -23,3 +23,5 @@
 #admin-panel button,#admin-tab{font:600 15px/20px system-ui;cursor:pointer;margin:0}
 #admin-grip button{font-size:21px;border-radius:50%}
 #admin-panel form button{padding:10px 18px}
+#admin-panel input{margin:0}
+#admin-panel form button,#admin-tab{width:auto}

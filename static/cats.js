@@ -1,5 +1,5 @@
-(() => {
-  const scriptUrl = document.currentScript.src;
+const catScriptUrl = document.currentScript.src;
+function initCatAd() {
   const ad = document.querySelector('#cat-ad');
   const video = ad.querySelector('video');
   const clips = [1779, 15262, 9949, 26374, 14184, 32471, 26370, 26381];
@@ -14,6 +14,7 @@
   const toggle = document.querySelector('#admin-ads');
   const adsKey = 'jessies-shop.show-ads';
   const resumeKey = 'jessies-shop.paused-cat-ad';
+  let frame;
   let pending = null;
   let enabled = true;
 
@@ -46,7 +47,6 @@
   });
   syncAds();
 
-  let frame;
   function clearFrame() {
     frame?.remove();
     frame = null;
@@ -85,8 +85,6 @@
       // Local file previews or full storage may prevent saving a video frame.
       sessionStorage.setItem(resumeKey, JSON.stringify(pending));
     }
-    clearFrame();
-    ad.hidden = true;
   }
 
   function hide() {
@@ -103,7 +101,8 @@
   }
 
   function playClip(time, saved) {
-    video.src = new URL('cats/' + last + '.mp4', scriptUrl).href;
+    clearFrame();
+    video.src = new URL('cats/' + last + '.mp4', catScriptUrl).href;
     if (time > 0) video.currentTime = time;
     skip.hidden = true;
     countdown.hidden = false;
@@ -111,6 +110,7 @@
     if (saved?.image) {
       frame = new Image();
       frame.className = 'resume-frame';
+      frame.decoding = 'sync';
       frame.alt = '';
       frame.src = saved.image;
       ad.append(frame);
@@ -129,11 +129,6 @@
     });
   }
 
-  ad.querySelector('a').addEventListener('click', event => {
-    if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    suspend();
-  });
-
   function resumeClip() {
     if (!pending || document.hidden) return;
     const saved = pending;
@@ -148,8 +143,15 @@
     if (!skip.hidden) hide();
   });
   video.addEventListener('playing', () => {
-    clearFrame();
-    updateSkip();
+    if (!frame) return updateSkip();
+    const current = frame;
+    const reveal = () => {
+      if (current !== frame || video.paused) return;
+      clearFrame();
+      updateSkip();
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else requestAnimationFrame(() => requestAnimationFrame(reveal));
   });
   video.addEventListener('durationchange', updateSkip);
   video.addEventListener('timeupdate', updateSkip);
@@ -191,10 +193,11 @@
     last = sessionStorage.getItem('catLast');
     syncAds();
     pending = JSON.parse(sessionStorage.getItem(resumeKey));
-    resumeClip();
+    if (pending) resumeClip();
+    else hide();
   }
   restoreAd();
   window.addEventListener('pageshow', event => {
     if (event.persisted) restoreAd();
   });
-})();
+}

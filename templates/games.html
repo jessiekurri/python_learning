@@ -5,11 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Game room · Jessie's Shop</title>
 <link rel="stylesheet" href="/static/games.css">
-<script defer src="/static/shop-state.js"></script>
 <script defer src="/static/games.js"></script>
 <script defer src="/static/rewards.js"></script>
+{% include 'overlay-head.html' %}
 </head>
-<body>
+<body data-game-room>
+{% include 'overlays.html' %}
 <header>
   <a href="/shop">‹ Back to shop</a>
   <button id="back">‹ Back to Game Room</button>
@@ -74,8 +75,6 @@
   </div>
 </dialog>
 <p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
-{% include "admin.html" %}
-{% include "ad.html" %}
 {% include "review.html" %}
 </body>
 </html>

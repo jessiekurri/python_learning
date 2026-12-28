@@ -1,0 +1,7 @@
+{% if not resume_only %}{% include 'admin.html' %}{% endif %}
+{% include 'ad.html' %}
+<script>
+  // Restore floating controls before the page content or deferred scripts run.
+  {% if not resume_only %}initAdminPanel();{% endif %}
+  initCatAd();
+</script>
