@@ -1,6 +1,5 @@
-(() => {
+function initAdminPanel() {
   const byId = id => document.getElementById(id);
-  const search = byId('product-search');
   const panel = byId('admin-panel');
   const grip = byId('admin-grip');
   const tab = byId('admin-tab');
@@ -92,16 +91,16 @@
     slide?.cancel();
     slide = dockingSide = drag = null;
     panel.inert = false;
-    panel.hidden = tab.hidden = true;
   });
   function restoreLayout() {
+    panel.hidden = tab.hidden = true;
     const saved = JSON.parse(sessionStorage.getItem(layoutKey));
     if (!saved) return;
     refresh();
     if (saved.side) return showTab(saved.side, saved.top);
     panel.hidden = false;
     move(saved.left, saved.top);
-    if (byId('lobby')) {
+    if (document.body.hasAttribute('data-game-room')) {
       dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
     }
   }
@@ -143,7 +142,9 @@
     panel.hidden = tab.hidden = true;
     sessionStorage.removeItem(layoutKey);
   };
-  search?.addEventListener('keydown', event => {
+  document.addEventListener('keydown', event => {
+    const search = event.target;
+    if (search.id !== 'product-search') return;
     if (slide || event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
     event.preventDefault();
     search.value = '';
@@ -160,4 +161,4 @@
       if (!panel.hidden || !tab.hidden) refresh();
     });
   }
-})();
+}

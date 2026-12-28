@@ -6,8 +6,22 @@
 <title>Jessie's Shop | Start</title>
 <link rel="stylesheet" href="static/start.css?v=2e53e5c46854">
 <script defer src="static/start.js"></script>
+
+
+<link rel="stylesheet" href="static/ad.css?v=8a452102cedc">
+<script src="static/cats.js?v=e214e6d292ec"></script>
 </head>
 <body>
+
+<aside id="cat-ad" data-resume-only hidden aria-label="Cat video ad">
+  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
+  <video muted playsinline preload="none" aria-label="Cat video"></video>
+</aside>
+<script>
+  // Restore floating controls before the page content or deferred scripts run.
+
+  initCatAd();
+</script>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
 <main>
   <div class="awning" aria-hidden="true"></div>
@@ -51,11 +65,5 @@
   <p>Coming soon!</p>
   <form method="dialog"><button>Back to start</button></form>
 </dialog>
-<aside id="cat-ad" data-resume-only hidden aria-label="Cat video ad">
-  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
-  <video muted playsinline preload="none" aria-label="Cat video"></video>
-</aside>
-<link rel="stylesheet" href="static/ad.css?v=8a452102cedc">
-<script defer src="static/cats.js?v=71b257451580"></script>
 </body>
 </html>

@@ -1,13 +1,54 @@
 <!doctype html>
 <html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Milkshake · Jessie's Shop</title>
 <link rel="stylesheet" href="static/photos.css">
 <link rel="stylesheet" href="static/cart.css?v=d94b3b86fd2d">
-<script defer src="static/shop-state.js"></script>
 <script defer src="static/cart.js?v=57835218b2e3"></script>
 <link rel="stylesheet" href="static/index.css">
+
+<link rel="stylesheet" href="static/admin.css?v=346257aea754">
+<script src="static/shop-state.js"></script>
+<script src="static/admin.js?v=251143932b81"></script>
+
+<link rel="stylesheet" href="static/ad.css?v=8a452102cedc">
+<script src="static/cats.js?v=e214e6d292ec"></script>
+</head>
+<body>
+<aside id="admin-panel" aria-labelledby="admin-title" hidden>
+  <div id="admin-grip">
+    <button id="admin-close" aria-label="Close admin panel">×</button>
+    <strong id="admin-title">Admin panel</strong>
+    <button data-side="left" aria-label="Dock left">‹</button>
+    <button data-side="right" aria-label="Dock right">›</button>
+  </div>
+  <form id="admin-wallet">
+    <label for="admin-usd">Wallet · USD</label>
+    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
+    <button>Set</button>
+  </form>
+  <form id="admin-score">
+    <label for="admin-points">Game points</label>
+    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
+    <button>Set</button>
+  </form>
+  <label class="admin-ads">Show ads
+    <input id="admin-ads" type="checkbox" role="switch" checked>
+  </label>
+  <div role="status" id="admin-status">This browser only</div>
+</aside>
+<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
+<aside id="cat-ad" hidden aria-label="Cat video ad">
+  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
+  <video muted playsinline preload="none" aria-label="Cat video"></video>
+</aside>
+<script>
+  // Restore floating controls before the page content or deferred scripts run.
+  initAdminPanel();
+  initCatAd();
+</script>
 <main>
 <header><a href="shop.html">Back to menu</a></header>
 <div class="product-heading">
@@ -1249,12 +1290,6 @@
     <button id="order-pay">Pay now</button>
   </div>
 </dialog>
-<aside id="cat-ad" hidden aria-label="Cat video ad">
-  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
-  <video muted playsinline preload="none" aria-label="Cat video"></video>
-</aside>
-<link rel="stylesheet" href="static/ad.css?v=8a452102cedc">
-<script defer src="static/cats.js?v=71b257451580"></script>
 <link rel="stylesheet" href="static/rating.css?v=8ab746872a93">
 <script defer src="static/rating.js"></script>
 
@@ -1305,4 +1340,5 @@
 </dialog>
 
 <div id="effects" aria-hidden="true"></div>
+</body>
 </html>
