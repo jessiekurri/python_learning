@@ -1975,7 +1975,6 @@ document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
   if (event.button !== 0 || !startsInside(event)) return;
-  roomStroke = null;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
@@ -2011,40 +2010,25 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Trackpads report a stream of deltas including momentum after the fingers lift.
-// A new direction or a renewed push after deceleration starts another stroke.
-let roomStroke = null;
-function trackRoomWheel(dx, now) {
-  const speed = Math.abs(dx);
-  const direction = Math.sign(dx);
-  const last = roomStroke;
-  const fresh = !last || now-last.time > 90;
-  const renewed = !fresh && last.turned && last.coasting &&
-    now-last.start > 95 && speed >= Math.max(3,last.speed*1.6);
-  // A tiny reverse delta at the end of a swipe must not re-arm its tail.
-  if (!fresh && last.turned) {
-    if (direction !== last.direction) {
-      last.reverse = (last.reverse || 0) + speed;
-      last.time = now;
-      if (last.reverse < 6) return;
-      roomStroke = {direction,start:now,time:now,speed,peak:speed,turned:true};
-      turnView(direction);
-      return;
-    }
-    last.reverse = 0;
+// Wheel events have no portable finger-up signal. Keep a room change locked
+// until the entire stream (including reversals and momentum) goes quiet.
+const roomQuietMs = 240;
+let lastRoomWheel = -Infinity;
+let roomTravel = 0;
+let roomLocked = false;
+function trackRoomWheel(event, dx) {
+  if (event.timeStamp - lastRoomWheel >= roomQuietMs) {
+    roomTravel = 0;
+    roomLocked = false;
   }
-  if (fresh || renewed || direction !== last.direction) {
-    roomStroke = {direction,start:now,travel:0,peak:0,turned:false,coasting:false};
-  }
-  const stroke = roomStroke;
-  stroke.time = now;
-  stroke.speed = speed;
-  stroke.peak = Math.max(speed,stroke.peak);
-  if (speed < stroke.peak*.55) stroke.coasting = true;
-  stroke.travel += speed;
-  if (stroke.turned || stroke.travel < 6) return;
-  stroke.turned = true;
-  turnView(direction);
+  lastRoomWheel = event.timeStamp;
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !startsInside(event)) return;
+  event.preventDefault();
+  if (roomLocked || gesture) return;
+  roomTravel += dx;
+  if (Math.abs(roomTravel) < 6) return;
+  roomLocked = true;
+  turnView(roomTravel);
 }
 
 let distance = 0;
@@ -2053,11 +2037,11 @@ let swipeDirection=0;
 let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
-  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
-  event.preventDefault();
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
-  if (rooms.includes(current)) return trackRoomWheel(dx,event.timeStamp);
+  if (rooms.includes(current)) return trackRoomWheel(event,dx);
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
+  event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
