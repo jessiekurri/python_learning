@@ -62,7 +62,9 @@ body:has(#menu) .shop-tools{max-width:calc(100vw - 196px)}
   to {opacity:1}
 }
 @media (prefers-reduced-motion:no-preference){
-  #menu .menu-item:not([hidden]),#no-results:not([hidden]){
+  .shop-entry,#menu .menu-item:not([hidden]),#no-results:not([hidden]){
     animation:product-in 420ms ease-out;
   }
+  /* The body already fades the cards on entry. Avoid doubling their fade. */
+  .shop-entry #menu .menu-item:not([hidden]){animation-timing-function:step-start}
 }
