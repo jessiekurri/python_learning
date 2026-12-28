@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mimi’s Shop | Menu</title>
+{% include 'page-fade.html' %}
 <link rel="stylesheet" href="/static/photos.css">
 <link rel="stylesheet" href="/static/cart.css">
 <script defer src="/static/cart.js"></script>
@@ -16,7 +17,7 @@
     sessionStorage.removeItem('shop-entry');
     document.body.classList.add('shop-entry');
     document.body.addEventListener('animationend', event => {
-      if (event.target === document.body) document.body.classList.remove('shop-entry');
+      if (event.animationName === 'page-in') document.body.classList.remove('shop-entry');
     });
   }
 </script>
