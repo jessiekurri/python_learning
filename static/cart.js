@@ -10,6 +10,13 @@
   const money = cents => '$' + (cents / 100).toFixed(2);
   let quantities = {};
 
+  // Keep hidden cart images inert until the item is displayed or previewed.
+  function productPhoto(row) {
+    const template = row.querySelector('template');
+    if (template) template.replaceWith(template.content);
+    return row.querySelector('.product');
+  }
+
   function render() {
     total = 0;
     let count = 0;
@@ -17,6 +24,7 @@
       const qty = quantities[row.dataset.item] || 0;
       row.hidden = !qty;
       if (!qty) continue;
+      if (cart.open) productPhoto(row);
       const subtotal = qty * Number(row.dataset.cents);
       row.querySelector('.quantity').textContent = qty;
       row.querySelector('.subtotal').textContent = money(subtotal);
@@ -63,6 +71,9 @@
 
   open.addEventListener('click', event => {
     event.stopPropagation();
+    for (const row of rows) {
+      if (!row.hidden) productPhoto(row);
+    }
     cart.showModal();
   });
   const picker = document.querySelector('#add-item');
@@ -84,7 +95,7 @@
     const add = field === flavor ? confirm : document.querySelector('main [data-add]');
     const row = rows.find(row => row.dataset.item === value);
     if (row) {
-      const photo = row.querySelector('.product').cloneNode(true);
+      const photo = productPhoto(row).cloneNode(true);
       if (field === detail) document.querySelector('main .product').replaceWith(photo);
       else picker.querySelector('#add-preview').replaceChildren(photo);
     }

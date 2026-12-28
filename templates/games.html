@@ -9,6 +9,7 @@
 <script defer src="/static/games.js"></script>
 <script defer src="/static/rewards.js"></script>
 {% include 'overlay-head.html' %}
+<link rel="prefetch" href="{{ url_for('home') }}" as="document">
 </head>
 <body data-game-room>
 {% include 'overlays.html' %}
@@ -54,7 +55,7 @@
         ('pig', 'Pig'), ('fox', 'Fox'), ('armadillo', 'Armadillo')
       ] %}
       <article class="reward-card" data-reward="{{ image }}">
-        <img class="reward-image" src="{{ url_for('static', filename='images/rewards/' + image + '.jpg') }}" alt="">
+        <img loading="lazy" decoding="async" class="reward-image" src="{{ url_for('static', filename='images/rewards/' + image + '.jpg') }}" alt="">
         <b>{{ name }} Plush</b>
         <div>🟡 80 points</div>
         <button type="button" aria-haspopup="dialog" aria-label="Redeem {{ name }} Plush for 80 points">Redeem</button>

@@ -19,5 +19,5 @@
   </svg>
 </div>
 {% else %}
-<div class="product {{ slug }}"><img src="{{ url_for('static',filename='images/' + photo) }}" alt=""></div>
+<div class="product {{ slug }}"><img decoding="async" src="{{ url_for('static',filename='images/' + photo) }}" alt=""></div>
 {% endif %}

@@ -24,18 +24,18 @@ def cart_key(slug, flavor):
 # Name, category, sample price in USD, rating, photo
 menu = {
     "coconut-mango": ("Coconut Mango Boom", "Drinks", 10, 4.9, "menu/boom.jpg"),
-    "peach": ("Fruit Slush", "Drinks", 6, 4.8, "menu/slush.png"),
+    "peach": ("Fruit Slush", "Drinks", 6, 4.8, "menu/preview/slush.jpg"),
     "milkshake": ("Milkshake", "Drinks", 5.50, 4.8, "menu/milkshake.jpeg"),
-    "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/matcha-clean.png"),
-    "matcha-scoop": ("Ice Cream Cone", "Ice Cream", 5, 4.9, "menu/milk-cone.png"),
-    "latte": ("Iced Latte", "Drinks", 5.50, 4.6, "menu/latte-clean.png"),
-    "cappuccino": ("Cappuccino", "Drinks", 6, 4.8, "menu/cappuccino.png"),
+    "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/preview/matcha-clean.jpg"),
+    "matcha-scoop": ("Ice Cream Cone", "Ice Cream", 5, 4.9, "menu/preview/milk-cone.jpg"),
+    "latte": ("Iced Latte", "Drinks", 5.50, 4.6, "menu/preview/latte-clean.jpg"),
+    "cappuccino": ("Cappuccino", "Drinks", 6, 4.8, "menu/preview/cappuccino.png"),
     "coffee-ice": ("Häagen-Dazs Coffee Ice Cream", "Ice Cream", 4, 4.7, "menu/coffee-ice.jpg"),
-    "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/tiramisu.png"),
+    "tiramisu-cup": ("Tiramisu Cup", "Desserts", 6.50, 4.8, "menu/preview/tiramisu.jpg"),
     "cheesecake": ("Plain Cheesecake", "Desserts", 5.50, 4.8, "menu/cheesecake.jpeg"),
     "dango": ("Hanami Dango", "Desserts", 4.50, 4.8, "menu/dango.jpg"),
     "chocolate": ("Chocolate Bar", "Desserts", 4.50, 4.8, "menu/chocolate.jpeg"),
-    "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/coconut-jelly.png"),
+    "coconut-jelly": ("Coconut Jelly", "Desserts", 6.25, 4.7, "menu/preview/coconut-jelly.jpg"),
 }
 
 

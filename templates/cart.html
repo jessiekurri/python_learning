@@ -14,7 +14,7 @@
   {% set product_name = name %}
   {% set name = name ~ ' · ' ~ flavor if flavor else name %}
   <div class="cart-row" data-product="{{ slug }}" data-name="{{ product_name }}" data-item="{{ item }}" data-cents="{{ (price * 100)|round|int }}" hidden>
-    {% include 'photo.html' %}
+    <template>{% include 'photo.html' %}</template>
     <div>
       <b>{{ name }}</b>
       <div class="cart-controls">
