@@ -1860,6 +1860,9 @@ function canTurn(dx) {
   return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
 }
 function previewTurn(dx) {
+  // The camper crossfades in place. Translating before the threshold makes
+  // the outgoing room snap back when the fade starts.
+  if (current !== 'store') return;
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     scene.style.translate = canTurn(dx) ? dx + 'px' : '';
   }
