@@ -55,6 +55,14 @@
       : 'Loading…';
   }
 
+  function suspend() {
+    if (ad.hidden) return;
+    video.pause();
+    pending = {clip: last, time: video.currentTime};
+    sessionStorage.setItem(resumeKey, JSON.stringify(pending));
+    ad.hidden = true;
+  }
+
   function hide() {
     video.pause();
     ad.hidden = true;
@@ -75,17 +83,22 @@
     countdown.textContent = 'Loading…';
     video.muted = true;
     ad.hidden = false;
-    video.play().catch(hide);
+    playVideo();
+  }
+
+  function playVideo() {
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') hide();
+    });
   }
 
   ad.querySelector('a').addEventListener('click', event => {
     if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    video.pause();
-    sessionStorage.setItem(resumeKey, JSON.stringify({clip:last, time:video.currentTime}));
+    suspend();
   });
 
   function resumeClip() {
-    if (!pending || document.hidden || document.querySelector('dialog[open]')) return;
+    if (!pending || document.hidden) return;
     const {clip, time} = pending;
     pending = null;
     sessionStorage.removeItem(resumeKey);
@@ -107,12 +120,16 @@
     const now = performance.now();
     const elapsed = now - previous;
     previous = now;
-    if (document.hidden || document.querySelector('dialog[open]')) {
-      if (!ad.hidden) hide();
+    if (document.hidden) return;
+    if (pending) return resumeClip();
+    if (document.querySelector('dialog[open]')) {
+      if (!ad.hidden && !video.paused) video.pause();
       return;
     }
-    if (pending) return resumeClip();
-    if (!ad.hidden && video.paused) return;
+    if (!ad.hidden && video.paused) {
+      return playVideo();
+    }
+    if (ad.hasAttribute('data-resume-only')) return;
     remaining -= elapsed;
     if (remaining <= 0 && ad.hidden) {
       remaining = interval;
@@ -123,10 +140,12 @@
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', () => {
     previous = performance.now();
-    if (document.hidden) hide();
+    if (document.hidden) suspend();
+    else resumeClip();
   });
   window.addEventListener('pagehide', () => {
-    hide();
+    suspend();
+    pending = null; // A cached page must read the latest progress on pageshow.
     sessionStorage.setItem('catRemaining30', remaining);
   });
   window.addEventListener('pageshow', () => {
