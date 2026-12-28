@@ -1,5 +1,11 @@
 {% if slug == 'matcha-scoop' %}
 {% include 'cone.html' %}
+{% elif slug == 'peach' and flavor %}
+<div class="product peach">
+  <svg viewBox="{{ flavors.peach[flavor] }} 0 158 360" aria-hidden="true">
+    <image href="{{ url_for('static',filename='images/menu/slush.png') }}" width="1158" height="360"/>
+  </svg>
+</div>
 {% elif slug == 'chocolate' and flavor %}
 <div class="product chocolate">
   <svg viewBox="{{ flavors.chocolate[flavor] }} 23 150 318" aria-hidden="true">

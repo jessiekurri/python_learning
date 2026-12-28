@@ -145,7 +145,7 @@
         const cover = button.closest('.menu-item, main').querySelector('.product');
         preview.replaceChildren(cover.cloneNode(true));
         picker.querySelector('#add-flavor-title').textContent =
-          product === 'matcha-scoop' ? 'Ice cream flavor' : product === 'milkshake' ? 'Milkshake flavor' : 'Chocolate type';
+          product === 'peach' ? 'Slush flavor' : product === 'matcha-scoop' ? 'Ice cream flavor' : product === 'milkshake' ? 'Milkshake flavor' : 'Chocolate type';
         for (const option of flavor.querySelectorAll('button')) {
           option.hidden = option.dataset.product !== product;
         }

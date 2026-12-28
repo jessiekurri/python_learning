@@ -5,16 +5,26 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 # Each milkshake occupies a 100px strip starting at the given x coordinate.
 app.jinja_env.globals["flavors"] = {
     "matcha-scoop": ("Mango", "Matcha", "Taro", "Strawberry", "Vanilla", "Coffee", "Chocolate"),
+    "peach": {"Watermelon": 25, "Strawberry": 181, "Peach Mango": 337,
+              "Pineapple": 493, "Green Apple": 652, "Blue Raspberry": 814, "Grape": 975},
     "chocolate": {"Dark": 377, "Milk": 217, "White": 54},
     "milkshake": {"Strawberry": 117, "Chocolate": 218,
                   "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},
 }
 
 
+@app.template_global()
+def cart_key(slug, flavor):
+    # Preserve cart entries saved before these products had flavor options.
+    if not flavor or (slug, flavor) in {("peach", "Peach Mango"), ("matcha-scoop", "Matcha")}:
+        return slug
+    return slug + "-" + flavor.lower().replace(" ", "-")
+
+
 # Name, category, sample price in USD, rating, photo
 menu = {
     "coconut-mango": ("Coconut Mango Boom", "Drinks", 10, 4.9, "menu/boom.jpg"),
-    "peach": ("Peach Mango Slush", "Drinks", 6, 4.8, "menu/peach-clean.png"),
+    "peach": ("Fruit Slush", "Drinks", 6, 4.8, "menu/peach-clean.png"),
     "milkshake": ("Milkshake", "Drinks", 5.50, 4.8, "menu/milkshake.jpeg"),
     "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/matcha-clean.png"),
     "matcha-scoop": ("Ice Cream Cone", "Ice Cream", 5, 4.9, "menu/milk-cone.png"),
