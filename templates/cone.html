@@ -40,6 +40,9 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" %}
     <path d="{{ scoops }}" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+    {# Multiply the original luminance into the scoops to deepen creases without darkening the waffle. #}
+    <image href="{{ url_for('static',filename='images/' + photo) }}" width="1254" height="1254"
+      style="clip-path:path('{{ scoops|replace('\n', ' ') }}');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="{{ scoops }}" fill="{{ colors[flavor] }}" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
     {% endif %}
   </svg>
