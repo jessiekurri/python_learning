@@ -2021,25 +2021,40 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// A trackpad stroke can reverse or accelerate during momentum. Only a gap
-// between horizontal events starts another stroke, never a speed change.
+// A trackpad can keep emitting 1–2px deltas long after the fingers lift.
+// A quiet tail must neither turn the room nor postpone the next deliberate push.
+const roomIdleMs = 135;
 let roomStroke = null;
 function trackRoomWheel(event, dx) {
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !startsInside(event)) return;
   event.preventDefault();
-  const now = event.timeStamp;
-  if (!roomStroke || now - roomStroke.last >= 135) {
-    roomStroke = {travel:0, locked:false};
-  }
-  roomStroke.last = now;
-  if (roomStroke.locked) return;
-  // A missed pointerup must not permanently block trackpad navigation.
   if (gesture && event.buttons) return;
   gesture = null;
-  roomStroke.travel += dx;
-  if (Math.abs(roomStroke.travel) < 6) return;
-  roomStroke.locked = true;
-  turnView(roomStroke.travel);
+  const now = event.timeStamp;
+  if (!roomStroke || now - roomStroke.last >= roomIdleMs) {
+    roomStroke = {travel:0, locked:false, tailCount:0, lastPush:now};
+  }
+  const stroke = roomStroke;
+  stroke.last = now;
+  const speed = Math.abs(dx);
+  if (stroke.locked) {
+    if (speed <= 2) {
+      stroke.tailCount++;
+      return;
+    }
+    // One small delta in a continuous drag is not a release.
+    const rested = stroke.tailCount >= 4 && now - stroke.lastPush >= roomIdleMs;
+    stroke.tailCount = 0;
+    stroke.lastPush = now;
+    if (!rested || speed < 5) return;
+    stroke.locked = false;
+    stroke.travel = 0;
+  }
+  stroke.travel += dx;
+  if (Math.abs(stroke.travel) < 6) return;
+  stroke.locked = true;
+  stroke.lastPush = now;
+  turnView(stroke.travel);
 }
 
 let distance = 0;
