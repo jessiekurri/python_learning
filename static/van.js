@@ -44,6 +44,7 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
     const turn = (previous === 'bedroom' && current === 'window') ||
@@ -159,6 +160,7 @@ document.addEventListener('click', async event => {
       current='map';
       render();
       return drive('store');
+    case 'fridge': return toggleFridge(control);
     case 'serve': return deliver(control);
     case 'crush': return crushIce(control);
     case 'aisle': return switchAisle(Number(key));
@@ -189,7 +191,10 @@ document.addEventListener('click', async event => {
       const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
-      if (target) reachIngredient(target);
+      if (target) {
+        reachIngredient(target);
+        fadePortion(key);
+      }
       return;
     }
   }

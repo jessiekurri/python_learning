@@ -58,5 +58,12 @@
 <script src="/static/van.js"></script>
 <script src="/static/van-wake.js"></script>
 <script src="/static/van-turn.js"></script>
+<div id="home-host" hidden></div>
+<template id="home-template">
+  <link rel="stylesheet" href="/static/start.css">
+  <style>*{box-sizing:border-box}.van-home{isolation:isolate}</style>
+  <div class="van-home">{% include 'start.html' %}</div>
+</template>
+<script src="/static/van-home.js"></script>
 </body>
 </html>

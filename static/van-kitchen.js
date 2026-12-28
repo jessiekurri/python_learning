@@ -16,21 +16,54 @@ function kitchen() {
     slush ? (complete ? '<b>点碎冰机</b>' : '<b>取食材</b>') : button('make','制作','',!complete);
   return `<div class="kitchen"><div class="ticket">${ticket}</div>
     <div class="countertop">
-      <div class="stock-row jars">${aisles[2][2].map(stockObject).join('')}</div>
-      <div class="stock-row chilled">${aisles[0][2].map(stockObject).join('')}</div>
-      <div class="stock-row fruit">${aisles[1][2].map(stockObject).join('')}</div>
+      <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
+        <button class="fridge-toggle" data-act="fridge" aria-expanded="${fridgeOpen}">${fridgeOpen?'关门':'冰箱'}</button>
+        <div class="cold-shelves" ${fridgeOpen?'':'inert'}>${aisles[0][2].map(stockObject).join('')}</div>
+        <button class="door" data-act="fridge" aria-label="打开冰箱" ${fridgeOpen?'disabled':''}><span>❄</span><em>Mimi</em><i class="liner"></i></button>
+      </div>
+      <div class="wood-rack">${aisles[2][2].map(stockObject).join('')}</div>
+      <div class="harvest">${[0,3].map(i=>`<div class="hamper">${aisles[1][2].slice(i,i+3).map(stockObject).join('')}</div>`).join('')}</div>
       ${crusher}
     </div>
     <div class="plating"><span>${tray}</span>${action}</div></div>`;
 }
+
+let fridgeOpen = false;
+const portionLimit = 5;
+function toggleFridge(control) {
+  const fridge = control.closest('.icebox');
+  fridgeOpen = !fridgeOpen;
+  fridge.classList.toggle('open',fridgeOpen);
+  fridge.querySelector('.cold-shelves').inert = !fridgeOpen;
+  fridge.querySelector('.door').disabled = fridgeOpen;
+  const toggle = fridge.querySelector('.fridge-toggle');
+  toggle.textContent = fridgeOpen ? '关门' : '冰箱';
+  toggle.setAttribute('aria-expanded',fridgeOpen);
+}
+function availableStock(key) {
+  // A portion on the tray is reserved until the recipe is made.
+  return Math.max(0,game.stock[key] - Number(game.tray.includes(key)));
+}
+function portion(key) {
+  return `<i>${ingredients[key][0]}</i>`;
+}
 function stockObject(key) {
-  const [icon,label] = ingredients[key];
-  const count = game.stock[key];
+  const label = ingredients[key][1];
+  const count = availableStock(key);
   const wanted = needed(key);
-  return `<button data-act="add" data-key="${key}" class="${wanted?'wanted':''} ${count?'':'empty'}"
-    aria-label="${label}，库存 ${count}" ${wanted && count?'':'disabled'}>
-    <b aria-hidden="true"><i data-icon="${icon}">${icon}</i></b><small>${label}<sup>${count}</sup></small>
+  const items = portion(key).repeat(Math.min(count,portionLimit));
+  return `<button data-act="add" data-key="${key}" class="${wanted?'wanted':''}"
+    aria-label="${label}，可用 ${count}" ${wanted && count?'':'disabled'}>
+    <b aria-hidden="true">${items}</b><small>${label}</small>
   </button>`;
+}
+function fadePortion(key) {
+  if (!animateKitchen() || availableStock(key) >= portionLimit) return;
+  const pile = scene.querySelector(`[data-act="add"][data-key="${key}"] b`);
+  pile.insertAdjacentHTML('beforeend',portion(key));
+  const departing = pile.lastElementChild;
+  departing.animate([{opacity:1},{opacity:0,transform:'translateY(-9px)'}],
+    {duration:310,delay:110,fill:'forwards'}).finished.then(()=>departing.remove());
 }
 const animateKitchen = () => !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
 async function crushIce(control) {
