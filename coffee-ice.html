@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Häagen-Dazs Coffee Ice Cream · Mimi’s Shop</title>
-<link rel="stylesheet" href="static/page-fade.css?v=228af3d5cde2">
+<link rel="stylesheet" href="static/page-fade.css?v=6c5d0e9af413">
 <script>
   // Back/forward cache restores an already painted document.
   window.addEventListener('pageshow', event => {
@@ -17,7 +17,7 @@
 </script>
 <link rel="stylesheet" href="static/photos.css">
 <link rel="stylesheet" href="static/cart.css?v=d94b3b86fd2d">
-<script defer src="static/cart.js?v=57835218b2e3"></script>
+<script defer src="static/cart.js?v=ded46e0df433"></script>
 <link rel="stylesheet" href="static/index.css">
 <link rel="stylesheet" href="static/admin.css?v=346257aea754">
 <script src="static/shop-state.js"></script>
@@ -62,7 +62,7 @@
 <header><a href="shop.html">Back to menu</a></header>
 <div class="product-heading">
 
-<div class="product coffee-ice"><img src="static/images/menu/coffee-ice.jpg" alt=""></div>
+<div class="product coffee-ice"><img decoding="async" src="static/images/menu/coffee-ice.jpg" alt=""></div>
 
 <h1>Häagen-Dazs Coffee Ice Cream</h1></div>
 
@@ -84,9 +84,9 @@
 
 
   <div class="cart-row" data-product="coconut-mango" data-name="Coconut Mango Boom" data-item="coconut-mango" data-cents="1000" hidden>
-
-<div class="product coconut-mango"><img src="static/images/menu/boom.jpg" alt=""></div>
-
+    <template>
+<div class="product coconut-mango"><img decoding="async" src="static/images/menu/boom.jpg" alt=""></div>
+</template>
     <div>
       <b>Coconut Mango Boom</b>
       <div class="cart-controls">
@@ -105,13 +105,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-watermelon" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Watermelon">
   <svg viewBox="25 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Watermelon</b>
       <div class="cart-controls">
@@ -128,13 +128,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-strawberry" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Strawberry">
   <svg viewBox="181 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Strawberry</b>
       <div class="cart-controls">
@@ -151,13 +151,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Peach Mango">
   <svg viewBox="337 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Peach Mango</b>
       <div class="cart-controls">
@@ -174,13 +174,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-pineapple" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Pineapple">
   <svg viewBox="493 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Pineapple</b>
       <div class="cart-controls">
@@ -197,13 +197,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-green-apple" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Green Apple">
   <svg viewBox="652 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Green Apple</b>
       <div class="cart-controls">
@@ -220,13 +220,13 @@
 
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-grape" data-cents="600" hidden>
-
+    <template>
 <div class="product peach" data-flavor="Grape">
   <svg viewBox="975 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Fruit Slush · Grape</b>
       <div class="cart-controls">
@@ -245,13 +245,13 @@
 
 
   <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-strawberry" data-cents="550" hidden>
-
+    <template>
 <div class="product milkshake">
   <svg viewBox="117 48 100 242" aria-hidden="true">
     <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Milkshake · Strawberry</b>
       <div class="cart-controls">
@@ -268,13 +268,13 @@
 
 
   <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-chocolate" data-cents="550" hidden>
-
+    <template>
 <div class="product milkshake">
   <svg viewBox="218 48 100 242" aria-hidden="true">
     <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Milkshake · Chocolate</b>
       <div class="cart-controls">
@@ -291,13 +291,13 @@
 
 
   <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-peach" data-cents="550" hidden>
-
+    <template>
 <div class="product milkshake">
   <svg viewBox="318 48 100 242" aria-hidden="true">
     <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Milkshake · Peach</b>
       <div class="cart-controls">
@@ -314,13 +314,13 @@
 
 
   <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-vanilla" data-cents="550" hidden>
-
+    <template>
 <div class="product milkshake">
   <svg viewBox="419 48 100 242" aria-hidden="true">
     <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Milkshake · Vanilla</b>
       <div class="cart-controls">
@@ -337,13 +337,13 @@
 
 
   <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-dark-chocolate" data-cents="550" hidden>
-
+    <template>
 <div class="product milkshake">
   <svg viewBox="520 48 100 242" aria-hidden="true">
     <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Milkshake · Dark Chocolate</b>
       <div class="cart-controls">
@@ -362,9 +362,9 @@
 
 
   <div class="cart-row" data-product="matcha" data-name="Iced Matcha Latte" data-item="matcha" data-cents="650" hidden>
-
-<div class="product matcha"><img src="static/images/menu/matcha-clean.png" alt=""></div>
-
+    <template>
+<div class="product matcha"><img decoding="async" src="static/images/menu/preview/matcha-clean.jpg" alt=""></div>
+</template>
     <div>
       <b>Iced Matcha Latte</b>
       <div class="cart-controls">
@@ -383,12 +383,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-mango" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -423,7 +423,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -459,7 +459,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Mango</b>
       <div class="cart-controls">
@@ -476,12 +476,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -516,7 +516,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -552,7 +552,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Matcha</b>
       <div class="cart-controls">
@@ -569,12 +569,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-taro" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -609,7 +609,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -645,7 +645,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Taro</b>
       <div class="cart-controls">
@@ -662,12 +662,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-strawberry" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -702,7 +702,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -738,7 +738,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Strawberry</b>
       <div class="cart-controls">
@@ -755,16 +755,16 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-vanilla" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Vanilla</b>
       <div class="cart-controls">
@@ -781,12 +781,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-coffee" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -821,7 +821,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -857,7 +857,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Coffee</b>
       <div class="cart-controls">
@@ -874,12 +874,12 @@
 
 
   <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-chocolate" data-cents="500" hidden>
-
+    <template>
 
 
 <div class="product matcha-scoop">
   <svg viewBox="0 0 1254 1254" aria-hidden="true">
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"/>
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
 
 
     <path d="M478 278
@@ -914,7 +914,7 @@
       Q454 472 440 460 C419 446 401 413 416 388
       Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
 
-    <image href="static/images/menu/milk-cone.png" width="1254" height="1254"
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
       style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
     <path d="M478 278
       C460 273 450 270 442 262 S431 260 426 247
@@ -950,7 +950,7 @@
 
   </svg>
 </div>
-
+</template>
     <div>
       <b>Ice Cream Cone · Chocolate</b>
       <div class="cart-controls">
@@ -969,9 +969,9 @@
 
 
   <div class="cart-row" data-product="latte" data-name="Iced Latte" data-item="latte" data-cents="550" hidden>
-
-<div class="product latte"><img src="static/images/menu/latte-clean.png" alt=""></div>
-
+    <template>
+<div class="product latte"><img decoding="async" src="static/images/menu/preview/latte-clean.jpg" alt=""></div>
+</template>
     <div>
       <b>Iced Latte</b>
       <div class="cart-controls">
@@ -990,9 +990,9 @@
 
 
   <div class="cart-row" data-product="cappuccino" data-name="Cappuccino" data-item="cappuccino" data-cents="600" hidden>
-
-<div class="product cappuccino"><img src="static/images/menu/cappuccino.png" alt=""></div>
-
+    <template>
+<div class="product cappuccino"><img decoding="async" src="static/images/menu/preview/cappuccino.png" alt=""></div>
+</template>
     <div>
       <b>Cappuccino</b>
       <div class="cart-controls">
@@ -1011,9 +1011,9 @@
 
 
   <div class="cart-row" data-product="coffee-ice" data-name="Häagen-Dazs Coffee Ice Cream" data-item="coffee-ice" data-cents="400" hidden>
-
-<div class="product coffee-ice"><img src="static/images/menu/coffee-ice.jpg" alt=""></div>
-
+    <template>
+<div class="product coffee-ice"><img decoding="async" src="static/images/menu/coffee-ice.jpg" alt=""></div>
+</template>
     <div>
       <b>Häagen-Dazs Coffee Ice Cream</b>
       <div class="cart-controls">
@@ -1032,9 +1032,9 @@
 
 
   <div class="cart-row" data-product="tiramisu-cup" data-name="Tiramisu Cup" data-item="tiramisu-cup" data-cents="650" hidden>
-
-<div class="product tiramisu-cup"><img src="static/images/menu/tiramisu.png" alt=""></div>
-
+    <template>
+<div class="product tiramisu-cup"><img decoding="async" src="static/images/menu/preview/tiramisu.jpg" alt=""></div>
+</template>
     <div>
       <b>Tiramisu Cup</b>
       <div class="cart-controls">
@@ -1053,9 +1053,9 @@
 
 
   <div class="cart-row" data-product="cheesecake" data-name="Plain Cheesecake" data-item="cheesecake" data-cents="550" hidden>
-
-<div class="product cheesecake"><img src="static/images/menu/cheesecake.jpeg" alt=""></div>
-
+    <template>
+<div class="product cheesecake"><img decoding="async" src="static/images/menu/cheesecake.jpeg" alt=""></div>
+</template>
     <div>
       <b>Plain Cheesecake</b>
       <div class="cart-controls">
@@ -1074,9 +1074,9 @@
 
 
   <div class="cart-row" data-product="dango" data-name="Hanami Dango" data-item="dango" data-cents="450" hidden>
-
-<div class="product dango"><img src="static/images/menu/dango.jpg" alt=""></div>
-
+    <template>
+<div class="product dango"><img decoding="async" src="static/images/menu/dango.jpg" alt=""></div>
+</template>
     <div>
       <b>Hanami Dango</b>
       <div class="cart-controls">
@@ -1095,13 +1095,13 @@
 
 
   <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-dark" data-cents="450" hidden>
-
+    <template>
 <div class="product chocolate">
   <svg viewBox="377 23 150 318" aria-hidden="true">
     <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Chocolate Bar · Dark</b>
       <div class="cart-controls">
@@ -1118,13 +1118,13 @@
 
 
   <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-milk" data-cents="450" hidden>
-
+    <template>
 <div class="product chocolate">
   <svg viewBox="217 23 150 318" aria-hidden="true">
     <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Chocolate Bar · Milk</b>
       <div class="cart-controls">
@@ -1141,13 +1141,13 @@
 
 
   <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-white" data-cents="450" hidden>
-
+    <template>
 <div class="product chocolate">
   <svg viewBox="54 23 150 318" aria-hidden="true">
     <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
   </svg>
 </div>
-
+</template>
     <div>
       <b>Chocolate Bar · White</b>
       <div class="cart-controls">
@@ -1166,9 +1166,9 @@
 
 
   <div class="cart-row" data-product="coconut-jelly" data-name="Coconut Jelly" data-item="coconut-jelly" data-cents="625" hidden>
-
-<div class="product coconut-jelly"><img src="static/images/menu/coconut-jelly.png" alt=""></div>
-
+    <template>
+<div class="product coconut-jelly"><img decoding="async" src="static/images/menu/preview/coconut-jelly.jpg" alt=""></div>
+</template>
     <div>
       <b>Coconut Jelly</b>
       <div class="cart-controls">
