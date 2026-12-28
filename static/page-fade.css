@@ -15,3 +15,6 @@
     animation:none;
   }
 }
+
+a[href]{touch-action:manipulation}
+body a[href]:active{filter:brightness(.9)}

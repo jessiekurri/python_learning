@@ -1,5 +1,21 @@
 <link rel="stylesheet" href="/static/page-fade.css">
 <script>
+  // Warm the next local page on intent without delaying the actual click.
+  const warmed = new Set();
+  function warmPage(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || link.origin !== location.origin || warmed.has(link.href) ||
+        navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
+    warmed.add(link.href);
+    if ([...document.querySelectorAll('link[rel=prefetch]')].some(hint => hint.href === link.href)) return;
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'document';
+    hint.href = link.href;
+    document.head.append(hint);
+  }
+  document.addEventListener('pointerover', warmPage);
+  document.addEventListener('focusin', warmPage);
   // Back/forward cache restores an already painted document.
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
