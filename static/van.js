@@ -118,7 +118,12 @@ function modal(title, content) {
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
-document.addEventListener('click', event => {
+// Touch browsers can move a nearby tap onto a button. Check the original contact.
+let computerContact = null;
+scene.addEventListener('pointerdown', event => {
+  computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
+});
+document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
@@ -134,7 +139,17 @@ document.addEventListener('click', event => {
     case 'continue': current = 'bedroom'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
-    case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+    case 'computer':
+      if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
+      if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await control.animate([
+          {transform:'scale(1)'},
+          {transform:'translateY(-5px) scale(1.045)'},
+          {transform:'scale(1)'}
+        ], {duration:190, easing:'ease-in-out'}).finished;
+      }
+      if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
+      return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
     case 'rest': return $('#night').showModal();
     case 'visit': {
       const [key,name,,,,,,text] = parked();

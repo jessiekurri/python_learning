@@ -169,7 +169,14 @@ main .outgoing{position:relative;overflow:hidden;min-height:0;min-width:0;pointe
 .desk{right:6%;width:32%;bottom:20%}
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
-.desk span{top:21%;left:37%;color:#32234d}
+/* The desk SVG uses a 300 × 280 viewBox. Only painted computer parts accept taps. */
+.computer,.computer:enabled:active{
+ position:absolute;left:4.6667%;top:1.7857%;width:64.3333%;padding:0;
+ background:none;border:none;box-shadow:none;transform:none;transform-origin:bottom center;
+ pointer-events:none;
+}
+.computer svg :is(path,rect){pointer-events:visiblePainted}
+.computer span{top:40%;left:50%;color:#32234d}
 .turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
@@ -265,22 +272,28 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
     </svg>
     <span>睡觉</span>
   </button>
-  <button class="furniture desk" data-act="computer">
+  <div class="furniture desk">
     <svg viewBox="0 0 300 280" aria-hidden="true">
       <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
         <path fill="#ce8961" d="M21 160H45V271H21ZM250 160H274V271H250Z"/>
         <rect x="185" y="155" width="89" height="65" rx="6" fill="#f2b985"/>
         <circle cx="228" cy="190" r="6" fill="#ffe18d"/>
         <rect x="5" y="136" width="289" height="30" rx="9" fill="#ffc28d"/>
-        <path fill="#baa8d7" d="M96 92H123V127H151V136H68V127H96Z"/>
-        <rect x="17" y="8" width="187" height="105" rx="12" fill="#fff4db"/>
-        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ac9ae0"/>
         <path fill="#81b580" d="M252 98Q214 99 216 64Q242 62 250 85Q235 52 255 36Q272 56 259 86Q273 61 290 67Q287 98 252 98Z"/>
         <path fill="#ff9876" d="M222 97H284L274 135H232Z"/>
       </g>
     </svg>
-    <span>电脑</span>
-  </button>
+    <button class="computer" data-act="computer">
+      <svg viewBox="14 5 193 134" aria-hidden="true">
+        <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
+        <path fill="#baa8d7" d="M96 92H123V127H151V136H68V127H96Z"/>
+        <rect x="17" y="8" width="187" height="105" rx="12" fill="#fff4db"/>
+        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ac9ae0"/>
+        </g>
+      </svg>
+      <span>电脑</span>
+    </button>
+  </div>
 </template>
 <template id="paws">
   <div class="paws" aria-hidden="true">
@@ -612,7 +625,12 @@ function modal(title, content) {
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
-document.addEventListener('click', event => {
+// Touch browsers can move a nearby tap onto a button. Check the original contact.
+let computerContact = null;
+scene.addEventListener('pointerdown', event => {
+  computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
+});
+document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
@@ -628,7 +646,17 @@ document.addEventListener('click', event => {
     case 'continue': current = 'bedroom'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
-    case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+    case 'computer':
+      if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
+      if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        await control.animate([
+          {transform:'scale(1)'},
+          {transform:'translateY(-5px) scale(1.045)'},
+          {transform:'scale(1)'}
+        ], {duration:190, easing:'ease-in-out'}).finished;
+      }
+      if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
+      return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
     case 'rest': return $('#night').showModal();
     case 'visit': {
       const [key,name,,,,,,text] = parked();
