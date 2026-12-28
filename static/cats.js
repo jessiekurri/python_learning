@@ -14,6 +14,7 @@ function initCatAd() {
   const toggle = document.querySelector('#admin-ads');
   const adsKey = 'jessies-shop.show-ads';
   const resumeKey = 'jessies-shop.paused-cat-ad';
+  const atStart = () => document.body.classList.contains('on-start');
   let frame;
   let pending = null;
   let enabled = true;
@@ -130,7 +131,7 @@ function initCatAd() {
   }
 
   function resumeClip() {
-    if (!pending || document.hidden) return;
+    if (!pending || document.hidden || atStart()) return;
     const saved = pending;
     pending = null;
     sessionStorage.removeItem(resumeKey);
@@ -159,7 +160,7 @@ function initCatAd() {
   video.addEventListener('error', hide);
 
   function tick() {
-    if (!enabled) return;
+    if (!enabled || atStart()) return;
     const now = performance.now();
     const elapsed = now - previous;
     previous = now;
@@ -176,6 +177,13 @@ function initCatAd() {
     }
   }
 
+  // Keep the same video element and playback position for in-page exits.
+  document.addEventListener('shopexit', () => video.pause());
+  document.addEventListener('shopenter', () => {
+    previous = performance.now();
+    if (pending) resumeClip();
+    else if (!ad.hidden) playVideo();
+  });
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', () => {
     previous = performance.now();
@@ -192,7 +200,7 @@ function initCatAd() {
     last = sessionStorage.getItem('catLast');
     syncAds();
     pending = JSON.parse(sessionStorage.getItem(resumeKey));
-    if (pending) resumeClip();
+    if (pending && !atStart()) resumeClip();
     else hide();
   }
   restoreAd();

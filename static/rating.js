@@ -44,7 +44,7 @@ const redemptionDialog = document.querySelector('#redeem-dialog');
 redemptionDialog?.addEventListener('close', showPending);
 
 function showPending() {
-  if (redemptionDialog?.open) return;
+  if (document.body.classList.contains('on-start') || redemptionDialog?.open) return;
   if (rating.open || review.open || completed() ||
       Date.now() < Number(sessionStorage.getItem(resumeKey)) ||
       Number(sessionStorage.getItem(clickKey)) < 5) return;
@@ -106,6 +106,7 @@ review.addEventListener('submit', event => {
 });
 
 document.addEventListener('click', event => {
+  if (document.body.classList.contains('on-start')) return;
   if (rating.open || review.open || event.target.closest('.shop-feedback, #admin-panel, #admin-tab') ||
       !event.target.closest('button:enabled, a[href], input:enabled, select:enabled, textarea:enabled, [role="button"], #board') ||
       Date.now() < Number(sessionStorage.getItem(resumeKey)) || completed()) return;
@@ -124,6 +125,7 @@ function syncFeedback() {
   showPending();
 }
 
+document.addEventListener('shopenter', syncFeedback);
 window.addEventListener('pageshow', syncFeedback);
 window.addEventListener('storage', event => {
   if (event.key === 'shopReviews' || event.key === pendingKey) syncFeedback();

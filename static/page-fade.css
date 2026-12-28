@@ -3,8 +3,7 @@
 
 @media (prefers-reduced-motion:no-preference) {
   /* The menu cards have their own entrance. Keep persistent overlays steady. */
-  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools),
-  .shop-entry > #cat-ad:not([hidden]){
+  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools){
     animation:page-in 280ms cubic-bezier(.2,.7,.3,1);
   }
   /* Switching sections in the game room doesn't navigate to a new document. */

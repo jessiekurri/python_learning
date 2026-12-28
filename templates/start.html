@@ -1,17 +1,5 @@
-<!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mimi’s Shop | Start</title>
-{% include 'page-fade.html' %}
-<link rel="stylesheet" href="/static/start.css">
-<script defer src="/static/start.js"></script>
-<link rel="prefetch" href="{{ url_for('home') }}" as="document">
-</head>
-<body>
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
-<main>
+<main id="start-screen">
   <div class="awning" aria-hidden="true"></div>
   <h1>Mimi’s <em>Shop</em></h1>
   <svg class="counter" style="overflow:visible;position:relative" viewBox="0 0 400 150" aria-hidden="true" fill="none" stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -48,10 +36,8 @@
     <a href="/shop">View Shop</a>
   </nav>
 </main>
-<dialog aria-labelledby="mode">
+<dialog id="mode-dialog" aria-labelledby="mode">
   <h2 id="mode"></h2>
   <p>Coming soon!</p>
   <form method="dialog"><button>Back to start</button></form>
 </dialog>
-</body>
-</html>

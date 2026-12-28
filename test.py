@@ -70,7 +70,7 @@ def cat_food():
 
 @app.get("/")
 def start():
-    return render_page("start.html")
+    return render_page("menu.html", menu=menu, on_start=True)
 
 
 @app.get("/shop")

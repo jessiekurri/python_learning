@@ -3,25 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mimi’s Shop | Menu</title>
+<title>Mimi’s Shop | {{ 'Start' if on_start else 'Menu' }}</title>
 {% include 'page-fade.html' %}
 <link rel="stylesheet" href="/static/photos.css">
 <link rel="stylesheet" href="/static/cart.css">
+<script defer src="/static/start.js"></script>
 <script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/menu.css">
 {% include 'overlay-head.html' %}
 <link rel="prefetch" href="{{ url_for('games') }}" as="document">
+<link rel="stylesheet" href="/static/start.css">
 </head>
-<body>
-<script>
-  if (sessionStorage.getItem('shop-entry')) {
-    sessionStorage.removeItem('shop-entry');
-    document.body.classList.add('shop-entry');
-    document.body.addEventListener('animationend', event => {
-      if (event.animationName === 'page-in') document.body.classList.remove('shop-entry');
-    });
-  }
-</script>
+<body{% if on_start %} class="on-start"{% endif %}>
+{% include 'start.html' %}
 {% include 'overlays.html' %}
 <div class="shop-nav">
   <a class="exit-link" href="{{ url_for('start') }}" aria-label="Exit to start" title="Exit to start">
