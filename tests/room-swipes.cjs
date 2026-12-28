@@ -1,16 +1,15 @@
 // Run with Playwright and Chrome: node tests/room-swipes.cjs http://127.0.0.1:5050/van
-const { chromium } = require('playwright');
+const { chromium, webkit } = require('playwright');
 const assert = require('node:assert/strict');
 
 async function check() {
-  const browser = await chromium.launch({channel:'chrome'});
+  const browser = process.argv[3] === 'webkit' ? await webkit.launch() : await chromium.launch({channel:'chrome'});
   try {
     const page = await browser.newPage({viewport:{width:1100,height:800}});
     await page.goto(process.argv[2] || 'http://127.0.0.1:5050/van');
+    for (const action of ['start','new','create']) await page.click('[data-act='+action+']');
+    await page.waitForSelector('#night',{state:'hidden'});
     await page.evaluate(() => {
-      game = freshGame();
-      current = 'bedroom';
-      render();
       window.swipeStats = {moves:0, turns:0};
       document.addEventListener('mousemove', () => swipeStats.moves++);
       new MutationObserver(records => swipeStats.turns += records.length)
@@ -40,6 +39,15 @@ async function check() {
     }
     assert.deepEqual(await page.evaluate(() => ({...swipeStats,room:current})),
       {moves,turns:7,room:'window'});
+    // The cursor can be parked in the margin while using a trackpad.
+    await page.mouse.move(4, 40);
+    for (const room of ['cockpit','bedroom','window']) {
+      await page.waitForTimeout(250);
+      for (let i=0;i<4;i++) await page.mouse.wheel(-2,2);
+      await page.waitForTimeout(80);
+      assert.equal(await page.evaluate(()=>current),room);
+      assert.deepEqual(await page.locator('#scene').boundingBox(),box);
+    }
   } finally {
     await browser.close();
   }
