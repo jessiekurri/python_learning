@@ -142,14 +142,8 @@ function initAdminPanel() {
     panel.hidden = tab.hidden = true;
     sessionStorage.removeItem(layoutKey);
   };
-  document.addEventListener('keydown', event => {
-    const search = event.target;
-    if (search.id !== 'product-search') return;
-    if (slide || event.key !== 'Enter' || event.isComposing || search.value !== 'jessie') return;
-    event.preventDefault();
-    search.value = '';
-    search.dispatchEvent(new Event('input', {bubbles:true}));
-    search.blur();
+  document.addEventListener('openadmin', () => {
+    if (slide) return;
     panel.hidden = false;
     tab.hidden = true;
     status.textContent = 'This browser only';

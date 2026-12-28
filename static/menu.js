@@ -26,9 +26,11 @@
     return {card, category, text: normalize(name + ' ' + (aliases[id] || ''))};
   });
   let choice = 'All';
+  let query = '';
+  const adminCommand = 'jessie';
 
   function filterProducts() {
-    const terms = normalize(search.value).split(' ');
+    const terms = normalize(query).split(' ');
     let matches = 0;
     for (const {card, category, text} of products) {
       const inCategory = choice === 'All' || choice === category;
@@ -45,7 +47,25 @@
       filterProducts();
     });
   }
-  search.addEventListener('input', filterProducts);
-  window.addEventListener('pageshow', filterProducts);
-  filterProducts();
+  function updateSearch() {
+    // Keep the current grid in place while typing the admin shortcut.
+    if (search.value && adminCommand.startsWith(search.value)) return;
+    query = search.value;
+    filterProducts();
+  }
+  search.addEventListener('input', updateSearch);
+  search.addEventListener('keydown', event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    if (search.value === adminCommand) {
+      event.preventDefault();
+      search.value = query;
+      search.blur();
+      document.dispatchEvent(new Event('openadmin'));
+    } else if (search.value !== query) {
+      query = search.value;
+      filterProducts();
+    }
+  });
+  window.addEventListener('pageshow', updateSearch);
+  updateSearch();
 })();
