@@ -1,7 +1,6 @@
 .workshop{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#f9e5c4;--wall:#abc7cf}
 .custom{--wall:#d2bce7}
 .studio{position:relative;overflow:hidden;background:
- radial-gradient(ellipse 45% 14% at 50% 83%,#f5e6d5 95%,#aa8c83 96% 99%,transparent 100%),
  linear-gradient(transparent 62%,#735967 62% 64%,#cbbfc0 64%),
  repeating-linear-gradient(90deg,#ffffff26 0 3px,transparent 3px 48px),var(--wall)}
 .studio:before,.studio:after{content:'';position:absolute;top:6%;width:17%;height:5px;background:#fffadd;border:3px solid #735967;border-radius:12px;box-shadow:0 5px 16px #fff4a6;left:6%}
