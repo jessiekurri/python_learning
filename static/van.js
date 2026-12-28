@@ -8,8 +8,8 @@ const items = render => Object.entries(ingredients).map(([k,[icon,name,cost]]) =
   render(k,icon,name,cost,game.stock[k])).join('');
 const van = '<div class="truck"><b>🐱</b><span>🍦</span></div>';
 const sign = text => `<h2>${text}</h2>`;
-// Left swipes advance in this order. Right swipes follow it backwards.
-const rooms = ['bedroom','cockpit','window'];
+// Right swipes and the right arrow advance one stop in this loop.
+const rooms = ['bedroom','window','cockpit'];
 const roomNames = {bedroom:'卧室',cockpit:'驾驶区',window:'营业窗口'};
 const adjacentRoom = step => rooms[(rooms.indexOf(current)+step+rooms.length)%rooms.length];
 const views = {
@@ -54,7 +54,8 @@ function render(message='') {
   if (previous !== current) {
     const turn = rooms.includes(previous) && rooms.includes(current);
     const fading = $('.outgoing');
-    const opacity = fading ? 1 - Number(getComputedStyle(fading).opacity) : 1;
+    // Only a reversal can reuse the remaining opacity of the outgoing room.
+    const opacity = fading?.classList.contains(current) ? 1 - Number(getComputedStyle(fading).opacity) : 1;
     fading?.remove();
     scene.getAnimations().forEach(animation => animation.cancel());
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
