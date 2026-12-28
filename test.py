@@ -6,7 +6,7 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.jinja_env.globals["flavors"] = {
     "matcha-scoop": ("Mango", "Matcha", "Taro", "Strawberry", "Vanilla", "Coffee", "Chocolate"),
     "peach": {"Watermelon": 25, "Strawberry": 181, "Peach Mango": 337,
-              "Pineapple": 493, "Green Apple": 652, "Blue Raspberry": 814, "Grape": 975},
+              "Pineapple": 493, "Green Apple": 652, "Grape": 975},
     "chocolate": {"Dark": 377, "Milk": 217, "White": 54},
     "milkshake": {"Strawberry": 117, "Chocolate": 218,
                   "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},

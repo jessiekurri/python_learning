@@ -68,6 +68,8 @@ main [data-add]:disabled{opacity:.5;cursor:default}
 .product.chocolate,.product.milkshake,.product.matcha-scoop{background:white}
 .product.matcha-scoop svg{display:block;width:100%}
 .product.peach svg{position:absolute;inset:0;margin:auto;height:100%;width:43.889%;overflow:hidden;filter:saturate(.8)}
+.product.peach[data-flavor="Strawberry"] svg{filter:saturate(.54) brightness(1.12)}
+.product.peach[data-flavor="Grape"] svg{filter:saturate(.52) brightness(1.14)}
 .product.chocolate svg{position:absolute;inset:0;margin:auto;height:100%;width:47.17%;overflow:hidden}
 .product.milkshake svg{position:absolute;inset:0;margin:auto;height:100%;width:41.3223%;overflow:hidden}
 main .product:is(.milkshake,.matcha-scoop,.peach){flex-basis:clamp(94px,28vw,138px)}
