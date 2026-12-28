@@ -10,8 +10,7 @@
 
 @media (prefers-reduced-motion:no-preference) {
   /* The menu cards have their own entrance. Keep persistent overlays steady. */
-  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools),
-  .shop-entry > #cat-ad:not([hidden]){
+  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools){
     animation:page-in 280ms cubic-bezier(.2,.7,.3,1);
   }
   /* Switching sections in the game room doesn't navigate to a new document. */
@@ -32,6 +31,7 @@ body a[href]:active{filter:brightness(.9)}
   const warmed = new Set();
   function warmPage(event) {
     const link = event.target.closest('a[href]');
+    if (link?.matches('#start-screen a, .exit-link')) return;
     if (!link || link.origin !== location.origin || warmed.has(link.href) ||
         navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
     warmed.add(link.href);
@@ -54,71 +54,694 @@ body a[href]:active{filter:brightness(.9)}
   });
 </script>
 <style>
+.product{overflow:hidden;aspect-ratio:1;border-radius:18px;position:relative;background:#ffeac9}
+main .product{flex:0 0 80px}
+.product img{position:absolute;width:100%;left:0;top:0}
+.product:is(.latte,.matcha,.peach,.cappuccino){background:white}
+.product.coconut-mango img{transform:translateY(-5%) scale(1.1)}
+
+main input[aria-invalid="true"]{box-shadow:none}
+
+</style>
+<style>
+.shop-tools{position:fixed;top:14px;right:14px;z-index:8;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);white-space:nowrap}
+#cart-open,#wallet-balance{width:auto;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#5041bd;color:white;font:600 .95rem system-ui;box-shadow:0 3px 12px #25204a22}
+.menu-item:not([hidden]){display:flex;flex-direction:column;gap:6px}
+.menu-item>a{flex:1}
+[data-add]{background:#ede9ff;color:#423399;border:0;padding:10px;font:600 .9rem system-ui}
+main [data-add]{margin-top:10px}
+[data-add]:hover,#cart-open:hover,#cart-back:hover{background:#392e98;color:white}
+#cart{width:min(94vw,480px);max-height:85svh;overflow:auto;margin:auto;padding:20px;border:none;border-radius:24px;color:#25204a;text-align:left}
+#cart::backdrop{background:#16133688}
+#cart h2{margin:0;font-size:1.4rem}
+.cart-bar,.cart-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cart-bar{padding:6px 0;font-size:1.15rem}
+.cart-row:not([hidden]){display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;border-bottom:1px solid #ebe8f5;padding:14px 0}
+.cart-controls{margin-top:6px;justify-content:flex-start;flex-wrap:wrap}
+#cart button{width:auto;margin:0;border:0;border-radius:12px;padding:7px 11px;color:#44389c;background:#eeeaff;font:600 1rem system-ui}
+#cart button:hover{background:#ded7ff}
+#cart button:disabled{opacity:.45;cursor:default}
+#cart [data-action=remove]{background:transparent;color:#a32641;font-size:.85rem;padding:6px}
+#cart #cart-back{width:100%;margin-top:12px;background:#5041bd;color:white;padding:12px}
+#cart-empty{margin:28px 0;text-align:center}
+@media(max-width:740px){
+  body:has(#menu){padding-top:max(64px,env(safe-area-inset-top))}
+  #cart{padding:14px}
+  .cart-row:not([hidden]){grid-template-columns:38px 1fr auto;gap:6px}
+}
+#add-item{width:min(92vw,360px);padding:22px;border:0;border-radius:22px;color:#25204a;text-align:left}
+#add-item::backdrop{background:#16133688}
+#add-item h2{font-size:1.3rem;margin:0}
+#add-item button{width:auto;margin:0;padding:9px 14px;border:none;border-radius:12px;background:#eeeaff;color:#44389c;font:600 1rem system-ui}
+#add-item button:hover{background:#ded7ff}
+#add-item button:disabled{opacity:.45;cursor:default}
+#add-count{min-width:2ch;text-align:center}
+#add-item #add-confirm{width:100%;margin-top:16px;background:#5041bd;color:white;padding:13px}
+#add-item #add-confirm:hover{background:#392e98}
+#wallet-balance{background:#ffdc8a;color:#512d04;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wallet-actions{display:flex;gap:10px;margin-top:20px}
+.wallet-actions button{width:auto;flex:1;margin:0;padding:12px 4px;border:none;border-radius:12px;background:#5041bd;color:white;font:600 .95rem system-ui}
+.wallet-actions button:hover{filter:brightness(.92)}
+@media(max-width:1050px){body:has(#menu){padding-top:68px}}
+@media(max-width:420px){#cart-open,#wallet-balance{padding:10px;font-size:.85rem}}
+#cart #checkout-open{width:100%;margin-top:10px;padding:13px;background:#5041bd;color:white}
+#cart #cart-back{background:#eeeaff;color:#44389c}
+#checkout{width:min(94vw,390px);padding:22px;border:none;border-radius:22px;text-align:left;color:#25204a}
+#checkout::backdrop{background:#16133688}
+#checkout h2{margin:0}
+#checkout p{margin:12px 0;color:#615b76;text-align:left}
+#checkout .cart-bar{font-size:1rem}
+#checkout [hidden]{display:none}
+#checkout #order-status{color:#aa2341}
+#checkout #order-cancel{background:#eeeaff;color:#44389c}
+#cart [hidden]{display:none}
+.product:is(.chocolate,.dango){background:white}
+.product:is(.chocolate,.dango) img{height:100%;object-fit:contain}
+.flavor-picker:not([hidden]){position:relative;display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
+main [data-add]:disabled{opacity:.5;cursor:default}
+.flavor-picker details{background:white;color:#25204a;border:1px solid #cfcbe2;border-radius:12px;overflow:hidden}
+.flavor-picker summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.flavor-picker summary::-webkit-details-marker{display:none}
+.flavor-picker summary b{font-weight:inherit}
+.flavor-picker summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flavor-picker details[open] summary::after{transform:rotate(225deg)}
+.flavor-options{border-top:1px solid #e5e2f2}
+:is(main,#add-item) .flavor-options button:not([hidden]){display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
+:is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
+.product.cheesecake{background:white}
+.product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
+.product.dango img{transform:scale(1.1)}
+.product.chocolate,.product.milkshake,.product.matcha-scoop{background:white}
+.product.matcha-scoop svg{display:block;width:100%}
+.product.peach svg{position:absolute;inset:0;margin:auto;height:100%;width:43.889%;overflow:hidden}
+.product.peach[data-flavor="Watermelon"] svg{filter:hue-rotate(13deg) saturate(.84) brightness(1.08);opacity:.84}
+.product.peach[data-flavor="Strawberry"] svg{filter:hue-rotate(-10deg) saturate(.82) brightness(1.08);opacity:.83}
+.product.peach[data-flavor="Peach Mango"] svg{filter:hue-rotate(5deg) saturate(.95) brightness(1.1);opacity:.81}
+.product.peach[data-flavor="Pineapple"] svg{filter:hue-rotate(3deg) saturate(.88) brightness(1.06);opacity:.82}
+.product.peach[data-flavor="Green Apple"] svg{filter:hue-rotate(16deg) saturate(.68) brightness(1.09);opacity:.82}
+.product.peach[data-flavor="Grape"] svg{filter:hue-rotate(-12deg) saturate(.86) brightness(1.16);opacity:.78}
+.product.chocolate svg{position:absolute;inset:0;margin:auto;height:100%;width:47.17%;overflow:hidden}
+.product.milkshake svg{position:absolute;inset:0;margin:auto;height:100%;width:41.3223%;overflow:hidden}
+main .product:is(.milkshake,.matcha-scoop,.peach){flex-basis:clamp(94px,28vw,138px)}
+#add-preview{width:105px;margin:0 auto}
+#add-flavor .flavor-options{max-height:23svh;overflow-y:auto}
+
+</style>
+<script defer src="static/start.js?v=22e7b3f59634"></script>
+<script defer src="static/cart.js?v=ded46e0df433"></script>
+<style>
 *{box-sizing:border-box}
-body{margin:0;min-height:100svh;padding:32px 14px;display:grid;place-items:center;background:#c3e9f7;color:#62392d;font:16px system-ui,sans-serif}
-.sky{position:fixed;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(#aedff5,#e7f7ee 80%)}
-.sky:before,.sky:after{content:"";position:absolute;bottom:-23vh;width:104vw;height:55vh;border-radius:50%;background:#b0d997;left:-36vw}
-.sky:after{left:28vw;bottom:-28vh;background:radial-gradient(#fffece 3px,transparent 4px) 0 0/66px 54px,#90c796;transform:rotate(-7deg)}
-.sky i{position:absolute;top:24%;left:12%;width:120px;height:36px;border-radius:50px;background:#fffdf3;box-shadow:35px -19px 0 -4px #fffdf3,-14px -23px 0 -6px #fffdf3}
-.sky i:before{content:"";position:absolute;inset:-44px 35px 0 14px;border-radius:50%;background:inherit}
-.sky i:nth-child(2){left:79%;top:37%;transform:scale(1.45)}
-.sky i:nth-child(3){left:4%;top:54%;transform:scale(.65)}
-main,dialog{background:#fff8e8;border:4px solid #673d31;border-radius:30px;box-shadow:0 8px #d79a61,0 12px #673d31,0 23px 35px #4c39212b;text-align:center}
-main{width:min(87vw,460px);position:relative;padding:0 0 32px;margin:20px 0}
-.awning{position:absolute;inset:-18px -5% auto;height:68px;border-radius:25px 25px 10px 10px;border:4px solid #673d31;background:repeating-linear-gradient(90deg,#f78372 0 9.09%,#ffedd4 9.09% 18.18%);box-shadow:inset 0 -10px #9c483327,0 6px #6a382622}
-h1{font:bold clamp(2rem,9.6vw,3.5rem)/1.1 Georgia,serif;letter-spacing:-.055em;margin:74px 0 10px}
-em{color:#5e4aba}
-.counter{display:block;width:94%;margin:auto}
-nav{display:grid;gap:15px;margin:16px auto 0;width:76%}
-button,a{font:750 1.15rem/1.2 system-ui;color:#482d27;text-decoration:none;background:#bde8ab;border:3px solid #673d31;border-radius:18px;padding:13px 24px;box-shadow:0 4px #673d31,inset 0 -4px #3a1d1715;cursor:pointer}
-nav button+button{background:#ffcf72}
-a{background:#ded1ff}
-:is(button,a):hover{filter:brightness(1.045);transform:translateY(-2px)}
-:is(button,a):active{transform:translateY(3px);box-shadow:0 1px #673d31}
-:focus-visible{outline:3px solid #5542be;outline-offset:5px}
-dialog button:focus{outline:none}
-dialog button:focus-visible{background-color:#a7df91}
-dialog{color:inherit;padding:30px;width:min(86vw,340px)}
-dialog::backdrop{background:#24173866}
-h2{margin:0}
-dialog p{margin:12px 0 24px}
-@media(max-height:650px){
-  body{padding:12px}
-  main{padding-bottom:20px}
-  .awning{height:48px}
-  h1{margin-top:44px;font-size:2rem}
-  .counter{max-width:290px}
-  nav{gap:11px;margin-top:8px}
-  button,a{padding:9px}
+body{margin:auto;max-width:1260px;padding:36px 4vw 60px;background:#fff7ec;color:#25204a;font:16px system-ui,sans-serif}
+header{text-align:center}
+h1{font:bold clamp(3rem,7vw,5rem)/1 Georgia,serif;letter-spacing:-.055em;margin:14px 0}
+em{color:#664acf}
+p{margin:12px 0;color:#625774}
+.menu-tools{--gap:8px;display:flex;flex-wrap:wrap;gap:var(--gap);margin:22px 0 28px}
+.menu-tools nav{display:flex;flex:4 1 auto;gap:var(--gap);flex-wrap:wrap}
+.menu-tools nav button{flex:auto;white-space:nowrap;padding-inline:clamp(10px,1.4vw,18px)}
+button{background:white;color:inherit;border:1px solid #dfd7cb;border-radius:32px;padding:10px 18px;cursor:pointer;font:600 .95rem system-ui}
+button[aria-pressed=true],button:hover{background:#5041bd;color:white;border-color:#5041bd}
+#menu{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+a{display:flex;flex-direction:column;padding:10px;background:white;color:inherit;text-decoration:none;border-radius:26px;box-shadow:0 5px 16px #3b1c5210;border:1px solid #efe4db}
+#menu a:hover,a:focus-visible{outline:2px solid #664acf}
+a[hidden]{display:none}
+strong{margin:12px 5px;line-height:1.25}
+footer{display:flex;justify-content:space-between;align-items:center;margin:auto 5px 6px;color:#5841bb;font-weight:700}
+span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-radius:14px}
+@media(max-width:1000px){ #menu{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){ #menu{grid-template-columns:repeat(2,1fr);gap:10px}button{padding:8px 12px}a{padding:6px}footer{font-size:.9rem}}
+#menu a{position:relative}
+.recommended{position:absolute;z-index:1;top:-8px;left:8px;padding:4px 10px;border-radius:14px;background:#ffce63;color:#512d04;font:700 .75rem/1.25 system-ui;pointer-events:none}
+.product-search{display:flex;align-items:center;gap:10px;flex:1 1 clamp(200px,22vw,300px);min-width:0;padding:0 16px;border:1px solid #dfd7cb;border-radius:28px;background:white;color:#625774}
+.product-search:focus-within{outline:2px solid #664acf;outline-offset:2px}
+#product-search{flex:1;min-width:0;padding:8px 0;background:transparent;border:none;outline:none;font:inherit;color:#25204a}
+/* Keep the search field's 1/5 share of spare width and split off side margins. */
+@media(min-width:901px){
+  .menu-tools nav{flex-grow:2}
+  .menu-tools::before,.menu-tools::after{content:"";flex:1 0 0}
+  .menu-tools::before{margin-right:calc(-1 * var(--gap))}
+  .menu-tools::after{margin-left:calc(-1 * var(--gap))}
 }
-@media(min-width:900px) and (min-height:500px), (min-width:760px) and (min-height:650px){
-  main{
-    width:min(85vw,1140px,185svh);
-    display:grid;
-    grid-template-columns:56fr 38fr;
-    column-gap:6%;
-    padding:clamp(98px,10vw,140px) min(4.5vw,60px) clamp(38px,5vw,72px);
+@media(max-width:640px){
+  .menu-tools nav{display:grid;grid-template-columns:auto 1fr 1fr 1fr;flex-basis:100%}
+  .menu-tools nav button{padding-inline:4px}
+}
+#no-results{text-align:center;padding:24px 0}
+@media(max-width:390px){.menu-tools nav{grid-template-columns:repeat(2,1fr)}}
+.shop-nav{position:fixed;top:14px;left:14px;z-index:8;display:flex;gap:8px}
+.shop-nav a{align-items:center;justify-content:center;background:#25204a;color:white;font:600 .95rem system-ui;padding:10px 16px;border:0}
+.shop-nav .exit-link{padding:0;aspect-ratio:1;width:42px}
+.shop-nav a:hover{background:#5041bd}
+body:has(#menu) .shop-tools{max-width:calc(100vw - 196px)}
+@media(max-width:560px){
+  .shop-nav a{padding:10px;font-size:.85rem}
+  .shop-nav .exit-link{width:36px}
+  body:has(#menu) .shop-tools{max-width:calc(100vw - 162px)}
+}
+@media(max-width:390px){
+  .shop-nav,.shop-tools{gap:4px}
+  .shop-nav a,#cart-open,#wallet-balance{padding-inline:6px;font-size:.8rem}
+  body:has(#menu) .shop-tools{max-width:calc(100vw - 144px)}
+}
+@media(max-width:360px){
+  #wallet-balance{font-size:0;align-self:stretch;display:flex;align-items:center;padding-block:0}
+  #balance{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+  #balance::before{content:"$"}
+}
+
+@keyframes product-in {
+  from {opacity:0}
+  to {opacity:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  #menu .menu-item:not([hidden]),#no-results:not([hidden]){
+    animation:product-in 420ms ease-out;
   }
-  .awning{inset:-20px -2.5% auto;height:clamp(76px,8vw,106px)}
-  h1{grid-column:1;margin:0 0 16px;font-size:min(6.3vw,85px,13svh)}
-  .counter{grid-column:1;width:100%;max-width:none}
-  nav{grid-column:2;grid-row:1/3;align-self:center;margin:0;width:100%;gap:clamp(18px,2vw,28px)}
-  nav :is(button,a){font-size:clamp(1.3rem,2vw,1.75rem);padding:clamp(16px,1.65vw,24px) 10px;border-radius:24px}
-}
-@media(min-width:900px) and (min-height:500px) and (max-height:650px){
-  main{padding-block:84px 30px}
-  .awning{height:70px}
-  nav{gap:16px}
-  nav :is(button,a){font-size:1.3rem;padding-block:14px}
 }
 
 </style>
-<script defer src="static/start.js?v=dc156009c402"></script>
-<link rel="prefetch" href="shop.html" as="document">
+<style>
+#admin-panel,#admin-tab{position:fixed;z-index:12;background:#fffaf3;color:#25204a;box-shadow:0 10px 36px #22184e33}
+#admin-panel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;border-radius:20px;border:1px solid #ded9ec}
+#admin-grip{display:flex;align-items:center;gap:6px;padding:10px;background:#25204a;color:white;cursor:grab;touch-action:none;user-select:none}
+#admin-grip:active{cursor:grabbing}
+#admin-title{flex:1;padding-left:5px}
+#admin-grip button{background:#ffffff17;color:white;font-size:21px;border:0;padding:0;width:32px;height:32px}
+#admin-grip button:hover{background:#ffffff42}
+#admin-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:14px 18px}
+#admin-panel label{grid-column:1/-1;font-size:.9rem;font-weight:650}
+#admin-panel input{border:1px solid #d6cfea;border-radius:12px;min-width:0;padding:10px;color:inherit;font:600 1rem system-ui}
+#admin-panel form button{background:#5041bd;color:white;border:0;border-radius:12px}
+#admin-status{padding:0 18px 14px;font-size:.82rem;color:#615b76}
+#admin-tab{writing-mode:vertical-rl;padding:14px 8px;background:#5041bd;color:white;border:none;border-radius:12px 0 0 12px}
+#admin-tab[data-side=left]{border-radius:0 12px 12px 0}
+#admin-panel .admin-ads{display:flex;align-items:center;justify-content:space-between;margin:14px 18px;font-weight:650;font-size:.9rem;cursor:pointer}
+#admin-panel #admin-ads{appearance:none;cursor:pointer;margin:0;padding:3px;width:46px;height:26px;border:0;border-radius:16px;background:#827d91}
+#admin-ads::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
+#admin-panel #admin-ads:checked{background:#5041bd}
+#admin-ads:checked::before{transform:translateX(20px)}
+/* Keep page-wide button and strong rules out of the floating controls. */
+#admin-panel,#admin-tab{font:16px/1.25 system-ui;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#admin-title{margin:0;font:700 16px/20px system-ui}
+#admin-panel button,#admin-tab{font:600 15px/20px system-ui;cursor:pointer;margin:0}
+#admin-grip button{font-size:21px;border-radius:50%}
+#admin-panel form button{padding:10px 18px}
+#admin-panel input{margin:0}
+#admin-panel form button,#admin-tab{width:auto}
+
+</style>
+<script>
+// Keep the balance and cart in one record so checkout needs one storage write.
+const shopState = (() => {
+  const key = 'jessies-shop.state.v2';
+  function read() {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+    // Carry over existing visitors' data on the first save.
+    const coins = Number(localStorage.getItem('jessies-shop.wallet.v1'));
+    return {
+      cents: Math.round(coins * 100),
+      items: JSON.parse(localStorage.getItem('jessies-shop.cart.v1')) || {}
+    };
+  }
+
+  function save(state) {
+    localStorage.setItem(key, JSON.stringify(state));
+    window.dispatchEvent(new Event('shopchange'));
+  }
+
+  return {read, save};
+})();
+
+</script>
+<script>
+function initAdminPanel() {
+  const byId = id => document.getElementById(id);
+  const panel = byId('admin-panel');
+  const grip = byId('admin-grip');
+  const tab = byId('admin-tab');
+  const usd = byId('admin-usd');
+  const points = byId('admin-points');
+  const status = byId('admin-status');
+  const key = 'jessies-shop.game-points.v2';
+  const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  const layoutKey = 'jessies-shop.admin-layout';
+  let drag, slide, dockingSide;
+
+  function scores() {
+    return JSON.parse(localStorage.getItem(key)) ?? {
+      points: Number(localStorage.getItem('jessies-shop.game-points.v1')), redeemed: []
+    };
+  }
+
+  function refresh() {
+    try {
+      if (document.activeElement !== usd) usd.value = (shopState.read().cents / 100).toFixed(2);
+      if (document.activeElement !== points) points.value = scores().points;
+    } catch {
+      status.textContent = 'Browser storage unavailable.';
+    }
+  }
+
+  function editor(form, input, scale, save, message) {
+    form.onsubmit = event => {
+      event.preventDefault();
+      const amount = input.valueAsNumber;
+      const value = Math.round(amount * scale);
+      if (!Number.isSafeInteger(value) || value < 0 || value / scale !== amount) {
+        status.textContent = 'Enter a valid nonnegative amount.';
+        return;
+      }
+      try {
+        save(value);
+        input.value = scale === 100 ? amount.toFixed(2) : amount;
+        status.textContent = message;
+      } catch {
+        status.textContent = 'Could not save to browser storage.';
+      }
+    };
+  }
+  editor(byId('admin-wallet'), usd, 100, cents =>
+    shopState.save({...shopState.read(), cents}), 'Wallet updated.');
+  editor(byId('admin-score'), points, 1, value => {
+    localStorage.setItem(key, JSON.stringify({...scores(), points:value}));
+    window.dispatchEvent(new Event('adminpoints'));
+  }, 'Points updated.');
+
+  function move(x,y) {
+    panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px';
+    panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px';
+  }
+  function showTab(side, top) {
+    panel.hidden = true;
+    tab.hidden = false;
+    tab.dataset.side = side;
+    tab.style.left = side === 'left' ? '0' : 'auto';
+    tab.style.right = side === 'right' ? '0' : 'auto';
+    tab.style.top = clamp(top, innerHeight - tab.offsetHeight) + 'px';
+  }
+  function dock(side) {
+    if (slide) return;
+    const top = panel.offsetTop;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showTab(side, top);
+      return;
+    }
+    const dx = side === 'left' ? -panel.offsetLeft - panel.offsetWidth - 32
+      : innerWidth - panel.offsetLeft + 32;
+    dockingSide = side;
+    panel.inert = true;
+    slide = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(' + dx + 'px)'}],
+      {duration:360, easing:'cubic-bezier(.4,0,.2,1)'});
+    slide.onfinish = () => {
+      showTab(side, top);
+      panel.inert = false;
+      slide = dockingSide = null;
+    };
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (panel.hidden && tab.hidden) return;
+    const side = dockingSide || (tab.hidden ? null : tab.dataset.side);
+    const top = panel.hidden ? tab.offsetTop : panel.offsetTop;
+    sessionStorage.setItem(layoutKey, JSON.stringify({side, top, left:panel.offsetLeft}));
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+  });
+  function exitAdmin() {
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+    panel.hidden = tab.hidden = true;
+    sessionStorage.removeItem(layoutKey);
+  }
+  document.addEventListener('shopexit', exitAdmin);
+  function restoreLayout() {
+    if (document.body.classList.contains('on-start')) return exitAdmin();
+    panel.hidden = tab.hidden = true;
+    const saved = JSON.parse(sessionStorage.getItem(layoutKey));
+    if (!saved) return;
+    refresh();
+    if (saved.side) return showTab(saved.side, saved.top);
+    panel.hidden = false;
+    move(saved.left, saved.top);
+    if (document.body.hasAttribute('data-game-room')) {
+      dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
+    }
+  }
+  restoreLayout();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreLayout();
+  });
+
+  for (const button of grip.querySelectorAll('[data-side]')) {
+    button.onclick = () => dock(button.dataset.side);
+  }
+  tab.onclick = () => {
+    panel.hidden = false;
+    move(tab.dataset.side === 'left' ? 8 : innerWidth - panel.offsetWidth - 8, tab.offsetTop);
+    tab.hidden = true;
+  };
+  grip.onpointerdown = event => {
+    if (event.button !== 0 || event.target.closest('button') || drag) return;
+    event.preventDefault();
+    drag = {id:event.pointerId, x:event.clientX - panel.offsetLeft, y:event.clientY - panel.offsetTop};
+    grip.setPointerCapture(event.pointerId);
+  };
+  grip.onpointermove = event => {
+    if (event.pointerId === drag?.id) move(event.clientX - drag.x, event.clientY - drag.y);
+  };
+  grip.onpointerup = event => {
+    if (event.pointerId !== drag?.id) return;
+    const x = event.clientX - drag.x;
+    move(x, event.clientY - drag.y);
+    if (x < -24) dock('left');
+    else if (x + panel.offsetWidth > innerWidth + 24) dock('right');
+  };
+  grip.onlostpointercapture = () => { drag = null; };
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
+    if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
+  });
+  byId('admin-close').onclick = exitAdmin;
+  document.addEventListener('openadmin', () => {
+    if (slide) return;
+    panel.hidden = false;
+    tab.hidden = true;
+    status.textContent = 'This browser only';
+    refresh();
+    move(20, (innerHeight - panel.offsetHeight) / 2);
+  });
+  for (const event of ['storage','shopchange','gamepoints']) {
+    window.addEventListener(event, () => {
+      if (!panel.hidden || !tab.hidden) refresh();
+    });
+  }
+}
+
+</script>
+<style>
+#cat-ad{position:fixed;bottom:16px;right:16px;z-index:9;width:min(340px,calc(100vw - 32px));overflow:hidden;background:#25204a;color:white;border-radius:18px;box-shadow:0 8px 36px #16113650}
+#cat-ad div{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font:600 .95rem system-ui}
+#cat-ad a{display:inline;padding:0;margin:0;border:0;background:none;box-shadow:none;color:inherit;text-decoration:none}
+#cat-ad span,#cat-ad button{display:block;text-decoration:none;box-shadow:none;width:auto;margin:0;padding:8px 14px;border:0;border-radius:22px;background:#fff7ec;color:#25204a;cursor:pointer;font:inherit}
+#cat-ad a::after{content:"";position:absolute;inset:0;z-index:1}
+#cat-ad span{background:#dedaf2;color:#383452;font-variant-numeric:tabular-nums}
+#cat-ad button{position:relative;z-index:2}
+#cat-ad span[hidden],#cat-ad button[hidden]{display:none}
+#cat-ad button:enabled:hover{background:#c9ff87}
+#cat-ad video{display:block;width:100%;max-height:30vh;background:#17132b}
+#cat-ad{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cat-ad div{font:600 15px/20px system-ui}
+#cat-ad a{font:inherit}
+#cat-ad video{aspect-ratio:16/9;object-fit:contain}
+#cat-ad .resume-frame{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - 52px);object-fit:contain;background:#17132b;pointer-events:none}
+
+</style>
+<script>
+const catScriptUrl = document.currentScript.src || new URL("static/cats.js?v=b99917c452c1", document.baseURI);
+function initCatAd() {
+  const ad = document.querySelector('#cat-ad');
+  const video = ad.querySelector('video');
+  const clips = [1779, 15262, 9949, 26374, 14184, 32471, 26370, 26381];
+  const interval = 30000;
+  let remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
+  let last = sessionStorage.getItem('catLast');
+  let previous = performance.now();
+  const skip = ad.querySelector('button');
+
+  const countdown = ad.querySelector('span');
+
+  const toggle = document.querySelector('#admin-ads');
+  const adsKey = 'jessies-shop.show-ads';
+  const resumeKey = 'jessies-shop.paused-cat-ad';
+  const atStart = () => document.body.classList.contains('on-start');
+  let frame;
+  let pending = null;
+  let enabled = true;
+
+  function syncAds() {
+    enabled = localStorage.getItem(adsKey) !== 'false';
+    if (toggle) toggle.checked = enabled;
+    if (!enabled) {
+      hide();
+      pending = null;
+      sessionStorage.removeItem(resumeKey);
+      remaining = interval;
+      sessionStorage.removeItem('catRemaining30');
+    }
+    previous = performance.now();
+  }
+
+  toggle?.addEventListener('change', () => {
+    const status = document.querySelector('#admin-status');
+    try {
+      localStorage.setItem(adsKey, String(toggle.checked));
+      syncAds();
+      status.textContent = enabled ? 'Ads enabled.' : 'Ads disabled.';
+    } catch {
+      toggle.checked = enabled;
+      status.textContent = 'Could not save ad settings.';
+    }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === adsKey || event.key === null) syncAds();
+  });
+  syncAds();
+
+  function clearFrame() {
+    frame?.remove();
+    frame = null;
+  }
+
+  function captureFrame() {
+    if (frame) return frame.src;
+    if (!video.videoWidth || video.readyState < 2) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 640 / video.videoWidth, 420 / video.videoHeight);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  }
+
+  function updateSkip() {
+    if (frame) return;
+    const wait = video.duration - video.currentTime - 5;
+    skip.hidden = !Number.isFinite(wait) || wait > 0;
+    countdown.hidden = !skip.hidden;
+    countdown.textContent = Number.isFinite(wait) && wait > 0
+      ? 'Skip in ' + Math.ceil(wait) + 's'
+      : 'Loading…';
+  }
+
+  function suspend() {
+    if (ad.hidden) return;
+    video.pause();
+    pending = {clip: last, time: video.currentTime};
+    try {
+      sessionStorage.setItem(resumeKey, JSON.stringify({
+        ...pending, image: captureFrame(), label: countdown.textContent, canSkip: !skip.hidden
+      }));
+    } catch {
+      // Local file previews or full storage may prevent saving a video frame.
+      sessionStorage.setItem(resumeKey, JSON.stringify(pending));
+    }
+  }
+
+  function hide() {
+    clearFrame();
+    video.pause();
+    ad.hidden = true;
+  }
+
+  function show() {
+    const options = clips.filter(id => String(id) !== last);
+    last = String(options[Math.floor(Math.random() * options.length)]);
+    sessionStorage.setItem('catLast', last);
+    playClip(0);
+  }
+
+  function playClip(time, saved) {
+    clearFrame();
+    video.src = new URL('cats/' + last + '.mp4', catScriptUrl).href;
+    if (time > 0) video.currentTime = time;
+    skip.hidden = true;
+    countdown.hidden = false;
+    countdown.textContent = 'Loading…';
+    if (saved?.image) {
+      frame = new Image();
+      frame.className = 'resume-frame';
+      frame.decoding = 'sync';
+      frame.alt = '';
+      frame.src = saved.image;
+      ad.append(frame);
+      skip.hidden = !saved.canSkip;
+      countdown.hidden = saved.canSkip;
+      countdown.textContent = saved.label;
+    }
+    video.muted = true;
+    ad.hidden = false;
+    playVideo();
+  }
+
+  function playVideo() {
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') hide();
+    });
+  }
+
+  function resumeClip() {
+    if (!pending || document.hidden || atStart()) return;
+    const saved = pending;
+    pending = null;
+    sessionStorage.removeItem(resumeKey);
+    last = saved.clip;
+    playClip(saved.time, saved);
+  }
+
+  ad.addEventListener('click', event => event.stopPropagation());
+  skip.addEventListener('click', () => {
+    if (!skip.hidden) hide();
+  });
+  video.addEventListener('playing', () => {
+    if (!frame) return updateSkip();
+    const current = frame;
+    const reveal = () => {
+      if (current !== frame || video.paused) return;
+      clearFrame();
+      updateSkip();
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else requestAnimationFrame(() => requestAnimationFrame(reveal));
+  });
+  video.addEventListener('durationchange', updateSkip);
+  video.addEventListener('timeupdate', updateSkip);
+  video.addEventListener('ended', hide);
+  video.addEventListener('error', hide);
+
+  function tick() {
+    if (!enabled || atStart()) return;
+    const now = performance.now();
+    const elapsed = now - previous;
+    previous = now;
+    if (document.hidden) return;
+    if (pending) return resumeClip();
+    if (ad.hidden && document.querySelector('dialog[open]')) return;
+    if (!ad.hidden && video.paused) {
+      return playVideo();
+    }
+    remaining -= elapsed;
+    if (remaining <= 0 && ad.hidden) {
+      remaining = interval;
+      show();
+    }
+  }
+
+  // Keep the same video element and playback position for in-page exits.
+  document.addEventListener('shopexit', () => video.pause());
+  document.addEventListener('shopenter', () => {
+    previous = performance.now();
+    if (pending) resumeClip();
+    else if (!ad.hidden) playVideo();
+  });
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => {
+    previous = performance.now();
+    if (!document.hidden) resumeClip();
+  });
+  window.addEventListener('pagehide', () => {
+    suspend();
+    pending = null; // A cached page must read the latest progress on pageshow.
+    sessionStorage.setItem('catRemaining30', remaining);
+  });
+  function restoreAd() {
+    previous = performance.now();
+    remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
+    last = sessionStorage.getItem('catLast');
+    syncAds();
+    pending = JSON.parse(sessionStorage.getItem(resumeKey));
+    if (pending && !atStart()) resumeClip();
+    else hide();
+  }
+  restoreAd();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreAd();
+  });
+}
+
+</script>
+<link rel="prefetch" href="games.html" as="document">
+<style>
+body:not(.on-start) > :is(.sky,#start-screen,#mode-dialog),
+body.on-start > :is(.shop-nav,header,.menu-tools,#menu,#no-results,.shop-tools,#cat-ad,#admin-panel,#admin-tab){
+  display:none!important;
+}
+body.on-start:has(#menu){
+  &{max-width:none;margin:0;min-height:100svh;padding:32px 14px;display:grid;place-items:center;background:#c3e9f7;color:#62392d;font:16px system-ui,sans-serif}
+  .sky{position:fixed;inset:0;overflow:hidden;z-index:-1;background:linear-gradient(#aedff5,#e7f7ee 80%)}
+  .sky:before,.sky:after{content:"";position:absolute;bottom:-23vh;width:104vw;height:55vh;border-radius:50%;background:#b0d997;left:-36vw}
+  .sky:after{left:28vw;bottom:-28vh;background:radial-gradient(#fffece 3px,transparent 4px) 0 0/66px 54px,#90c796;transform:rotate(-7deg)}
+  .sky i{position:absolute;top:24%;left:12%;width:120px;height:36px;border-radius:50px;background:#fffdf3;box-shadow:35px -19px 0 -4px #fffdf3,-14px -23px 0 -6px #fffdf3}
+  .sky i:before{content:"";position:absolute;inset:-44px 35px 0 14px;border-radius:50%;background:inherit}
+  .sky i:nth-child(2){left:79%;top:37%;transform:scale(1.45)}
+  .sky i:nth-child(3){left:4%;top:54%;transform:scale(.65)}
+  main,dialog{background:#fff8e8;border:4px solid #673d31;border-radius:30px;box-shadow:0 8px #d79a61,0 12px #673d31,0 23px 35px #4c39212b;text-align:center}
+  main{width:min(87vw,460px);position:relative;padding:0 0 32px;margin:20px 0}
+  .awning{position:absolute;inset:-18px -5% auto;height:68px;border-radius:25px 25px 10px 10px;border:4px solid #673d31;background:repeating-linear-gradient(90deg,#f78372 0 9.09%,#ffedd4 9.09% 18.18%);box-shadow:inset 0 -10px #9c483327,0 6px #6a382622}
+  h1{letter-spacing:normal;font:bold clamp(2rem,9.6vw,3.5rem)/1.1 Georgia,serif;letter-spacing:-.055em;margin:74px 0 10px}
+  em{color:#5e4aba}
+  .counter{display:block;width:94%;margin:auto}
+  nav{display:grid;gap:15px;margin:16px auto 0;width:76%}
+  button,a{font:750 1.15rem/1.2 system-ui;color:#482d27;text-decoration:none;background:#bde8ab;border:3px solid #673d31;border-radius:18px;padding:13px 24px;box-shadow:0 4px #673d31,inset 0 -4px #3a1d1715;cursor:pointer}
+  nav button+button{background:#ffcf72}
+  a{display:block;background:#ded1ff}
+  :is(button,a):hover{filter:brightness(1.045);transform:translateY(-2px)}
+  :is(button,a):active{transform:translateY(3px);box-shadow:0 1px #673d31}
+  :focus-visible{outline:3px solid #5542be;outline-offset:5px}
+  dialog button:focus{outline:none}
+  dialog button:focus-visible{background-color:#a7df91}
+  dialog{color:inherit;padding:30px;width:min(86vw,340px)}
+  dialog::backdrop{background:#24173866}
+  h2{margin:0}
+  dialog p{color:inherit;margin:12px 0 24px}
+  @media(max-height:650px){
+    &{padding:12px}
+    main{padding-bottom:20px}
+    .awning{height:48px}
+    h1{margin-top:44px;font-size:2rem}
+    .counter{max-width:290px}
+    nav{gap:11px;margin-top:8px}
+    button,a{padding:9px}
+  }
+  @media(min-width:900px) and (min-height:500px), (min-width:760px) and (min-height:650px){
+    main{
+      width:min(85vw,1140px,185svh);
+      display:grid;
+      grid-template-columns:56fr 38fr;
+      column-gap:6%;
+      padding:clamp(98px,10vw,140px) min(4.5vw,60px) clamp(38px,5vw,72px);
+    }
+    .awning{inset:-20px -2.5% auto;height:clamp(76px,8vw,106px)}
+    h1{grid-column:1;margin:0 0 16px;font-size:min(6.3vw,85px,13svh)}
+    .counter{grid-column:1;width:100%;max-width:none}
+    nav{grid-column:2;grid-row:1/3;align-self:center;margin:0;width:100%;gap:clamp(18px,2vw,28px)}
+    nav :is(button,a){font-size:clamp(1.3rem,2vw,1.75rem);padding:clamp(16px,1.65vw,24px) 10px;border-radius:24px}
+  }
+  @media(min-width:900px) and (min-height:500px) and (max-height:650px){
+    main{padding-block:84px 30px}
+    .awning{height:70px}
+    nav{gap:16px}
+    nav :is(button,a){font-size:1.3rem;padding-block:14px}
+  }
+}
+
+</style>
 </head>
-<body>
+<body class="on-start">
 <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
-<main>
+<main id="start-screen">
   <div class="awning" aria-hidden="true"></div>
   <h1>Mimi’s <em>Shop</em></h1>
   <svg class="counter" style="overflow:visible;position:relative" viewBox="0 0 400 150" aria-hidden="true" fill="none" stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
@@ -155,10 +778,1524 @@ dialog p{margin:12px 0 24px}
     <a href="shop.html">View Shop</a>
   </nav>
 </main>
-<dialog aria-labelledby="mode">
+<dialog id="mode-dialog" aria-labelledby="mode">
   <h2 id="mode"></h2>
   <p>Coming soon!</p>
   <form method="dialog"><button>Back to start</button></form>
 </dialog>
+<aside id="admin-panel" aria-labelledby="admin-title" hidden>
+  <div id="admin-grip">
+    <button id="admin-close" aria-label="Close admin panel">×</button>
+    <strong id="admin-title">Admin panel</strong>
+    <button data-side="left" aria-label="Dock left">‹</button>
+    <button data-side="right" aria-label="Dock right">›</button>
+  </div>
+  <form id="admin-wallet">
+    <label for="admin-usd">Wallet · USD</label>
+    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
+    <button>Set</button>
+  </form>
+  <form id="admin-score">
+    <label for="admin-points">Game points</label>
+    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
+    <button>Set</button>
+  </form>
+  <label class="admin-ads">Show ads
+    <input id="admin-ads" type="checkbox" role="switch" checked>
+  </label>
+  <div role="status" id="admin-status">This browser only</div>
+</aside>
+<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
+<aside id="cat-ad" hidden aria-label="Cat video ad">
+  <div><a href="cat-food.html" aria-label="Cat food promotion">🐾 Cat break · Ad</a><span>Loading…</span><button type="button" hidden>Skip ad</button></div>
+  <video muted playsinline preload="none" aria-label="Cat video"></video>
+</aside>
+<script>
+  // Restore floating controls before the page content or deferred scripts run.
+  initAdminPanel();
+  initCatAd();
+</script>
+<div class="shop-nav">
+  <a class="exit-link" href="index.html" aria-label="Exit to start" title="Exit to start">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path fill-rule="evenodd" d="M8 1h15v22H8v-4h2v2h11l-7-2.5v-13L21 3H10v2H8zM15 12a.8 1 0 1 0 1.6 0 .8 1 0 1 0-1.6 0M1 10h6V7l5.5 5L7 17v-3H1z"/>
+    </svg>
+  </a>
+  <a class="game-link" href="games.html">🎮 Game</a>
+</div>
+<header><h1>Mimi’s <em>Shop</em></h1></header>
+<div class="menu-tools">
+<nav aria-label="Filter menu">
+
+<button aria-pressed="true">All</button>
+
+<button aria-pressed="false">Drinks</button>
+
+<button aria-pressed="false">Desserts</button>
+
+<button aria-pressed="false">Ice Cream</button>
+
+</nav>
+<div class="product-search" role="search">
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+    <circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+  </svg>
+  <input id="product-search" type="search" aria-label="Search products" placeholder="Search products…" autocomplete="off">
+</div>
+</div>
+<div id="menu">
+
+<div class="menu-item">
+<a href="coconut-mango.html" data-category="Drinks">
+<span class="recommended">Recommended</span>
+
+<div class="product coconut-mango"><img decoding="async" src="static/images/menu/boom.jpg" alt=""></div>
+
+<strong>Coconut Mango Boom</strong>
+<footer>$10.00 <span>★ 4.9</span></footer>
+</a>
+<button data-add="coconut-mango" aria-label="Add Coconut Mango Boom to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="peach.html" data-category="Drinks">
+
+
+<div class="product peach" data-flavor="Peach Mango">
+  <svg viewBox="337 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+
+<strong>Fruit Slush</strong>
+<footer>$6.00 <span>★ 4.8</span></footer>
+</a>
+<button data-add="peach" aria-label="Add Fruit Slush to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="milkshake.html" data-category="Drinks">
+
+
+<div class="product milkshake">
+  <svg viewBox="419 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+
+<strong>Milkshake</strong>
+<footer>$5.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="milkshake" aria-label="Add Milkshake to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="matcha.html" data-category="Drinks">
+
+
+<div class="product matcha"><img decoding="async" src="static/images/menu/preview/matcha-clean.jpg" alt=""></div>
+
+<strong>Iced Matcha Latte</strong>
+<footer>$6.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="matcha" aria-label="Add Iced Matcha Latte to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="matcha-scoop.html" data-category="Ice Cream">
+
+
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+  </svg>
+</div>
+
+<strong>Ice Cream Cone</strong>
+<footer>$5.00 <span>★ 4.9</span></footer>
+</a>
+<button data-add="matcha-scoop" aria-label="Add Ice Cream Cone to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="latte.html" data-category="Drinks">
+
+
+<div class="product latte"><img decoding="async" src="static/images/menu/preview/latte-clean.jpg" alt=""></div>
+
+<strong>Iced Latte</strong>
+<footer>$5.50 <span>★ 4.6</span></footer>
+</a>
+<button data-add="latte" aria-label="Add Iced Latte to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="cappuccino.html" data-category="Drinks">
+
+
+<div class="product cappuccino"><img decoding="async" src="static/images/menu/preview/cappuccino.png" alt=""></div>
+
+<strong>Cappuccino</strong>
+<footer>$6.00 <span>★ 4.8</span></footer>
+</a>
+<button data-add="cappuccino" aria-label="Add Cappuccino to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="coffee-ice.html" data-category="Ice Cream">
+
+
+<div class="product coffee-ice"><img decoding="async" src="static/images/menu/coffee-ice.jpg" alt=""></div>
+
+<strong>Häagen-Dazs Coffee Ice Cream</strong>
+<footer>$4.00 <span>★ 4.7</span></footer>
+</a>
+<button data-add="coffee-ice" aria-label="Add Häagen-Dazs Coffee Ice Cream to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="tiramisu-cup.html" data-category="Desserts">
+
+
+<div class="product tiramisu-cup"><img decoding="async" src="static/images/menu/preview/tiramisu.jpg" alt=""></div>
+
+<strong>Tiramisu Cup</strong>
+<footer>$6.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="tiramisu-cup" aria-label="Add Tiramisu Cup to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="cheesecake.html" data-category="Desserts">
+
+
+<div class="product cheesecake"><img decoding="async" src="static/images/menu/cheesecake.jpeg" alt=""></div>
+
+<strong>Plain Cheesecake</strong>
+<footer>$5.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="cheesecake" aria-label="Add Plain Cheesecake to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="dango.html" data-category="Desserts">
+
+
+<div class="product dango"><img decoding="async" src="static/images/menu/dango.jpg" alt=""></div>
+
+<strong>Hanami Dango</strong>
+<footer>$4.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="dango" aria-label="Add Hanami Dango to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="chocolate.html" data-category="Desserts">
+
+
+<div class="product chocolate"><img decoding="async" src="static/images/menu/chocolate.jpeg" alt=""></div>
+
+<strong>Chocolate Bar</strong>
+<footer>$4.50 <span>★ 4.8</span></footer>
+</a>
+<button data-add="chocolate" aria-label="Add Chocolate Bar to cart">+ Add to cart</button>
+</div>
+
+<div class="menu-item">
+<a href="coconut-jelly.html" data-category="Desserts">
+
+
+<div class="product coconut-jelly"><img decoding="async" src="static/images/menu/preview/coconut-jelly.jpg" alt=""></div>
+
+<strong>Coconut Jelly</strong>
+<footer>$6.25 <span>★ 4.7</span></footer>
+</a>
+<button data-add="coconut-jelly" aria-label="Add Coconut Jelly to cart">+ Add to cart</button>
+</div>
+
+</div>
+<p id="no-results" role="status" hidden>No matches. Try another name or select All.</p>
+<script defer src="static/menu.js?v=d7e6e4da9fa9"></script>
+<div class="shop-tools">
+  <div id="wallet-balance" role="status">🪙 Wallet $<b id="balance">0.00</b></div>
+  <button id="cart-open" aria-haspopup="dialog" aria-controls="cart">🛒 Cart (<b id="cart-count" aria-live="polite">0</b>)</button>
+</div>
+<dialog id="cart" aria-labelledby="cart-title">
+  <div class="cart-bar">
+    <h2 id="cart-title">Your cart</h2>
+    <button id="cart-close" aria-label="Close cart" autofocus>×</button>
+  </div>
+  <p id="cart-empty">Your cart is empty.</p>
+
+
+
+
+
+  <div class="cart-row" data-product="coconut-mango" data-name="Coconut Mango Boom" data-item="coconut-mango" data-cents="1000" hidden>
+    <template>
+<div class="product coconut-mango"><img decoding="async" src="static/images/menu/boom.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Coconut Mango Boom</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Coconut Mango Boom quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Coconut Mango Boom quantity">+</button>
+        <button data-action="remove" aria-label="Remove Coconut Mango Boom">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-watermelon" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Watermelon">
+  <svg viewBox="25 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Watermelon</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Watermelon quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Watermelon quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Watermelon">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-strawberry" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Strawberry">
+  <svg viewBox="181 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Strawberry</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Strawberry quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Strawberry quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Strawberry">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Peach Mango">
+  <svg viewBox="337 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Peach Mango</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Peach Mango quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Peach Mango quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Peach Mango">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-pineapple" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Pineapple">
+  <svg viewBox="493 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Pineapple</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Pineapple quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Pineapple quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Pineapple">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-green-apple" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Green Apple">
+  <svg viewBox="652 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Green Apple</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Green Apple quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Green Apple quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Green Apple">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-grape" data-cents="600" hidden>
+    <template>
+<div class="product peach" data-flavor="Grape">
+  <svg viewBox="975 0 158 360" aria-hidden="true">
+    <image href="static/images/menu/preview/slush.jpg" width="1158" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Fruit Slush · Grape</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Fruit Slush · Grape quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Fruit Slush · Grape quantity">+</button>
+        <button data-action="remove" aria-label="Remove Fruit Slush · Grape">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-strawberry" data-cents="550" hidden>
+    <template>
+<div class="product milkshake">
+  <svg viewBox="117 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Milkshake · Strawberry</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Milkshake · Strawberry quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Milkshake · Strawberry quantity">+</button>
+        <button data-action="remove" aria-label="Remove Milkshake · Strawberry">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-chocolate" data-cents="550" hidden>
+    <template>
+<div class="product milkshake">
+  <svg viewBox="218 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Milkshake · Chocolate</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Milkshake · Chocolate quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Milkshake · Chocolate quantity">+</button>
+        <button data-action="remove" aria-label="Remove Milkshake · Chocolate">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-peach" data-cents="550" hidden>
+    <template>
+<div class="product milkshake">
+  <svg viewBox="318 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Milkshake · Peach</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Milkshake · Peach quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Milkshake · Peach quantity">+</button>
+        <button data-action="remove" aria-label="Remove Milkshake · Peach">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-vanilla" data-cents="550" hidden>
+    <template>
+<div class="product milkshake">
+  <svg viewBox="419 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Milkshake · Vanilla</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Milkshake · Vanilla quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Milkshake · Vanilla quantity">+</button>
+        <button data-action="remove" aria-label="Remove Milkshake · Vanilla">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="milkshake" data-name="Milkshake" data-item="milkshake-dark-chocolate" data-cents="550" hidden>
+    <template>
+<div class="product milkshake">
+  <svg viewBox="520 48 100 242" aria-hidden="true">
+    <image href="static/images/menu/milkshake.jpeg" width="643" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Milkshake · Dark Chocolate</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Milkshake · Dark Chocolate quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Milkshake · Dark Chocolate quantity">+</button>
+        <button data-action="remove" aria-label="Remove Milkshake · Dark Chocolate">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="matcha" data-name="Iced Matcha Latte" data-item="matcha" data-cents="650" hidden>
+    <template>
+<div class="product matcha"><img decoding="async" src="static/images/menu/preview/matcha-clean.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Iced Matcha Latte</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Iced Matcha Latte quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Iced Matcha Latte quantity">+</button>
+        <button data-action="remove" aria-label="Remove Iced Matcha Latte">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-mango" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#ffda8c" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Mango</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Mango quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Mango quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Mango">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#c2d69b" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Matcha</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Matcha quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Matcha quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Matcha">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-taro" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#dfccef" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Taro</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Taro quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Taro quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Taro">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-strawberry" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#ffc1c7" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Strawberry</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Strawberry quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Strawberry quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Strawberry">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-vanilla" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Vanilla</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Vanilla quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Vanilla quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Vanilla">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-coffee" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#e2bfa1" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Coffee</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Coffee quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Coffee quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Coffee">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="matcha-scoop" data-name="Ice Cream Cone" data-item="matcha-scoop-chocolate" data-cents="500" hidden>
+    <template>
+
+
+<div class="product matcha-scoop">
+  <svg viewBox="0 0 1254 1254" aria-hidden="true">
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"/>
+
+
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#808080" style="filter:blur(1.6px);mix-blend-mode:saturation"/>
+
+    <image href="static/images/menu/preview/milk-cone.jpg" width="1254" height="1254"
+      style="clip-path:path('M478 278       C460 273 450 270 442 262 S431 260 426 247       C412 229 405 199 414 178 Q423 164 421 154       C420 130 435 135 445 140 Q452 142 459 130       C463 121 470 119 472 106 Q478 87 502 97       C521 86 529 68 551 57 Q577 39 612 36       C634 28 642 35 660 39 Q679 40 693 50       C711 59 725 61 739 80 Q746 92 751 93       C764 104 763 119 775 123 Q786 124 783 137       C788 150 782 164 790 171 Q805 183 809 204       C814 221 810 244 802 252 Q793 263 790 270       Q781 286 749 297 C768 302 764 313 777 320       S785 332 795 339 C807 352 802 387 792 401       Q787 414 778 420 C766 432 785 446 766 461       Q762 469 750 473 C765 469 764 480 777 481       Q785 481 791 491 C803 492 801 506 812 509       Q823 512 822 529 C831 542 840 566 820 574       Q816 549 812 565 Q810 576 797 576       C790 582 794 606 779 615 Q769 630 756 635       Q744 638 744 646 Q733 642 733 655       C722 657 725 669 710 672 Q688 673 673 684       C663 691 655 681 648 682 Q631 669 624 680       Q614 694 607 682 Q605 669 595 673       C581 674 574 665 566 666 Q557 658 546 661       Q530 653 513 639 C508 627 498 635 492 627       Q478 624 475 602 Q471 587 468 601       C466 610 444 606 434 592 Q425 584 429 570       C420 558 415 544 427 536 Q434 532 430 519       Q429 506 447 500 C462 494 468 499 481 478       Q454 472 440 460 C419 446 401 413 416 388       Q424 374 435 370 C438 330 463 294 478 278Z');filter:grayscale(1);mix-blend-mode:multiply;opacity:.62"/>
+    <path d="M478 278
+      C460 273 450 270 442 262 S431 260 426 247
+      C412 229 405 199 414 178 Q423 164 421 154
+      C420 130 435 135 445 140 Q452 142 459 130
+      C463 121 470 119 472 106 Q478 87 502 97
+      C521 86 529 68 551 57 Q577 39 612 36
+      C634 28 642 35 660 39 Q679 40 693 50
+      C711 59 725 61 739 80 Q746 92 751 93
+      C764 104 763 119 775 123 Q786 124 783 137
+      C788 150 782 164 790 171 Q805 183 809 204
+      C814 221 810 244 802 252 Q793 263 790 270
+      Q781 286 749 297 C768 302 764 313 777 320
+      S785 332 795 339 C807 352 802 387 792 401
+      Q787 414 778 420 C766 432 785 446 766 461
+      Q762 469 750 473 C765 469 764 480 777 481
+      Q785 481 791 491 C803 492 801 506 812 509
+      Q823 512 822 529 C831 542 840 566 820 574
+      Q816 549 812 565 Q810 576 797 576
+      C790 582 794 606 779 615 Q769 630 756 635
+      Q744 638 744 646 Q733 642 733 655
+      C722 657 725 669 710 672 Q688 673 673 684
+      C663 691 655 681 648 682 Q631 669 624 680
+      Q614 694 607 682 Q605 669 595 673
+      C581 674 574 665 566 666 Q557 658 546 661
+      Q530 653 513 639 C508 627 498 635 492 627
+      Q478 624 475 602 Q471 587 468 601
+      C466 610 444 606 434 592 Q425 584 429 570
+      C420 558 415 544 427 536 Q434 532 430 519
+      Q429 506 447 500 C462 494 468 499 481 478
+      Q454 472 440 460 C419 446 401 413 416 388
+      Q424 374 435 370 C438 330 463 294 478 278Z" fill="#ad7861" style="filter:blur(1.6px);mix-blend-mode:multiply"/>
+
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Ice Cream Cone · Chocolate</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Ice Cream Cone · Chocolate quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Ice Cream Cone · Chocolate quantity">+</button>
+        <button data-action="remove" aria-label="Remove Ice Cream Cone · Chocolate">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="latte" data-name="Iced Latte" data-item="latte" data-cents="550" hidden>
+    <template>
+<div class="product latte"><img decoding="async" src="static/images/menu/preview/latte-clean.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Iced Latte</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Iced Latte quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Iced Latte quantity">+</button>
+        <button data-action="remove" aria-label="Remove Iced Latte">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="cappuccino" data-name="Cappuccino" data-item="cappuccino" data-cents="600" hidden>
+    <template>
+<div class="product cappuccino"><img decoding="async" src="static/images/menu/preview/cappuccino.png" alt=""></div>
+</template>
+    <div>
+      <b>Cappuccino</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Cappuccino quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Cappuccino quantity">+</button>
+        <button data-action="remove" aria-label="Remove Cappuccino">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="coffee-ice" data-name="Häagen-Dazs Coffee Ice Cream" data-item="coffee-ice" data-cents="400" hidden>
+    <template>
+<div class="product coffee-ice"><img decoding="async" src="static/images/menu/coffee-ice.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Häagen-Dazs Coffee Ice Cream</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Häagen-Dazs Coffee Ice Cream quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Häagen-Dazs Coffee Ice Cream quantity">+</button>
+        <button data-action="remove" aria-label="Remove Häagen-Dazs Coffee Ice Cream">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="tiramisu-cup" data-name="Tiramisu Cup" data-item="tiramisu-cup" data-cents="650" hidden>
+    <template>
+<div class="product tiramisu-cup"><img decoding="async" src="static/images/menu/preview/tiramisu.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Tiramisu Cup</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Tiramisu Cup quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Tiramisu Cup quantity">+</button>
+        <button data-action="remove" aria-label="Remove Tiramisu Cup">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="cheesecake" data-name="Plain Cheesecake" data-item="cheesecake" data-cents="550" hidden>
+    <template>
+<div class="product cheesecake"><img decoding="async" src="static/images/menu/cheesecake.jpeg" alt=""></div>
+</template>
+    <div>
+      <b>Plain Cheesecake</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Plain Cheesecake quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Plain Cheesecake quantity">+</button>
+        <button data-action="remove" aria-label="Remove Plain Cheesecake">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="dango" data-name="Hanami Dango" data-item="dango" data-cents="450" hidden>
+    <template>
+<div class="product dango"><img decoding="async" src="static/images/menu/dango.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Hanami Dango</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Hanami Dango quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Hanami Dango quantity">+</button>
+        <button data-action="remove" aria-label="Remove Hanami Dango">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-dark" data-cents="450" hidden>
+    <template>
+<div class="product chocolate">
+  <svg viewBox="377 23 150 318" aria-hidden="true">
+    <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Chocolate Bar · Dark</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · Dark quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · Dark quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · Dark">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-milk" data-cents="450" hidden>
+    <template>
+<div class="product chocolate">
+  <svg viewBox="217 23 150 318" aria-hidden="true">
+    <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Chocolate Bar · Milk</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · Milk quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · Milk quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · Milk">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+  <div class="cart-row" data-product="chocolate" data-name="Chocolate Bar" data-item="chocolate-white" data-cents="450" hidden>
+    <template>
+<div class="product chocolate">
+  <svg viewBox="54 23 150 318" aria-hidden="true">
+    <image href="static/images/menu/chocolate-flavors.jpeg" width="600" height="360"/>
+  </svg>
+</div>
+</template>
+    <div>
+      <b>Chocolate Bar · White</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Chocolate Bar · White quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Chocolate Bar · White quantity">+</button>
+        <button data-action="remove" aria-label="Remove Chocolate Bar · White">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+
+
+
+
+  <div class="cart-row" data-product="coconut-jelly" data-name="Coconut Jelly" data-item="coconut-jelly" data-cents="625" hidden>
+    <template>
+<div class="product coconut-jelly"><img decoding="async" src="static/images/menu/preview/coconut-jelly.jpg" alt=""></div>
+</template>
+    <div>
+      <b>Coconut Jelly</b>
+      <div class="cart-controls">
+        <button data-action="minus" aria-label="Decrease Coconut Jelly quantity">−</button>
+        <b class="quantity"></b>
+        <button data-action="plus" aria-label="Increase Coconut Jelly quantity">+</button>
+        <button data-action="remove" aria-label="Remove Coconut Jelly">Remove</button>
+      </div>
+    </div>
+    <b class="subtotal"></b>
+  </div>
+
+
+  <div class="cart-bar">Total <b id="cart-total" aria-live="polite">$0.00</b></div>
+  <button id="checkout-open" hidden>Checkout</button>
+  <button id="cart-back">Continue shopping</button>
+</dialog>
+<dialog id="add-item" aria-labelledby="add-name">
+  <div class="cart-bar">
+    <h2 id="add-name"></h2>
+    <button id="add-cancel" aria-label="Cancel">×</button>
+  </div>
+  <div id="add-preview" hidden></div>
+  <div class="flavor-picker" hidden>
+  <div id="add-flavor-title">Chocolate type</div>
+  <details id="add-flavor">
+    <summary aria-labelledby="add-flavor-title add-flavor-value"><b id="add-flavor-value">Choose a flavor</b></summary>
+    <div class="flavor-options">
+
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-mango" aria-pressed="false">Mango</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop" aria-pressed="false">Matcha</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-taro" aria-pressed="false">Taro</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-strawberry" aria-pressed="false">Strawberry</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-vanilla" aria-pressed="false">Vanilla</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-coffee" aria-pressed="false">Coffee</button>
+
+      <button type="button" data-product="matcha-scoop" value="matcha-scoop-chocolate" aria-pressed="false">Chocolate</button>
+
+
+
+      <button type="button" data-product="peach" value="peach-watermelon" aria-pressed="false">Watermelon</button>
+
+      <button type="button" data-product="peach" value="peach-strawberry" aria-pressed="false">Strawberry</button>
+
+      <button type="button" data-product="peach" value="peach" aria-pressed="false">Peach Mango</button>
+
+      <button type="button" data-product="peach" value="peach-pineapple" aria-pressed="false">Pineapple</button>
+
+      <button type="button" data-product="peach" value="peach-green-apple" aria-pressed="false">Green Apple</button>
+
+      <button type="button" data-product="peach" value="peach-grape" aria-pressed="false">Grape</button>
+
+
+
+      <button type="button" data-product="chocolate" value="chocolate-dark" aria-pressed="false">Dark</button>
+
+      <button type="button" data-product="chocolate" value="chocolate-milk" aria-pressed="false">Milk</button>
+
+      <button type="button" data-product="chocolate" value="chocolate-white" aria-pressed="false">White</button>
+
+
+
+      <button type="button" data-product="milkshake" value="milkshake-strawberry" aria-pressed="false">Strawberry</button>
+
+      <button type="button" data-product="milkshake" value="milkshake-chocolate" aria-pressed="false">Chocolate</button>
+
+      <button type="button" data-product="milkshake" value="milkshake-peach" aria-pressed="false">Peach</button>
+
+      <button type="button" data-product="milkshake" value="milkshake-vanilla" aria-pressed="false">Vanilla</button>
+
+      <button type="button" data-product="milkshake" value="milkshake-dark-chocolate" aria-pressed="false">Dark Chocolate</button>
+
+
+    </div>
+  </details>
+</div>
+  <div class="cart-bar">
+    Quantity
+    <div class="cart-controls">
+      <button id="add-less" aria-label="Decrease quantity">−</button>
+      <b id="add-count" aria-live="polite">1</b>
+      <button id="add-more" aria-label="Increase quantity">+</button>
+    </div>
+  </div>
+  <button id="add-confirm"></button>
+</dialog>
+<dialog id="checkout" aria-labelledby="checkout-title">
+  <h2 id="checkout-title">Checkout</h2>
+  <p>Virtual payment only · USD</p>
+  <div class="cart-bar">Order total <b id="order-total"></b></div>
+  <div class="cart-bar">Before payment <b id="order-wallet"></b></div>
+  <div class="cart-bar" id="order-after">After payment <b id="order-left"></b></div>
+  <p role="status" id="order-status"></p>
+  <div class="wallet-actions">
+    <button id="order-cancel" autofocus>Cancel</button>
+    <button id="order-pay">Pay now</button>
+  </div>
+</dialog>
+<style>
+.shop-feedback{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:#182341;background:white;font:16px system-ui,sans-serif}
+.shop-feedback::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
+.shop-feedback h2{margin:0;font:700 1.5rem system-ui}
+.shop-feedback form{display:block;margin:0}
+.feedback-content{height:108px;margin:16px 0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.shop-feedback p{margin:0;color:#58627b;font:.9rem system-ui}
+.shop-feedback .feedback-error{color:#b81530}
+#stars{display:flex;margin:0}
+#stars label{position:relative;flex:1;cursor:pointer;font-size:clamp(1.7rem,9vw,2.7rem);color:#ffb800}
+#stars input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+#stars label:has(input:checked) ~ label{color:#c7cbd7}
+#stars span{display:block;pointer-events:none;background:none;padding:0;color:inherit;font:inherit;line-height:1.2}
+#stars,#stars label,#stars input{-webkit-tap-highlight-color:transparent}
+#stars input:focus-visible + span,#stars label:hover span{transform:scale(1.1)}
+.review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-actions button{width:100%;margin:6px 0 0;border:none;border-radius:12px;cursor:pointer;font:650 1rem system-ui;padding:13px 5px;background:#504bdf;color:white}
+.review-actions button:hover{background:#3934b8}
+.review-actions button[type=button]{background:#eeedff;color:#413da7}
+#comment{display:block;width:100%;height:80px;resize:none;overflow-y:auto;padding:10px;font:inherit;border:1px solid #cfd4e2;border-radius:12px}
+#effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+#effects span{position:absolute;background:none;padding:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+</style>
+<script defer src="static/rating.js?v=167377561d0c"></script>
+
+<dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
+<h2 id="rating-title">Rate Mimi’s Shop</h2>
+<form method="dialog">
+<div class="feedback-content">
+
+<p id="star-question">How many stars would you give us?</p>
+<div id="stars" role="radiogroup" aria-labelledby="star-question">
+
+<label><input type="radio" name="stars" value="1" aria-label="1 star"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="2" aria-label="2 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="3" aria-label="3 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="4" aria-label="4 stars"><span aria-hidden="true">★</span></label>
+
+<label><input type="radio" name="stars" value="5" aria-label="5 stars" checked><span aria-hidden="true">★</span></label>
+
+</div>
+
+</div>
+<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
+<div class="review-actions">
+<button type="button">Maybe later</button>
+<button type="submit">Confirm</button>
+</div>
+</form>
+</dialog>
+
+<dialog class="shop-feedback" id="shop-review" aria-labelledby="review-title">
+<h2 id="review-title">Review Mimi’s Shop</h2>
+<form method="dialog">
+<div class="feedback-content">
+
+<textarea id="comment" aria-label="Your review" placeholder="Tell us about your experience…" required></textarea>
+<p>Saved only in this browser.</p>
+
+</div>
+<p class="feedback-error" role="alert" hidden>Couldn’t save. Check your browser storage.</p>
+<div class="review-actions">
+<button type="button">Maybe later</button>
+<button type="submit">Confirm</button>
+</div>
+</form>
+</dialog>
+
+<div id="effects" aria-hidden="true"></div>
 </body>
 </html>

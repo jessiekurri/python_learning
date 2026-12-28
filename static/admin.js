@@ -92,7 +92,16 @@ function initAdminPanel() {
     slide = dockingSide = drag = null;
     panel.inert = false;
   });
+  function exitAdmin() {
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+    panel.hidden = tab.hidden = true;
+    sessionStorage.removeItem(layoutKey);
+  }
+  document.addEventListener('shopexit', exitAdmin);
   function restoreLayout() {
+    if (document.body.classList.contains('on-start')) return exitAdmin();
     panel.hidden = tab.hidden = true;
     const saved = JSON.parse(sessionStorage.getItem(layoutKey));
     if (!saved) return;
@@ -138,10 +147,7 @@ function initAdminPanel() {
     if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
     if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
   });
-  byId('admin-close').onclick = () => {
-    panel.hidden = tab.hidden = true;
-    sessionStorage.removeItem(layoutKey);
-  };
+  byId('admin-close').onclick = exitAdmin;
   document.addEventListener('openadmin', () => {
     if (slide) return;
     panel.hidden = false;

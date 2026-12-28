@@ -1,6 +1,6 @@
 (() => {
   const search = document.querySelector('#product-search');
-  const filters = document.querySelectorAll('nav button');
+  const filters = document.querySelectorAll('.menu-tools nav button');
   const empty = document.querySelector('#no-results');
   const aliases = {
     milkshake: '奶昔 草莓 巧克力 蜜桃 香草 黑巧克力 milk shake strawberry chocolate peach vanilla dark',

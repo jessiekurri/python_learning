@@ -10,8 +10,7 @@
 
 @media (prefers-reduced-motion:no-preference) {
   /* The menu cards have their own entrance. Keep persistent overlays steady. */
-  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools),
-  .shop-entry > #cat-ad:not([hidden]){
+  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools){
     animation:page-in 280ms cubic-bezier(.2,.7,.3,1);
   }
   /* Switching sections in the game room doesn't navigate to a new document. */
@@ -32,6 +31,7 @@ body a[href]:active{filter:brightness(.9)}
   const warmed = new Set();
   function warmPage(event) {
     const link = event.target.closest('a[href]');
+    if (link?.matches('#start-screen a, .exit-link')) return;
     if (!link || link.origin !== location.origin || warmed.has(link.href) ||
         navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
     warmed.add(link.href);
@@ -318,7 +318,16 @@ function initAdminPanel() {
     slide = dockingSide = drag = null;
     panel.inert = false;
   });
+  function exitAdmin() {
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+    panel.hidden = tab.hidden = true;
+    sessionStorage.removeItem(layoutKey);
+  }
+  document.addEventListener('shopexit', exitAdmin);
   function restoreLayout() {
+    if (document.body.classList.contains('on-start')) return exitAdmin();
     panel.hidden = tab.hidden = true;
     const saved = JSON.parse(sessionStorage.getItem(layoutKey));
     if (!saved) return;
@@ -364,10 +373,7 @@ function initAdminPanel() {
     if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
     if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
   });
-  byId('admin-close').onclick = () => {
-    panel.hidden = tab.hidden = true;
-    sessionStorage.removeItem(layoutKey);
-  };
+  byId('admin-close').onclick = exitAdmin;
   document.addEventListener('openadmin', () => {
     if (slide) return;
     panel.hidden = false;
@@ -403,7 +409,7 @@ function initAdminPanel() {
 
 </style>
 <script>
-const catScriptUrl = document.currentScript.src || new URL("static/cats.js?v=1a3698367614", document.baseURI);
+const catScriptUrl = document.currentScript.src || new URL("static/cats.js?v=b99917c452c1", document.baseURI);
 function initCatAd() {
   const ad = document.querySelector('#cat-ad');
   const video = ad.querySelector('video');
@@ -419,6 +425,7 @@ function initCatAd() {
   const toggle = document.querySelector('#admin-ads');
   const adsKey = 'jessies-shop.show-ads';
   const resumeKey = 'jessies-shop.paused-cat-ad';
+  const atStart = () => document.body.classList.contains('on-start');
   let frame;
   let pending = null;
   let enabled = true;
@@ -535,7 +542,7 @@ function initCatAd() {
   }
 
   function resumeClip() {
-    if (!pending || document.hidden) return;
+    if (!pending || document.hidden || atStart()) return;
     const saved = pending;
     pending = null;
     sessionStorage.removeItem(resumeKey);
@@ -564,7 +571,7 @@ function initCatAd() {
   video.addEventListener('error', hide);
 
   function tick() {
-    if (!enabled) return;
+    if (!enabled || atStart()) return;
     const now = performance.now();
     const elapsed = now - previous;
     previous = now;
@@ -581,6 +588,13 @@ function initCatAd() {
     }
   }
 
+  // Keep the same video element and playback position for in-page exits.
+  document.addEventListener('shopexit', () => video.pause());
+  document.addEventListener('shopenter', () => {
+    previous = performance.now();
+    if (pending) resumeClip();
+    else if (!ad.hidden) playVideo();
+  });
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', () => {
     previous = performance.now();
@@ -597,7 +611,7 @@ function initCatAd() {
     last = sessionStorage.getItem('catLast');
     syncAds();
     pending = JSON.parse(sessionStorage.getItem(resumeKey));
-    if (pending) resumeClip();
+    if (pending && !atStart()) resumeClip();
     else hide();
   }
   restoreAd();
@@ -1906,7 +1920,7 @@ function initCatAd() {
 #effects span{position:absolute;background:none;padding:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
 
 </style>
-<script defer src="static/rating.js?v=29ca8e5cfb8f"></script>
+<script defer src="static/rating.js?v=167377561d0c"></script>
 
 <dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
 <h2 id="rating-title">Rate Mimi’s Shop</h2>
