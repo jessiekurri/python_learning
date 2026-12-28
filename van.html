@@ -98,8 +98,92 @@ dialog::backdrop{background:#2b182958}
 }
 
 </style>
+<style>
+#scene.bedroom,#scene.window{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#scene.bedroom{
+  min-height:0;height:clamp(410px,54vw,520px);
+  background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
+}
+.bedroom:before{content:"";position:absolute;inset:65% 0 0;border-top:12px solid #b77452;background:repeating-linear-gradient(#e8ac78 0 28px,#ce895b 28px 31px)}
+.scenery{position:absolute;top:13%;left:29%;width:42%;height:36%;border:6px solid #92583c;border-radius:28px;box-shadow:0 0 0 6px #fff7df,0 11px #c48157;overflow:hidden}
+.scenery svg{width:100%;height:100%}
+.scenery:before,.scenery:after{content:"";position:absolute;inset:0 auto 0 0;width:21%;background:repeating-linear-gradient(90deg,#e97562 0 23%,#ff9c80 23% 50%);clip-path:polygon(0 0,100% 0,40% 64%,68% 100%,0 100%)}
+.scenery:after{left:auto;right:0;transform:scaleX(-1)}
+.garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
+.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg)}
+.rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
+.furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
+.furniture svg{display:block;width:100%}
+.bed{left:3%;width:46%;bottom:20%}
+.desk{right:6%;width:32%;bottom:20%}
+.furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
+.bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
+.desk span{top:21%;left:37%;color:#32234d}
+.mimi{position:absolute;bottom:9%;left:50%;translate:-50% 0;font-size:clamp(46px,8vw,76px);pointer-events:none}
+.turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
+.turn.next{right:5px}
+.turn.prev{left:5px}
+@media(pointer:coarse),(max-width:650px){
+ .turn:not(:focus-visible){opacity:0;pointer-events:none}
+}
+@media(max-width:600px){
+ .scenery{left:24%;width:52%;height:29%}
+ .portrait{left:3%;top:20%}
+ .bed{left:1%;width:54%;bottom:26%}
+ .desk{right:1%;width:43%;bottom:26%}
+ .bed span{padding:1px 6px}
+}
+
+</style>
 </head>
 <body>
+<template id="bedroom">
+  <div class="scenery" aria-hidden="true">
+    <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice">
+      <rect width="360" height="160" fill="#a7e2f6"/>
+      <circle cx="248" cy="51" r="28" fill="#fff2a4"/>
+      <path fill="#fffef4" d="M37 60a13 13 0 0 1 13-15a23 23 0 0 1 45-2q29-5 33 17Zm220 19q3-16 20-13a17 17 0 0 1 34 0q15 0 17 13Z"/>
+      <path fill="#82c6a1" d="M0 90Q75 48 192 122Q270 82 360 88V160H0"/>
+      <path fill="#c4e48e" d="M0 147Q130 115 190 127Q300 66 360 104V160H0"/>
+      <path stroke="#845541" stroke-width="7" d="M180 0V160"/>
+    </svg>
+  </div>
+  <div class="garland" aria-hidden="true">✦　●　★　●　✦　●　★　●　✦</div>
+  <div class="portrait" aria-hidden="true">🌷</div>
+  <div class="rug" aria-hidden="true"></div>
+  <button class="furniture bed" data-act="rest">
+    <svg viewBox="0 0 420 230" aria-hidden="true">
+      <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
+        <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
+        <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
+        <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
+        <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
+        <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
+        <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
+        <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
+        <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
+      </g>
+    </svg>
+    <span>睡觉</span>
+  </button>
+  <button class="furniture desk" data-act="computer">
+    <svg viewBox="0 0 300 280" aria-hidden="true">
+      <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
+        <path fill="#ce8961" d="M21 160H45V271H21ZM250 160H274V271H250Z"/>
+        <rect x="185" y="155" width="89" height="65" rx="6" fill="#f2b985"/>
+        <circle cx="228" cy="190" r="6" fill="#ffe18d"/>
+        <rect x="5" y="136" width="289" height="30" rx="9" fill="#ffc28d"/>
+        <path fill="#baa8d7" d="M96 92H123V127H151V136H68V127H96Z"/>
+        <rect x="17" y="8" width="187" height="105" rx="12" fill="#fff4db"/>
+        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ac9ae0"/>
+        <path fill="#81b580" d="M252 98Q214 99 216 64Q242 62 250 85Q235 52 255 36Q272 56 259 86Q273 61 290 67Q287 98 252 98Z"/>
+        <path fill="#ff9876" d="M222 97H284L274 135H232Z"/>
+      </g>
+    </svg>
+    <span>电脑</span>
+  </button>
+  <div class="mimi" aria-hidden="true">🐈</div>
+</template>
 <main>
   <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
@@ -278,6 +362,7 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: townMap,
+  bedroom() { return $('#bedroom').innerHTML; },
   window() {
     const [face,guest] = guests[game.served % guests.length];
     const [icon,name,price,needs] = recipe();
@@ -301,9 +386,9 @@ const views = {
 };
 function toolbar() {
   if (current === 'lobby') return '';
-  const inside = current === 'window';
+  const inside = current === 'window' || current === 'bedroom';
   return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
-    ${inside ? button('computer','💻 电脑')+button('rest','🛏️ 睡觉') : button('go','回房车','window')}
+    ${inside ? '' : button('go','回房车','bedroom')}
     ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
 }
 function render(message='') {
@@ -316,18 +401,26 @@ function render(message='') {
   $('header [data-key=lobby]').hidden = !playing;
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
-  if (scene.className !== current) {
+  const previous = scene.className;
+  if (previous !== current) {
     scene.className = current;
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      scene.animate([{opacity:0.35},{opacity:1}], {duration:220,easing:'ease-out'});
+      const turn = previous === 'bedroom' && current === 'window' ? 1 :
+        previous === 'window' && current === 'bedroom' ? -1 : 0;
+      scene.animate([{opacity:0.35, transform:'translateX('+turn*3+'%)'},{opacity:1}], {duration:220,easing:'ease-out'});
     }
   }
   scene.innerHTML = views[current]();
+  if (current === 'bedroom' || current === 'window') {
+    const next = current === 'bedroom';
+    scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
+      data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
+  }
   if (current === 'map') {
     const [,,,x,y] = parked();
     Object.assign($('#camper').style,position(x,y));
   }
-  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
+  $('footer').textContent = message || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -344,9 +437,9 @@ document.addEventListener('click', event => {
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
     case 'reset':
       game = freshGame();
-      current = 'window';
+      current = 'bedroom';
       return render(saveGame()?'':'存档不可用，进度仅本次有效。');
-    case 'continue': current = 'window'; break;
+    case 'continue': current = 'bedroom'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
     case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
@@ -368,6 +461,39 @@ document.addEventListener('click', event => {
   render();
 });
 render();
+
+</script>
+<script>
+// Keep taps on the furniture and ingredients separate from horizontal swipes.
+let gesture = null;
+let swiped = false;
+scene.addEventListener('pointerdown', event => {
+  swiped = false;
+  gesture = null;
+  if (!event.isPrimary || event.button !== 0 || !['bedroom','window'].includes(current)) return;
+  gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  event.target.setPointerCapture(event.pointerId);
+});
+scene.addEventListener('pointercancel', () => { gesture = null; });
+scene.addEventListener('pointerup', event => {
+  if (!gesture || event.pointerId !== gesture.id) return;
+  const dx = event.clientX - gesture.x;
+  const dy = event.clientY - gesture.y;
+  gesture = null;
+  if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)*1.3) return;
+  swiped = true;
+  if ((current === 'bedroom' && dx < 0) || (current === 'window' && dx > 0)) {
+    current = dx < 0 ? 'window' : 'bedroom';
+    render();
+  }
+});
+scene.addEventListener('click', event => {
+  if (swiped && event.detail) {
+    event.preventDefault();
+    event.stopPropagation();
+  }
+  swiped = false;
+}, true);
 
 </script>
 </body>
