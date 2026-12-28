@@ -55,7 +55,6 @@ function render(message='') {
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
   $('header [data-key=lobby]').hidden = !playing;
-  $('main').classList.toggle('playing', playing);
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;

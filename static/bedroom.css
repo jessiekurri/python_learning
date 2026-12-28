@@ -1,6 +1,5 @@
 #scene.bedroom,#scene.window{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 #scene.bedroom{
-  min-height:0;height:clamp(410px,54vw,520px);
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }
 .bedroom:before{content:"";position:absolute;inset:65% 0 0;border-top:12px solid #b77452;background:repeating-linear-gradient(#e8ac78 0 28px,#ce895b 28px 31px)}
