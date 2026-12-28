@@ -2,7 +2,7 @@
 const inVan = () => current === 'bedroom' || current === 'window';
 function startsInside(event) {
   if (!inVan() || document.querySelector('dialog[open]')) return false;
-  const r = scene.getBoundingClientRect();
+  const r = scene.closest("main").getBoundingClientRect();
   return event.clientX >= r.left && event.clientX <= r.right &&
     event.clientY >= r.top && event.clientY <= r.bottom;
 }
@@ -38,7 +38,9 @@ function trackSwipe(event) {
     scene.style.translate = '';
     return;
   }
-  if (Math.abs(dx) < 10) return previewTurn(dx);
+  if (Math.abs(dx) < 6) return previewTurn(dx);
+  gesture.moved = true;
+  if (!canTurn(dx)) return;
   swiped = true;
   turnView(dx);
 }
@@ -46,6 +48,7 @@ document.addEventListener('pointermove', trackSwipe, true);
 function endSwipe(event) {
   if (gesture?.id !== event.pointerId) return;
   if (event.type === 'pointerup') trackSwipe(event);
+  if (gesture.moved) swiped = true;
   scene.style.translate = '';
   gesture = null;
 }
@@ -59,27 +62,31 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Keep a trackpad gesture active even when the pointer crosses the frame.
+// Same-direction inertia cannot move past the end of the two-room layout.
+// Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
-let turned = false;
 let wheelEnd;
 document.addEventListener('wheel', event => {
-  if (!inVan() || event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
-  if (!wheelEnd && !startsInside(event)) return;
+  if (!inVan() || event.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
     distance = 0;
-    turned = false;
-  }, 140);
-  if (turned) return;
+  }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
-  distance -= event.deltaX * unit;
-  if (Math.abs(distance) < 10) return previewTurn(distance);
-  turned = true;
+  const dx = -event.deltaX * unit;
+  if (!canTurn(dx)) {
+    distance = 0;
+    scene.style.translate = '';
+    return;
+  }
+  distance += dx;
+  if (Math.abs(distance) < 3) return previewTurn(distance);
   turnView(distance);
+  distance = 0;
 }, {passive:false,capture:true});
 
 // Anchor each paw at its toes. The long foreleg stays clipped below the counter.

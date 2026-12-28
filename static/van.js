@@ -63,7 +63,9 @@ function render(message='') {
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const turn = previous === 'bedroom' && current === 'window' ? 1 :
         previous === 'window' && current === 'bedroom' ? -1 : 0;
-      scene.animate([{opacity:0.35, transform:'translateX('+turn*3+'%)'},{opacity:1}], {duration:220,easing:'ease-out'});
+      scene.getAnimations().forEach(animation => animation.cancel());
+      scene.animate([{opacity:turn ? 0.8 : 0.35, transform:'translateX('+turn*1.5+'%)'},{opacity:1}],
+        {duration:turn ? 120 : 220,easing:'ease-out'});
     }
   }
   scene.innerHTML = views[current]();
