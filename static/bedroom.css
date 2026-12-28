@@ -58,3 +58,5 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
  body:not(.still) #night[open] .alarm{animation:darken .35s 1.35s both}
  @keyframes darken{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 }
+/* Let gestures start on inactive ingredients as well as the counter. */
+#scene.window button:disabled{pointer-events:none}

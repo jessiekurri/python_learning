@@ -42,7 +42,7 @@ function toolbar() {
   if (current === 'lobby') return '';
   const inside = current === 'window' || current === 'bedroom';
   return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
-    ${inside ? '' : button('go','回房车','bedroom')}
+    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
     ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
 }
 function render(message='') {
