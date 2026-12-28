@@ -1,6 +1,7 @@
 from flask import Flask, abort, render_template
 
 app = Flask(__name__)
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 # Each milkshake occupies a 100px strip starting at the given x coordinate.
 app.jinja_env.globals["flavors"] = {
     "matcha-scoop": ("Mango", "Matcha", "Taro", "Strawberry", "Vanilla", "Coffee", "Chocolate"),
