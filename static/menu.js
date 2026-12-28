@@ -26,11 +26,10 @@
     return {card, category, text: normalize(name + ' ' + (aliases[id] || ''))};
   });
   let choice = 'All';
-  let query = '';
   const adminCommand = 'jessie';
 
   function filterProducts() {
-    const terms = normalize(query).split(' ');
+    const terms = normalize(search.value).split(' ');
     let matches = 0;
     for (const {card, category, text} of products) {
       const inCategory = choice === 'All' || choice === category;
@@ -47,31 +46,18 @@
       filterProducts();
     });
   }
-  function typingShortcut() {
-    // Input methods can insert spaces between letters while composing.
-    const letters = search.value.replace(/\s/g, '');
-    return letters.length > 0 && adminCommand.startsWith(letters);
-  }
-
-  function updateSearch(event) {
-    // Keep the current grid in place while typing the admin shortcut.
-    if (event?.isComposing || typingShortcut()) return;
-    query = search.value;
-    filterProducts();
-  }
-  search.addEventListener('input', updateSearch);
-  search.addEventListener('compositionend', updateSearch);
+  search.addEventListener('input', filterProducts);
   search.addEventListener('keydown', event => {
-    if (event.key !== 'Enter' || event.isComposing) return;
-    if (search.value === adminCommand) {
-      event.preventDefault();
-      search.blur();
-      search.value = query;
-      document.dispatchEvent(new Event('openadmin'));
-    } else if (typingShortcut()) {
-      event.preventDefault();
+    if (event.key !== 'Enter' || event.isComposing || search.value !== adminCommand) return;
+    event.preventDefault();
+    search.blur();
+    search.value = '';
+    filterProducts();
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.querySelector('#menu').animate([{opacity: 0}, {opacity: 1}], {duration: 220});
     }
+    document.dispatchEvent(new Event('openadmin'));
   });
-  window.addEventListener('pageshow', updateSearch);
-  updateSearch();
+  window.addEventListener('pageshow', filterProducts);
+  filterProducts();
 })();
