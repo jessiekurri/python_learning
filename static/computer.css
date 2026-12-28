@@ -1,0 +1,51 @@
+.os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:#e5dcff;border-bottom:3px solid #503e78}
+#computer-screen button{color:#413765;background:#fffdf9;border:2px solid #55477a;box-shadow:0 3px #55477a;border-radius:13px;padding:4px 12px}
+#computer-screen button:active{box-shadow:none}
+.os-bar button{min-width:36px;line-height:26px}
+.os-bar button:not(#os-home){font-size:21px}
+#os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+#workspace{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
+#workspace[hidden]{display:none}
+#workspace,#wallpapers i{background:var(--view);background-size:cover}
+[data-view=meadow]{
+ --view:radial-gradient(ellipse 78% 45% at 83% 112%,#80c8a4 99%,transparent 100%),
+ radial-gradient(ellipse 73% 44% at 15% 104%,#b5df8e 99%,transparent 100%),
+ radial-gradient(circle closest-side at 81% 24%,#fff5af 42%,#fff6b850 43% 55%,transparent 56%),
+ linear-gradient(#94d6fa,#e9fbff 75%)}
+[data-view=sea]{
+ --view:radial-gradient(ellipse 73% 35% at 5% 118%,#ffdea2 99%,transparent 100%),
+ linear-gradient(transparent 64%,#fff5c8 64% 65%,#90dcde 65% 72%,#70c2d3 72% 82%,#58a7c8 82%),
+ radial-gradient(circle closest-side at 75% 61%,#fff5ad 42%,transparent 43%),
+ linear-gradient(#b5a4ea,#ffac9c 40%,#ffdb97 65%)}
+[data-view=stars]{
+ --view:radial-gradient(ellipse 73% 54% at 20% 115%,#333864 99%,transparent 100%),
+ radial-gradient(ellipse 67% 65% at 89% 108%,#54538c 99%,transparent 100%),
+ radial-gradient(circle closest-side at 78% 24%,#fff4da 38%,#fff8df33 39% 52%,transparent 53%),
+ linear-gradient(#202555,#695da8 55%,#f7afd2)}
+#workspace::before,#workspace::after{content:"";position:absolute;z-index:-1;top:20%;right:22%;width:clamp(65px,14%,155px);aspect-ratio:2.6;background:radial-gradient(ellipse 25% 50% at 54% 52%,white 98%,transparent),radial-gradient(ellipse 18% 34% at 29% 66%,white 98%,transparent),radial-gradient(ellipse 21% 31% at 78% 69%,white 98%,transparent);opacity:.86}
+#workspace::before{transform:translate(-185%,-85%) scale(.7)}
+#workspace[data-view=sea]::after{top:48%;right:10%}
+#workspace[data-view=stars]::before{inset:0;transform:none;width:100%;height:100%;border-radius:0;background:radial-gradient(circle,#fff8ce 1.3px,transparent 2px) 0 0/117px 93px,radial-gradient(circle,#ffffffaa 1px,transparent 2px) 21px 13px/69px 57px;mask-image:linear-gradient(black 40%,transparent 75%)}
+#os-apps{position:absolute;inset:8% auto auto 5%;display:flex;gap:clamp(14px,3vw,44px)}
+#computer-screen #os-apps button{background:none;box-shadow:none;border:none;padding:4px;color:white;text-shadow:0 2px 3px #253357,0 0 5px #253357;letter-spacing:1px}
+#os-apps span{display:grid;place-items:center;width:clamp(78px,9vw,112px);aspect-ratio:1;margin:0 auto 10px;border-radius:28%;background:linear-gradient(#fff0b2,#ffad6e);border:3px solid #fff;box-shadow:0 5px #55477a59,inset 0 -6px #5c336115;font-size:clamp(42px,5vw,62px);text-shadow:none}
+#os-games span{background:linear-gradient(#d9caff,#a68afa)}
+#workspace section{width:min(90%,610px);max-height:90%;padding:18px;overflow:auto;background:#fffaf0;border:3px solid #55477a;border-radius:22px;box-shadow:0 6px #55477a55}
+#workspace h2{font-size:20px;margin:0 0 12px}
+#wallpapers div{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+#computer-screen #wallpapers button{padding:5px;font-size:14px}
+#computer-screen #wallpapers [aria-pressed=true]{background:#dfd2ff}
+#wallpapers i{display:block;aspect-ratio:1.4;border-radius:8px;margin-bottom:5px}
+#comments{font-size:15px}
+#comments article{text-align:left;background:white;padding:12px;border:1px solid #e0d8ec;border-radius:14px;margin-top:8px;font-weight:500}
+#comments b{display:block;margin-bottom:4px;color:#79509d}
+@media(max-width:600px){
+ .os-bar{font-size:12px;gap:5px;padding:7px}
+ #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
+ .os-bar:has(#os-home:not([hidden])) strong{display:none}
+ #workspace section{padding:12px}
+ #wallpapers div{grid-template-columns:1fr}
+ #wallpapers i{aspect-ratio:3}
+ #os-apps{flex-direction:column;top:5%}
+ #workspace:not([data-view=stars])::before{display:none}
+}
