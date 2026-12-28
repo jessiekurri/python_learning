@@ -6,8 +6,6 @@ function guestCard({guest,dish}) {
   return `<div class="guest"><strong>${icon} ${title}</strong><big>${face}</big>${name}</div>`;
 }
 function counter() {
-  const [icon,name,price,needs] = recipe();
-  const ready = game.order === 'ready';
   const shop = button('supplies','前往超市');
   const prep = game.tutorial || !game.queue.length;
   const closed = game.time >= 1320;
@@ -21,15 +19,7 @@ function counter() {
   else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
-  const work = prep ? `<div class="standby">🥣　🥛　🍓</div>` :
-    `<strong>${name} · $${price}</strong>
-    <div class="shelf" style="grid-template-columns:repeat(${needs.length},1fr)">${needs.map(k=>{
-      const [i,n] = ingredients[k];
-      return button('add',`<b>${i}</b>${n} × ${game.stock[k]}`,k,ready || game.tray.includes(k));
-    }).join('')}</div>
-    <div class="tray"><span>${ready ? icon : game.tray.map(k=>ingredients[k][0]).join(' ') || '🥣'}</span>
-    ${ready?button('serve','递给顾客'):button('make','制作','',game.tray.length < needs.length)}</div>`;
-  return `<div class="awning"></div><div class="outside">${outside}</div><div class="work">${work}</div>`;
+  return `<div class="awning"></div><div class="outside">${outside}</div>${kitchen()}`;
 }
 
 function supermarket() {
@@ -76,7 +66,7 @@ function advanceMinute() {
     if (current==='window') render('打烊啦！可以完成手上的订单。');
     saveGame();
   }
-  if (game.open && current==='window' && game.time>=nextArrival) {
+  if (game.open && current==='window' && !scene.querySelector('.leaving') && game.time>=nextArrival) {
     nextArrival = game.time + 4 + Math.floor(Math.random()*5);
     if (arrive()) {
       if (game.queue.length===1) render();

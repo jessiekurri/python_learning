@@ -420,6 +420,68 @@ html:has(.workshop){overscroll-behavior-x:none}
 }
 
 </style>
+<style>
+/* Two rows of storage fit the same counter as the closed appliances. */
+.kitchen{position:relative;height:clamp(218px,26vw,256px);padding:6px 5px 0;
+ background:repeating-linear-gradient(#f9d398 0 36px,#ebbb82 36px 39px);
+ display:grid;grid-template-rows:32px 1fr 30%;align-items:center}
+.ticket{margin:auto;padding:4px 13px;background:#fff8db;border-radius:8px;box-shadow:0 2px #ba835c;font-size:15px}
+.ticket span{margin-left:5px}
+.ticket .checked{color:#537f4e;text-decoration:line-through}
+.units,.bins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:stretch;width:min(100%,690px);margin:auto;gap:10px}
+.kitchen .unit{font-size:15px;display:flex;flex-direction:column;align-items:center;justify-content:end;padding:7px 0;
+ background:#fff1cf;border:2px solid #996749;border-radius:13px;box-shadow:0 4px #926143}
+.kitchen .wanted{background:#fff4a0;border-color:#a36a13;box-shadow:0 4px #b4782c,inset 0 0 0 3px #ffce5d;color:var(--ink)}
+.unit i{display:block;position:relative;font-style:normal;margin:4px auto 6px;filter:drop-shadow(0 3px #8c563f33)}
+.fridge{background:linear-gradient(#d5f8ff 32%,#536278 32% 37%,#9cdeea 37%);width:50px;height:62px;border:3px solid #536278;border-radius:10px 10px 5px 5px;text-align:right;padding-right:4px;color:#52859d;line-height:1.2}
+.fridge:after{content:'';position:absolute;top:45%;left:10%;width:4px;height:16px;background:white;border:1px solid #536278;border-radius:4px}
+.basket{font-size:25px;letter-spacing:-6px;height:49px;padding-right:6px;white-space:nowrap}
+.basket:after{content:'';position:absolute;inset:43% -3px 0;background:repeating-linear-gradient(90deg,#eba55b 0 7px,#ffcb7d 7px 11px);border:3px solid #845039;border-radius:4px 4px 15px 15px;box-shadow:inset 0 5px #cd7c45}
+.pantry{width:72px;height:55px;display:flex!important;align-items:end;justify-content:space-evenly;border:5px solid #965838;border-radius:6px;background:#be7445;box-shadow:0 0 0 2px #663627}
+.pantry em{width:23%;height:65%;background:#e6bb8d;border-radius:4px;border-top:6px solid #fff4d7}
+.pantry em:nth-child(2){background:#9dc072;height:85%}
+.pantry em:last-child{background:#f4d79c}
+.blender{width:42px;height:44px;border:3px solid #43455b;border-top:6px solid #43455b;border-radius:6px 6px 12px 12px;background:#b8ebff;line-height:32px}
+.crusher .blender{margin-bottom:23px}
+.blender em{display:block;font-size:21px;font-style:normal}
+.blender:after{content:'';position:absolute;top:100%;left:-6px;right:-6px;height:15px;background:radial-gradient(circle,#fff2a0 3px,transparent 4px),#f18779;border:3px solid #43455b;border-radius:5px}
+.plating{display:flex;justify-content:center;align-items:center;gap:10px}
+.plating span{background:#fff9efa8;min-width:80px;font-size:25px;border-radius:24px;border-bottom:5px solid #b78163;padding:1px 9px}
+.plating button,.drawer>div:first-child button{padding:5px 14px;font-size:15px;background:#bde8ae;border:2px solid;box-shadow:0 3px #704535}
+.drawer{position:absolute;inset:0;z-index:1;background:#e4ae74;padding:6px 4%;border-top:3px solid #805338}
+.drawer-0{background:#c9eaf4}
+.drawer-1{background:#d9e9b6}
+.drawer>div:first-child{display:flex;align-items:center;justify-content:space-between;max-width:690px;margin:0 auto 9px}
+.bins{grid-template-columns:repeat(var(--columns),minmax(0,1fr));height:72%;gap:8px}
+.bins button{font-size:14px;padding:1px;border:2px solid #784325;border-radius:10px;background:#fff09c;box-shadow:0 3px #74452c}
+.bins button:disabled{background:#fffcf0b8;border-color:#87634588;color:#634d3d;box-shadow:0 3px #83563c55}
+.bins b{display:block;font-size:26px}
+.window:has(.drawer) .paws{z-index:2}
+.window:has(.drawer) .paw{top:100%}
+.window:has(.drawer) .turn{z-index:3}
+.store .aisle-tabs :disabled{pointer-events:none}
+main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+@media(max-width:900px){
+ .window .outside{padding:41px 0 5px}
+ .window .guest big{font-size:45px}
+ .window .bubble{font-size:14px}
+ .kitchen{height:218px}
+ .units{gap:4px}
+ .kitchen .unit{font-size:13px}
+ .pantry{width:47px;height:44px}
+ .fridge{width:39px;height:51px}
+ .basket{font-size:19px;letter-spacing:-6px;height:37px}
+ .ticket{font-size:12px;padding:4px 5px}
+ .ticket span{margin-left:1px}
+ .drawer{padding-inline:6px}
+ .bins{gap:6px}
+ .bins button{font-size:11px}
+ .plating{gap:4px;font-size:12px}
+ .plating span{font-size:18px;padding:1px 4px;min-width:50px}
+ .plating button{font-size:13px;padding:5px 8px}
+}
+
+</style>
 </head>
 <body>
 <template id="bedroom">
@@ -1121,8 +1183,6 @@ function guestCard({guest,dish}) {
   return `<div class="guest"><strong>${icon} ${title}</strong><big>${face}</big>${name}</div>`;
 }
 function counter() {
-  const [icon,name,price,needs] = recipe();
-  const ready = game.order === 'ready';
   const shop = button('supplies','前往超市');
   const prep = game.tutorial || !game.queue.length;
   const closed = game.time >= 1320;
@@ -1136,15 +1196,7 @@ function counter() {
   else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
-  const work = prep ? `<div class="standby">🥣　🥛　🍓</div>` :
-    `<strong>${name} · $${price}</strong>
-    <div class="shelf" style="grid-template-columns:repeat(${needs.length},1fr)">${needs.map(k=>{
-      const [i,n] = ingredients[k];
-      return button('add',`<b>${i}</b>${n} × ${game.stock[k]}`,k,ready || game.tray.includes(k));
-    }).join('')}</div>
-    <div class="tray"><span>${ready ? icon : game.tray.map(k=>ingredients[k][0]).join(' ') || '🥣'}</span>
-    ${ready?button('serve','递给顾客'):button('make','制作','',game.tray.length < needs.length)}</div>`;
-  return `<div class="awning"></div><div class="outside">${outside}</div><div class="work">${work}</div>`;
+  return `<div class="awning"></div><div class="outside">${outside}</div>${kitchen()}`;
 }
 
 function supermarket() {
@@ -1191,7 +1243,7 @@ function advanceMinute() {
     if (current==='window') render('打烊啦！可以完成手上的订单。');
     saveGame();
   }
-  if (game.open && current==='window' && game.time>=nextArrival) {
+  if (game.open && current==='window' && !scene.querySelector('.leaving') && game.time>=nextArrival) {
     nextArrival = game.time + 4 + Math.floor(Math.random()*5);
     if (arrive()) {
       if (game.queue.length===1) render();
@@ -1204,6 +1256,78 @@ function advanceMinute() {
 }
 setInterval(advanceMinute,1000);
 window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
+
+</script>
+<script>
+let cabinet = -1;
+const storageNames = ['小冰柜','水果篮','配料柜'];
+const storageArt = [
+  '<i class="fridge">❄</i>',
+  '<i class="basket">🍓🍊🍇</i>',
+  '<i class="pantry"><em></em><em></em><em></em></i>'
+];
+function needed(key) {
+  return game.order==='mixing' && recipe()[3].includes(key) && !game.tray.includes(key);
+}
+function kitchen() {
+  const [icon,name,price,needs] = recipe();
+  const active = game.queue.length>0;
+  const ready = game.order==='ready';
+  const complete = active && !ready && needs.every(k=>game.tray.includes(k));
+  const slush = active && name.endsWith('冰沙');
+  const ticket = active ? `<b>${name} · $${price}</b> ${needs.map(k=>
+    `<span class="${needed(k)?'':'checked'}">${ingredients[k][1]}</span>`).join(' ')}` : 'MIMI　✦　甜品操作台';
+  const storage = storageNames.map((label,i)=>
+    `<button class="unit ${aisles[i][2].some(needed)?'wanted':''}" data-act="cabinet" data-key="${i}">
+      ${storageArt[i]}${label}</button>`).join('');
+  const crusher = `<button class="unit crusher ${slush && complete?'wanted':''}" data-act="crush"
+    ${slush && complete?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
+  const tray = !active ? '🥣' : ready ? icon : game.tray.map(k=>ingredients[k][0]).join('') || '🥣';
+  const action = !active ? '' : ready ? button('serve','递给顾客') :
+    slush ? (complete ? '<b>点碎冰机</b>' : '<b>取食材</b>') : button('make','制作','',!complete);
+  return `<div class="kitchen"><div class="ticket">${ticket}</div>
+    <div class="units">${storage}${crusher}</div>
+    <div class="plating"><span>${tray}</span>${action}</div>
+    ${cabinet<0?'':drawer()}</div>`;
+}
+function drawer() {
+  const bins=aisles[cabinet][2];
+  return `<div class="drawer drawer-${cabinet}"><div>${storageNames[cabinet]} ${button('cabinet','收起',-1)}</div>
+    <div class="bins" style="--columns:${bins.length/2}">${bins.map(k=>{
+      const [icon,label]=ingredients[k];
+      return button('add',`<b>${icon}</b>${label} × ${game.stock[k]}`,k,!needed(k)||!game.stock[k]);
+    }).join('')}</div></div>`;
+}
+const animateKitchen = () => !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+async function crushIce(control) {
+  control.disabled=true;
+  if (animateKitchen()) {
+    await control.querySelector('.blender').animate([
+      {transform:'rotate(-6deg)'},{transform:'rotate(6deg)'},{transform:'rotate(-6deg)'}
+    ],{duration:115,iterations:5}).finished;
+  }
+  if (!control.isConnected || control.closest('[inert]')) return;
+  const message=act('make');
+  render(saveGame()?message:'存档不可用，进度仅本次有效。');
+}
+
+async function deliver(control) {
+  if (game.order!=='ready') return;
+  control.disabled=true;
+  const guest=scene.querySelector('.guest');
+  const message=act('serve');
+  const saved=saveGame();
+  if (guest && animateKitchen()) {
+    guest.classList.add('leaving');
+    guest.querySelector('strong').textContent='谢谢招待！';
+    await guest.animate([
+      {opacity:1,transform:'none'},
+      {opacity:1,transform:'translate(-6px,-6px)',offset:.35},
+      {opacity:0,transform:'translate(-78px,4px)'}
+    ],{duration:640,easing:'ease-in',fill:'forwards'}).finished;
+  }
+  if (control.isConnected && !control.closest('[inert]')) render(saved?message:'存档不可用，进度仅本次有效。');
+}
 
 </script>
 <script>
@@ -1253,6 +1377,7 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  if (previous !== current) cabinet = -1;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
     const turn = (previous === 'bedroom' && current === 'window') ||
@@ -1368,6 +1493,11 @@ document.addEventListener('click', async event => {
       current='map';
       render();
       return drive('store');
+    case 'cabinet':
+      cabinet=Number(key);
+      return render(cabinet<0?'':storageNames[cabinet]+' · 选择食材');
+    case 'serve': return deliver(control);
+    case 'crush': return crushIce(control);
     case 'aisle': return switchAisle(Number(key));
     case 'open': {
       const message = act('open');
@@ -1402,6 +1532,7 @@ document.addEventListener('click', async event => {
     default: {
       const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
+      if (action==='add' && cabinet>=0 && !aisles[cabinet][2].some(k=>needed(k))) cabinet=-1;
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       if (target) reachIngredient(target);
       return;
@@ -1495,7 +1626,7 @@ let swiped = false;
 document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
-  if (event.pointerType === 'mouse' || !event.isPrimary || !startsInside(event)) return;
+  if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
@@ -1536,6 +1667,7 @@ document.addEventListener('click', event => {
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
+let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
@@ -1544,12 +1676,22 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    aisleDirection=0;
     distance = 0;
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
-  if (current==='store' && aisleDirection===Math.sign(dx)) return;
+  // Trackpads can start a new stroke before the previous momentum stops.
+  const now=event.timeStamp;
+  const gap=now-lastWheelTime;
+  const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
+  if (Math.abs(dx)<lastSpeed*.8) slowing=true;
+  lastSpeed=Math.abs(dx);
+  lastWheelTime=now;
+  if (current==='store' && aisleDirection===Math.sign(dx)) {
+    // A short burst often starts with a small delta, followed by a larger one.
+    // Distinguish that ramp from a fresh swipe after a pause or deceleration.
+    if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
+  }
   if (!canTurn(dx)) {
     distance = 0;
     scene.style.translate = '';
@@ -1557,7 +1699,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
-  if (current==='store') aisleDirection=Math.sign(distance);
+  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

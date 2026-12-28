@@ -37,7 +37,7 @@ let swiped = false;
 document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
-  if (event.pointerType === 'mouse' || !event.isPrimary || !startsInside(event)) return;
+  if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
@@ -78,6 +78,7 @@ document.addEventListener('click', event => {
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
+let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
@@ -86,12 +87,22 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    aisleDirection=0;
     distance = 0;
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
-  if (current==='store' && aisleDirection===Math.sign(dx)) return;
+  // Trackpads can start a new stroke before the previous momentum stops.
+  const now=event.timeStamp;
+  const gap=now-lastWheelTime;
+  const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
+  if (Math.abs(dx)<lastSpeed*.8) slowing=true;
+  lastSpeed=Math.abs(dx);
+  lastWheelTime=now;
+  if (current==='store' && aisleDirection===Math.sign(dx)) {
+    // A short burst often starts with a small delta, followed by a larger one.
+    // Distinguish that ramp from a fresh swipe after a pause or deceleration.
+    if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
+  }
   if (!canTurn(dx)) {
     distance = 0;
     scene.style.translate = '';
@@ -99,7 +110,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
-  if (current==='store') aisleDirection=Math.sign(distance);
+  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
