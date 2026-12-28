@@ -24,7 +24,7 @@ def cart_key(slug, flavor):
 # Name, category, sample price in USD, rating, photo
 menu = {
     "coconut-mango": ("Coconut Mango Boom", "Drinks", 10, 4.9, "menu/boom.jpg"),
-    "peach": ("Fruit Slush", "Drinks", 6, 4.8, "menu/peach-clean.png"),
+    "peach": ("Fruit Slush", "Drinks", 6, 4.8, "menu/slush.png"),
     "milkshake": ("Milkshake", "Drinks", 5.50, 4.8, "menu/milkshake.jpeg"),
     "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/matcha-clean.png"),
     "matcha-scoop": ("Ice Cream Cone", "Ice Cream", 5, 4.9, "menu/milk-cone.png"),
