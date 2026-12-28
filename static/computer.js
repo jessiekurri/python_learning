@@ -26,7 +26,7 @@ function setWallpaper(view) {
   }
 }
 function openComputer() {
-  setWallpaper(game.wallpaper || 'meadow');
+  setWallpaper(game.wallpaper === 'meadow' ? 'day' : game.wallpaper || 'grid');
   desktop.querySelector('#os-time').textContent = document.querySelector('#clock').textContent;
   showApp('os-apps');
   desktop.showModal();
