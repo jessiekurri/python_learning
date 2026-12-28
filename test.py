@@ -58,6 +58,11 @@ def render_page(template, **context):
     return critical.sub(inline_asset, render_template(template, **context))
 
 
+@app.get("/van")
+def van():
+    return render_page("van.html")
+
+
 @app.get("/games")
 def games():
     return render_page("games.html")

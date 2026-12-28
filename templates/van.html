@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mimi 甜品房车</title>
+<link rel="stylesheet" href="/static/van.css">
+</head>
+<body>
+<main>
+  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><strong>🐱 Mimi</strong><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
+  <section id="scene"></section>
+  <footer role="status"></footer>
+  <nav aria-label="场景"></nav>
+</main>
+<dialog aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
+<script src="/static/van-model.js"></script>
+<script src="/static/van.js"></script>
+</body>
+</html>
