@@ -5,7 +5,7 @@ app.config["TEMPLATES_AUTO_RELOAD"] = True
 # Each milkshake occupies a 100px strip starting at the given x coordinate.
 app.jinja_env.globals["flavors"] = {
     "matcha-scoop": ("Mango", "Matcha", "Taro", "Strawberry", "Vanilla", "Coffee", "Chocolate"),
-    "chocolate": {"Dark": None, "Milk": None, "White": None},
+    "chocolate": {"Dark": 377, "Milk": 217, "White": 54},
     "milkshake": {"Strawberry": 117, "Chocolate": 218,
                   "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},
 }

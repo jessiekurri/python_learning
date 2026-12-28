@@ -65,8 +65,9 @@ main [data-add]:disabled{opacity:.5;cursor:default}
 .product.cheesecake{background:white}
 .product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
 .product.dango img{transform:scale(1.1)}
-.product.milkshake,.product.matcha-scoop{background:white}
+.product.chocolate,.product.milkshake,.product.matcha-scoop{background:white}
 .product.matcha-scoop svg{display:block;width:100%}
+.product.chocolate svg{position:absolute;inset:0;margin:auto;height:100%;width:47.17%;overflow:hidden}
 .product.milkshake svg{position:absolute;inset:0;margin:auto;height:100%;width:41.3223%;overflow:hidden}
 main .product:is(.milkshake,.matcha-scoop){flex-basis:clamp(94px,28vw,138px)}
 #add-preview{width:105px;margin:0 auto}

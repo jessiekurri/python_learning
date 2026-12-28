@@ -83,7 +83,7 @@
     field.open = false;
     const add = field === flavor ? confirm : document.querySelector('main [data-add]');
     const row = rows.find(row => row.dataset.item === value);
-    if (row && ['milkshake', 'matcha-scoop'].includes(row.dataset.product)) {
+    if (row) {
       const photo = row.querySelector('.product').cloneNode(true);
       if (field === detail) document.querySelector('main .product').replaceWith(photo);
       else picker.querySelector('#add-preview').replaceChildren(photo);
@@ -140,13 +140,10 @@
       const hasFlavors = !!flavor.querySelector('button[data-product="' + product + '"]');
       flavor.parentElement.hidden = !hasFlavors;
       const preview = picker.querySelector('#add-preview');
-      const defaultPhoto = {'milkshake':'milkshake-vanilla', 'matcha-scoop':'matcha-scoop-vanilla'}[product];
-      preview.hidden = !defaultPhoto;
-      if (defaultPhoto) {
-        const original = rows.find(row => row.dataset.item === defaultPhoto);
-        preview.replaceChildren(original.querySelector('.product').cloneNode(true));
-      }
+      preview.hidden = !hasFlavors;
       if (hasFlavors) {
+        const cover = button.closest('.menu-item, main').querySelector('.product');
+        preview.replaceChildren(cover.cloneNode(true));
         picker.querySelector('#add-flavor-title').textContent =
           product === 'matcha-scoop' ? 'Ice cream flavor' : product === 'milkshake' ? 'Milkshake flavor' : 'Chocolate type';
         for (const option of flavor.querySelectorAll('button')) {
