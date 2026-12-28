@@ -3,8 +3,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cat food for two courses | Mimi’s Shop</title>
-<link rel="stylesheet" href="static/page-fade.css?v=6c5d0e9af413">
+<style>
+@keyframes page-in {from{opacity:0} to{opacity:1}}
+@keyframes game-in {from{opacity:0} to{opacity:1}}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* The menu cards have their own entrance. Keep persistent overlays steady. */
+  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools),
+  .shop-entry > #cat-ad:not([hidden]){
+    animation:page-in 280ms cubic-bezier(.2,.7,.3,1);
+  }
+  /* Switching sections in the game room doesn't navigate to a new document. */
+  body[data-game-room]:has(#play:not([hidden])) > :is(header,main){
+    animation-name:game-in;
+  }
+  html.restoring body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools){
+    animation:none;
+  }
+}
+
+a[href]{touch-action:manipulation}
+body a[href]:active{filter:brightness(.9)}
+
+</style>
 <script>
+  // Warm the next local page on intent without delaying the actual click.
+  const warmed = new Set();
+  function warmPage(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || link.origin !== location.origin || warmed.has(link.href) ||
+        navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
+    warmed.add(link.href);
+    if ([...document.querySelectorAll('link[rel=prefetch]')].some(hint => hint.href === link.href)) return;
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'document';
+    hint.href = link.href;
+    document.head.append(hint);
+  }
+  document.addEventListener('pointerover', warmPage);
+  document.addEventListener('focusin', warmPage);
   // Back/forward cache restores an already painted document.
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
@@ -14,10 +52,25 @@
     root.classList.remove('restoring');
   });
 </script>
-<link rel="stylesheet" href="static/cat-food.css">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;background:#fff7ec;color:#25204a;font:1rem system-ui;padding:20px}
+main{width:min(100%,520px);background:white;border-radius:28px;overflow:hidden;text-align:center;box-shadow:0 14px 48px #38265518}
+video{width:100%;display:block;max-height:35vh;object-fit:cover}
+section{padding:26px}
+small{color:#5841bb;font-weight:700;letter-spacing:.08em}
+h1{font: bold 2.2rem Georgia,serif;margin:12px 0}
+p{line-height:1.6}
+ul{display:flex;gap:12px;padding:0;list-style:none;margin:24px 0}
+li{flex:1;background:#fff2de;padding:18px 4px;border-radius:16px;font-weight:650}
+li img{display:block;width:90%;aspect-ratio:1;object-fit:contain;background:white;border-radius:12px;margin:0 auto 10px}
+a{display:block;background:#5041bd;color:white;padding:14px;text-decoration:none;font-weight:650;border-radius:14px}
+a:hover{background:#382995}
+
+</style>
 <main>
 <video id="cat-player" muted playsinline autoplay aria-label="Cat videos"></video>
-<script defer src="static/cat-food.js"></script>
+<script defer src="static/cat-food.js?v=58012084198a"></script>
 <section>
 <small>MIMI’S SHOP</small>
 <h1>Did you get both?</h1>
@@ -27,8 +80,31 @@
 <a href="shop.html">Back to Mimi’s Shop</a>
 </section>
 </main>
-<link rel="stylesheet" href="static/rating.css?v=8ab746872a93">
-<script defer src="static/rating.js"></script>
+<style>
+.shop-feedback{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:#182341;background:white;font:16px system-ui,sans-serif}
+.shop-feedback::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
+.shop-feedback h2{margin:0;font:700 1.5rem system-ui}
+.shop-feedback form{display:block;margin:0}
+.feedback-content{height:108px;margin:16px 0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.shop-feedback p{margin:0;color:#58627b;font:.9rem system-ui}
+.shop-feedback .feedback-error{color:#b81530}
+#stars{display:flex;margin:0}
+#stars label{position:relative;flex:1;cursor:pointer;font-size:clamp(1.7rem,9vw,2.7rem);color:#ffb800}
+#stars input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+#stars label:has(input:checked) ~ label{color:#c7cbd7}
+#stars span{display:block;pointer-events:none;background:none;padding:0;color:inherit;font:inherit;line-height:1.2}
+#stars,#stars label,#stars input{-webkit-tap-highlight-color:transparent}
+#stars input:focus-visible + span,#stars label:hover span{transform:scale(1.1)}
+.review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-actions button{width:100%;margin:6px 0 0;border:none;border-radius:12px;cursor:pointer;font:650 1rem system-ui;padding:13px 5px;background:#504bdf;color:white}
+.review-actions button:hover{background:#3934b8}
+.review-actions button[type=button]{background:#eeedff;color:#413da7}
+#comment{display:block;width:100%;height:80px;resize:none;overflow-y:auto;padding:10px;font:inherit;border:1px solid #cfd4e2;border-radius:12px}
+#effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+#effects span{position:absolute;background:none;padding:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+</style>
+<script defer src="static/rating.js?v=29ca8e5cfb8f"></script>
 
 <dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
 <h2 id="rating-title">Rate Mimi’s Shop</h2>

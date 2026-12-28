@@ -4,8 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Iced Matcha Latte · Mimi’s Shop</title>
-<link rel="stylesheet" href="static/page-fade.css?v=6c5d0e9af413">
+<style>
+@keyframes page-in {from{opacity:0} to{opacity:1}}
+@keyframes game-in {from{opacity:0} to{opacity:1}}
+
+@media (prefers-reduced-motion:no-preference) {
+  /* The menu cards have their own entrance. Keep persistent overlays steady. */
+  body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools),
+  .shop-entry > #cat-ad:not([hidden]){
+    animation:page-in 280ms cubic-bezier(.2,.7,.3,1);
+  }
+  /* Switching sections in the game room doesn't navigate to a new document. */
+  body[data-game-room]:has(#play:not([hidden])) > :is(header,main){
+    animation-name:game-in;
+  }
+  html.restoring body > :is(main,header,.sky,.shop-nav,.menu-tools,.shop-tools){
+    animation:none;
+  }
+}
+
+a[href]{touch-action:manipulation}
+body a[href]:active{filter:brightness(.9)}
+
+</style>
 <script>
+  // Warm the next local page on intent without delaying the actual click.
+  const warmed = new Set();
+  function warmPage(event) {
+    const link = event.target.closest('a[href]');
+    if (!link || link.origin !== location.origin || warmed.has(link.href) ||
+        navigator.connection?.saveData || !location.protocol.startsWith('http')) return;
+    warmed.add(link.href);
+    if ([...document.querySelectorAll('link[rel=prefetch]')].some(hint => hint.href === link.href)) return;
+    const hint = document.createElement('link');
+    hint.rel = 'prefetch';
+    hint.as = 'document';
+    hint.href = link.href;
+    document.head.append(hint);
+  }
+  document.addEventListener('pointerover', warmPage);
+  document.addEventListener('focusin', warmPage);
   // Back/forward cache restores an already painted document.
   window.addEventListener('pageshow', event => {
     if (!event.persisted) return;
@@ -15,15 +53,560 @@
     root.classList.remove('restoring');
   });
 </script>
-<link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css?v=d94b3b86fd2d">
+<style>
+.product{overflow:hidden;aspect-ratio:1;border-radius:18px;position:relative;background:#ffeac9}
+main .product{flex:0 0 80px}
+.product img{position:absolute;width:100%;left:0;top:0}
+.product:is(.latte,.matcha,.peach,.cappuccino){background:white}
+.product.coconut-mango img{transform:translateY(-5%) scale(1.1)}
+
+main input[aria-invalid="true"]{box-shadow:none}
+
+</style>
+<style>
+.shop-tools{position:fixed;top:14px;right:14px;z-index:8;display:flex;align-items:center;gap:8px;max-width:calc(100vw - 28px);white-space:nowrap}
+#cart-open,#wallet-balance{width:auto;margin:0;padding:10px 16px;border:0;border-radius:24px;background:#5041bd;color:white;font:600 .95rem system-ui;box-shadow:0 3px 12px #25204a22}
+.menu-item:not([hidden]){display:flex;flex-direction:column;gap:6px}
+.menu-item>a{flex:1}
+[data-add]{background:#ede9ff;color:#423399;border:0;padding:10px;font:600 .9rem system-ui}
+main [data-add]{margin-top:10px}
+[data-add]:hover,#cart-open:hover,#cart-back:hover{background:#392e98;color:white}
+#cart{width:min(94vw,480px);max-height:85svh;overflow:auto;margin:auto;padding:20px;border:none;border-radius:24px;color:#25204a;text-align:left}
+#cart::backdrop{background:#16133688}
+#cart h2{margin:0;font-size:1.4rem}
+.cart-bar,.cart-controls{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.cart-bar{padding:6px 0;font-size:1.15rem}
+.cart-row:not([hidden]){display:grid;grid-template-columns:56px 1fr auto;align-items:center;gap:12px;border-bottom:1px solid #ebe8f5;padding:14px 0}
+.cart-controls{margin-top:6px;justify-content:flex-start;flex-wrap:wrap}
+#cart button{width:auto;margin:0;border:0;border-radius:12px;padding:7px 11px;color:#44389c;background:#eeeaff;font:600 1rem system-ui}
+#cart button:hover{background:#ded7ff}
+#cart button:disabled{opacity:.45;cursor:default}
+#cart [data-action=remove]{background:transparent;color:#a32641;font-size:.85rem;padding:6px}
+#cart #cart-back{width:100%;margin-top:12px;background:#5041bd;color:white;padding:12px}
+#cart-empty{margin:28px 0;text-align:center}
+@media(max-width:740px){
+  body:has(#menu){padding-top:max(64px,env(safe-area-inset-top))}
+  #cart{padding:14px}
+  .cart-row:not([hidden]){grid-template-columns:38px 1fr auto;gap:6px}
+}
+#add-item{width:min(92vw,360px);padding:22px;border:0;border-radius:22px;color:#25204a;text-align:left}
+#add-item::backdrop{background:#16133688}
+#add-item h2{font-size:1.3rem;margin:0}
+#add-item button{width:auto;margin:0;padding:9px 14px;border:none;border-radius:12px;background:#eeeaff;color:#44389c;font:600 1rem system-ui}
+#add-item button:hover{background:#ded7ff}
+#add-item button:disabled{opacity:.45;cursor:default}
+#add-count{min-width:2ch;text-align:center}
+#add-item #add-confirm{width:100%;margin-top:16px;background:#5041bd;color:white;padding:13px}
+#add-item #add-confirm:hover{background:#392e98}
+#wallet-balance{background:#ffdc8a;color:#512d04;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.wallet-actions{display:flex;gap:10px;margin-top:20px}
+.wallet-actions button{width:auto;flex:1;margin:0;padding:12px 4px;border:none;border-radius:12px;background:#5041bd;color:white;font:600 .95rem system-ui}
+.wallet-actions button:hover{filter:brightness(.92)}
+@media(max-width:1050px){body:has(#menu){padding-top:68px}}
+@media(max-width:420px){#cart-open,#wallet-balance{padding:10px;font-size:.85rem}}
+#cart #checkout-open{width:100%;margin-top:10px;padding:13px;background:#5041bd;color:white}
+#cart #cart-back{background:#eeeaff;color:#44389c}
+#checkout{width:min(94vw,390px);padding:22px;border:none;border-radius:22px;text-align:left;color:#25204a}
+#checkout::backdrop{background:#16133688}
+#checkout h2{margin:0}
+#checkout p{margin:12px 0;color:#615b76;text-align:left}
+#checkout .cart-bar{font-size:1rem}
+#checkout [hidden]{display:none}
+#checkout #order-status{color:#aa2341}
+#checkout #order-cancel{background:#eeeaff;color:#44389c}
+#cart [hidden]{display:none}
+.product:is(.chocolate,.dango){background:white}
+.product:is(.chocolate,.dango) img{height:100%;object-fit:contain}
+.flavor-picker:not([hidden]){position:relative;display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
+main [data-add]:disabled{opacity:.5;cursor:default}
+.flavor-picker details{background:white;color:#25204a;border:1px solid #cfcbe2;border-radius:12px;overflow:hidden}
+.flavor-picker summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
+.flavor-picker summary::-webkit-details-marker{display:none}
+.flavor-picker summary b{font-weight:inherit}
+.flavor-picker summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
+.flavor-picker details[open] summary::after{transform:rotate(225deg)}
+.flavor-options{border-top:1px solid #e5e2f2}
+:is(main,#add-item) .flavor-options button:not([hidden]){display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
+:is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
+.product.cheesecake{background:white}
+.product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
+.product.dango img{transform:scale(1.1)}
+.product.chocolate,.product.milkshake,.product.matcha-scoop{background:white}
+.product.matcha-scoop svg{display:block;width:100%}
+.product.peach svg{position:absolute;inset:0;margin:auto;height:100%;width:43.889%;overflow:hidden}
+.product.peach[data-flavor="Watermelon"] svg{filter:hue-rotate(13deg) saturate(.84) brightness(1.08);opacity:.84}
+.product.peach[data-flavor="Strawberry"] svg{filter:hue-rotate(-10deg) saturate(.82) brightness(1.08);opacity:.83}
+.product.peach[data-flavor="Peach Mango"] svg{filter:hue-rotate(5deg) saturate(.95) brightness(1.1);opacity:.81}
+.product.peach[data-flavor="Pineapple"] svg{filter:hue-rotate(3deg) saturate(.88) brightness(1.06);opacity:.82}
+.product.peach[data-flavor="Green Apple"] svg{filter:hue-rotate(16deg) saturate(.68) brightness(1.09);opacity:.82}
+.product.peach[data-flavor="Grape"] svg{filter:hue-rotate(-12deg) saturate(.86) brightness(1.16);opacity:.78}
+.product.chocolate svg{position:absolute;inset:0;margin:auto;height:100%;width:47.17%;overflow:hidden}
+.product.milkshake svg{position:absolute;inset:0;margin:auto;height:100%;width:41.3223%;overflow:hidden}
+main .product:is(.milkshake,.matcha-scoop,.peach){flex-basis:clamp(94px,28vw,138px)}
+#add-preview{width:105px;margin:0 auto}
+#add-flavor .flavor-options{max-height:23svh;overflow-y:auto}
+
+</style>
 <script defer src="static/cart.js?v=ded46e0df433"></script>
-<link rel="stylesheet" href="static/index.css">
-<link rel="stylesheet" href="static/admin.css?v=346257aea754">
-<script src="static/shop-state.js"></script>
-<script src="static/admin.js?v=cb38aaf58148"></script>
-<link rel="stylesheet" href="static/ad.css?v=8a452102cedc">
-<script src="static/cats.js?v=f101a58dec93"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;padding:20px;background:radial-gradient(#eac7ba 1px,transparent 1px) 0 0/20px 20px,#fff2df;color:#182341;font:16px system-ui,sans-serif}
+main{width:min(100%,460px);background:white;border:1px solid #dce0ed;border-radius:26px;padding:clamp(20px,5vw,36px);box-shadow:0 16px 45px #19235212}
+header,form{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+h1{font-size:1.65rem;letter-spacing:-1px;margin:0}
+a{color:#4454bd;font-weight:600;font-size:.9rem}
+input,button{width:100%;padding:14px;border-radius:12px;font:inherit}
+input{margin-top:8px;border:1px solid #cfd4e2;color:inherit;font-size:1.2rem}
+button{cursor:pointer;background:#504bdf;color:white;border:none;font-weight:650;margin-top:6px}
+button:hover{background:#3934b8}
+p{color:#58627b;font-size:.9rem;text-align:center;margin:18px 0 0}
+@media(max-width:850px){
+body{padding-top:68px}
+}
+dialog{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:inherit}
+dialog::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
+h2{margin:0}
+.product-heading{display:flex;align-items:center;gap:16px;margin:22px 0}
+
+</style>
+<style>
+#admin-panel,#admin-tab{position:fixed;z-index:12;background:#fffaf3;color:#25204a;box-shadow:0 10px 36px #22184e33}
+#admin-panel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;border-radius:20px;border:1px solid #ded9ec}
+#admin-grip{display:flex;align-items:center;gap:6px;padding:10px;background:#25204a;color:white;cursor:grab;touch-action:none;user-select:none}
+#admin-grip:active{cursor:grabbing}
+#admin-title{flex:1;padding-left:5px}
+#admin-grip button{background:#ffffff17;color:white;font-size:21px;border:0;padding:0;width:32px;height:32px}
+#admin-grip button:hover{background:#ffffff42}
+#admin-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:14px 18px}
+#admin-panel label{grid-column:1/-1;font-size:.9rem;font-weight:650}
+#admin-panel input{border:1px solid #d6cfea;border-radius:12px;min-width:0;padding:10px;color:inherit;font:600 1rem system-ui}
+#admin-panel form button{background:#5041bd;color:white;border:0;border-radius:12px}
+#admin-status{padding:0 18px 14px;font-size:.82rem;color:#615b76}
+#admin-tab{writing-mode:vertical-rl;padding:14px 8px;background:#5041bd;color:white;border:none;border-radius:12px 0 0 12px}
+#admin-tab[data-side=left]{border-radius:0 12px 12px 0}
+#admin-panel .admin-ads{display:flex;align-items:center;justify-content:space-between;margin:14px 18px;font-weight:650;font-size:.9rem;cursor:pointer}
+#admin-panel #admin-ads{appearance:none;cursor:pointer;margin:0;padding:3px;width:46px;height:26px;border:0;border-radius:16px;background:#827d91}
+#admin-ads::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
+#admin-panel #admin-ads:checked{background:#5041bd}
+#admin-ads:checked::before{transform:translateX(20px)}
+/* Keep page-wide button and strong rules out of the floating controls. */
+#admin-panel,#admin-tab{font:16px/1.25 system-ui;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#admin-title{margin:0;font:700 16px/20px system-ui}
+#admin-panel button,#admin-tab{font:600 15px/20px system-ui;cursor:pointer;margin:0}
+#admin-grip button{font-size:21px;border-radius:50%}
+#admin-panel form button{padding:10px 18px}
+#admin-panel input{margin:0}
+#admin-panel form button,#admin-tab{width:auto}
+
+</style>
+<script>
+// Keep the balance and cart in one record so checkout needs one storage write.
+const shopState = (() => {
+  const key = 'jessies-shop.state.v2';
+  function read() {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+    // Carry over existing visitors' data on the first save.
+    const coins = Number(localStorage.getItem('jessies-shop.wallet.v1'));
+    return {
+      cents: Math.round(coins * 100),
+      items: JSON.parse(localStorage.getItem('jessies-shop.cart.v1')) || {}
+    };
+  }
+
+  function save(state) {
+    localStorage.setItem(key, JSON.stringify(state));
+    window.dispatchEvent(new Event('shopchange'));
+  }
+
+  return {read, save};
+})();
+
+</script>
+<script>
+function initAdminPanel() {
+  const byId = id => document.getElementById(id);
+  const panel = byId('admin-panel');
+  const grip = byId('admin-grip');
+  const tab = byId('admin-tab');
+  const usd = byId('admin-usd');
+  const points = byId('admin-points');
+  const status = byId('admin-status');
+  const key = 'jessies-shop.game-points.v2';
+  const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  const layoutKey = 'jessies-shop.admin-layout';
+  let drag, slide, dockingSide;
+
+  function scores() {
+    return JSON.parse(localStorage.getItem(key)) ?? {
+      points: Number(localStorage.getItem('jessies-shop.game-points.v1')), redeemed: []
+    };
+  }
+
+  function refresh() {
+    try {
+      if (document.activeElement !== usd) usd.value = (shopState.read().cents / 100).toFixed(2);
+      if (document.activeElement !== points) points.value = scores().points;
+    } catch {
+      status.textContent = 'Browser storage unavailable.';
+    }
+  }
+
+  function editor(form, input, scale, save, message) {
+    form.onsubmit = event => {
+      event.preventDefault();
+      const amount = input.valueAsNumber;
+      const value = Math.round(amount * scale);
+      if (!Number.isSafeInteger(value) || value < 0 || value / scale !== amount) {
+        status.textContent = 'Enter a valid nonnegative amount.';
+        return;
+      }
+      try {
+        save(value);
+        input.value = scale === 100 ? amount.toFixed(2) : amount;
+        status.textContent = message;
+      } catch {
+        status.textContent = 'Could not save to browser storage.';
+      }
+    };
+  }
+  editor(byId('admin-wallet'), usd, 100, cents =>
+    shopState.save({...shopState.read(), cents}), 'Wallet updated.');
+  editor(byId('admin-score'), points, 1, value => {
+    localStorage.setItem(key, JSON.stringify({...scores(), points:value}));
+    window.dispatchEvent(new Event('adminpoints'));
+  }, 'Points updated.');
+
+  function move(x,y) {
+    panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px';
+    panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px';
+  }
+  function showTab(side, top) {
+    panel.hidden = true;
+    tab.hidden = false;
+    tab.dataset.side = side;
+    tab.style.left = side === 'left' ? '0' : 'auto';
+    tab.style.right = side === 'right' ? '0' : 'auto';
+    tab.style.top = clamp(top, innerHeight - tab.offsetHeight) + 'px';
+  }
+  function dock(side) {
+    if (slide) return;
+    const top = panel.offsetTop;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showTab(side, top);
+      return;
+    }
+    const dx = side === 'left' ? -panel.offsetLeft - panel.offsetWidth - 32
+      : innerWidth - panel.offsetLeft + 32;
+    dockingSide = side;
+    panel.inert = true;
+    slide = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(' + dx + 'px)'}],
+      {duration:360, easing:'cubic-bezier(.4,0,.2,1)'});
+    slide.onfinish = () => {
+      showTab(side, top);
+      panel.inert = false;
+      slide = dockingSide = null;
+    };
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (panel.hidden && tab.hidden) return;
+    const side = dockingSide || (tab.hidden ? null : tab.dataset.side);
+    const top = panel.hidden ? tab.offsetTop : panel.offsetTop;
+    sessionStorage.setItem(layoutKey, JSON.stringify({side, top, left:panel.offsetLeft}));
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+  });
+  function restoreLayout() {
+    panel.hidden = tab.hidden = true;
+    const saved = JSON.parse(sessionStorage.getItem(layoutKey));
+    if (!saved) return;
+    refresh();
+    if (saved.side) return showTab(saved.side, saved.top);
+    panel.hidden = false;
+    move(saved.left, saved.top);
+    if (document.body.hasAttribute('data-game-room')) {
+      dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
+    }
+  }
+  restoreLayout();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreLayout();
+  });
+
+  for (const button of grip.querySelectorAll('[data-side]')) {
+    button.onclick = () => dock(button.dataset.side);
+  }
+  tab.onclick = () => {
+    panel.hidden = false;
+    move(tab.dataset.side === 'left' ? 8 : innerWidth - panel.offsetWidth - 8, tab.offsetTop);
+    tab.hidden = true;
+  };
+  grip.onpointerdown = event => {
+    if (event.button !== 0 || event.target.closest('button') || drag) return;
+    event.preventDefault();
+    drag = {id:event.pointerId, x:event.clientX - panel.offsetLeft, y:event.clientY - panel.offsetTop};
+    grip.setPointerCapture(event.pointerId);
+  };
+  grip.onpointermove = event => {
+    if (event.pointerId === drag?.id) move(event.clientX - drag.x, event.clientY - drag.y);
+  };
+  grip.onpointerup = event => {
+    if (event.pointerId !== drag?.id) return;
+    const x = event.clientX - drag.x;
+    move(x, event.clientY - drag.y);
+    if (x < -24) dock('left');
+    else if (x + panel.offsetWidth > innerWidth + 24) dock('right');
+  };
+  grip.onlostpointercapture = () => { drag = null; };
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
+    if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
+  });
+  byId('admin-close').onclick = () => {
+    panel.hidden = tab.hidden = true;
+    sessionStorage.removeItem(layoutKey);
+  };
+  document.addEventListener('openadmin', () => {
+    if (slide) return;
+    panel.hidden = false;
+    tab.hidden = true;
+    status.textContent = 'This browser only';
+    refresh();
+    move(20, (innerHeight - panel.offsetHeight) / 2);
+  });
+  for (const event of ['storage','shopchange','gamepoints']) {
+    window.addEventListener(event, () => {
+      if (!panel.hidden || !tab.hidden) refresh();
+    });
+  }
+}
+
+</script>
+<style>
+#cat-ad{position:fixed;bottom:16px;right:16px;z-index:9;width:min(340px,calc(100vw - 32px));overflow:hidden;background:#25204a;color:white;border-radius:18px;box-shadow:0 8px 36px #16113650}
+#cat-ad div{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;font:600 .95rem system-ui}
+#cat-ad a{display:inline;padding:0;margin:0;border:0;background:none;box-shadow:none;color:inherit;text-decoration:none}
+#cat-ad span,#cat-ad button{display:block;text-decoration:none;box-shadow:none;width:auto;margin:0;padding:8px 14px;border:0;border-radius:22px;background:#fff7ec;color:#25204a;cursor:pointer;font:inherit}
+#cat-ad a::after{content:"";position:absolute;inset:0;z-index:1}
+#cat-ad span{background:#dedaf2;color:#383452;font-variant-numeric:tabular-nums}
+#cat-ad button{position:relative;z-index:2}
+#cat-ad span[hidden],#cat-ad button[hidden]{display:none}
+#cat-ad button:enabled:hover{background:#c9ff87}
+#cat-ad video{display:block;width:100%;max-height:30vh;background:#17132b}
+#cat-ad{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cat-ad div{font:600 15px/20px system-ui}
+#cat-ad a{font:inherit}
+#cat-ad video{aspect-ratio:16/9;object-fit:contain}
+#cat-ad .resume-frame{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - 52px);object-fit:contain;background:#17132b;pointer-events:none}
+
+</style>
+<script>
+const catScriptUrl = document.currentScript.src || new URL('static/cats.js', document.baseURI);
+function initCatAd() {
+  const ad = document.querySelector('#cat-ad');
+  const video = ad.querySelector('video');
+  const clips = [1779, 15262, 9949, 26374, 14184, 32471, 26370, 26381];
+  const interval = 30000;
+  let remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
+  let last = sessionStorage.getItem('catLast');
+  let previous = performance.now();
+  const skip = ad.querySelector('button');
+
+  const countdown = ad.querySelector('span');
+
+  const toggle = document.querySelector('#admin-ads');
+  const adsKey = 'jessies-shop.show-ads';
+  const resumeKey = 'jessies-shop.paused-cat-ad';
+  let frame;
+  let pending = null;
+  let enabled = true;
+
+  function syncAds() {
+    enabled = localStorage.getItem(adsKey) !== 'false';
+    if (toggle) toggle.checked = enabled;
+    if (!enabled) {
+      hide();
+      pending = null;
+      sessionStorage.removeItem(resumeKey);
+      remaining = interval;
+      sessionStorage.removeItem('catRemaining30');
+    }
+    previous = performance.now();
+  }
+
+  toggle?.addEventListener('change', () => {
+    const status = document.querySelector('#admin-status');
+    try {
+      localStorage.setItem(adsKey, String(toggle.checked));
+      syncAds();
+      status.textContent = enabled ? 'Ads enabled.' : 'Ads disabled.';
+    } catch {
+      toggle.checked = enabled;
+      status.textContent = 'Could not save ad settings.';
+    }
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === adsKey || event.key === null) syncAds();
+  });
+  syncAds();
+
+  function clearFrame() {
+    frame?.remove();
+    frame = null;
+  }
+
+  function captureFrame() {
+    if (frame) return frame.src;
+    if (!video.videoWidth || video.readyState < 2) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 640 / video.videoWidth, 420 / video.videoHeight);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  }
+
+  function updateSkip() {
+    if (frame) return;
+    const wait = video.duration - video.currentTime - 5;
+    skip.hidden = !Number.isFinite(wait) || wait > 0;
+    countdown.hidden = !skip.hidden;
+    countdown.textContent = Number.isFinite(wait) && wait > 0
+      ? 'Skip in ' + Math.ceil(wait) + 's'
+      : 'Loading…';
+  }
+
+  function suspend() {
+    if (ad.hidden) return;
+    video.pause();
+    pending = {clip: last, time: video.currentTime};
+    try {
+      sessionStorage.setItem(resumeKey, JSON.stringify({
+        ...pending, image: captureFrame(), label: countdown.textContent, canSkip: !skip.hidden
+      }));
+    } catch {
+      // Local file previews or full storage may prevent saving a video frame.
+      sessionStorage.setItem(resumeKey, JSON.stringify(pending));
+    }
+  }
+
+  function hide() {
+    clearFrame();
+    video.pause();
+    ad.hidden = true;
+  }
+
+  function show() {
+    const options = clips.filter(id => String(id) !== last);
+    last = String(options[Math.floor(Math.random() * options.length)]);
+    sessionStorage.setItem('catLast', last);
+    playClip(0);
+  }
+
+  function playClip(time, saved) {
+    clearFrame();
+    video.src = new URL('cats/' + last + '.mp4', catScriptUrl).href;
+    if (time > 0) video.currentTime = time;
+    skip.hidden = true;
+    countdown.hidden = false;
+    countdown.textContent = 'Loading…';
+    if (saved?.image) {
+      frame = new Image();
+      frame.className = 'resume-frame';
+      frame.decoding = 'sync';
+      frame.alt = '';
+      frame.src = saved.image;
+      ad.append(frame);
+      skip.hidden = !saved.canSkip;
+      countdown.hidden = saved.canSkip;
+      countdown.textContent = saved.label;
+    }
+    video.muted = true;
+    ad.hidden = false;
+    playVideo();
+  }
+
+  function playVideo() {
+    video.play().catch(error => {
+      if (error.name !== 'AbortError') hide();
+    });
+  }
+
+  function resumeClip() {
+    if (!pending || document.hidden) return;
+    const saved = pending;
+    pending = null;
+    sessionStorage.removeItem(resumeKey);
+    last = saved.clip;
+    playClip(saved.time, saved);
+  }
+
+  ad.addEventListener('click', event => event.stopPropagation());
+  skip.addEventListener('click', () => {
+    if (!skip.hidden) hide();
+  });
+  video.addEventListener('playing', () => {
+    if (!frame) return updateSkip();
+    const current = frame;
+    const reveal = () => {
+      if (current !== frame || video.paused) return;
+      clearFrame();
+      updateSkip();
+    };
+    if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(reveal);
+    else requestAnimationFrame(() => requestAnimationFrame(reveal));
+  });
+  video.addEventListener('durationchange', updateSkip);
+  video.addEventListener('timeupdate', updateSkip);
+  video.addEventListener('ended', hide);
+  video.addEventListener('error', hide);
+
+  function tick() {
+    if (!enabled) return;
+    const now = performance.now();
+    const elapsed = now - previous;
+    previous = now;
+    if (document.hidden) return;
+    if (pending) return resumeClip();
+    if (ad.hidden && document.querySelector('dialog[open]')) return;
+    if (!ad.hidden && video.paused) {
+      return playVideo();
+    }
+    remaining -= elapsed;
+    if (remaining <= 0 && ad.hidden) {
+      remaining = interval;
+      show();
+    }
+  }
+
+  setInterval(tick, 250);
+  document.addEventListener('visibilitychange', () => {
+    previous = performance.now();
+    if (!document.hidden) resumeClip();
+  });
+  window.addEventListener('pagehide', () => {
+    suspend();
+    pending = null; // A cached page must read the latest progress on pageshow.
+    sessionStorage.setItem('catRemaining30', remaining);
+  });
+  function restoreAd() {
+    previous = performance.now();
+    remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
+    last = sessionStorage.getItem('catLast');
+    syncAds();
+    pending = JSON.parse(sessionStorage.getItem(resumeKey));
+    if (pending) resumeClip();
+    else hide();
+  }
+  restoreAd();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreAd();
+  });
+}
+
+</script>
 </head>
 <body>
 <aside id="admin-panel" aria-labelledby="admin-title" hidden>
@@ -1273,8 +1856,31 @@
     <button id="order-pay">Pay now</button>
   </div>
 </dialog>
-<link rel="stylesheet" href="static/rating.css?v=8ab746872a93">
-<script defer src="static/rating.js"></script>
+<style>
+.shop-feedback{width:min(92%,390px);border:0;border-radius:24px;padding:28px;text-align:center;color:#182341;background:white;font:16px system-ui,sans-serif}
+.shop-feedback::backdrop{background:#141a3b88;backdrop-filter:blur(4px)}
+.shop-feedback h2{margin:0;font:700 1.5rem system-ui}
+.shop-feedback form{display:block;margin:0}
+.feedback-content{height:108px;margin:16px 0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.shop-feedback p{margin:0;color:#58627b;font:.9rem system-ui}
+.shop-feedback .feedback-error{color:#b81530}
+#stars{display:flex;margin:0}
+#stars label{position:relative;flex:1;cursor:pointer;font-size:clamp(1.7rem,9vw,2.7rem);color:#ffb800}
+#stars input{position:absolute;inset:0;height:100%;margin:0;opacity:0;cursor:pointer}
+#stars label:has(input:checked) ~ label{color:#c7cbd7}
+#stars span{display:block;pointer-events:none;background:none;padding:0;color:inherit;font:inherit;line-height:1.2}
+#stars,#stars label,#stars input{-webkit-tap-highlight-color:transparent}
+#stars input:focus-visible + span,#stars label:hover span{transform:scale(1.1)}
+.review-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.review-actions button{width:100%;margin:6px 0 0;border:none;border-radius:12px;cursor:pointer;font:650 1rem system-ui;padding:13px 5px;background:#504bdf;color:white}
+.review-actions button:hover{background:#3934b8}
+.review-actions button[type=button]{background:#eeedff;color:#413da7}
+#comment{display:block;width:100%;height:80px;resize:none;overflow-y:auto;padding:10px;font:inherit;border:1px solid #cfd4e2;border-radius:12px}
+#effects{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:10}
+#effects span{position:absolute;background:none;padding:0;font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif}
+
+</style>
+<script defer src="static/rating.js?v=29ca8e5cfb8f"></script>
 
 <dialog class="shop-feedback" id="shop-rating" aria-labelledby="rating-title">
 <h2 id="rating-title">Rate Mimi’s Shop</h2>
