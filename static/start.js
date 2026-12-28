@@ -14,3 +14,9 @@ for (const button of document.querySelectorAll('nav button')) {
     preview.showModal();
   });
 }
+
+document.querySelector('nav a').addEventListener('click', event => {
+  if (!event.defaultPrevented && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+    sessionStorage.setItem('shop-entry', '1');
+  }
+});
