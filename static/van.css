@@ -75,13 +75,13 @@ main{
  background:var(--paper);box-shadow:0 6px #b67350,0 9px var(--ink);
 }
 main header{border:none;border-radius:0;margin:0;padding:10px 14px 8px}
-main #scene{grid-row:3;border:0;border-radius:0;box-shadow:none}
+main :is(#scene,.outgoing){grid-column:1/-1;grid-row:3;border:0;border-radius:0;box-shadow:none}
 main footer{overflow:auto;margin:0;width:100%;border-top:var(--line);border-radius:0;padding:9px 6px}
 .controls{display:flex;align-items:center;gap:8px;padding:8px 14px 12px;border-bottom:var(--line);background:#ffebc7}
 main:has(.visit,.store) .controls [data-key=map]{background:#ffab98}
 @media(min-width:900px){
  main{grid-template-columns:minmax(0,1fr) auto;grid-template-rows:calc(1.5em + 45px) var(--viewport) var(--hint)}
- main #scene{grid-row:2}
+ main :is(#scene,.outgoing){grid-row:2}
  main:has(.lobby) header{grid-column:1/-1}
  main header{grid-area:1/2;border-bottom:var(--line);padding:10px 14px 14px;gap:20px}
  main .controls{grid-area:1/1;background:var(--paper);padding:10px 0 14px 16px}
@@ -140,3 +140,4 @@ main #scene.lobby{grid-row:2/-1;flex-wrap:nowrap}
  .goods button{padding:5px 3px}
  .goods big{font-size:45px}
 }
+main .outgoing{position:relative;overflow:hidden;min-height:0;min-width:0;pointer-events:none;z-index:1;background-color:var(--paper)}

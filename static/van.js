@@ -59,14 +59,30 @@ function render(message='') {
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
   if (previous !== current) {
-    scene.className = current;
+    const turn = (previous === 'bedroom' && current === 'window') ||
+      (previous === 'window' && current === 'bedroom');
+    const fading = $('.outgoing');
+    const opacity = fading ? 1 - Number(getComputedStyle(fading).opacity) : 1;
+    fading?.remove();
+    scene.getAnimations().forEach(animation => animation.cancel());
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      const turn = previous === 'bedroom' && current === 'window' ? 1 :
-        previous === 'window' && current === 'bedroom' ? -1 : 0;
-      scene.getAnimations().forEach(animation => animation.cancel());
-      scene.animate([{opacity:turn ? 0.8 : 0.35, transform:'translateX('+turn*1.5+'%)'},{opacity:1}],
-        {duration:turn ? 120 : 220,easing:'ease-out'});
+      if (turn) {
+        // Keep the new room opaque underneath so the frame never flashes through.
+        const old = scene.cloneNode(true);
+        old.removeAttribute('id');
+        old.inert = true;
+        old.style.translate = '';
+        old.classList.add('outgoing');
+        scene.after(old);
+        const fade = old.animate([{opacity}, {opacity:0}], {
+          duration:320, easing:'ease-in-out', fill:'forwards'
+        });
+        fade.onfinish = () => old.remove();
+      } else {
+        scene.animate([{opacity:0.35},{opacity:1}], {duration:220,easing:'ease-out'});
+      }
     }
+    scene.className = current;
   }
   scene.innerHTML = views[current]();
   if (current === 'bedroom' || current === 'window') {
