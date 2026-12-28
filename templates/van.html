@@ -6,6 +6,7 @@
 <title>Mimi 甜品房车</title>
 <link rel="stylesheet" href="/static/van.css">
 <link rel="stylesheet" href="/static/bedroom.css">
+<link rel="stylesheet" href="/static/van-town.css">
 </head>
 <body>
 {% include 'bedroom.html' %}
@@ -37,7 +38,7 @@
   </div>
 </dialog>
 <main>
-  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
+  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
@@ -45,6 +46,7 @@
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script src="/static/van-model.js"></script>
 <script src="/static/van-map.js"></script>
+<script src="/static/van-town.js"></script>
 <script src="/static/van.js"></script>
 <script src="/static/van-wake.js"></script>
 <script src="/static/van-turn.js"></script>

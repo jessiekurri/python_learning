@@ -31,7 +31,7 @@ async function wakeUp(hour) {
     }).finished;
     night.classList.add('rising');
     await ceiling.animate([{transform:'none'},{transform:'translateY(-20%) scale(1.08)'}],
-      {delay:800,duration:740,easing:'ease-in-out'}).finished;
+      {delay:350,duration:420,easing:'ease-in-out'}).finished;
   }
   night.close();
   night.classList.remove('waking','morning','rising');

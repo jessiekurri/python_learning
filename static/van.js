@@ -17,32 +17,9 @@ const views = {
   },
   map: townMap,
   bedroom() { return $('#bedroom').innerHTML; },
-  window() {
-    if (game.tutorial) {
-      return `<div class="awning"></div><div class="outside">
-        <div class="bubble">今日准备中<br>第一杯草莓奶昔还缺食材！<br>
-        ${button('accept','暂未营业','',true)}</div></div>
-        <div class="work">采购清单<div class="shelf">${items((k,i,n,c,q)=>button('add',`<b>${i}</b>${n} × ${q}`,k,true))}</div></div>`;
-    }
-    const [face,guest] = guests[game.served % guests.length];
-    const [icon,name,price,needs] = recipe();
-    const ready = game.order === 'ready', mixing = game.order === 'mixing';
-    return `<div class="awning"></div><div class="outside"><div><big>${face}</big>${guest}</div>
-      <div class="bubble">请给我一份<br><strong>${icon} ${name} · $${price}</strong><br>
-      ${ready ? button('serve','递给顾客') : mixing ? '等候中…' : button('accept','接单')}</div></div>
-      <div class="work"><strong>食谱　${needs.map(k=>ingredients[k].slice(0,2).join('')).join(' + ')}</strong>
-      <div class="shelf">${items((k,i,n,c,q)=>button('add',`<b>${i}</b>${n} × ${q}`, k,!mixing || game.tray.includes(k)))}</div>
-      <div class="tray"><span>${ready ? icon : game.tray.map(k=>ingredients[k][0]).join(' ') || '🥣'}</span>
-      ${button('make',ready?'已做好':'制作', '',!mixing || game.tray.length < needs.length)}</div></div>`;
-  },
-  store() {
-    return '<div class="awning"></div>'+sign('小镇超市')+'<div class="goods">'+
-      items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k,game.tutorial && !shoppingList().includes(k)))+'</div>';
-  },
-  visit() {
-    const [,name,icon,,,,label] = parked();
-    return '<div class="awning"></div>'+sign(name)+`<big>${icon}</big>${button('visit',label)}`;
-  }
+  window:counter,
+  store:supermarket,
+  visit:destination
 };
 function toolbar() {
   if (current === 'lobby') return '';
@@ -59,8 +36,7 @@ function render(message='') {
     if (!saveGame()) message = '存档不可用，进度仅本次有效。';
   }
   const playing = current !== 'lobby';
-  const time = game?.time || 0;
-  $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
+  updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
@@ -68,6 +44,7 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
     const turn = (previous === 'bedroom' && current === 'window') ||
       (previous === 'window' && current === 'bedroom');
@@ -107,11 +84,11 @@ function render(message='') {
   }
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
-    window:'打开地图，去超市买'+shoppingList().map(k=>ingredients[k][1]).join('和')+'。',
+    window:'今日准备中，快去补充食材吧。',
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'按到店顺序制作　·　右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -137,6 +114,7 @@ function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
   const selected = creating ? freshGame() : loadGame(slot);
   if (!selected) return showSlots(false);
+  nextArrival = selected.time+5;
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
@@ -170,6 +148,19 @@ document.addEventListener('click', async event => {
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key);
+    case 'supplies':
+      if (parked()[0]==='store') { current='store'; break; }
+      current='map';
+      render();
+      return drive('store');
+    case 'aisle': return switchAisle(Number(key));
+    case 'open': {
+      const message = act('open');
+      nextArrival = game.time+5;
+      render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      scene.querySelector('.guest')?.classList.add('walking');
+      return;
+    }
     case 'computer':
       if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
       if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -186,7 +177,7 @@ document.addEventListener('click', async event => {
       const [key,name,,,,,,text] = parked();
       return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
     }
-    case 'go': current = key; break;
+    case 'go': if (key==='lobby') saveGame(); current = key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
