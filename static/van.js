@@ -11,8 +11,8 @@ const sign = text => `<h2>${text}</h2>`;
 const views = {
   lobby() {
     return `<div class="brand"><small>★　MIMI’S SHOP　★</small><h1>Mimi 甜品房车</h1>${van}</div>
-      <div class="options">${button('new','开始游戏')}${button('continue','继续游戏','',!game)}
-      ${button('load','读取存档','',!game)}${button('locked','🔒 无限模式','',true)}
+      <div class="options">${button('start','开始游戏')}
+      ${button('locked','🔒 无限模式','',true)}
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: townMap,
@@ -118,6 +118,33 @@ function modal(title, content) {
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
+function showSlots(creating) {
+  const cards = slots.map(slot => {
+    const saved = loadGame(slot);
+    const stop = stops.find(place => place[0] === saved?.stop) || stops[0];
+    const info = saved
+      ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${stop[1]}旁<br> $${Number(saved.cash)}</div>`
+      : '<span>＋</span><b>空存档</b>';
+    const label = creating ? (saved ? '覆盖…' : '创建') : (saved ? '读取' : '暂无进度');
+    return button(creating ? 'create' : 'resume',
+      `<small>存档 0${slot}</small>${info}<strong>${label}</strong>`,slot,!creating && !saved);
+  }).join('');
+  modal(creating ? '选择新存档位置' : '存档库',
+    '<div class="save-slots">'+cards+'</div>'+button('start','返回'));
+}
+
+function openSlot(slot, creating) {
+  if (!slots.includes(slot)) return;
+  const selected = creating ? freshGame() : loadGame(slot);
+  if (!selected) return showSlots(false);
+  activeSlot = slot;
+  game = selected;
+  try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
+  current = 'bedroom';
+  if (creating) return wakeUp();
+  render();
+}
+
 // Touch browsers can move a nearby tap onto a button. Check the original contact.
 let computerContact = null;
 scene.addEventListener('pointerdown', event => {
@@ -130,14 +157,18 @@ document.addEventListener('click', async event => {
   if (bag.open) bag.close();
   if (action === 'sleep') return wakeUp(key);
   switch(action) {
-    case 'new':
-      if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
-    case 'reset':
-      game = freshGame();
-      current = 'bedroom';
-      return wakeUp();
-    case 'continue': current = 'bedroom'; break;
-    case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
+    case 'start':
+      return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+button('load','读取以往的存档')+'</div>');
+    case 'new': return showSlots(true);
+    case 'load': return showSlots(false);
+    case 'create':
+      if (loadGame(Number(key))) {
+        return modal('覆盖存档 '+key+'？','<p>这个位置的旧进度将被替换，无法恢复。</p>'+
+          button('new','返回')+' '+button('overwrite','确认覆盖',key));
+      }
+      return openSlot(Number(key),true);
+    case 'overwrite': return openSlot(Number(key),true);
+    case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key);
     case 'computer':
       if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
