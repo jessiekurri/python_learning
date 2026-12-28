@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Milkshake · Jessie's Shop</title>
 <link rel="stylesheet" href="static/photos.css">
-<link rel="stylesheet" href="static/cart.css?v=0ee1aa8a77e2">
+<link rel="stylesheet" href="static/cart.css?v=1de676eae693">
 <script defer src="static/shop-state.js"></script>
 <script defer src="static/cart.js?v=57835218b2e3"></script>
 <link rel="stylesheet" href="static/index.css">
@@ -82,7 +82,7 @@
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-watermelon" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Watermelon">
   <svg viewBox="25 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -105,7 +105,7 @@
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-strawberry" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Strawberry">
   <svg viewBox="181 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -128,7 +128,7 @@
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Peach Mango">
   <svg viewBox="337 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -151,7 +151,7 @@
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-pineapple" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Pineapple">
   <svg viewBox="493 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -174,7 +174,7 @@
 
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-green-apple" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Green Apple">
   <svg viewBox="652 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -195,32 +195,9 @@
 
 
 
-  <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-blue-raspberry" data-cents="600" hidden>
-
-<div class="product peach">
-  <svg viewBox="814 0 158 360" aria-hidden="true">
-    <image href="static/images/menu/slush.png" width="1158" height="360"/>
-  </svg>
-</div>
-
-    <div>
-      <b>Fruit Slush · Blue Raspberry</b>
-      <div class="cart-controls">
-        <button data-action="minus" aria-label="Decrease Fruit Slush · Blue Raspberry quantity">−</button>
-        <b class="quantity"></b>
-        <button data-action="plus" aria-label="Increase Fruit Slush · Blue Raspberry quantity">+</button>
-        <button data-action="remove" aria-label="Remove Fruit Slush · Blue Raspberry">Remove</button>
-      </div>
-    </div>
-    <b class="subtotal"></b>
-  </div>
-
-
-
-
   <div class="cart-row" data-product="peach" data-name="Fruit Slush" data-item="peach-grape" data-cents="600" hidden>
 
-<div class="product peach">
+<div class="product peach" data-flavor="Grape">
   <svg viewBox="975 0 158 360" aria-hidden="true">
     <image href="static/images/menu/slush.png" width="1158" height="360"/>
   </svg>
@@ -1205,8 +1182,6 @@
       <button type="button" data-product="peach" value="peach-pineapple" aria-pressed="false">Pineapple</button>
 
       <button type="button" data-product="peach" value="peach-green-apple" aria-pressed="false">Green Apple</button>
-
-      <button type="button" data-product="peach" value="peach-blue-raspberry" aria-pressed="false">Blue Raspberry</button>
 
       <button type="button" data-product="peach" value="peach-grape" aria-pressed="false">Grape</button>
 

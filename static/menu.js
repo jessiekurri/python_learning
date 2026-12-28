@@ -11,7 +11,7 @@
     latte: '冰拿铁 咖啡 coffee',
     matcha: '冰抹茶拿铁',
     'coffee-ice': '哈根达斯 咖啡冰淇淋 冰激凌',
-    peach: '桃子芒果冰沙 蜜桃 西瓜 草莓 菠萝 青苹果 蓝树莓 葡萄 watermelon strawberry peach mango pineapple green apple blue raspberry grape',
+    peach: '桃子芒果冰沙 蜜桃 西瓜 草莓 菠萝 青苹果 葡萄 watermelon strawberry peach mango pineapple green apple grape',
     'coconut-jelly': '椰果 椰子冻 nata de coco',
     'matcha-scoop': '抹茶冰淇淋 冰激凌 甜筒 芒果 香芋 草莓 香草 咖啡 巧克力 mango matcha taro strawberry vanilla coffee chocolate',
     cappuccino: '卡布奇诺 咖啡 coffee',
