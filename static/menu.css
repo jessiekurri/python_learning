@@ -56,3 +56,13 @@ body:has(#menu) .shop-tools{max-width:calc(100vw - 196px)}
   #balance{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
   #balance::before{content:"$"}
 }
+
+@keyframes product-in {
+  from {opacity:0}
+  to {opacity:1}
+}
+@media (prefers-reduced-motion:no-preference){
+  #menu .menu-item:not([hidden]),#no-results:not([hidden]){
+    animation:product-in 420ms ease-out;
+  }
+}

@@ -28,13 +28,23 @@
   let choice = 'All';
   const adminCommand = 'jessie';
 
-  function filterProducts() {
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  function filterProducts(event) {
     const terms = normalize(search.value).split(' ');
     let matches = 0;
+    let previousIndex = 0;
     for (const {card, category, text} of products) {
       const inCategory = choice === 'All' || choice === category;
-      card.hidden = !inCategory || !terms.every(term => text.includes(term));
-      if (!card.hidden) matches++;
+      const oldIndex = card.hidden ? -1 : previousIndex++;
+      const visible = inCategory && terms.every(term => text.includes(term));
+      if (card.hidden === visible) card.hidden = !visible;
+      if (!visible) continue;
+      // CSS handles newly visible cards. Soften cards moving to a new grid slot too.
+      if (!reducedMotion.matches && oldIndex >= 0 && (event?.persisted || oldIndex !== matches)) {
+        const start = event?.persisted ? 0 : Math.min(.35, Number(getComputedStyle(card).opacity));
+        card.animate([{opacity: start}, {opacity: 1}], {duration: 420, easing: 'ease-out'});
+      }
+      matches++;
     }
     empty.hidden = matches > 0;
   }
@@ -53,9 +63,6 @@
     search.blur();
     search.value = '';
     filterProducts();
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      document.querySelector('#menu').animate([{opacity: 0}, {opacity: 1}], {duration: 220});
-    }
     document.dispatchEvent(new Event('openadmin'));
   });
   window.addEventListener('pageshow', filterProducts);
