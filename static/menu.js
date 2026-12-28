@@ -14,7 +14,6 @@
     peach: '桃子芒果冰沙 蜜桃',
     'coconut-jelly': '椰果 椰子冻 nata de coco',
     'matcha-scoop': '抹茶冰淇淋 冰激凌 甜筒 芒果 香芋 草莓 香草 咖啡 巧克力 mango matcha taro strawberry vanilla coffee chocolate',
-    'milk-cone': '牛奶冰淇淋 冰激凌 甜筒',
     cappuccino: '卡布奇诺 咖啡 coffee',
     'tiramisu-cup': '提拉米苏杯'
   };
