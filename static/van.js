@@ -16,6 +16,7 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: townMap,
+  bedroom() { return $('#bedroom').innerHTML; },
   window() {
     const [face,guest] = guests[game.served % guests.length];
     const [icon,name,price,needs] = recipe();
@@ -39,9 +40,9 @@ const views = {
 };
 function toolbar() {
   if (current === 'lobby') return '';
-  const inside = current === 'window';
+  const inside = current === 'window' || current === 'bedroom';
   return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
-    ${inside ? button('computer','💻 电脑')+button('rest','🛏️ 睡觉') : button('go','回房车','window')}
+    ${inside ? '' : button('go','回房车','bedroom')}
     ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
 }
 function render(message='') {
@@ -54,18 +55,26 @@ function render(message='') {
   $('header [data-key=lobby]').hidden = !playing;
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
-  if (scene.className !== current) {
+  const previous = scene.className;
+  if (previous !== current) {
     scene.className = current;
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      scene.animate([{opacity:0.35},{opacity:1}], {duration:220,easing:'ease-out'});
+      const turn = previous === 'bedroom' && current === 'window' ? 1 :
+        previous === 'window' && current === 'bedroom' ? -1 : 0;
+      scene.animate([{opacity:0.35, transform:'translateX('+turn*3+'%)'},{opacity:1}], {duration:220,easing:'ease-out'});
     }
   }
   scene.innerHTML = views[current]();
+  if (current === 'bedroom' || current === 'window') {
+    const next = current === 'bedroom';
+    scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
+      data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
+  }
   if (current === 'map') {
     const [,,,x,y] = parked();
     Object.assign($('#camper').style,position(x,y));
   }
-  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
+  $('footer').textContent = message || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -82,9 +91,9 @@ document.addEventListener('click', event => {
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
     case 'reset':
       game = freshGame();
-      current = 'window';
+      current = 'bedroom';
       return render(saveGame()?'':'存档不可用，进度仅本次有效。');
-    case 'continue': current = 'window'; break;
+    case 'continue': current = 'bedroom'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
     case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
