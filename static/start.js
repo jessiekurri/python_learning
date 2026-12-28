@@ -1,12 +1,10 @@
-// Exit ends the overlay session only. Keep saved progress and the ad preference.
-function resetShopOverlays() {
+// Reset only the admin panel. The shop resumes its paused ad and countdown on return.
+function resetAdminPanel() {
   sessionStorage.removeItem('jessies-shop.admin-layout');
-  sessionStorage.removeItem('jessies-shop.paused-cat-ad');
-  sessionStorage.removeItem('catRemaining30');
 }
-resetShopOverlays();
+resetAdminPanel();
 window.addEventListener('pageshow', event => {
-  if (event.persisted) resetShopOverlays();
+  if (event.persisted) resetAdminPanel();
 });
 
 const preview = document.querySelector('dialog');
