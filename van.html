@@ -14,14 +14,14 @@ button,a{display:inline-block;cursor:pointer;font:inherit;padding:10px 18px;box-
 button:enabled:hover,a:hover{filter:brightness(1.045)}
 button:active:enabled,a:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}
 button:disabled{cursor:default;background:#e9e3d8;color:#806f65}
-[hidden],nav:empty,footer:empty{display:none}
-header,nav,.tray,.outside,.lobby{display:flex;align-items:center;justify-content:center;gap:14px}
+[hidden],footer:empty{display:none}
+header,.tray,.outside,.lobby{display:flex;align-items:center;justify-content:center;gap:14px}
 header{padding:10px 14px;margin-bottom:12px;justify-content:space-between;font-variant-numeric:tabular-nums}
-header button,header a,nav button{padding:6px 13px}
-header a,nav button:disabled{background:#ded0ff;color:inherit}
+header button,header a{padding:6px 13px}
+header a{background:#ded0ff;color:inherit}
 #money{color:#955315}
 #scene{overflow:hidden;position:relative;box-shadow:0 6px #b67350,0 9px var(--ink);border-radius:28px;min-height:450px}
-.lobby,.outside,.home,.store,.map{background:linear-gradient(#b7e6ff,#fff9cf 70%,#b5da85 70%)}
+.lobby,.outside,.store,.visit{background:linear-gradient(#b7e6ff,#fff9cf 70%,#b5da85 70%)}
 .lobby{padding:60px 5% 30px;gap:7%;flex-wrap:wrap}
 .lobby:before,.awning{content:'';position:absolute;inset:0 0 auto;height:38px;background:repeating-linear-gradient(90deg,#ff8374 0 6.25%,#fff1d7 6.25% 12.5%);border-bottom:var(--line);box-shadow:inset 0 -7px #6a39201c,0 6px #46231714}
 h1{font-size:clamp(28px,4vw,46px);margin:3px 0 28px;letter-spacing:-1px;text-shadow:0 3px white}
@@ -29,7 +29,7 @@ small{display:block;letter-spacing:1px}
 .options,.goods{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .options{width:min(380px,100%)}
 .options button:first-child,.options button:nth-child(2){grid-column:span 2}
-.options button:first-child,.bubble button,.room button,header button,.tray button:enabled{background:#bce69d}
+.options button:first-child,.bubble button,header button,.tray button:enabled{background:#bce69d}
 .options button:nth-child(2):enabled,#inventory button{background:#ffce70}
 .truck{position:relative;font-size:26px;width:10em;height:5.2em;background:linear-gradient(#fff4d6 60%,#f88774 60%);border:var(--line);border-radius:1em 1em .4em .4em;margin:0 auto 1em;box-shadow:0 .85em 0 -.28em #55413329}
 .truck:before,.truck:after{content:'';position:absolute;bottom:-.77em;left:12%;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(#ffdd96 35%,var(--ink) 37%)}
@@ -37,30 +37,22 @@ small{display:block;letter-spacing:1px}
 .truck b,.truck span{position:absolute;top:12%;height:47%;background:#c2eef4;border:var(--line);border-radius:.3em;line-height:1.37;font-size:1.5em;left:6%;width:22%}
 .truck span{width:58%;left:35%;background:repeating-linear-gradient(90deg,#ff9e90 0 12%,#ffefe0 12% 24%) top/100% 25% no-repeat,#ffcf77}
 h2{margin:20px auto}
-#scene.map{background:radial-gradient(#fff5a7 2px,transparent 3px) 0 0/55px 47px,#bee3a2}
-.roads{position:relative;height:350px;background:radial-gradient(ellipse 33% 39%,transparent 83%,#ffefb9 84% 99%,transparent 100%)}
-.roads button{position:absolute;background:#fff6d9;bottom:7%;left:9%}
-.roads button:nth-child(2){left:auto;right:9%}
-.roads button:last-child{top:0;bottom:auto;left:50%;transform:translateX(-50%)}
-.roads .truck{font-size:12px}
 big{font-size:60px;display:block;line-height:1.3}
 .window{display:grid;grid-template-rows:1fr auto}
 .outside{padding:57px 0 18px;border-bottom:6px solid var(--ink);gap:24px}
 .outside big{font-size:80px}
 .bubble{padding:9px 18px;min-width:180px}
 .bubble button{margin:5px 0;padding:4px 16px}
-.work,.room{padding:16px;background:repeating-linear-gradient(#f7ce96 0 42px,#e9b57d 42px 45px)}
+.work{padding:16px;background:repeating-linear-gradient(#f7ce96 0 42px,#e9b57d 42px 45px)}
 .shelf{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:640px;margin:12px auto}
 .shelf button{padding:6px 0}
 .shelf b{display:block;font-size:34px}
 .shelf button:disabled{background:#f9e7c9}
 .tray span{font-size:32px;min-width:110px;background:#fff8e7;border-radius:40px;border:var(--line)}
 footer{margin:19px auto 12px;background:#fff9e9;padding:5px 14px;border-radius:22px;width:fit-content}
-nav{flex-wrap:wrap;gap:8px}
 #scene.store{padding-top:35px;background:#fbe3bb}
 .goods{max-width:480px;margin:0 auto 25px;padding:0 12px}
 .goods small{color:#845a45;font-size:13px}
-.room{margin-top:120px;min-height:260px}
 dialog{width:min(360px,92vw);padding:20px;text-align:center}
 dialog form button{float:right;padding:0 10px;font-size:24px}
 dialog::backdrop{background:#2b182958}
@@ -68,29 +60,51 @@ dialog::backdrop{background:#2b182958}
  body{font-size:14px}
  header{padding:7px;gap:3px}
  header strong{display:none}
- header a,header button,nav button{padding:6px}
+ header a,header button{padding:6px}
  .lobby{flex-direction:column;gap:16px}
  .brand .truck{font-size:18px}
  h1{margin-bottom:12px}
- .roads button{padding:10px;left:3%;width:43%}
- .roads button:nth-child(2){right:3%}
- .roads .truck{font-size:10px}
  .outside{gap:6px}
  .outside big{font-size:60px}
  .work{padding:14px 5px}
  .shelf{gap:4px;font-size:13px}
- .room big{font-size:38px}
  .goods button,.options button{padding:9px 3px}
+}
+.controls{display:flex;align-items:center;gap:8px;margin:0 0 13px}
+.controls strong{margin-right:auto}
+.controls button{padding:6px 12px}
+.controls [data-key=map]{background:#ffcf70}
+#scene.visit{padding-top:68px}
+.visit big{font-size:100px;margin:25px auto}
+#scene.map{background:#70cee9;height:clamp(485px,60vw,575px)}
+.map svg{width:100%;height:100%;display:block}
+.pin,.lake,#camper{position:absolute;translate:-50% -50%}
+.lake{top:52%;left:50%;color:#225e68;letter-spacing:2px;font-size:clamp(16px,2.5vw,28px);text-shadow:0 2px #ffffff88}
+.lake small{font-size:.55em}
+.pin{translate:-50% calc(-100% - 27px)}
+.pin button{display:grid;justify-items:center;padding:3px 12px 5px;border-radius:15px;min-width:80px;font-size:15px;border-width:2px;box-shadow:0 3px var(--ink)}
+.pin span{font-size:30px;line-height:1.15}
+.pin button:is(:hover,:focus-visible){background:#ffda83;transform:translateY(-3px)}
+#camper{pointer-events:none;filter:drop-shadow(0 4px 2px #653d2a55)}
+#camper .truck{margin:0;font-size:6px;background:linear-gradient(#fff7da 53%,#ff6551 53%)}
+#camper .truck :is(b,span){border-width:1px}
+@media(max-width:600px){
+ .controls{gap:4px;font-size:13px}
+ .controls button,header button{padding:6px 4px}
+ .pin button{font-size:13px;min-width:60px;padding:3px 7px}
+ .pin span{font-size:25px}
+ #camper .truck{font-size:4.6px;border-width:2px}
+ .lake{letter-spacing:0}
 }
 
 </style>
 </head>
 <body>
 <main>
-  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><strong>🐱 Mimi</strong><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
+  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
-  <nav aria-label="场景"></nav>
+
 </main>
 <dialog aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
@@ -108,7 +122,7 @@ const recipes = [
 const guests = [['🐰','小桃'],['🐻','栗子'],['🐼','团团'],['🦊','枫枫']];
 const saveKey = 'mimi.van.1';
 function freshGame() {
-  return {day:1, time:480, cash:30, stock:{milk:2,berry:1,mango:1,ice:2},
+  return {stop:"store",day:1, time:480, cash:30, stock:{milk:2,berry:1,mango:1,ice:2},
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame() {
@@ -129,7 +143,7 @@ function act(action, key) {
     game.time = 480;
     return '早安，Mimi！新的一天开始了。';
   }
-  if (game.time >= 1320 && action !== 'serve') return '打烊啦，去生活区睡觉吧。';
+  if (game.time >= 1320 && action !== 'serve') return '打烊啦，回房车睡觉吧。';
   switch (action) {
     case 'buy': {
       const [,label,cost] = ingredients[key];
@@ -168,10 +182,87 @@ function act(action, key) {
 
 </script>
 <script>
+// Clockwise parking spots in the same coordinate space as the illustrated road.
+const stops = [
+  ['store','超市','🏪',180,153,'C245 165 311 82 450 122'],
+  ['fashion','服装店','👗',450,122,'C570 164 633 69 723 150','试戴蝴蝶结','🎀'],
+  ['repair','修车店','🔧',723,150,'C773 186 709 249 789 301','检查车况','轮胎和车灯一切正常。'],
+  ['garage','改装店','🛠️',789,301,'C862 372 789 455 710 449','预览新车漆','🎨 蜜桃粉 · 奶油黄 · 薄荷绿'],
+  ['fuel','加油站','⛽',710,449,'C583 444 548 505 450 478','查看油表','油箱已满，可以继续出发。'],
+  ['books','书店','📚',450,478,'C319 453 301 508 183 453','翻开甜品手册','芒果和冰块各一份，就能做出芒果冰沙。'],
+  ['bank','银行','🏦',183,453,'C72 402 159 359 111 301','查询余额'],
+  ['market','集市','🎪',111,301,'C48 226 108 141 180 153','逛逛摊位','🐿️ 松鼠正在摆摊，空气里都是烤栗子的香味。']
+];
+const parked = () => stops.find(s=>s[0]===game.stop) || stops[0];
+const position = (x,y) => ({left:x/9+'%',top:y/5.4+'%'});
+let driving = false;
+
+function townMap() {
+  const road = 'M180 153 '+stops.map(s=>s[5]).join(' ');
+  const trees = [[50,135],[245,71],[290,79],[570,74],[820,170],[842,200],[239,269],[266,250],[653,265],[687,280],[54,393],[291,489],[595,395],[812,431]];
+  return `<svg viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <pattern id="waves" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M4 14q8 7 16 0q8 7 16 0" fill="none" stroke="#b1f3fb" stroke-width="3"/></pattern>
+      <pattern id="grass" width="73" height="65" patternUnits="userSpaceOnUse"><circle cx="23" cy="35" r="3" fill="#fff5b2"/><path d="M50 10l4 5 4-5" fill="none" stroke="#8cc863" stroke-width="4"/></pattern>
+      <g id="tree"><ellipse rx="20" ry="8" fill="#659c65" opacity=".45"/><path d="M0 0V-28" stroke="#915939" stroke-width="8"/><path d="M0-65Q-39-16 0-15Q39-16 0-65" fill="#51af72" stroke="#34895b" stroke-width="3"/><path d="M0-58Q-20-25-4-29Z" fill="#a3df69"/></g>
+      <path id="island" d="M22 139Q43 15 200 27Q355 10 504 21Q820 -10 863 117Q884 190 849 232Q936 373 822 473Q740 537 594 504Q445 553 300 510Q59 547 32 397Q18 339 44 287Q2 241 22 139Z"/>
+      <path id="route" d="${road}"/>
+    </defs>
+    <rect width="900" height="540" fill="url(#waves)"/>
+    <use href="#island" fill="#b6e382" stroke="#ffe2a1" stroke-width="20"/>
+    <use href="#island" fill="url(#grass)"/>
+    <path d="M286 278C300 192 426 211 467 231S597 204 611 277S517 367 456 339S269 376 286 278" fill="#69d4dd" stroke="#fff2bb" stroke-width="10"/>
+    ${trees.map(([x,y])=>`<use href="#tree" x="${x}" y="${y}"/>`).join('')}
+    <g fill="none" stroke-linecap="round">
+      <use href="#route" stroke="#bc8959" stroke-width="43"/>
+      <use href="#route" stroke="#fff1bf" stroke-width="38"/>
+      <use href="#route" stroke="#e5b477" stroke-width="28"/>
+      <use href="#route" stroke="#fff7d9" stroke-width="4" stroke-dasharray="12 15"/>
+    </g>
+    ${stops.map(([,,,x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff4be" stroke="#96583c" stroke-width="4"/>`).join('')}
+  </svg><div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
+  ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
+    ${button('drive',`<span>${icon}</span>${name}`,key)}</div>`).join('')}
+  <div id="camper" aria-hidden="true">${van}</div>`;
+}
+
+async function drive(key) {
+  const from = stops.indexOf(parked());
+  const to = stops.findIndex(s=>s[0]===key);
+  const path = $('#route');
+  const total = path.getTotalLength();
+  // Measure segment endpoints so the van follows the shorter arc, including across the seam.
+  const ruler = path.cloneNode();
+  let start = 0, end = 0;
+  for (let i=0;i<Math.max(from,to);i++) {
+    const [,,,x,y,curve] = stops[i];
+    ruler.setAttribute('d',`M${x} ${y} ${curve}`);
+    const length = ruler.getTotalLength();
+    if (i<from) start += length;
+    if (i<to) end += length;
+  }
+  let delta = end-start;
+  if (Math.abs(delta)>total/2) delta -= Math.sign(delta)*total;
+  driving = true;
+  $('footer').textContent = '正在前往'+stops[to][1]+'…';
+  if (delta && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const frames = Array.from({length:81},(_,i)=>{
+      const {x,y} = path.getPointAtLength((start+delta*i/80+total)%total);
+      return position(x,y);
+    });
+    await $('#camper').animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
+  }
+  driving = false;
+  game.stop = key;
+  current = key==='store'?'store':'visit';
+  render(saveGame()?'':'停车位置未保存。');
+}
+
+</script>
+<script>
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
 const bag = $('dialog');
-const places = {map:'🗺️ 地图', window:'🛎️ 营业窗口', home:'🛏️ 生活区', store:'🛒 超市'};
 let current = 'lobby';
 const button = (action, label, key='', disabled=false) =>
   `<button data-act="${action}" data-key="${key}" ${disabled?'disabled':''}>${label}</button>`;
@@ -186,12 +277,7 @@ const views = {
       ${button('load','读取存档','',!game)}${button('locked','🔒 无限模式','',true)}
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
-  map() {
-    return sign('晴风小镇') + `<div class="roads">
-      ${button('go',van+'营业窗口','window')}
-      ${button('go','<big>🏪</big>超市','store')}
-      ${button('go','<big>🏕️</big>生活区','home')}</div>`;
-  },
+  map: townMap,
   window() {
     const [face,guest] = guests[game.served % guests.length];
     const [icon,name,price,needs] = recipe();
@@ -208,18 +294,28 @@ const views = {
     return '<div class="awning"></div>'+sign('小镇超市')+'<div class="goods">'+
       items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k))+'</div>';
   },
-  home() {
-    return sign('房车 · 生活区')+`<div class="room"><big>🪴　🐈　🛏️</big>
-      <p>已招待 ${game.served} 位顾客</p>${button('sleep','睡到明早 08:00')}</div>`;
+  visit() {
+    const [,name,icon,,,,label] = parked();
+    return '<div class="awning"></div>'+sign(name)+`<big>${icon}</big>${button('visit',label)}`;
   }
 };
+function toolbar() {
+  if (current === 'lobby') return '';
+  const inside = current === 'window';
+  return `<div class="controls"><strong>📍 ${parked()[1]}旁</strong>
+    ${inside ? button('computer','💻 电脑')+button('rest','🛏️ 睡觉') : button('go','回房车','window')}
+    ${current === 'map' ? '' : button('go','🗺️ 地图','map')}</div>`;
+}
 function render(message='') {
   const playing = current !== 'lobby';
   const time = game?.time || 0;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
-  $('nav').innerHTML = playing ? Object.entries(places).map(([key,label])=>button('go',label,key,key===current)).join('')+button('go','主菜单','lobby') : '';
+  $('header a').hidden = playing;
+  $('header [data-key=lobby]').hidden = !playing;
+  $('.controls')?.remove();
+  scene.insertAdjacentHTML('beforebegin', toolbar());
   if (scene.className !== current) {
     scene.className = current;
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -227,7 +323,11 @@ function render(message='') {
     }
   }
   scene.innerHTML = views[current]();
-  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',home:'睡觉后，未完成的订单会保留。'})[current];
+  if (current === 'map') {
+    const [,,,x,y] = parked();
+    Object.assign($('#camper').style,position(x,y));
+  }
+  $('footer').textContent = message || ({lobby:'',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付',store:'点击购买一份食材',visit:'点击地图前往其他地点'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -236,7 +336,7 @@ function modal(title, content) {
 }
 document.addEventListener('click', event => {
   const control = event.target.closest('[data-act]');
-  if (!control) return;
+  if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
   switch(action) {
@@ -244,10 +344,17 @@ document.addEventListener('click', event => {
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
     case 'reset':
       game = freshGame();
-      current = 'map';
+      current = 'window';
       return render(saveGame()?'':'存档不可用，进度仅本次有效。');
-    case 'continue': current = 'map'; break;
+    case 'continue': current = 'window'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
+    case 'drive': return drive(key);
+    case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+    case 'rest': return modal('休息一下？','<p>睡醒后会保留未完成的订单。</p>'+button('sleep','睡到明早 08:00'));
+    case 'visit': {
+      const [key,name,,,,,,text] = parked();
+      return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
+    }
     case 'go': current = key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));

@@ -12,7 +12,7 @@ const recipes = [
 const guests = [['🐰','小桃'],['🐻','栗子'],['🐼','团团'],['🦊','枫枫']];
 const saveKey = 'mimi.van.1';
 function freshGame() {
-  return {day:1, time:480, cash:30, stock:{milk:2,berry:1,mango:1,ice:2},
+  return {stop:"store",day:1, time:480, cash:30, stock:{milk:2,berry:1,mango:1,ice:2},
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame() {
@@ -33,7 +33,7 @@ function act(action, key) {
     game.time = 480;
     return '早安，Mimi！新的一天开始了。';
   }
-  if (game.time >= 1320 && action !== 'serve') return '打烊啦，去生活区睡觉吧。';
+  if (game.time >= 1320 && action !== 'serve') return '打烊啦，回房车睡觉吧。';
   switch (action) {
     case 'buy': {
       const [,label,cost] = ingredients[key];
