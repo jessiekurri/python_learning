@@ -36,9 +36,23 @@ span{font-size:.9rem;color:#674416;background:#fff1cc;padding:3px 8px;border-rad
 }
 #no-results{text-align:center;padding:24px 0}
 @media(max-width:390px){.menu-tools nav{grid-template-columns:repeat(2,1fr)}}
-.game-link{position:fixed;top:14px;left:14px;z-index:8;display:block;background:#25204a;color:white;font:600 .95rem system-ui;padding:10px 16px;border:0}
-.game-link:hover{background:#5041bd}
+.shop-nav{position:fixed;top:14px;left:14px;z-index:8;display:flex;gap:8px}
+.shop-nav a{align-items:center;justify-content:center;background:#25204a;color:white;font:600 .95rem system-ui;padding:10px 16px;border:0}
+.shop-nav .exit-link{padding:0;aspect-ratio:1;width:42px}
+.shop-nav a:hover{background:#5041bd}
+body:has(#menu) .shop-tools{max-width:calc(100vw - 196px)}
 @media(max-width:560px){
-  .game-link{padding:10px;font-size:.85rem}
-  body:has(#menu) .shop-tools{max-width:calc(100vw - 120px)}
+  .shop-nav a{padding:10px;font-size:.85rem}
+  .shop-nav .exit-link{width:36px}
+  body:has(#menu) .shop-tools{max-width:calc(100vw - 162px)}
+}
+@media(max-width:390px){
+  .shop-nav,.shop-tools{gap:4px}
+  .shop-nav a,#cart-open,#wallet-balance{padding-inline:6px;font-size:.8rem}
+  body:has(#menu) .shop-tools{max-width:calc(100vw - 144px)}
+}
+@media(max-width:360px){
+  #wallet-balance{font-size:0;align-self:stretch;display:flex;align-items:center;padding-block:0}
+  #balance{font-size:.8rem;overflow:hidden;text-overflow:ellipsis}
+  #balance::before{content:"$"}
 }
