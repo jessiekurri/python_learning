@@ -30,7 +30,7 @@ function act(action, key) {
   if (action === 'sleep') {
     if (game.day >= 99) return '已到第 99 天，本次体验结束。';
     game.day++;
-    game.time = 480;
+    game.time = Number(key) * 60;
     return '早安，Mimi！新的一天开始了。';
   }
   if (game.time >= 1320 && action !== 'serve') return '打烊啦，回房车睡觉吧。';

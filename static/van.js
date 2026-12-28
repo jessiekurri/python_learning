@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
-const bag = $('dialog');
+const bag = $('#bag');
 let current = 'lobby';
 const button = (action, label, key='', disabled=false) =>
   `<button data-act="${action}" data-key="${key}" ${disabled?'disabled':''}>${label}</button>`;
@@ -66,6 +66,7 @@ function render(message='') {
   }
   scene.innerHTML = views[current]();
   if (current === 'bedroom' || current === 'window') {
+    scene.append($('#paws').content.cloneNode(true));
     const next = current === 'bedroom';
     scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
       data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
@@ -86,6 +87,7 @@ document.addEventListener('click', event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
+  if (action === 'sleep') $('#night').close();
   switch(action) {
     case 'new':
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
@@ -97,7 +99,7 @@ document.addEventListener('click', event => {
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
     case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
-    case 'rest': return modal('休息一下？','<p>睡醒后会保留未完成的订单。</p>'+button('sleep','睡到明早 08:00'));
+    case 'rest': return $('#night').showModal();
     case 'visit': {
       const [key,name,,,,,,text] = parked();
       return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
@@ -108,8 +110,11 @@ document.addEventListener('click', event => {
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
     case 'motion': document.body.classList.toggle('still'); return;
     default: {
+      const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
-      return render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      if (target) reachIngredient(target);
+      return;
     }
   }
   render();

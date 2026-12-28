@@ -9,13 +9,40 @@
 </head>
 <body>
 {% include 'bedroom.html' %}
+<template id="paws">
+  <div class="paws" aria-hidden="true">
+    {% for side in ['left','right'] %}
+    <svg class="paw {{ side }}" viewBox="0 0 100 700">
+      <g stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#f6a34e" d="M14 700L16 81Q2 68 5 44Q6 24 24 22Q27 6 44 8Q57 -1 70 16Q92 15 95 41Q100 62 84 80L86 700Z"/>
+        <path fill="#fff0d6" stroke="none" d="M18 77Q4 61 7 44Q8 26 26 24Q29 9 45 10Q57 2 69 18Q90 17 93 42Q98 60 82 78Q69 89 58 81Q41 97 31 80Q24 84 18 77"/>
+        <path fill="none" d="M25 23Q21 29 23 36M69 17Q75 23 74 32M45 10L44 26"/>
+        <path fill="#c86b33" stroke="none" d="M18 102Q73 113 18 122ZM82 132Q24 144 82 154ZM18 162Q59 172 18 182ZM82 202Q26 215 82 225Z"/>
+      </g>
+    </svg>
+    {% endfor %}
+  </div>
+</template>
+<dialog id="night" aria-labelledby="wake-title">
+  <div class="ceiling">
+    <div class="skylight" aria-hidden="true">✦　·　☾　˚　✧</div>
+    <div class="lamp" aria-hidden="true"></div>
+    <div class="alarm">
+      <h2 id="wake-title">明天几点起床？</h2>
+      {% for hour in [6,8,10] %}
+      <button data-act="sleep" data-key="{{ hour }}">{{ '%02d'|format(hour) }}:00</button>
+      {% endfor %}
+      <form method="dialog"><button>先不睡</button></form>
+    </div>
+  </div>
+</dialog>
 <main>
   <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
 </main>
-<dialog aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
+<dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script src="/static/van-model.js"></script>
 <script src="/static/van-map.js"></script>
 <script src="/static/van.js"></script>
