@@ -18,6 +18,12 @@ const views = {
   map: townMap,
   bedroom() { return $('#bedroom').innerHTML; },
   window() {
+    if (game.tutorial) {
+      return `<div class="awning"></div><div class="outside">
+        <div class="bubble">今日准备中<br>第一杯草莓奶昔还缺食材！<br>
+        ${button('accept','暂未营业','',true)}</div></div>
+        <div class="work">采购清单<div class="shelf">${items((k,i,n,c,q)=>button('add',`<b>${i}</b>${n} × ${q}`,k,true))}</div></div>`;
+    }
     const [face,guest] = guests[game.served % guests.length];
     const [icon,name,price,needs] = recipe();
     const ready = game.order === 'ready', mixing = game.order === 'mixing';
@@ -31,7 +37,7 @@ const views = {
   },
   store() {
     return '<div class="awning"></div>'+sign('小镇超市')+'<div class="goods">'+
-      items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k))+'</div>';
+      items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k,game.tutorial && !shoppingList().includes(k)))+'</div>';
   },
   visit() {
     const [,name,icon,,,,label] = parked();
@@ -48,6 +54,10 @@ function toolbar() {
     ${current === 'map' ? '' : button('go',inside ? '🗺️ 地图' : '退出','map')}</div>`;
 }
 function render(message='') {
+  if (current === 'window' && game.tutorial === 'window') {
+    game.tutorial = 'supplies';
+    if (!saveGame()) message = '存档不可用，进度仅本次有效。';
+  }
   const playing = current !== 'lobby';
   const time = game?.time || 0;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
@@ -95,7 +105,13 @@ function render(message='') {
     const [,,,x,y] = parked();
     Object.assign($('#camper').style,position(x,y));
   }
-  $('footer').textContent = message || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击退出返回地图'})[current];
+  const guide = game?.tutorial && playing ? {
+    bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
+    window:'打开地图，去超市买'+shoppingList().map(k=>ingredients[k][1]).join('和')+'。',
+    map:'点一下超市，去买开张的食材。',
+    store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
+  }[current] : '';
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -107,14 +123,14 @@ document.addEventListener('click', event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
-  if (action === 'sleep') $('#night').close();
+  if (action === 'sleep') return wakeUp(key);
   switch(action) {
     case 'new':
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
     case 'reset':
       game = freshGame();
       current = 'bedroom';
-      return render(saveGame()?'':'存档不可用，进度仅本次有效。');
+      return wakeUp();
     case 'continue': current = 'bedroom'; break;
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
