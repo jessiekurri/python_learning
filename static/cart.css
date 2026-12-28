@@ -52,7 +52,7 @@ main [data-add]{margin-top:10px}
 .product:is(.chocolate,.dango){background:white}
 .product:is(.chocolate,.dango) img{height:100%;object-fit:contain}
 .flavor-picker:not([hidden]){position:relative;display:grid;gap:8px;margin:16px 0;text-align:left;font-weight:600}
-main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
+main [data-add]:disabled{opacity:.5;cursor:default}
 .flavor-picker details{background:white;color:#25204a;border:1px solid #cfcbe2;border-radius:12px;overflow:hidden}
 .flavor-picker summary{cursor:pointer;list-style:none;padding:12px 16px;display:flex;align-items:center;justify-content:space-between}
 .flavor-picker summary::-webkit-details-marker{display:none}
@@ -60,8 +60,13 @@ main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
 .flavor-picker summary::after{content:"";width:7px;height:7px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg)}
 .flavor-picker details[open] summary::after{transform:rotate(225deg)}
 .flavor-options{border-top:1px solid #e5e2f2}
-:is(main,#add-item) .flavor-options button{display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
+:is(main,#add-item) .flavor-options button:not([hidden]){display:block;width:100%;margin:0;border:none;border-radius:0;text-align:left;padding:10px 16px;color:inherit;background:white;font:inherit}
 :is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
 .product.cheesecake{background:white}
 .product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
 .product.dango img{transform:scale(1.1)}
+.product.milkshake{background:white}
+.product.milkshake svg{position:absolute;inset:0;margin:auto;height:100%;width:41.3223%;overflow:hidden}
+main .product.milkshake{flex-basis:clamp(94px,28vw,138px)}
+#add-preview{width:105px;margin:0 auto}
+#add-flavor .flavor-options{max-height:23svh;overflow-y:auto}

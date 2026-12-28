@@ -9,10 +9,11 @@
   </div>
   <p id="cart-empty">Your cart is empty.</p>
   {% for slug, (name, category, price, rating, photo) in menu.items() %}
-  {% for flavor in (chocolate_flavors if slug == 'chocolate' else [none]) %}
-  {% set item = slug ~ '-' ~ flavor|lower if flavor else slug %}
+  {% for flavor in flavors.get(slug, [none]) %}
+  {% set item = slug ~ '-' ~ flavor|lower|replace(' ', '-') if flavor else slug %}
+  {% set product_name = name %}
   {% set name = name ~ ' · ' ~ flavor if flavor else name %}
-  <div class="cart-row" data-item="{{ item }}" data-cents="{{ (price * 100)|round|int }}" hidden>
+  <div class="cart-row" data-product="{{ slug }}" data-name="{{ product_name }}" data-item="{{ item }}" data-cents="{{ (price * 100)|round|int }}" hidden>
     {% include 'photo.html' %}
     <div>
       <b>{{ name }}</b>
@@ -36,6 +37,7 @@
     <h2 id="add-name"></h2>
     <button id="add-cancel" aria-label="Cancel">×</button>
   </div>
+  <div id="add-preview" hidden></div>
   {% with field="add-flavor" %}{% include 'flavor.html' %}{% endwith %}
   <div class="cart-bar">
     Quantity

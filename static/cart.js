@@ -81,7 +81,13 @@
     field.dataset.value = value;
     field.querySelector('summary b').textContent = label;
     field.open = false;
-    const add = field === flavor ? confirm : document.querySelector('main [data-add="chocolate"]');
+    const add = field === flavor ? confirm : document.querySelector('main [data-add]');
+    const row = rows.find(row => row.dataset.item === value);
+    if (row?.dataset.product === 'milkshake') {
+      const photo = row.querySelector('.product').cloneNode(true);
+      if (field === detail) document.querySelector('main .product').replaceWith(photo);
+      else picker.querySelector('#add-preview').replaceChildren(photo);
+    }
     add.disabled = !value;
   }
 
@@ -120,6 +126,7 @@
   confirm.addEventListener('click', () => {
     const item = flavor.parentElement.hidden ? selected.dataset.item : flavor.dataset.value;
     if (!item) return;
+    if (detail && !flavor.parentElement.hidden) choose(detail, item);
     change(item, amount);
     picker.close();
   });
@@ -127,13 +134,25 @@
   for (const button of document.querySelectorAll('[data-add]')) {
     button.addEventListener('click', event => {
       event.stopPropagation();
-      const chocolate = button.dataset.add === 'chocolate';
-      flavor.parentElement.hidden = !chocolate;
-      if (chocolate) choose(flavor, detail?.dataset.value || '');
-      else confirm.disabled = false;
-      const id = chocolate ? flavor.querySelector('button').value : button.dataset.add;
-      selected = rows.find(row => row.dataset.item === id);
-      picker.querySelector('#add-name').textContent = chocolate ? 'Chocolate Bar' : selected.querySelector('b').textContent;
+      const product = button.dataset.add;
+      selected = rows.find(row => row.dataset.product === product);
+      picker.querySelector('#add-name').textContent = selected.dataset.name;
+      const hasFlavors = selected.dataset.item !== product;
+      flavor.parentElement.hidden = !hasFlavors;
+      const preview = picker.querySelector('#add-preview');
+      preview.hidden = product !== 'milkshake';
+      if (!preview.hidden) {
+        const original = rows.find(row => row.dataset.item === 'milkshake-vanilla');
+        preview.replaceChildren(original.querySelector('.product').cloneNode(true));
+      }
+      if (hasFlavors) {
+        picker.querySelector('#add-flavor-title').textContent =
+          product === 'milkshake' ? 'Milkshake flavor' : 'Chocolate type';
+        for (const option of flavor.querySelectorAll('button')) {
+          option.hidden = option.dataset.product !== product;
+        }
+        choose(flavor, detail?.dataset.value || '');
+      } else confirm.disabled = false;
       setAmount(1);
       picker.showModal();
     });

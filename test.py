@@ -1,13 +1,19 @@
 from flask import Flask, abort, render_template
 
 app = Flask(__name__)
-app.jinja_env.globals["chocolate_flavors"] = ("Dark", "Milk", "White")
+# Each milkshake occupies a 100px strip starting at the given x coordinate.
+app.jinja_env.globals["flavors"] = {
+    "chocolate": {"Dark": None, "Milk": None, "White": None},
+    "milkshake": {"Caramel": 17, "Strawberry": 117, "Chocolate": 218,
+                  "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},
+}
 
 
 # Name, category, sample price in USD, rating, photo
 menu = {
     "coconut-mango": ("Coconut Mango Boom", "Drinks", 10, 4.9, "menu/boom.jpg"),
     "peach": ("Peach Mango Slush", "Drinks", 6, 4.8, "menu/peach-clean.png"),
+    "milkshake": ("Milkshake", "Drinks", 5.50, 4.8, "menu/milkshake.jpeg"),
     "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/matcha-clean.png"),
     "matcha-scoop": ("Matcha Ice Cream", "Ice Cream", 5, 4.9, "menu/matcha-cone.png"),
     "milk-cone": ("Milk Ice Cream Cone", "Ice Cream", 4.50, 4.6, "menu/milk-cone.png"),
