@@ -64,3 +64,4 @@ main [data-add="chocolate"]:disabled{opacity:.5;cursor:default}
 :is(main,#add-item) .flavor-options button:is(:hover,:focus-visible,[aria-pressed=true]){background:#eeeaff;color:#44389c}
 .product.cheesecake{background:white}
 .product.cheesecake img{inset:0;width:80%;height:80%;margin:auto;object-fit:contain}
+.product.dango img{transform:scale(1.1)}
