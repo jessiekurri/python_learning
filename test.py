@@ -3,6 +3,7 @@ from flask import Flask, abort, render_template
 app = Flask(__name__)
 # Each milkshake occupies a 100px strip starting at the given x coordinate.
 app.jinja_env.globals["flavors"] = {
+    "matcha-scoop": ("Mango", "Matcha", "Taro", "Strawberry", "Vanilla", "Coffee", "Chocolate"),
     "chocolate": {"Dark": None, "Milk": None, "White": None},
     "milkshake": {"Strawberry": 117, "Chocolate": 218,
                   "Peach": 318, "Vanilla": 419, "Dark Chocolate": 520},
@@ -15,7 +16,7 @@ menu = {
     "peach": ("Peach Mango Slush", "Drinks", 6, 4.8, "menu/peach-clean.png"),
     "milkshake": ("Milkshake", "Drinks", 5.50, 4.8, "menu/milkshake.jpeg"),
     "matcha": ("Iced Matcha Latte", "Drinks", 6.50, 4.8, "menu/matcha-clean.png"),
-    "matcha-scoop": ("Matcha Ice Cream", "Ice Cream", 5, 4.9, "menu/matcha-cone.png"),
+    "matcha-scoop": ("Ice Cream Cone", "Ice Cream", 5, 4.9, "menu/cones.jpeg"),
     "milk-cone": ("Milk Ice Cream Cone", "Ice Cream", 4.50, 4.6, "menu/milk-cone.png"),
     "latte": ("Iced Latte", "Drinks", 5.50, 4.6, "menu/latte-clean.png"),
     "cappuccino": ("Cappuccino", "Drinks", 6, 4.8, "menu/cappuccino.png"),

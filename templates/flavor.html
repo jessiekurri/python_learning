@@ -1,11 +1,11 @@
 <div class="flavor-picker"{% if field == 'add-flavor' %} hidden{% endif %}>
-  <div id="{{ field }}-title">{{ 'Milkshake flavor' if slug == 'milkshake' else 'Chocolate type' }}</div>
+  <div id="{{ field }}-title">{{ 'Ice cream flavor' if slug == 'matcha-scoop' else 'Milkshake flavor' if slug == 'milkshake' else 'Chocolate type' }}</div>
   <details id="{{ field }}">
     <summary aria-labelledby="{{ field }}-title {{ field }}-value"><b id="{{ field }}-value">Choose a flavor</b></summary>
     <div class="flavor-options">
       {% for product, choices in flavors.items() if field == 'add-flavor' or product == slug %}
       {% for flavor in choices %}
-      <button type="button" data-product="{{ product }}" value="{{ product }}-{{ flavor|lower|replace(' ', '-') }}" aria-pressed="false">{{ flavor }}</button>
+      <button type="button" data-product="{{ product }}" value="{{ product if product == 'matcha-scoop' and flavor == 'Matcha' else product ~ '-' ~ flavor|lower|replace(' ', '-') }}" aria-pressed="false">{{ flavor }}</button>
       {% endfor %}
       {% endfor %}
     </div>

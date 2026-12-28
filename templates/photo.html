@@ -1,4 +1,6 @@
-{% if slug == 'milkshake' %}
+{% if slug == 'matcha-scoop' %}
+{% include 'cone.html' %}
+{% elif slug == 'milkshake' %}
 <div class="product milkshake">
   <svg viewBox="{{ flavors.milkshake[flavor or 'Vanilla'] }} 48 100 242" aria-hidden="true">
     <image href="{{ url_for('static',filename='images/' + photo) }}" width="643" height="360"/>

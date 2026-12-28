@@ -10,7 +10,7 @@
   <p id="cart-empty">Your cart is empty.</p>
   {% for slug, (name, category, price, rating, photo) in menu.items() %}
   {% for flavor in flavors.get(slug, [none]) %}
-  {% set item = slug ~ '-' ~ flavor|lower|replace(' ', '-') if flavor else slug %}
+  {% set item = slug ~ '-' ~ flavor|lower|replace(' ', '-') if flavor and slug != 'matcha-scoop' or (slug == 'matcha-scoop' and flavor != 'Matcha') else slug %}
   {% set product_name = name %}
   {% set name = name ~ ' · ' ~ flavor if flavor else name %}
   <div class="cart-row" data-product="{{ slug }}" data-name="{{ product_name }}" data-item="{{ item }}" data-cents="{{ (price * 100)|round|int }}" hidden>
