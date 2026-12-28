@@ -20,7 +20,7 @@ function workshop(key) {
   return `<div class="workshop ${custom?'custom':fuel?'station':'service'}">
     <div class="studio">
       <div class="shopplate">${parked()[1]}<small>MIMI　/　${custom?'CUSTOMS':fuel?'FUEL':'SERVICE'}</small></div>
-      <canvas tabindex="0" aria-label="甜品房车，双指拖动或用方向键旋转及调节视角"></canvas>
+      <canvas tabindex="0" aria-label="甜品房车，拖动或用方向键旋转及调节视角"></canvas>
       ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
     ${fuel ? pumpDesk() : custom ? `<div class="bench">
@@ -214,7 +214,7 @@ function mountCamper(canvas) {
   const studio = canvas.parentElement;
   const touches = new Map();
   let rotating = false;
-  // Follow a two-finger drag around a fixed pivot, without changing the model scale.
+  // Follow a drag around a fixed pivot, without changing the model scale.
   let yawTarget=angle, pitchTarget=elevation;
   let frame=0, previousTime=0;
   function follow(now) {
@@ -241,20 +241,24 @@ function mountCamper(canvas) {
   }
   studio.onpointerdown = event => {
     if (event.pointerType !== 'touch') return;
-    touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    touches.set(event.pointerId,{x:event.clientX,y:event.clientY,travel:0});
     rotating = touches.size > 1;
     event.target.setPointerCapture(event.pointerId);
   };
   studio.onpointermove = event => {
     if (!touches.has(event.pointerId)) return;
     const last = touches.get(event.pointerId);
-    touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
-    if (touches.size === 2) rotate((event.clientX-last.x)/2,(event.clientY-last.y)/2);
+    const dx = event.clientX-last.x, dy = event.clientY-last.y;
+    last.x = event.clientX;
+    last.y = event.clientY;
+    last.travel += Math.hypot(dx,dy);
+    if (last.travel > 5) rotating = true;
+    if (rotating) rotate(dx/touches.size,dy/touches.size);
   };
   studio.onpointerup = studio.onpointercancel = studio.onlostpointercapture =
     event => touches.delete(event.pointerId);
   studio.addEventListener('click',event=>{
-    if (rotating && event.pointerType === 'touch') event.stopPropagation();
+    if (rotating && event.detail && event.pointerType !== 'mouse') event.stopPropagation();
   }, true);
   studio.addEventListener('wheel',event => {
     if (event.ctrlKey) return;
@@ -280,5 +284,5 @@ function customize(action,index) {
     btn.setAttribute('aria-pressed',Number(btn.dataset.key)===value);
   }
   drawCamper(scene.querySelector('canvas'));
-  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 双指拖动查看':'改装仅本次有效';
+  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 拖动查看':'改装仅本次有效';
 }

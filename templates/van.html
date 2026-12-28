@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/static/van-town.css">
 <link rel="stylesheet" href="/static/van-garage.css">
 <link rel="stylesheet" href="/static/van-kitchen.css">
+<link rel="stylesheet" href="/static/computer.css">
 </head>
 <body>
 {% include 'bedroom.html' %}
@@ -45,11 +46,7 @@
   <footer role="status"></footer>
 
 </main>
-<dialog id="computer-screen" aria-label="Mimi 的电脑">
-  <form method="dialog"><strong>🖥️ Mimi 的电脑</strong><button aria-label="关闭电脑">×</button></form>
-  <iframe title="小游戏和积分商城" data-href="/desktop"></iframe>
-  <div id="business"></div>
-</dialog>
+{% include 'computer.html' %}
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script src="/static/van-fuel.js"></script>
 <script src="/static/van-garage.js"></script>
@@ -57,6 +54,7 @@
 <script src="/static/van-map.js"></script>
 <script src="/static/van-town.js"></script>
 <script src="/static/van-kitchen.js"></script>
+<script src="/static/computer.js"></script>
 <script src="/static/van.js"></script>
 <script src="/static/van-wake.js"></script>
 <script src="/static/van-turn.js"></script>

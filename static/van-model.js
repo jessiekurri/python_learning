@@ -136,7 +136,10 @@ function act(action, key) {
       game.cash += price;
       if (!game.found.includes(name)) game.found.push(name);
       game.served++;
-      game.queue.shift();
+      const {guest,dish} = game.queue.shift();
+      game.reviews ??= [];
+      game.reviews.unshift({guest,dish,day:game.day});
+      game.reviews.length = Math.min(20,game.reviews.length);
       game.order = game.queue.length ? 'mixing' : 'waiting';
       return '谢谢招待！收到 $' + price;
   }

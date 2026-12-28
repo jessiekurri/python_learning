@@ -18,8 +18,8 @@
 <body data-game-room{% if desktop %} data-camper{% endif %}>
 {% if not desktop %}{% include 'overlays.html' %}{% endif %}
 <header>
-  {% if desktop %}<strong class="os">🐾 Mimi OS</strong>{% else %}<a href="/shop">‹ Back to shop</a>{% endif %}
-  <button id="back">{% if desktop %}‹ 桌面{% else %}‹ Back to Game Room{% endif %}</button>
+  {% if desktop %}<strong class="os">🎮 游戏大厅</strong>{% else %}<a href="/shop">‹ Back to shop</a>{% endif %}
+  <button id="back">{% if desktop %}‹ 游戏大厅{% else %}‹ Back to Game Room{% endif %}</button>
   <div class="points-tools">
   <b>🟡 <span id="points">0</span></b>
   <button id="points-open" aria-haspopup="dialog" aria-controls="points-shop">Points Shop</button>

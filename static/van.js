@@ -88,7 +88,7 @@ function render(message='') {
     const [roof,body,base]=game.trim.panels.map(paintColor);
     $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
   }
-  if (camper && !message) message = '双指左右旋转 · 上下调整视角';
+  if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',
@@ -132,18 +132,6 @@ function openSlot(slot, creating) {
 
 // Touch browsers can move a nearby tap onto a button. Check the original contact.
 let computerContact = null;
-const desktop = $('#computer-screen');
-const screenFrame = desktop.querySelector('iframe');
-const fitScreen = new ResizeObserver(() => {
-  const frame = $('main').getBoundingClientRect();
-  desktop.style.width = frame.width+'px';
-  desktop.style.height = frame.height+'px';
-});
-fitScreen.observe($('main'));
-desktop.addEventListener('close', () => {
-  // Stop the game's animation loop when Mimi leaves the computer.
-  screenFrame.removeAttribute('src');
-});
 scene.addEventListener('pointerdown', event => {
   computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
 });
@@ -188,10 +176,7 @@ document.addEventListener('click', async event => {
     case 'computer':
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
-      $('#business').textContent = `接待 ${game.served} 位 · 售出 ${game.found.length} 种 · ${game.order==='waiting'?'暂无订单':recipe()[1]}`;
-      screenFrame.src = screenFrame.dataset.href;
-      desktop.showModal();
-      return;
+      return openComputer();
     case 'rest': return $('#night').showModal();
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
