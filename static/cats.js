@@ -122,10 +122,7 @@
     previous = now;
     if (document.hidden) return;
     if (pending) return resumeClip();
-    if (document.querySelector('dialog[open]')) {
-      if (!ad.hidden && !video.paused) video.pause();
-      return;
-    }
+    if (ad.hidden && document.querySelector('dialog[open]')) return;
     if (!ad.hidden && video.paused) {
       return playVideo();
     }
@@ -140,8 +137,7 @@
   setInterval(tick, 250);
   document.addEventListener('visibilitychange', () => {
     previous = performance.now();
-    if (document.hidden) suspend();
-    else resumeClip();
+    if (!document.hidden) resumeClip();
   });
   window.addEventListener('pagehide', () => {
     suspend();
