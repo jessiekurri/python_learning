@@ -1,4 +1,4 @@
-#scene.bedroom,#scene.window,#scene.cockpit{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+main:has(#scene:is(.bedroom,.window,.cockpit)){touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 :is(#scene,.outgoing).bedroom{
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }

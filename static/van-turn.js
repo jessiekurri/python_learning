@@ -31,21 +31,23 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
-  current = adjacentRoom(dx < 0 ? 1 : -1);
+  current = adjacentRoom(Math.sign(dx));
   render();
 }
 
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
+  if (!event.isPrimary) return;
   swiped = false;
   gesture = null;
-  if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
+  if (event.button !== 0 || !startsInside(event)) return;
+  roomStroke = null;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
-  if (!gesture || event.pointerId !== gesture.id || swiped) return;
+  if (!gesture || event.pointerId !== gesture.id || swiped || !canSwipe()) return;
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
   if (Math.abs(dx) <= Math.abs(dy)) {
@@ -76,8 +78,42 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// A single trackpad gesture should move just one room, even with inertia.
-// Accept a reverse swipe immediately, even while the trackpad is coasting.
+// Trackpads report a stream of deltas including momentum after the fingers lift.
+// A new direction or a renewed push after deceleration starts another stroke.
+let roomStroke = null;
+function trackRoomWheel(dx, now) {
+  const speed = Math.abs(dx);
+  const direction = Math.sign(dx);
+  const last = roomStroke;
+  const fresh = !last || now-last.time > 90;
+  const renewed = !fresh && last.turned && last.coasting &&
+    now-last.start > 95 && speed >= Math.max(3,last.speed*1.6);
+  // A tiny reverse delta at the end of a swipe must not re-arm its tail.
+  if (!fresh && last.turned) {
+    if (direction !== last.direction) {
+      last.reverse = (last.reverse || 0) + speed;
+      last.time = now;
+      if (last.reverse < 6) return;
+      roomStroke = {direction,start:now,time:now,speed,peak:speed,turned:true};
+      turnView(direction);
+      return;
+    }
+    last.reverse = 0;
+  }
+  if (fresh || renewed || direction !== last.direction) {
+    roomStroke = {direction,start:now,travel:0,peak:0,turned:false,coasting:false};
+  }
+  const stroke = roomStroke;
+  stroke.time = now;
+  stroke.speed = speed;
+  stroke.peak = Math.max(speed,stroke.peak);
+  if (speed < stroke.peak*.55) stroke.coasting = true;
+  stroke.travel += speed;
+  if (stroke.turned || stroke.travel < 6) return;
+  stroke.turned = true;
+  turnView(direction);
+}
+
 let distance = 0;
 let wheelEnd;
 let swipeDirection=0;
@@ -86,15 +122,16 @@ document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
+  const dx = -event.deltaX * unit;
+  if (rooms.includes(current)) return trackRoomWheel(dx,event.timeStamp);
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
     swipeDirection = 0;
     distance = 0;
-  }, current === 'store' ? 100 : 160);
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
-  const dx = -event.deltaX * unit;
+  }, 100);
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
@@ -103,7 +140,6 @@ document.addEventListener('wheel', event => {
   lastSpeed=Math.abs(dx);
   lastWheelTime=now;
   if (swipeDirection===Math.sign(dx)) {
-    if (rooms.includes(current)) return;
     // A short burst often starts with a small delta, followed by a larger one.
     // Distinguish that ramp from a fresh swipe after a pause or deceleration.
     if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
