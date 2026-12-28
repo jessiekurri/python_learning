@@ -165,3 +165,5 @@ main .outgoing{position:relative;overflow:hidden;min-height:0;min-width:0;pointe
  .save-slots b{grid-column:2}
  .save-slots br{display:none}
 }
+body:has(#home-host:not([hidden])){display:block;background:#c3e9f7}
+body > main[hidden]{display:none}
