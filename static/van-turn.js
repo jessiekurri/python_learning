@@ -43,7 +43,8 @@ document.addEventListener('pointerdown', event => {
   gesture = null;
   if (event.button !== 0 || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
-  event.target.setPointerCapture(event.pointerId);
+  // The room contents are replaced during a swipe. Capture on the persistent
+  // frame once dragging begins, leaving ordinary taps on their own controls.
 }, true);
 function trackSwipe(event) {
   if (!gesture || event.pointerId !== gesture.id || swiped || !canSwipe()) return;
@@ -57,6 +58,8 @@ function trackSwipe(event) {
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
+  const frame = scene.closest('main');
+  if (event.type === 'pointermove' && frame.isConnected) frame.setPointerCapture(event.pointerId);
   turnView(dx);
 }
 document.addEventListener('pointermove', trackSwipe, true);
@@ -69,6 +72,14 @@ function endSwipe(event) {
 }
 document.addEventListener('pointerup', endSwipe, true);
 document.addEventListener('pointercancel', endSwipe, true);
+document.addEventListener('lostpointercapture', event => {
+  if (event.target === scene.closest('main')) endSwipe(event);
+}, true);
+window.addEventListener('blur', () => {
+  gesture = null;
+  swiped = false;
+  roomStroke = null;
+});
 document.addEventListener('click', event => {
   if (swiped && event.detail) {
     event.preventDefault();
@@ -77,41 +88,25 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// A wheel stream includes momentum. Ignore vertical scroll and let a run
-// of tiny tail events expire without unlocking on a single speed change.
-let roomStroke;
+// A trackpad stroke can reverse or accelerate during momentum. Only a gap
+// between horizontal events starts another stroke, never a speed change.
+let roomStroke = null;
 function trackRoomWheel(event, dx) {
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || !startsInside(event)) return;
   event.preventDefault();
-  if (gesture) return;
   const now = event.timeStamp;
-  const speed = Math.abs(dx);
   if (!roomStroke || now - roomStroke.last >= 135) {
-    roomStroke = {last:now, travel:0, locked:false, peak:0, tail:0};
+    roomStroke = {travel:0, locked:false};
   }
-  const stroke = roomStroke;
-  stroke.last = now;
-  if (stroke.locked) {
-    if (speed <= 2 && stroke.peak >= 8) {
-      if (!stroke.tail) stroke.tailStart = now;
-      stroke.tail++;
-      return;
-    }
-    const newPush = stroke.tail >= 3 && now - stroke.tailStart >= 75 && speed >= 3;
-    stroke.tail = 0;
-    if (!newPush) {
-      stroke.peak = Math.max(stroke.peak,speed);
-      return;
-    }
-    stroke.travel = 0;
-    stroke.peak = 0;
-    stroke.locked = false;
-  }
-  stroke.peak = Math.max(stroke.peak,speed);
-  stroke.travel += dx;
-  if (Math.abs(stroke.travel) < 6) return;
-  stroke.locked = true;
-  turnView(stroke.travel);
+  roomStroke.last = now;
+  if (roomStroke.locked) return;
+  // A missed pointerup must not permanently block trackpad navigation.
+  if (gesture && event.buttons) return;
+  gesture = null;
+  roomStroke.travel += dx;
+  if (Math.abs(roomStroke.travel) < 6) return;
+  roomStroke.locked = true;
+  turnView(roomStroke.travel);
 }
 
 let distance = 0;
