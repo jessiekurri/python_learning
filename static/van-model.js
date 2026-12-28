@@ -12,7 +12,7 @@ const recipes = [
 const guests = [['🐰','小桃'],['🐻','栗子'],['🐼','团团'],['🦊','枫枫']];
 const saveKey = 'mimi.van.1';
 function freshGame() {
-  return {stop:"store",day:1, time:480, cash:30, stock:{milk:2,berry:1,mango:1,ice:2},
+  return {stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{milk:0,berry:0,mango:1,ice:2},
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame() {
@@ -24,7 +24,11 @@ function saveGame() {
 }
 let game = loadGame();
 function recipe() { return recipes[game.served % recipes.length]; }
+function shoppingList() {
+  return recipes[0][3].filter(key => !game.stock[key]);
+}
 function act(action, key) {
+  if (game.tutorial && ['accept','add','make','serve'].includes(action)) return '先去超市补充食材。';
   const [icon,name,price,needs] = recipe();
   const stock = game.stock;
   if (action === 'sleep') {
@@ -37,10 +41,16 @@ function act(action, key) {
   switch (action) {
     case 'buy': {
       const [,label,cost] = ingredients[key];
+      if (game.tutorial && !shoppingList().includes(key)) return '先买齐第一单的食材。';
       if (game.cash < cost) return '余额不足。';
       game.cash -= cost;
       stock[key]++;
       game.time += 5;
+      if (game.tutorial) {
+        if (shoppingList().length) return '还差一份' + ingredients[shoppingList()[0]][1] + '。';
+        delete game.tutorial;
+        return '食材齐了！回房车，左滑到窗口开张吧。';
+      }
       return label + ' × 1 已放入背包';
     }
     case 'accept':
