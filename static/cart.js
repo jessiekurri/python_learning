@@ -140,7 +140,7 @@
       const hasFlavors = !!flavor.querySelector('button[data-product="' + product + '"]');
       flavor.parentElement.hidden = !hasFlavors;
       const preview = picker.querySelector('#add-preview');
-      const defaultPhoto = {'milkshake':'milkshake-vanilla', 'matcha-scoop':'matcha-scoop'}[product];
+      const defaultPhoto = {'milkshake':'milkshake-vanilla', 'matcha-scoop':'matcha-scoop-vanilla'}[product];
       preview.hidden = !defaultPhoto;
       if (defaultPhoto) {
         const original = rows.find(row => row.dataset.item === defaultPhoto);
