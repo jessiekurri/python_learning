@@ -18,6 +18,7 @@
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
 /* The desk SVG uses a 300 × 280 viewBox. Only painted computer parts accept taps. */
 .computer,.computer:enabled:active{
+ transform:none;-webkit-tap-highlight-color:transparent;
  position:absolute;left:4.6667%;top:1.7857%;width:64.3333%;padding:0;
  background:none;border:none;box-shadow:none;
  pointer-events:none;

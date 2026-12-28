@@ -10,16 +10,41 @@ const fitScreen = new ResizeObserver(([entry]) => {
 });
 fitScreen.observe(document.querySelector('main'));
 
-function showApp(id) {
-  homeButton.hidden = id === 'os-apps';
-  workspace.hidden = id === 'os-games';
-  screenFrame.hidden = !workspace.hidden;
-  desktop.querySelector('#os-settings').hidden = workspace.hidden || id === 'wallpapers';
-  for (const panel of workspace.children) panel.hidden = panel.id !== id;
-  if (workspace.hidden) screenFrame.src = screenFrame.dataset.href;
-  else screenFrame.removeAttribute('src');
+function desktopMotion() {
+  return desktop.open && !document.body.classList.contains('still') &&
+    !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+function showApp(id) {
+  const games = id === 'os-games';
+  homeButton.hidden = id === 'os-apps';
+  desktop.querySelector('#os-settings').hidden = games || id === 'wallpapers';
+  if (games) {
+    screenFrame.src = screenFrame.dataset.href;
+    return;
+  }
+  screenFrame.hidden = true;
+  screenFrame.removeAttribute('src');
+  workspace.inert = false;
+  for (const panel of workspace.children) panel.hidden = panel.id !== id;
+  if (desktopMotion()) desktop.querySelector('#'+id).animate(
+    [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
+    {duration:300,easing:'ease-out'});
+}
+screenFrame.addEventListener('load', () => {
+  if (!desktop.open || !screenFrame.hasAttribute('src')) return;
+  workspace.inert = true;
+  screenFrame.hidden = false;
+  if (desktopMotion()) screenFrame.animate([{opacity:0},{opacity:1}],{duration:320});
+});
 function setWallpaper(view) {
+  if (desktopMotion() && workspace.dataset.view !== view) {
+    const old = getComputedStyle(workspace);
+    workspace.style.setProperty('--previous-wallpaper',old.backgroundImage);
+    workspace.style.setProperty('--previous-size',old.backgroundSize);
+    workspace.animate([{opacity:1},{opacity:0}],{
+      pseudoElement:'::before',duration:440,easing:'ease-in-out'
+    });
+  }
   workspace.dataset.view = view;
   for (const option of wallpaperOptions) {
     option.setAttribute('aria-pressed',String(option.dataset.view === view));
