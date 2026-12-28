@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Game room · Mimi’s Shop</title>
+
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:auto;max-width:1080px;padding:18px;color:#25204a;background:#fff7ec;font:16px system-ui,sans-serif}
+header,.bar{display:flex;align-items:center;justify-content:space-between;gap:6px}
+button,a{cursor:pointer;color:#44389c;font:600 .95rem system-ui;background:white;border:1px solid #dfd7cb;border-radius:24px;padding:10px 16px;text-decoration:none;touch-action:manipulation}
+body:has(#play[hidden]) #back,body:has(#lobby[hidden]) header > a{display:none}
+button:hover,a:hover{border-color:#664acf}
+main{text-align:center}
+h1{font:bold clamp(3rem,8vw,5rem)/1 Georgia;letter-spacing:-.055em;margin:7vh 0 0}
+em{color:#664acf}
+p{color:#625774;line-height:1.45}
+.games{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin:36px auto}
+.games button{min-width:0;padding:10px 10px 24px;box-shadow:0 8px 24px #25204a0d;color:#625774;font-weight:400}
+.games b{display:block;margin:18px 0 6px;color:#25204a;font-size:1.25rem}
+canvas{display:block;width:100%;aspect-ratio:1;border-radius:18px}
+#play{max-width:min(100%,480px);margin:16px auto}
+#play button{padding:8px 14px}
+h2{font-size:clamp(1rem,4vw,1.4rem);margin:0}
+.stats{margin:14px 4px;font-variant-numeric:tabular-nums}
+.stats b,#clock{color:#5041bd}
+.stage{position:relative;width:min(100%,max(260px,100svh - 260px));margin:auto}
+#board{touch-action:none;user-select:none;outline:none}
+#overlay{position:absolute;inset:0;display:grid;justify-items:center;align-content:center;gap:14px;background:#25204a44;border-radius:18px}
+#message{font-size:1.35rem;color:white;text-shadow:0 2px 6px #161336}
+#overlay button{background:#5041bd;color:white;padding:12px 32px;border:2px solid white}
+@media(max-width:720px){
+  .games{grid-template-columns:1fr;max-width:440px;gap:12px;margin:22px auto}
+  .games button{padding:10px;text-align:left;display:grid;grid-template-columns:32% 1fr;column-gap:14px;align-content:center}
+  .games canvas{grid-row:span 2}
+  .games b{align-self:end;margin:0 0 4px;font-size:1.1rem}
+  h1{margin-top:4vh}
+}
+.points-tools{display:flex;align-items:center;gap:10px}
+#points-open{background:#5041bd;color:white;border-color:transparent}
+#points-open:hover{background:#392e98}
+#points-shop{width:min(94vw,640px);border:none;border-radius:24px;padding:24px;background:#fff7ec;color:#25204a;text-align:center}
+#points-shop::backdrop,#redeem-dialog::backdrop{background:#16133688}
+#points-close{padding:4px 12px;font-size:1.3rem}
+.points-balance{display:inline-block;background:#ffebba;color:#633905;border-radius:24px;padding:8px 16px}
+#reward-status{height:22px;margin:-11px 0 0;font-size:.85rem;color:#574197}
+.reward-card button{width:100%;padding:7px 2px;margin-top:7px;background:#5041bd;color:white;border:none;font-size:.85rem}
+.reward-card button:enabled:hover{background:#372b99}
+.reward-card.sold{filter:grayscale(1);background:#ececec}
+.reward-card.sold button{background:#d2d2d2;color:#454545;cursor:default}
+.reward-window{position:relative;container-type:inline-size}
+.reward-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding-right:18px;
+  height:min(320px,calc(100svh - 200px));overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-width:none;scroll-snap-type:y proximity;outline-offset:3px}
+.reward-grid::-webkit-scrollbar{display:none}
+.reward-card{background:white;border:1px solid #efe4db;border-radius:20px;padding:10px;text-align:left;
+  scroll-snap-align:center;transition:opacity .12s linear}
+.reward-image{display:block;width:100%;height:clamp(74px,22cqw,130px);object-fit:contain;border-radius:14px}
+.reward-image[src$="/axolotl.jpg"]{transform:translateY(-4px);filter:saturate(1.45) hue-rotate(-8deg)}
+.reward-card b{display:block;margin:8px 0;color:#25204a}
+.reward-card div{color:#674416;font-size:.9rem}
+.reward-track{position:absolute;right:0;top:0;bottom:0;width:10px;background:#ece3da;border-radius:12px;touch-action:none;cursor:pointer}
+.reward-thumb{position:absolute;inset:0 0 auto;background:#9684d8;border-radius:12px;cursor:grab}
+.reward-thumb:active{cursor:grabbing;background:#664acf}
+.reward-grid.dragging{scroll-snap-type:none;user-select:none}
+@media(prefers-reduced-motion:reduce){.reward-card{transition:none}}
+#points-notice{text-align:center}
+@media(max-width:540px){
+  header{flex-wrap:wrap;gap:8px}
+  header a,#back,#points-open{padding:9px;font-size:.85rem}
+  #points-shop{padding:14px}
+  .reward-grid{gap:6px;padding-right:14px;height:min(calc(29cqw + 142px),calc(100svh - 180px))}
+  .reward-card{padding:5px;border-radius:12px;font-size:clamp(.75rem,3.1vw,.92rem)}
+  .reward-card b{min-height:2.5em}
+  .reward-card div,.reward-card button{font-size:.75rem}
+}
+#help{margin-bottom:0}
+#pause-hint{margin:4px 0;font-size:.9rem}
+
+#redeem-dialog{width:min(94vw,390px);padding:22px;border:0;border-radius:22px;color:#25204a}
+.redeem-product{display:flex;align-items:center;gap:14px;margin:16px 0;background:#fff7ec;border-radius:16px;padding:10px}
+#redeem-photo{width:72px;height:72px;object-fit:contain;background:white;border-radius:12px}
+#redeem-dialog .bar{margin:10px 0}
+#redeem-message{font-size:.92rem}
+#redeem-message.error{color:#aa2341;font-weight:600}
+.redeem-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.redeem-actions button{border:none;background:#eeeaff;padding:13px 4px}
+#redeem-confirm{background:#5041bd;color:white}
+#redeem-confirm:enabled:hover{background:#392e98}
+#redeem-confirm:disabled{opacity:.45;cursor:default}
+
+</style>
+<script defer src="static/games.js?v=e2d927a35fff"></script>
+<script defer src="static/rewards.js?v=a93024009ff3"></script>
+
+<style>
+body{max-width:none;min-height:100svh;padding:0;background:
+ radial-gradient(ellipse 75% 35% at 6% 109%,#a4d3ad 99%,transparent 100%),
+ radial-gradient(ellipse 80% 33% at 88% 101%,#c8e6b2 99%,transparent 100%),
+ linear-gradient(#bfe5ff,#fff8df)}
+header{padding:7px 14px;background:#ffffffab;border-bottom:1px solid #55439b36}
+body:has(#lobby[hidden]) .os{display:none}
+#back,#points-open{padding:7px 12px;font-size:14px}
+h1{font:750 clamp(20px,4vw,28px)/1.2 system-ui;letter-spacing:.05em;margin:clamp(12px,6svh,35px) auto 15px}
+.games{max-width:720px;margin:0 auto;padding:0 15px;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.games button{display:block;padding:10px 10px 16px;text-align:center;border:2px solid #877ab7;background:#fffc;box-shadow:0 4px #8a79ad;font-size:0}
+.games canvas{margin:auto;width:min(100%,32svh)}
+.games b{margin:12px 0 0;font-size:clamp(13px,2vw,17px)}
+#play{margin:7px auto;padding:0 8px}
+#play button{padding:5px 12px}
+.stats{margin:4px auto}
+.stage{width:min(100%,max(160px,100svh - 176px))}
+#help,#pause-hint{font-size:12px;margin:3px 0}
+@media(max-width:550px){
+ header{font-size:13px;padding:7px}
+ #points-open,#back{padding:6px 8px;font-size:12px}
+ .games{grid-template-columns:1fr;max-width:305px;gap:11px}
+ .games button{display:flex;align-items:center;padding:6px;gap:0}
+ .games canvas{width:min(23vw,19svh);margin:0;border-radius:15px}
+ .games b{margin:auto;font-size:15px}
+ .stage{width:min(100%,max(160px,100svh - 190px))}
+}
+
+</style>
+
+</head>
+<body data-game-room>
+
+<header>
+  <strong class="os">🐾 Mimi OS</strong>
+  <button id="back">‹ 桌面</button>
+  <div class="points-tools">
+  <b>🟡 <span id="points">0</span></b>
+  <button id="points-open" aria-haspopup="dialog" aria-controls="points-shop">Points Shop</button>
+</div></header>
+<main>
+<section id="lobby">
+
+<h1>我的游戏</h1>
+
+<div class="games">
+<button data-game="snake"><canvas aria-hidden="true"></canvas><b>Matcha Snake</b>Collect the strawberries.</button>
+<button data-game="mole"><canvas aria-hidden="true"></canvas><b>Whack-a-Mochi</b>Catch the moles in 30 seconds.</button>
+<button data-game="bird"><canvas aria-hidden="true"></canvas><b>Peach Flight</b>Fly through the pipes.</button>
+</div>
+</section>
+<section id="play" hidden>
+<div class="bar"><h2></h2><button id="pause">Pause</button></div>
+<div class="bar stats"><span>Score <b id="score">0</b></span><span id="clock"></span><span>Best <b id="best">0</b></span></div>
+<div class="stage">
+<canvas id="board" tabindex="0" aria-describedby="help"></canvas>
+<div id="overlay"><strong id="message" role="status"></strong><button id="start">Start</button></div>
+</div>
+<p id="help"></p>
+<p id="pause-hint">Press Esc to pause or unpause.</p>
+</section>
+</main>
+<dialog id="points-shop" aria-labelledby="shop-title">
+  <div class="bar">
+    <h2 id="shop-title">Points Shop</h2>
+    <button id="points-close" aria-label="Close points shop" autofocus>×</button>
+  </div>
+  <p class="points-balance">🟡 <b id="shop-points">0</b> points</p>
+  <div id="reward-status" role="status"></div>
+  <div class="reward-window">
+    <div class="reward-grid" tabindex="0" role="region" aria-label="Plush rewards">
+
+      <article class="reward-card" data-reward="axolotl">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/axolotl.jpg" alt="">
+        <b>Axolotl Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Axolotl Plush for 80 points">Redeem</button>
+      </article>
+
+      <article class="reward-card" data-reward="bee">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/bee.jpg" alt="">
+        <b>Bee Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Bee Plush for 80 points">Redeem</button>
+      </article>
+
+      <article class="reward-card" data-reward="wolf">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/wolf.jpg" alt="">
+        <b>Tamed Wolf Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Tamed Wolf Plush for 80 points">Redeem</button>
+      </article>
+
+      <article class="reward-card" data-reward="pig">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/pig.jpg" alt="">
+        <b>Pig Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Pig Plush for 80 points">Redeem</button>
+      </article>
+
+      <article class="reward-card" data-reward="fox">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/fox.jpg" alt="">
+        <b>Fox Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Fox Plush for 80 points">Redeem</button>
+      </article>
+
+      <article class="reward-card" data-reward="armadillo">
+        <img loading="lazy" decoding="async" class="reward-image" src="static/images/rewards/armadillo.jpg" alt="">
+        <b>Armadillo Plush</b>
+        <div>🟡 80 points</div>
+        <button type="button" aria-haspopup="dialog" aria-label="Redeem Armadillo Plush for 80 points">Redeem</button>
+      </article>
+
+    </div>
+    <div class="reward-track" aria-hidden="true"><div class="reward-thumb"></div></div>
+  </div>
+</dialog>
+<dialog id="redeem-dialog" aria-labelledby="redeem-title" aria-describedby="redeem-name redeem-message">
+  <h2 id="redeem-title">Confirm redemption</h2>
+  <div class="redeem-product"><img id="redeem-photo" alt=""><strong id="redeem-name"></strong></div>
+  <div class="bar">Cost <b>🟡 80 points</b></div>
+  <div class="bar">Your balance <b id="redeem-balance"></b></div>
+  <p id="redeem-message" role="status"></p>
+  <div class="redeem-actions">
+    <button id="redeem-cancel" autofocus>Cancel</button>
+    <button id="redeem-confirm">Confirm</button>
+  </div>
+</dialog>
+<p id="points-notice" role="status" hidden>Points are only available until you leave this page.</p>
+
+</body>
+</html>

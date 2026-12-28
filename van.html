@@ -264,6 +264,13 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 #night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .42s .35s both ease-in-out}
 @keyframes rise{from{opacity:1}to{opacity:0}}
 
+#computer-screen{max-width:98vw;max-height:98svh;padding:0;overflow:hidden;background:#cbb8ff;border:4px solid #503e78;box-shadow:0 6px #503e78;color:#332658}
+#computer-screen[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+#computer-screen form{display:flex;align-items:center;justify-content:space-between;padding:6px 14px}
+#computer-screen button{font-size:20px;border:2px solid #503e78;background:white;box-shadow:0 2px #503e78}
+#computer-screen iframe{width:100%;height:100%;border:0;border-block:2px solid #503e78;background:#edf4ff}
+#business{font-size:clamp(11px,2vw,14px);text-align:center;padding:7px}
+
 </style>
 <style>
 .hud{display:flex;align-items:center;gap:14px;background:#ffdf74;border:2px solid #774a2a;border-radius:16px;padding:5px 12px;box-shadow:inset 0 -4px #efb344}
@@ -587,6 +594,11 @@ main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-us
   <footer role="status"></footer>
 
 </main>
+<dialog id="computer-screen" aria-label="Mimi 的电脑">
+  <form method="dialog"><strong>🖥️ Mimi 的电脑</strong><button aria-label="关闭电脑">×</button></form>
+  <iframe title="小游戏和积分商城" data-href="desktop.html"></iframe>
+  <div id="business"></div>
+</dialog>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
 const tankCapacity = 30;
@@ -1465,6 +1477,18 @@ function openSlot(slot, creating) {
 
 // Touch browsers can move a nearby tap onto a button. Check the original contact.
 let computerContact = null;
+const desktop = $('#computer-screen');
+const screenFrame = desktop.querySelector('iframe');
+const fitScreen = new ResizeObserver(() => {
+  const frame = $('main').getBoundingClientRect();
+  desktop.style.width = frame.width+'px';
+  desktop.style.height = frame.height+'px';
+});
+fitScreen.observe($('main'));
+desktop.addEventListener('close', () => {
+  // Stop the game's animation loop when Mimi leaves the computer.
+  screenFrame.removeAttribute('src');
+});
 scene.addEventListener('pointerdown', event => {
   computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
 });
@@ -1516,7 +1540,10 @@ document.addEventListener('click', async event => {
         ], {duration:190, easing:'ease-in-out'}).finished;
       }
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
-      return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+      $('#business').textContent = `接待 ${game.served} 位 · 售出 ${game.found.length} 种 · ${game.order==='waiting'?'暂无订单':recipe()[1]}`;
+      screenFrame.src = screenFrame.dataset.href;
+      desktop.showModal();
+      return;
     case 'rest': return $('#night').showModal();
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));

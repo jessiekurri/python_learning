@@ -132,6 +132,18 @@ function openSlot(slot, creating) {
 
 // Touch browsers can move a nearby tap onto a button. Check the original contact.
 let computerContact = null;
+const desktop = $('#computer-screen');
+const screenFrame = desktop.querySelector('iframe');
+const fitScreen = new ResizeObserver(() => {
+  const frame = $('main').getBoundingClientRect();
+  desktop.style.width = frame.width+'px';
+  desktop.style.height = frame.height+'px';
+});
+fitScreen.observe($('main'));
+desktop.addEventListener('close', () => {
+  // Stop the game's animation loop when Mimi leaves the computer.
+  screenFrame.removeAttribute('src');
+});
 scene.addEventListener('pointerdown', event => {
   computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
 });
@@ -183,7 +195,10 @@ document.addEventListener('click', async event => {
         ], {duration:190, easing:'ease-in-out'}).finished;
       }
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
-      return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
+      $('#business').textContent = `接待 ${game.served} 位 · 售出 ${game.found.length} 种 · ${game.order==='waiting'?'暂无订单':recipe()[1]}`;
+      screenFrame.src = screenFrame.dataset.href;
+      desktop.showModal();
+      return;
     case 'rest': return $('#night').showModal();
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
