@@ -16,7 +16,14 @@
 .desk{right:6%;width:32%;bottom:20%}
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
-.desk span{top:21%;left:37%;color:#32234d}
+/* The desk SVG uses a 300 × 280 viewBox. Only painted computer parts accept taps. */
+.computer,.computer:enabled:active{
+ position:absolute;left:4.6667%;top:1.7857%;width:64.3333%;padding:0;
+ background:none;border:none;box-shadow:none;transform:none;transform-origin:bottom center;
+ pointer-events:none;
+}
+.computer svg :is(path,rect){pointer-events:visiblePainted}
+.computer span{top:40%;left:50%;color:#32234d}
 .turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
