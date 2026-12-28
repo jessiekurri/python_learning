@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => ['bedroom','window','store'].includes(current);
+const canSwipe = () => rooms.includes(current) || current==='store';
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -17,7 +17,7 @@ function switchAisle(index) {
 }
 function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
-  return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
+  return rooms.includes(current);
 }
 function previewTurn(dx) {
   // The camper crossfades in place. Translating before the threshold makes
@@ -31,7 +31,7 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
-  current = dx < 0 ? 'window' : 'bedroom';
+  current = adjacentRoom(dx < 0 ? 1 : -1);
   render();
 }
 
@@ -76,11 +76,11 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Same-direction inertia cannot move past the end of the two-room layout.
+// A single trackpad gesture should move just one room, even with inertia.
 // Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
 let wheelEnd;
-let aisleDirection=0;
+let swipeDirection=0;
 let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
@@ -90,8 +90,9 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
+    swipeDirection = 0;
     distance = 0;
-  }, 100);
+  }, current === 'store' ? 100 : 160);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
@@ -101,7 +102,8 @@ document.addEventListener('wheel', event => {
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
   lastWheelTime=now;
-  if (current==='store' && aisleDirection===Math.sign(dx)) {
+  if (swipeDirection===Math.sign(dx)) {
+    if (rooms.includes(current)) return;
     // A short burst often starts with a small delta, followed by a larger one.
     // Distinguish that ramp from a fresh swipe after a pause or deceleration.
     if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
@@ -113,7 +115,9 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
-  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
+  swipeDirection=Math.sign(distance);
+  lastChange=now;
+  slowing=false;
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

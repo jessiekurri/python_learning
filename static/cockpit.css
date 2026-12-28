@@ -1,0 +1,31 @@
+.cockpit{background:#624240;isolation:isolate}
+.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:linear-gradient(#87d4ff,#fff6ca);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
+.windshield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:100%}
+.evening .windshield{background:radial-gradient(circle at 73% 23%,#fff3cc 0 17px,transparent 18px),linear-gradient(#20284f,#936d97)}
+.evening .windshield svg{filter:brightness(.53) hue-rotate(28deg)}
+.evening .windshield svg>circle{display:none}
+.rearview{position:absolute;top:7%;left:50%;translate:-50%;width:clamp(106px,21%,200px);height:17%;border-radius:15px;border:6px solid #433848;background:linear-gradient(117deg,transparent 28%,#fff6 29% 39%,transparent 40% 45%,#fff6 46% 50%,transparent 51%),linear-gradient(#a7d7e5 60%,#78a793 60%)}
+.rearview:before{content:"";position:absolute;bottom:100%;left:45%;width:10%;height:150%;background:#433848}
+.parking-sign{position:absolute;bottom:13%;right:12%;background:#fff5d7;border:3px solid #754b38;box-shadow:0 4px #a66c48;border-radius:10px;padding:5px 12px;font-size:clamp(13px,2vw,21px)}
+.parking-sign:after{content:"";position:absolute;left:45%;top:100%;width:10%;height:23px;background:#754b38}
+.dashboard{position:absolute;inset:58% 0 0;background:linear-gradient(#ffdfac,#dc976c 20%,#f4bd89 21% 70%,#bd785a 71% 74%,#995d4b 75%);border-top:6px solid #543b3a;border-radius:14% 14% 0 0}
+.steering{position:absolute;top:-8%;left:28%;translate:-50%;width:clamp(182px,32vw,318px);aspect-ratio:1;border:clamp(18px,2.5vw,30px) solid #443744;box-shadow:inset 0 6px #291f33,0 7px #291f33,inset 0 12px 12px #543b3a44;border-radius:50%;display:grid;place-items:center}
+.steering:before{content:"";position:absolute;width:105%;height:25%;background:#453747;clip-path:polygon(0 0,50% 36%,100% 0,100% 64%,50% 100%,0 64%)}
+.steering i{position:relative;background:#f9b560;border:6px solid #443744;border-radius:50%;padding:4%;font:normal clamp(22px,3vw,38px)/1.2 system-ui}
+.fuel-dial{position:absolute;top:4%;left:28%;translate:-50%;display:grid;gap:3px;width:clamp(125px,21vw,215px);justify-items:center;padding:8px 5px 14px;color:#fff2c2;background:#302e43;border:5px solid #655465;border-radius:42% 42% 14px 14px;font-size:clamp(12px,1.6vw,17px);line-height:1.1}
+.fuel-dial meter{width:76%;height:17px;accent-color:#96f5b6}
+.fuel-dial strong{font-variant-numeric:tabular-nums}
+.dashboard .navigator{position:absolute;left:72%;top:8%;translate:-50%;width:clamp(119px,26vw,258px);padding:7px 7px 3px;background:#42394c;color:white;border:4px solid #302735;border-radius:16px;box-shadow:0 6px #69463c;font-size:clamp(14px,1.8vw,19px)}
+.navigator svg{display:block;width:100%;height:clamp(66px,11vw,112px);border-radius:7px;background:#a6d98d}
+.cockpit .paw{top:84%;width:clamp(46px,8%,80px)}
+.cockpit .left{left:11%}
+.cockpit .right{right:auto;left:39%}
+@media(max-width:650px){
+ .steering{top:19%;width:46%;min-width:145px;border-width:14px}
+ .fuel-dial{top:0;width:35%;padding:4px;border-width:3px;z-index:1}
+ .fuel-dial meter{height:11px}
+ .dashboard .navigator{left:76%;width:37%;padding:4px}
+ .cockpit .left{left:3%}
+ .cockpit .right{left:36%}
+ .parking-sign{right:6%}
+}
