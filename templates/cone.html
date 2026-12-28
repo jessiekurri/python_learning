@@ -8,7 +8,7 @@
   'Coffee': (1390,895,0.8,1.06,'M1382 891L1267 451L1285 452L1295 435L1320 428C1344 363 1432 357 1459 428L1472 433L1485 450L1457 587L1461 599L1397 890Q1391 898 1382 891Z'),
   'Chocolate': (1561,928,-10.7,0.97,'M1556 923L1546 460L1571 449C1584 370 1650 354 1695 378Q1725 392 1729 457L1750 466L1766 482L1705 625L1709 637L1567 922Q1560 931 1556 923Z')
 } %}
-{% set x, y, angle, scale, outline = cones[flavor or 'Matcha'] %}
+{% set x, y, angle, scale, outline = cones[flavor or 'Vanilla'] %}
 <div class="product matcha-scoop">
   <svg viewBox="0 0 600 600" aria-hidden="true">
     <g transform="translate(300 575) scale({{ scale }}) rotate({{ angle }}) translate(-{{ x }} -{{ y }})">
