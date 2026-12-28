@@ -46,7 +46,25 @@
   });
   syncAds();
 
+  let frame;
+  function clearFrame() {
+    frame?.remove();
+    frame = null;
+  }
+
+  function captureFrame() {
+    if (frame) return frame.src;
+    if (!video.videoWidth || video.readyState < 2) return;
+    const canvas = document.createElement('canvas');
+    const scale = Math.min(1, 640 / video.videoWidth, 420 / video.videoHeight);
+    canvas.width = Math.round(video.videoWidth * scale);
+    canvas.height = Math.round(video.videoHeight * scale);
+    canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
+    return canvas.toDataURL('image/jpeg', 0.9);
+  }
+
   function updateSkip() {
+    if (frame) return;
     const wait = video.duration - video.currentTime - 5;
     skip.hidden = !Number.isFinite(wait) || wait > 0;
     countdown.hidden = !skip.hidden;
@@ -59,11 +77,20 @@
     if (ad.hidden) return;
     video.pause();
     pending = {clip: last, time: video.currentTime};
-    sessionStorage.setItem(resumeKey, JSON.stringify(pending));
+    try {
+      sessionStorage.setItem(resumeKey, JSON.stringify({
+        ...pending, image: captureFrame(), label: countdown.textContent, canSkip: !skip.hidden
+      }));
+    } catch {
+      // Local file previews or full storage may prevent saving a video frame.
+      sessionStorage.setItem(resumeKey, JSON.stringify(pending));
+    }
+    clearFrame();
     ad.hidden = true;
   }
 
   function hide() {
+    clearFrame();
     video.pause();
     ad.hidden = true;
   }
@@ -75,12 +102,22 @@
     playClip(0);
   }
 
-  function playClip(time) {
+  function playClip(time, saved) {
     video.src = new URL('cats/' + last + '.mp4', scriptUrl).href;
     if (time > 0) video.currentTime = time;
     skip.hidden = true;
     countdown.hidden = false;
     countdown.textContent = 'Loading…';
+    if (saved?.image) {
+      frame = new Image();
+      frame.className = 'resume-frame';
+      frame.alt = '';
+      frame.src = saved.image;
+      ad.append(frame);
+      skip.hidden = !saved.canSkip;
+      countdown.hidden = saved.canSkip;
+      countdown.textContent = saved.label;
+    }
     video.muted = true;
     ad.hidden = false;
     playVideo();
@@ -99,16 +136,20 @@
 
   function resumeClip() {
     if (!pending || document.hidden) return;
-    const {clip, time} = pending;
+    const saved = pending;
     pending = null;
     sessionStorage.removeItem(resumeKey);
-    last = clip;
-    playClip(time);
+    last = saved.clip;
+    playClip(saved.time, saved);
   }
 
   ad.addEventListener('click', event => event.stopPropagation());
   skip.addEventListener('click', () => {
     if (!skip.hidden) hide();
+  });
+  video.addEventListener('playing', () => {
+    clearFrame();
+    updateSkip();
   });
   video.addEventListener('durationchange', updateSkip);
   video.addEventListener('timeupdate', updateSkip);
@@ -144,12 +185,16 @@
     pending = null; // A cached page must read the latest progress on pageshow.
     sessionStorage.setItem('catRemaining30', remaining);
   });
-  window.addEventListener('pageshow', () => {
+  function restoreAd() {
     previous = performance.now();
     remaining = Number(sessionStorage.getItem('catRemaining30') ?? interval);
     last = sessionStorage.getItem('catLast');
     syncAds();
     pending = JSON.parse(sessionStorage.getItem(resumeKey));
     resumeClip();
+  }
+  restoreAd();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreAd();
   });
 })();

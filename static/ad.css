@@ -8,3 +8,8 @@
 #cat-ad span[hidden],#cat-ad button[hidden]{display:none}
 #cat-ad button:enabled:hover{background:#c9ff87}
 #cat-ad video{display:block;width:100%;max-height:30vh;background:#17132b}
+#cat-ad{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#cat-ad div{font:600 15px/20px system-ui}
+#cat-ad a{font:inherit}
+#cat-ad video{aspect-ratio:16/9;object-fit:contain}
+#cat-ad .resume-frame{position:absolute;bottom:0;left:0;width:100%;height:calc(100% - 52px);object-fit:contain;background:#17132b;pointer-events:none}
