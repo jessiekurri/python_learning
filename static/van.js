@@ -87,7 +87,7 @@ function render(message='') {
     const [roof,body,base]=game.trim.panels.map(paintColor);
     $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
   }
-  if (camper && !message) message = '双指横滑旋转房车' + (parked()[0]==='garage'?' · 先选部位，再点油漆':'');
+  if (camper && !message) message = '双指左右旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',

@@ -8,6 +8,7 @@ const tireNames = ['经典','白边','花瓣'];
 const defaultTrim = () => ({panels:[1,0,1],tire:0});
 const paintColor = index => paints[index][1];
 let angle = .57;
+let elevation = .28;
 let selectedPart = 2;
 
 function workshop(key) {
@@ -19,7 +20,7 @@ function workshop(key) {
   return `<div class="workshop ${custom?'custom':fuel?'station':'service'}">
     <div class="studio">
       <div class="shopplate">${parked()[1]}<small>MIMI　/　${custom?'CUSTOMS':fuel?'FUEL':'SERVICE'}</small></div>
-      <canvas tabindex="0" aria-label="甜品房车，双指横滑或用左右方向键旋转"></canvas>
+      <canvas tabindex="0" aria-label="甜品房车，双指拖动或用方向键旋转及调节视角"></canvas>
       ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
     ${fuel ? pumpDesk() : custom ? `<div class="bench">
@@ -35,14 +36,15 @@ function drawCamper(canvas) {
   const {width:w,height:h}=canvas.getBoundingClientRect();
   if (!w || !h) return;
   const ratio=Math.min(devicePixelRatio,3);
-  canvas.width=Math.round(w*ratio);
-  canvas.height=Math.round(h*ratio);
+  if (canvas.width!==Math.round(w*ratio)) canvas.width=Math.round(w*ratio);
+  if (canvas.height!==Math.round(h*ratio)) canvas.height=Math.round(h*ratio);
   const ctx=canvas.getContext('2d');
-  const scale=Math.min(w/7.4,h/4.85);
-  ctx.scale(ratio,ratio);
-  ctx.translate(w/2,h*.52);
+  const scale=Math.min(w/7.1,h/5.85);
+  ctx.setTransform(ratio,0,0,ratio,0,0);
+  ctx.clearRect(0,0,w,h);
+  ctx.translate(w/2,h*.47);
   ctx.scale(scale,scale);
-  const c=Math.cos(angle), s=Math.sin(angle), u=.31, v=Math.sqrt(1-u*u);
+  const c=Math.cos(angle), s=Math.sin(angle), u=Math.sin(elevation), v=Math.cos(elevation);
   const [roof,body,base]=game.trim.panels.map(paintColor);
   const ink='#493643',glass='#91d6e1';
   ctx.lineWidth=.04;
@@ -64,14 +66,45 @@ function drawCamper(canvas) {
     draw();
     ctx.restore();
   }
+  function shape(points,fill,stroke=ink) {
+    ctx.beginPath();
+    for (const [x,y] of points) ctx.lineTo(x,y);
+    ctx.closePath();
+    if (fill) {ctx.fillStyle=fill;ctx.fill();}
+    if (stroke) {ctx.strokeStyle=stroke;ctx.stroke();}
+  }
   function wheel(x,side) {
-    // A tread face remains visible head-on, when the side discs are edge-on.
-    plane(x,1.02,side*1.04,Z,Y,()=>box(-.15,-.49,.30,.98,'#403747',.06,null));
-    for(let i=0;i<=12;i++) {
-      const z=side*1.04+Math.sign(c)*(.025*i-.15);
-      plane(x,1.02,z,X,Y,()=>disc(0,0,.49,i===12?'#342d3d':'#524959'));
+    const z=side*.925, radius=.49;
+    // A continuous cylinder, including the tread seen at end-on angles.
+    const rim=[];
+    for(let i=0;i<48;i++) {
+      const t=i*Math.PI/24;
+      const dx=radius*Math.cos(t), dy=radius*Math.sin(t);
+      const edge=[(x+dx)*c,(1.02+dy)*v-(x+dx)*s*u];
+      rim.push(edge);
     }
-    plane(x,1.02,side*1.04+Math.sign(c)*.15,X,Y,()=>{
+    const offset=(point,d)=>[point[0]+d*s,point[1]+d*c*u];
+    // Use the convex silhouette of both end caps to avoid seams at steep angles.
+    const points=rim.flatMap(p=>[offset(p,z-.125),offset(p,z+.125)]);
+    points.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    function hull(list) {
+      const out=[];
+      for (const p of list) {
+        while(out.length>=2) {
+          const a=out.at(-2),b=out.at(-1);
+          if ((b[0]-a[0])*(p[1]-a[1])>(b[1]-a[1])*(p[0]-a[0])) break;
+          out.pop();
+        }
+        out.push(p);
+      }
+      out.pop();
+      return out;
+    }
+    shape(hull(points).concat(hull(points.reverse())),'#554d5e','#372f3e');
+  }
+  function hub(x) {
+    plane(x,1.02,near*1.05,X,Y,()=>{
+      disc(0,0,.49,'#342d3d');
       const type=game.trim.tire;
       disc(0,0,type===1 ? .39 : .31,type===2?'#f682a6':'#fff5dc');
       disc(0,0,.255,type===1?'#7a8798':'#5e566b');
@@ -93,18 +126,34 @@ function drawCamper(canvas) {
     const x = 2.27*c + near*1.05*s;
     const y = .32*v + u*(near*1.05*c-2.27*s);
     pin.style.left = (w/2 + x*scale)+'px';
-    pin.style.top = (canvas.offsetTop+h*.52+y*scale)+'px';
+    pin.style.top = (canvas.offsetTop+h*.47+y*scale)+'px';
     positionHose(pin);
   }
-  plane(0,1.51,0,X,Z,()=>box(-2.8,-1.32,5.6,2.64,'#30274138',.55,null));
-  for (const x of [-1.68,1.68]) wheel(x,-near);
+  const floorY=1.51*v;
+  for (const [offset,color] of [[.07,'#a68a82'],[0,'#f5e6d5']]) {
+    ctx.beginPath();
+    ctx.ellipse(0,floorY+offset,3.05,3.05*u,0,0,2*Math.PI);
+    ctx.fillStyle=color;
+    ctx.fill();
+  }
+  plane(0,1.51,0,X,Z,()=>box(-2.62,-1.16,5.24,2.32,'#30274138',.55,null));
+  // All panels share these corners, including the slanted cab windscreen.
+  const profile=[[-2.55, .04],[-2.28,-1.06],[-2.28,-1.26],
+    [2.55,-1.26],[2.55,1],[-2.55,1]];
+  for (const x of [-1.68,1.68]) {
+    wheel(x,-near);
+    wheel(x,near);
+  }
+  plane(0,1,0,X,Z,()=>box(-2.54,-1.05,5.08,2.1,ink,0));
   plane(0,0,near*1.05,X,Y,()=>{
-    box(-2.55,-1.16,5.1,2.16,body,.13);
-    box(-2.55,.04,5.1,.96,base,.08);
-    box(-2.67,-1.37,5.34,.29,roof,.09);
+    shape(profile,body);
+    box(-2.55,.04,5.1,.96,base,0);
+    box(-2.28,-1.26,4.83,.20,roof,0);
+    box(-2.55,.04,5.1,.96,'#4921360a',0,null);
     if (pin) box(2.11,.18,.32,.28,'#ffdf77',.07);
     box(-2.49,.82,4.98,.14,'#56323c26',.045,null);
-    glazing(-2.38,-.92,1.08,.87);
+    shape([[-2.39,-.09],[-2.18,-.90],[-1.33,-.90],[-1.33,-.09]],glass);
+    shape([[-2.19,-.62],[-2.14,-.83],[-1.40,-.83],[-1.40,-.62]],'#ffffff60',null);
     box(-1.18,-1.05,.035,1.89,ink,0,null);
     box(-1.53,.18,.23,.07,ink,.03,null);
     if(near===1) {
@@ -119,13 +168,22 @@ function drawCamper(canvas) {
       for(let i=0;i<4;i++)box(-.8,.21+i*.115,.85,.05,ink,.02,null);
     }
   });
-  for (const x of [-1.68,1.68]) wheel(x,near);
+  for (const x of [-1.68,1.68]) hub(x);
+  // The front slopes back towards the roof. Its local Y axis follows that slope.
+  const cab=[-.27*c,1.1*v+.27*s*u];
+  if (front || cab[1]*s-cab[0]*c*u>0) {
+    plane(-2.28,-1.06,0,Z,cab,()=>{
+      box(-1.05,0,2.1,1,body,0);
+      glazing(-.92,.10,1.84,.79);
+      box(-.56,.80,.52,.04,ink,0,null);
+      box(.15,.80,.52,.04,ink,0,null);
+      box(-1.05,0,2.1,1,'#48213618',0,null);
+    });
+  }
   plane(front?-2.55:2.55,0,0,Z,Y,()=>{
-    box(-1.05,-1.16,2.1,2.16,body,.12);
-    box(-1.05,.04,2.1,.96,base,.06);
-    box(-1.1,-1.37,2.2,.29,roof,.07);
+    if(!front) box(-1.05,-1.06,2.1,1.1,body,0);
+    box(-1.05,.04,2.1,.96,base,0);
     if(front) {
-      glazing(-.92,-.96,1.84,.92);
       box(-.46,.33,.92,.34,ink,.09);
       box(-.36,.45,.72,.055,'#eedecf',.02,null);
     } else {
@@ -133,13 +191,14 @@ function drawCamper(canvas) {
       box(-.02,-1,.04,1.76,ink,0,null);
     }
     for(const x of [-.76,.76]){
-      disc(x,.49,.195,ink);disc(x,.49,.15,front?'#fff3a1':'#e45452');
+      disc(x,.49,.17,ink);disc(x,.49,.13,front?'#fff3a1':'#e45452');
     }
-    box(-1.08,.8,2.16,.21,'#ece3d8');
-    box(-1.05,-1.1,2.1,2.09,'#4821361c',.08,null);
+    box(-1.05,.80,2.1,.20,'#ece3d8',.02);
+    box(-1.05,front ? .04 : -1.06,2.1,front ? .96 : 2.06,'#4821361c',0,null);
   });
-  plane(0,-1.37,0,X,Z,()=>{
-    box(-2.67,-1.1,5.34,2.2,roof,.12);
+  plane(front?-2.28:2.55,0,0,Z,Y,()=>box(-1.05,-1.26,2.1,.20,roof,0));
+  plane(0,-1.26,0,X,Z,()=>{
+    box(-2.28,-1.05,4.83,2.10,roof,0);
     box(-.8,-.66,1.6,1.32,body,.14);
     glazing(-.67,-.54,1.34,1.08);
     for(let i=0;i<4;i++)box(1.35+i*.14,-.36,.07,.72,'#42284962',.03,null);
@@ -155,21 +214,42 @@ function mountCamper(canvas) {
   const studio = canvas.parentElement;
   const touches = new Map();
   let rotating = false;
-  function rotate(dx) {
-    angle += dx * Math.PI * 2 / canvas.clientWidth;
+  // Follow a two-finger drag around a fixed pivot, without changing the model scale.
+  let yawTarget=angle, pitchTarget=elevation;
+  let frame=0, previousTime=0;
+  function follow(now) {
+    frame=0;
+    if (!canvas.isConnected) return;
+    const dt=previousTime ? now-previousTime : 16;
+    previousTime=now;
+    const blend=1-Math.exp(-dt/42);
+    angle+=(yawTarget-angle)*blend;
+    elevation+=(pitchTarget-elevation)*blend;
+    if (Math.abs(yawTarget-angle)+Math.abs(pitchTarget-elevation)>.0005) {
+      frame=requestAnimationFrame(follow);
+    } else {
+      angle=yawTarget;
+      elevation=pitchTarget;
+      previousTime=0;
+    }
     drawCamper(canvas);
+  }
+  function rotate(dx,dy) {
+    yawTarget+=dx*2*Math.PI/Math.min(canvas.clientWidth,800);
+    pitchTarget=Math.max(.055,Math.min(.575,pitchTarget-dy*.9/canvas.clientHeight));
+    if (!frame) frame=requestAnimationFrame(follow);
   }
   studio.onpointerdown = event => {
     if (event.pointerType !== 'touch') return;
-    touches.set(event.pointerId,event.clientX);
+    touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
     rotating = touches.size > 1;
     event.target.setPointerCapture(event.pointerId);
   };
   studio.onpointermove = event => {
     if (!touches.has(event.pointerId)) return;
-    const dx = event.clientX - touches.get(event.pointerId);
-    touches.set(event.pointerId,event.clientX);
-    if (touches.size === 2) rotate(dx / 2);
+    const last = touches.get(event.pointerId);
+    touches.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    if (touches.size === 2) rotate((event.clientX-last.x)/2,(event.clientY-last.y)/2);
   };
   studio.onpointerup = studio.onpointercancel = studio.onlostpointercapture =
     event => touches.delete(event.pointerId);
@@ -177,15 +257,16 @@ function mountCamper(canvas) {
     if (rotating && event.pointerType === 'touch') event.stopPropagation();
   }, true);
   studio.addEventListener('wheel',event => {
-    if (event.ctrlKey || Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+    if (event.ctrlKey) return;
     event.preventDefault();
-    rotate(-event.deltaX * (event.deltaMode === 1 ? 16 : 1));
+    const unit = event.deltaMode === 1 ? 16 : 1;
+    rotate(-event.deltaX*unit,-event.deltaY*unit);
   },{passive:false});
   canvas.onkeydown = event => {
-    if(!['ArrowLeft','ArrowRight'].includes(event.key))return;
+    const step={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];
+    if (!step) return;
     event.preventDefault();
-    angle+=event.key==='ArrowLeft'?-.18:.18;
-    drawCamper(canvas);
+    rotate(...step);
   };
   drawCamper(canvas);
 }
@@ -199,5 +280,5 @@ function customize(action,index) {
     btn.setAttribute('aria-pressed',Number(btn.dataset.key)===value);
   }
   drawCamper(scene.querySelector('canvas'));
-  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 双指横滑旋转查看':'改装仅本次有效';
+  if(action!=='part') $('footer').textContent=saveGame()?'改装已保存 · 双指拖动查看':'改装仅本次有效';
 }
