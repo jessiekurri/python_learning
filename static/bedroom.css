@@ -18,7 +18,6 @@
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
 .desk span{top:21%;left:37%;color:#32234d}
-.mimi{position:absolute;bottom:9%;left:50%;translate:-50% 0;font-size:clamp(46px,8vw,76px);pointer-events:none}
 .turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
@@ -31,4 +30,31 @@
  .bed{left:1%;width:54%;bottom:26%}
  .desk{right:1%;width:43%;bottom:26%}
  .bed span{padding:1px 6px}
+}
+.paws{position:absolute;inset:0;pointer-events:none}
+html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
+.paw{position:absolute;width:clamp(62px,10%,96px);top:calc(100% - 94px);transform-origin:50% 5.714%;filter:drop-shadow(0 3px 3px #66362133)}
+.paw.left{left:23%;transform:rotate(22deg)}
+.paw.right{right:23%;transform:rotate(-22deg)}
+.window .paw{width:clamp(42px,8%,76px);top:calc(100% - 64px)}
+.window .left{left:7%}
+.window .right{right:7%}
+@media(max-width:480px){
+ .window .paw{top:calc(100% - 48px)}
+}
+#night{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;padding:0;background:#000;color:white}
+#night::backdrop{background:#000}
+.ceiling{min-height:100%;display:grid;justify-items:center;align-content:center;gap:5vh;
+ background:radial-gradient(ellipse at center,#ffca8370,transparent 65%),repeating-linear-gradient(90deg,#413853 0 8%,#332d47 8% 8.5%);box-shadow:inset 0 0 12vw 3vw #0b0a21}
+.skylight{width:min(65vw,420px);padding:4vh 0;border:10px solid #978099;border-radius:42px;box-shadow:0 0 0 6px #34283c,inset 0 9px #171634;background:linear-gradient(#212549,#586896);color:#fff6b9;font-size:clamp(22px,5vw,44px);transform:perspective(280px) rotateX(17deg)}
+.lamp{width:min(15vh,130px);aspect-ratio:1;border:8px solid #846458;border-radius:50%;background:#fff6c6;box-shadow:0 0 0 5px #543b42,0 0 70px 24px #ffcf74ad,inset 0 0 14px #ffc665}
+.alarm{padding:20px 10px 28px;border-radius:26px;background:#211c38bb}
+.alarm h2{margin:0 0 16px}
+.alarm button{color:var(--ink);padding:10px 15px}
+.alarm form button{margin-top:16px;background:#e2daf9}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #night[open],body:not(.still) #night[open]::backdrop{animation:darken .35s both}
+ body:not(.still) #night[open] .ceiling{animation:darken .85s .55s both}
+ body:not(.still) #night[open] .alarm{animation:darken .35s 1.35s both}
+ @keyframes darken{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 }

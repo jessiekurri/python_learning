@@ -119,7 +119,6 @@ dialog::backdrop{background:#2b182958}
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
 .desk span{top:21%;left:37%;color:#32234d}
-.mimi{position:absolute;bottom:9%;left:50%;translate:-50% 0;font-size:clamp(46px,8vw,76px);pointer-events:none}
 .turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
@@ -132,6 +131,33 @@ dialog::backdrop{background:#2b182958}
  .bed{left:1%;width:54%;bottom:26%}
  .desk{right:1%;width:43%;bottom:26%}
  .bed span{padding:1px 6px}
+}
+.paws{position:absolute;inset:0;pointer-events:none}
+html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
+.paw{position:absolute;width:clamp(62px,10%,96px);top:calc(100% - 94px);transform-origin:50% 5.714%;filter:drop-shadow(0 3px 3px #66362133)}
+.paw.left{left:23%;transform:rotate(22deg)}
+.paw.right{right:23%;transform:rotate(-22deg)}
+.window .paw{width:clamp(42px,8%,76px);top:calc(100% - 64px)}
+.window .left{left:7%}
+.window .right{right:7%}
+@media(max-width:480px){
+ .window .paw{top:calc(100% - 48px)}
+}
+#night{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;padding:0;background:#000;color:white}
+#night::backdrop{background:#000}
+.ceiling{min-height:100%;display:grid;justify-items:center;align-content:center;gap:5vh;
+ background:radial-gradient(ellipse at center,#ffca8370,transparent 65%),repeating-linear-gradient(90deg,#413853 0 8%,#332d47 8% 8.5%);box-shadow:inset 0 0 12vw 3vw #0b0a21}
+.skylight{width:min(65vw,420px);padding:4vh 0;border:10px solid #978099;border-radius:42px;box-shadow:0 0 0 6px #34283c,inset 0 9px #171634;background:linear-gradient(#212549,#586896);color:#fff6b9;font-size:clamp(22px,5vw,44px);transform:perspective(280px) rotateX(17deg)}
+.lamp{width:min(15vh,130px);aspect-ratio:1;border:8px solid #846458;border-radius:50%;background:#fff6c6;box-shadow:0 0 0 5px #543b42,0 0 70px 24px #ffcf74ad,inset 0 0 14px #ffc665}
+.alarm{padding:20px 10px 28px;border-radius:26px;background:#211c38bb}
+.alarm h2{margin:0 0 16px}
+.alarm button{color:var(--ink);padding:10px 15px}
+.alarm form button{margin-top:16px;background:#e2daf9}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #night[open],body:not(.still) #night[open]::backdrop{animation:darken .35s both}
+ body:not(.still) #night[open] .ceiling{animation:darken .85s .55s both}
+ body:not(.still) #night[open] .alarm{animation:darken .35s 1.35s both}
+ @keyframes darken{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 }
 
 </style>
@@ -182,15 +208,54 @@ dialog::backdrop{background:#2b182958}
     </svg>
     <span>电脑</span>
   </button>
-  <div class="mimi" aria-hidden="true">🐈</div>
 </template>
+<template id="paws">
+  <div class="paws" aria-hidden="true">
+
+    <svg class="paw left" viewBox="0 0 100 700">
+      <g stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#f6a34e" d="M14 700L16 81Q2 68 5 44Q6 24 24 22Q27 6 44 8Q57 -1 70 16Q92 15 95 41Q100 62 84 80L86 700Z"/>
+        <path fill="#fff0d6" stroke="none" d="M18 77Q4 61 7 44Q8 26 26 24Q29 9 45 10Q57 2 69 18Q90 17 93 42Q98 60 82 78Q69 89 58 81Q41 97 31 80Q24 84 18 77"/>
+        <path fill="none" d="M25 23Q21 29 23 36M69 17Q75 23 74 32M45 10L44 26"/>
+        <path fill="#c86b33" stroke="none" d="M18 102Q73 113 18 122ZM82 132Q24 144 82 154ZM18 162Q59 172 18 182ZM82 202Q26 215 82 225Z"/>
+      </g>
+    </svg>
+
+    <svg class="paw right" viewBox="0 0 100 700">
+      <g stroke="#673d31" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+        <path fill="#f6a34e" d="M14 700L16 81Q2 68 5 44Q6 24 24 22Q27 6 44 8Q57 -1 70 16Q92 15 95 41Q100 62 84 80L86 700Z"/>
+        <path fill="#fff0d6" stroke="none" d="M18 77Q4 61 7 44Q8 26 26 24Q29 9 45 10Q57 2 69 18Q90 17 93 42Q98 60 82 78Q69 89 58 81Q41 97 31 80Q24 84 18 77"/>
+        <path fill="none" d="M25 23Q21 29 23 36M69 17Q75 23 74 32M45 10L44 26"/>
+        <path fill="#c86b33" stroke="none" d="M18 102Q73 113 18 122ZM82 132Q24 144 82 154ZM18 162Q59 172 18 182ZM82 202Q26 215 82 225Z"/>
+      </g>
+    </svg>
+
+  </div>
+</template>
+<dialog id="night" aria-labelledby="wake-title">
+  <div class="ceiling">
+    <div class="skylight" aria-hidden="true">✦　·　☾　˚　✧</div>
+    <div class="lamp" aria-hidden="true"></div>
+    <div class="alarm">
+      <h2 id="wake-title">明天几点起床？</h2>
+
+      <button data-act="sleep" data-key="6">06:00</button>
+
+      <button data-act="sleep" data-key="8">08:00</button>
+
+      <button data-act="sleep" data-key="10">10:00</button>
+
+      <form method="dialog"><button>先不睡</button></form>
+    </div>
+  </div>
+</dialog>
 <main>
   <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
 </main>
-<dialog aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
+<dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
 const ingredients = {
   milk: ['🥛','牛奶', 3],
@@ -224,7 +289,7 @@ function act(action, key) {
   if (action === 'sleep') {
     if (game.day >= 99) return '已到第 99 天，本次体验结束。';
     game.day++;
-    game.time = 480;
+    game.time = Number(key) * 60;
     return '早安，Mimi！新的一天开始了。';
   }
   if (game.time >= 1320 && action !== 'serve') return '打烊啦，回房车睡觉吧。';
@@ -346,7 +411,7 @@ async function drive(key) {
 <script>
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
-const bag = $('dialog');
+const bag = $('#bag');
 let current = 'lobby';
 const button = (action, label, key='', disabled=false) =>
   `<button data-act="${action}" data-key="${key}" ${disabled?'disabled':''}>${label}</button>`;
@@ -412,6 +477,7 @@ function render(message='') {
   }
   scene.innerHTML = views[current]();
   if (current === 'bedroom' || current === 'window') {
+    scene.append($('#paws').content.cloneNode(true));
     const next = current === 'bedroom';
     scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
       data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
@@ -432,6 +498,7 @@ document.addEventListener('click', event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
+  if (action === 'sleep') $('#night').close();
   switch(action) {
     case 'new':
       if (game) return modal('重新开始？','<p>将覆盖当前的自动存档。</p>'+button('reset','确认重新开始'));
@@ -443,7 +510,7 @@ document.addEventListener('click', event => {
     case 'load': return modal('自动存档',button('continue',`第 ${game.day} 天 · $${game.cash} · 已招待 ${game.served} 位 →`));
     case 'drive': return drive(key);
     case 'computer': return modal('Mimi 的电脑',`<p>累计接待 ${game.served} 位顾客</p><p>已售出 ${game.found.length} 种甜品</p><p>当前订单：${game.order==='waiting'?'尚未接单':recipe()[1]}</p>`);
-    case 'rest': return modal('休息一下？','<p>睡醒后会保留未完成的订单。</p>'+button('sleep','睡到明早 08:00'));
+    case 'rest': return $('#night').showModal();
     case 'visit': {
       const [key,name,,,,,,text] = parked();
       return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
@@ -454,8 +521,11 @@ document.addEventListener('click', event => {
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
     case 'motion': document.body.classList.toggle('still'); return;
     default: {
+      const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
-      return render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      if (target) reachIngredient(target);
+      return;
     }
   }
   render();
@@ -470,7 +540,7 @@ let swiped = false;
 scene.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
-  if (!event.isPrimary || event.button !== 0 || !['bedroom','window'].includes(current)) return;
+  if (event.pointerType === 'mouse' || !event.isPrimary || event.button !== 0 || !['bedroom','window'].includes(current)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 });
@@ -482,10 +552,7 @@ scene.addEventListener('pointerup', event => {
   gesture = null;
   if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy)*1.3) return;
   swiped = true;
-  if ((current === 'bedroom' && dx < 0) || (current === 'window' && dx > 0)) {
-    current = dx < 0 ? 'window' : 'bedroom';
-    render();
-  }
+  turnView(dx);
 });
 scene.addEventListener('click', event => {
   if (swiped && event.detail) {
@@ -494,6 +561,57 @@ scene.addEventListener('click', event => {
   }
   swiped = false;
 }, true);
+
+function turnView(dx) {
+  if ((current === 'bedroom' && dx < 0) || (current === 'window' && dx > 0)) {
+    current = dx < 0 ? 'window' : 'bedroom';
+    render();
+  }
+}
+
+// Trackpads report horizontal scrolling as wheel deltas, including momentum.
+let distance = 0;
+let turned = false;
+let lastScroll = -Infinity;
+scene.addEventListener('wheel', event => {
+  if (!['bedroom','window'].includes(current) || event.ctrlKey ||
+      Math.abs(event.deltaX) <= Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  const now = performance.now();
+  if (now - lastScroll > 160) {
+    distance = 0;
+    turned = false;
+  }
+  lastScroll = now;
+  if (turned) return;
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
+  distance += event.deltaX * unit;
+  if (Math.abs(distance) >= 42) {
+    turned = true;
+    turnView(-distance);
+  }
+}, {passive:false});
+
+// Anchor each paw at its toes. The long foreleg stays clipped below the counter.
+function reachIngredient(target) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const box = scene.getBoundingClientRect();
+  const x = target.left + target.width / 2 - box.left - scene.clientLeft;
+  const y = target.top + target.height / 2 - box.top - scene.clientTop;
+  const paw = scene.querySelector(x < scene.clientWidth / 2 ? '.left' : '.right');
+  const style = getComputedStyle(paw);
+  const width = parseFloat(style.width);
+  const dx = x - parseFloat(style.left) - width / 2;
+  const dy = y - parseFloat(style.top) - width * .4;
+  const angle = Math.atan2(dx, -dy + 55);
+  const rest = style.transform;
+  paw.animate([
+    {transform:rest},
+    {transform:`translate(${dx}px,${dy}px) rotate(${angle}rad)`,offset:.38},
+    {transform:`translate(${dx}px,${dy}px) rotate(${angle}rad)`,offset:.60},
+    {transform:rest}
+  ], {duration:520,easing:'ease-in-out'});
+}
 
 </script>
 </body>
