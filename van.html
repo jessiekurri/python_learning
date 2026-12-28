@@ -236,9 +236,9 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 .alarm button{color:var(--ink);padding:10px 15px}
 .alarm form button{margin-top:16px;background:#e2daf9}
 @media(prefers-reduced-motion:no-preference){
- body:not(.still) #night[open]:not(.waking),body:not(.still) #night[open]:not(.waking)::backdrop{animation:darken .35s both}
- body:not(.still) #night[open]:not(.waking) .ceiling{animation:darken .85s .55s both}
- body:not(.still) #night[open]:not(.waking) .alarm{animation:darken .35s 1.35s both}
+ body:not(.still) #night[open]:not(.waking),body:not(.still) #night[open]:not(.waking)::backdrop{animation:darken .18s both}
+ body:not(.still) #night[open]:not(.waking) .ceiling{animation:darken .4s .2s both}
+ body:not(.still) #night[open]:not(.waking) .alarm{animation:darken .22s .58s both}
  @keyframes darken{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
 }
 /* Let gestures start on inactive ingredients as well as the counter. */
@@ -247,12 +247,12 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 #night.waking[open],#night.waking[open]::backdrop,
 #night.waking[open] .ceiling,#night.waking[open] .alarm{animation:none}
 #night.waking{overflow:hidden}
-.morning .alarm,.morning .skylight span{visibility:hidden}
-.morning .ceiling{
+.morning .alarm,:is(.morning,body:not(.evening) #night) .skylight span{visibility:hidden}
+:is(.morning,body:not(.evening) #night) .ceiling{
  background:radial-gradient(ellipse at top,#fffacbcc,transparent 75%),repeating-linear-gradient(90deg,#edc9a8 0 8%,#cda686 8% 8.5%);
  box-shadow:inset 0 0 12vw 3vw #955d4844
 }
-.morning .skylight{
+:is(.morning,body:not(.evening) #night) .skylight{
  border-color:#b58561;box-shadow:0 0 0 6px #835747,inset 0 8px #5f9fb655,0 0 48px #fff9c5;
  background:radial-gradient(circle at 70% 37%,#fff4a4 0 10%,transparent 11%),
  radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
@@ -260,9 +260,105 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
  radial-gradient(ellipse 18% 16% at 39% 83%,white 96%,transparent),
  linear-gradient(#7acbfa,#def8ff)
 }
-.morning .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
-#night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .74s .8s both ease-in-out}
+:is(.morning,body:not(.evening) #night) .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
+#night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .42s .35s both ease-in-out}
 @keyframes rise{from{opacity:1}to{opacity:0}}
+
+</style>
+<style>
+.hud{display:flex;align-items:center;gap:14px;background:#ffdf74;border:2px solid #774a2a;border-radius:16px;padding:5px 12px;box-shadow:inset 0 -4px #efb344}
+.hud[hidden]{display:none}
+#money{border-left:2px solid #d49935;padding-left:12px;color:var(--ink)}
+#inventory:has(p:nth-child(10)){display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}
+#inventory:has(p:nth-child(10)) p{margin:0;padding:6px 0;background:#ffeaca;border-radius:9px}
+.line{display:flex;align-items:end;justify-content:center;gap:clamp(3px,2vw,22px);width:min(96%,740px)}
+.guest{flex:1;max-width:205px;font-size:15px}
+.guest strong{display:block;background:var(--paper);border:2px solid;border-radius:14px;padding:7px 1px;color:var(--ink)}
+.guest:first-child strong{background:#ffdb7c}
+.outside .guest big{font-size:clamp(50px,7vw,76px);line-height:1.1;margin-top:5px}
+.standby{padding:24px 0 34px;font-size:36px}
+.window .shelf{max-width:540px}
+.window .bubble button:disabled{opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .walking{animation:walk-in .68s ease-out}
+ @keyframes walk-in{
+  0%{transform:translate(35px,6px);opacity:0}
+  45%{transform:translate(16px,-4px);opacity:.7}
+  70%{transform:translate(7px,2px)}
+  100%{transform:none;opacity:1}
+ }
+}
+#scene.store,#scene.visit{padding:0}
+.store{touch-action:pan-y pinch-zoom;user-select:none}
+.market,.street{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.market{--trim:#437c9b;--frame:#a8dfef;--wall:#e0f7fa;--inside:#bcecfb;
+ background:repeating-linear-gradient(90deg,#ffffff42 0 2px,transparent 2px 50px),linear-gradient(var(--wall) 0 81%,var(--frame) 81%)}
+.bay1{--trim:#6e823b;--frame:#bbd881;--inside:#eac48c;--wall:#ffffd4}
+.bay2{--trim:#976344;--frame:#eeb581;--inside:#ffd8a4;--wall:#ffedcf}
+.aisle-tabs{display:flex;gap:8px}
+.aisle-tabs button{padding:4px 18px;font-size:15px}
+.aisle-tabs button:disabled{background:var(--trim);color:white;border-color:var(--trim)}
+.shop-sign{margin:14px auto 8px;font-size:21px}
+.shop-sign small{font-size:11px;color:var(--trim);letter-spacing:3px}
+.rack{display:grid;width:min(92%,690px);grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+ background:linear-gradient(transparent 48%,var(--trim) 48% 51%,transparent 51%),var(--inside);padding:12px;
+ border:5px solid var(--trim);border-radius:22px 22px 10px 10px;box-shadow:0 7px var(--frame),0 10px var(--trim),0 15px 15px #402f211f}
+.wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rack button{padding:5px 0;font-size:16px;border:2px solid var(--trim);border-radius:10px;box-shadow:0 3px var(--trim);background:#fffaf0}
+.rack small{font-size:12px;letter-spacing:0}
+.rack big{font-size:48px;filter:drop-shadow(0 3px 2px #80513630)}
+.bay0 .rack button{background:linear-gradient(120deg,#f4fdff 35%,#fff 35% 43%,#e1faff 43%)}
+.bay1 .rack button{background:linear-gradient(#fffad3 52%,#f0bc7a 52% 60%,#ffda97 60%)}
+.bay2 .rack button{background:linear-gradient(#ffe8c7 52%,#fff7ea 52%)}
+.street{position:relative;background:linear-gradient(#a6e2ff,#fff4ce 62%,#aace88 62% 75%,#eed1a0 75%);gap:24px}
+.facade{width:min(82%,560px);border:4px solid var(--ink);border-radius:23px 23px 3px 3px;background:var(--paint);box-shadow:0 8px #73534644}
+.facade h2{margin:10px;color:#49322c}
+.facade small{font-size:11px;letter-spacing:3px}
+.canopy{margin:0 -5%;height:35px;border:3px solid;border-radius:8px 8px 14px 14px;background:repeating-linear-gradient(90deg,var(--paint) 0 9.09%,#fff9e5 9.09% 18.18%);box-shadow:0 5px #0002}
+.showcase{display:grid;grid-template-columns:2fr 1fr 2fr;gap:4%;padding:18px 5% 0}
+.showcase span,.showcase i{display:grid;place-items:center;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(125deg,#daf6ff 35%,#fff 35% 42%,#cbeef2 42%);font-size:clamp(22px,4.6vw,50px);height:100px}
+.showcase i{height:134px;border-radius:8px 8px 0 0;background:radial-gradient(circle at 80% 55%,#ffbd37 4%,transparent 5%),linear-gradient(#b4eff7 45%,#fff4d5 45%)}
+.books .showcase span,.repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
+.bank .canopy{background:#f6ebcf;border-radius:0}
+.bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
+.street.fair .showcase,.fuel .showcase{background:#fff4dd}
+.street.fair{gap:24px}
+.street.fuel .canopy,.street.fair .canopy{height:50px}
+.street.fuel .showcase span,.street.fair .showcase span{border:none;background:none}
+.evening{background:linear-gradient(#181b41,#464b79)}
+.scenery .stars{display:none}
+.evening .scenery .stars{display:inline}
+.evening .scenery svg rect{fill:#252b61}
+.evening .scenery svg>path:nth-child(3){fill:#454778}
+.evening .scenery svg>path:nth-child(4){fill:#2c3754}
+.evening .scenery svg>path:nth-child(5){fill:#344c53}
+.evening .scenery svg{background:#222849}
+.evening .garland{color:#ffbf48;text-shadow:0 0 8px orange}
+.evening .outside,.evening .street{background:radial-gradient(circle at 85% 24%,#fff4b8 0 14px,transparent 15px),radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
+.evening .guest{color:white}
+.evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
+.evening #scene.map{background:#203665}
+.evening .map svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
+.evening .lake{color:white;text-shadow:0 1px #282b59}
+.evening .pin button{box-shadow:0 3px var(--ink),0 0 16px #ffe891b3}
+@media(max-width:760px){
+ .hud{padding:5px 6px;gap:6px;font-size:13px}
+ #money{padding-left:6px}
+ .guest,.guest strong{font-size:12px}
+ .guest strong{min-height:48px;display:grid;place-items:center;padding:2px}
+ .rack{width:96%;padding:6px;gap:10px 5px;border-width:3px}
+ .rack button,.aisle-tabs button{font-size:13px}
+ .rack small{font-size:11px}
+ .rack big{font-size:36px}
+ .aisle-tabs button{padding:5px 10px}
+ .window .shelf button{font-size:12px}
+ .tray span{font-size:24px}
+ .tray button{padding:8px}
+}
+@media(max-width:380px){
+ .hud{font-size:11px;gap:3px}
+ .rack button{font-size:11px}
+}
 
 </style>
 </head>
@@ -275,6 +371,11 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
       <path fill="#fffef4" d="M37 60a13 13 0 0 1 13-15a23 23 0 0 1 45-2q29-5 33 17Zm220 19q3-16 20-13a17 17 0 0 1 34 0q15 0 17 13Z"/>
       <path fill="#82c6a1" d="M0 90Q75 48 192 122Q270 82 360 88V160H0"/>
       <path fill="#c4e48e" d="M0 147Q130 115 190 127Q300 66 360 104V160H0"/>
+      <g class="stars" fill="#fff9d1">
+        <circle cx="259" cy="42" r="24" fill="#252b61"/>
+        <path d="M112 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM211 66l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
+        <circle cx="147" cy="63" r="2"/><circle cx="204" cy="29" r="2"/><circle cx="284" cy="80" r="2"/>
+      </g>
       <path stroke="#845541" stroke-width="7" d="M180 0V160"/>
     </svg>
   </div>
@@ -310,9 +411,9 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
     <button class="computer" data-act="computer">
       <svg viewBox="14 5 193 134" aria-hidden="true">
         <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
-        <path fill="#baa8d7" d="M96 92H123V127H151V136H68V127H96Z"/>
-        <rect x="17" y="8" width="187" height="105" rx="12" fill="#fff4db"/>
-        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ac9ae0"/>
+        <path fill="#b9a3ed" d="M96 92H123V127H151V136H68V127H96Z"/>
+        <rect x="17" y="8" width="187" height="105" rx="12" fill="#b9a3ed"/>
+        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ffffff"/>
         </g>
       </svg>
       <span>电脑</span>
@@ -360,7 +461,7 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
   </div>
 </dialog>
 <main>
-  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><span id="clock"></span><span id="money"></span><button data-act="bag">🎒 背包</button></header>
+  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
@@ -368,17 +469,41 @@ html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
 const ingredients = {
-  milk: ['🥛','牛奶', 3],
-  berry: ['🍓','草莓', 4],
-  mango: ['🥭','芒果', 4],
-  ice: ['🧊','冰块', 2]
+  milk:['🥛','牛奶',3], ice:['🧊','冰块',2], cream:['🍦','奶油',3],
+  cheese:['🧀','芝士',3], egg:['🥚','鸡蛋',1], yogurt:['🍶','酸奶',2],
+  berry:['🍓','草莓',4], mango:['🥭','芒果',4], peach:['🍑','桃子',3],
+  grape:['🍇','葡萄',3], coconut:['🥥','椰子',3], banana:['🍌','香蕉',2],
+  sugar:['🍬','糖',1], mochi:['🍡','大福',2], beans:['🫘','咖啡豆',2],
+  matcha:['🍵','抹茶粉',3], cocoa:['🍫','可可粉',2], biscuit:['🍪','饼干',2],
+  jelly:['🍮','椰果',2], vanilla:['🌼','香草',2]
 };
+const aisles = [
+  ['冷冻柜','FROZEN & DAIRY',['milk','ice','cream','cheese','egg','yogurt']],
+  ['水果区','FRESH FRUIT',['berry','mango','peach','grape','coconut','banana']],
+  ['加工品','BAKING PANTRY',['sugar','mochi','beans','matcha','cocoa','biscuit','jelly','vanilla']]
+];
+// Keep the first three indices stable for orders from older saves.
 const recipes = [
   ['🥤','草莓奶昔',12,['milk','berry']],
   ['🍧','芒果冰沙',11,['mango','ice']],
-  ['🍨','牛奶冰淇淋',10,['milk','ice']]
+  ['🍨','牛奶冰淇淋',10,['milk','ice']],
+  ['🥭','椰芒甘露',15,['mango','coconut','jelly']],
+  ['🍧','桃芒冰沙',14,['peach','mango','ice']],
+  ['🍇','葡萄冰沙',9,['grape','ice']],
+  ['🥤','香蕉奶昔',10,['banana','milk']],
+  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice']],
+  ['🧋','冰拿铁',12,['beans','milk','ice']],
+  ['☕','卡布奇诺',12,['beans','milk','cream']],
+  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar']],
+  ['🍦','香草甜筒',10,['vanilla','cream']],
+  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream']],
+  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit']],
+  ['🍡','三色团子',8,['mochi','matcha','sugar']],
+  ['🍫','巧克力棒',7,['cocoa','sugar']],
+  ['🥥','椰果冻',9,['coconut','jelly']],
+  ['🥤','草莓酸奶昔',11,['berry','yogurt']]
 ];
-const guests = [['🐰','小桃'],['🐻','栗子'],['🐼','团团'],['🦊','枫枫']];
+const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
 const slots = [1, 2, 3, 4, 5];
 const saveKey = slot => 'mimi.van.' + slot;
@@ -387,52 +512,80 @@ try {
   const last = Number(localStorage.getItem('mimi.van.last'));
   if (slots.includes(last)) activeSlot = last;
 } catch { /* Storage may be unavailable in private browsing. */ }
+const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame() {
-  return {stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{milk:0,berry:0,mango:1,ice:2},
+  return {stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, order:'waiting', tray:[], found:[]};
 }
 function loadGame(slot = activeSlot) {
-  try { return JSON.parse(localStorage.getItem(saveKey(slot))); } catch { return null; }
+  try {
+    const saved = JSON.parse(localStorage.getItem(saveKey(slot)));
+    if (!saved) return null;
+    saved.stock = {...emptyStock(), ...saved.stock};
+    if (!saved.queue) {
+      const active = saved.order !== 'waiting';
+      saved.open = active;
+      saved.queue = active ? [{guest:1,dish:saved.served % 3}] : [];
+    }
+    return saved;
+  } catch { return null; }
 }
 function saveGame() {
   try { localStorage.setItem(saveKey(activeSlot), JSON.stringify(game)); return true; }
   catch { return false; }
 }
 let game = loadGame();
-function recipe() { return recipes[game.served % recipes.length]; }
+function recipe() { return recipes[game.queue[0]?.dish ?? 0]; }
+const pick = list => list[Math.floor(Math.random()*list.length)];
+function arrive() {
+  if (!game.open || game.time >= 1320 || game.queue.length >= 3) return false;
+  const available = {...game.stock};
+  for (const order of game.queue) {
+    if (order === game.queue[0] && game.order === 'ready') continue;
+    for (const key of recipes[order.dish][3]) available[key]--;
+  }
+  const possible = recipes.map((_,i)=>i).filter(i=>recipes[i][3].every(k=>available[k]>0));
+  if (!possible.length) return false;
+  const visitors = guests.map((_,i)=>i).filter(i=>!game.queue.some(q=>q.guest===i));
+  game.queue.push({guest:pick(visitors),dish:pick(possible)});
+  if (game.queue.length === 1) game.order = 'mixing';
+  return true;
+}
 function shoppingList() {
   return recipes[0][3].filter(key => !game.stock[key]);
 }
 function act(action, key) {
-  if (game.tutorial && ['accept','add','make','serve'].includes(action)) return '先去超市补充食材。';
+  if (game.tutorial && ['open','add','make','serve'].includes(action)) return '先去超市补充食材。';
   const [icon,name,price,needs] = recipe();
   const stock = game.stock;
   if (action === 'sleep') {
     if (game.day >= 99) return '已到第 99 天，本次体验结束。';
+    game.open = false;
     game.day++;
     game.time = Number(key) * 60;
     return '早安，Mimi！新的一天开始了。';
   }
-  if (game.time >= 1320 && action !== 'serve') return '打烊啦，回房车睡觉吧。';
+  if (game.time >= 1320 && ['buy','open'].includes(action)) return '打烊啦，回房车睡觉吧。';
   switch (action) {
     case 'buy': {
       const [,label,cost] = ingredients[key];
-      if (game.tutorial && !shoppingList().includes(key)) return '先买齐第一单的食材。';
+      const reserve = shoppingList().filter(k=>k!==key).reduce((sum,k)=>sum+ingredients[k][2],0);
+      if (game.tutorial && game.cash-cost < reserve) return '先留点钱买开张的食材吧。';
       if (game.cash < cost) return '余额不足。';
       game.cash -= cost;
       stock[key]++;
-      game.time += 5;
+
       if (game.tutorial) {
-        if (shoppingList().length) return '还差一份' + ingredients[shoppingList()[0]][1] + '。';
+        if (shoppingList().length) return label + '已入库，继续补货吧。';
         delete game.tutorial;
         return '食材齐了！回房车，左滑到窗口开张吧。';
       }
       return label + ' × 1 已放入背包';
     }
-    case 'accept':
-      if (game.order !== 'waiting') return;
-      game.order = 'mixing';
-      return '点击下方食材放入料理碗。';
+    case 'open':
+      game.open = true;
+      if (!game.queue.length) arrive();
+      return game.queue.length ? '开张啦！按顺序制作订单吧。' : '食材不足，去超市补货吧。';
     case 'add':
       if (game.order !== 'mixing') return '先接单吧！';
       if (!stock[key]) return '食材用完了，去超市补货吧。';
@@ -444,14 +597,15 @@ function act(action, key) {
       needs.forEach(k => stock[k]--);
       game.tray = [];
       game.order = 'ready';
-      game.time += 10;
+
       return name + '做好了，交给顾客吧！';
     case 'serve':
       if (game.order !== 'ready') return;
       game.cash += price;
       if (!game.found.includes(name)) game.found.push(name);
       game.served++;
-      game.order = 'waiting';
+      game.queue.shift();
+      game.order = game.queue.length ? 'mixing' : 'waiting';
       return '谢谢招待！收到 $' + price;
   }
 }
@@ -536,6 +690,102 @@ async function drive(key) {
 
 </script>
 <script>
+let aisle = 0;
+let nextArrival = 0;
+function guestCard({guest,dish}) {
+  const [face,name] = guests[guest];
+  const [icon,title] = recipes[dish];
+  return `<div class="guest"><strong>${icon} ${title}</strong><big>${face}</big>${name}</div>`;
+}
+function counter() {
+  const [icon,name,price,needs] = recipe();
+  const ready = game.order === 'ready';
+  const shop = button('supplies','前往超市');
+  const prep = game.tutorial || !game.queue.length;
+  const closed = game.time >= 1320;
+  let display = '';
+  if (closed) display = '今日已打烊';
+  else if (game.tutorial) display = '今日准备中，快去补充食材吧<br>'+shop;
+  else if (game.open) {
+    const stocked = recipes.some(dish=>dish[3].every(key=>game.stock[key]>0));
+    display = stocked ? '营业中 · 等待顾客' : '今日准备中，快去补充食材吧<br>'+shop;
+  }
+  else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
+  const outside = prep ? `<div class="bubble">${display}</div>` :
+    `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
+  const work = prep ? `<div class="standby">🥣　🥛　🍓</div>` :
+    `<strong>${name} · $${price}</strong>
+    <div class="shelf" style="grid-template-columns:repeat(${needs.length},1fr)">${needs.map(k=>{
+      const [i,n] = ingredients[k];
+      return button('add',`<b>${i}</b>${n} × ${game.stock[k]}`,k,ready || game.tray.includes(k));
+    }).join('')}</div>
+    <div class="tray"><span>${ready ? icon : game.tray.map(k=>ingredients[k][0]).join(' ') || '🥣'}</span>
+    ${ready?button('serve','递给顾客'):button('make','制作','',game.tray.length < needs.length)}</div>`;
+  return `<div class="awning"></div><div class="outside">${outside}</div><div class="work">${work}</div>`;
+}
+
+function supermarket() {
+  const [name,subtitle,keys] = aisles[aisle];
+  return `<div class="market bay${aisle}">
+    <div class="aisle-tabs">${aisles.map(([label],i)=>button('aisle',label,i,i===aisle)).join('')}</div>
+    <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
+    <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
+      const [icon,label,cost] = ingredients[key];
+      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>库存 ${game.stock[key]}　＋</small>`,key);
+    }).join('')}</div></div>`;
+}
+
+const storefronts = {
+  fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
+  repair:['PIT STOP','🛞','🧰','🔧','🚐','#8cbfce'],
+  garage:['CUSTOM GARAGE','⚙️','🎨','🚐','🛠️','#bfa5ed'],
+  fuel:['FUEL · 24','🛢️','⛽','⛽','🚘','#f9ad7f'],
+  books:['PAPER & TALES','📚','📖','📚','🪴','#92be93'],
+  bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db'],
+  market:['TOWN FAIR','🌽','🍎','🌻','🧺','#f18a82']
+};
+function destination() {
+  const [key,name,,,,,label] = parked();
+  const [english,a,b,c,d,color] = storefronts[key];
+  return `<div class="street ${key==="market"?"fair":key}" style="--paint:${color}">
+    <div class="facade"><h2>${name}<small>${english}</small></h2>
+    <div class="canopy"></div>
+    <div class="showcase"><span>${a} ${b}</span><i></i><span>${c} ${d}</span></div>
+    </div>${button('visit',label)}</div>`;
+}
+
+function updateClock() {
+  const playing = current !== 'lobby';
+  const time = game?.time || 0;
+  document.body.classList.toggle('evening',playing && time >= 19*60);
+  $('.hud').hidden = !playing;
+  $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
+}
+function advanceMinute() {
+  if (current==='lobby' || document.hidden || document.querySelector('dialog[open]') || game.time>=1439) return;
+  game.time++;
+  updateClock();
+  if (game.time===1320) {
+    game.open = false;
+    if (current==='window') render('打烊啦！可以完成手上的订单。');
+    saveGame();
+  }
+  if (game.open && current==='window' && game.time>=nextArrival) {
+    nextArrival = game.time + 4 + Math.floor(Math.random()*5);
+    if (arrive()) {
+      if (game.queue.length===1) render();
+      else scene.querySelector('.line').insertAdjacentHTML('beforeend',guestCard(game.queue.at(-1)));
+      scene.querySelector('.guest:last-child').classList.add('walking');
+      saveGame();
+    }
+  }
+  if (game.time%10===0 || game.time===1439) saveGame();
+}
+setInterval(advanceMinute,1000);
+window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
+
+</script>
+<script>
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
 const bag = $('#bag');
@@ -555,32 +805,9 @@ const views = {
   },
   map: townMap,
   bedroom() { return $('#bedroom').innerHTML; },
-  window() {
-    if (game.tutorial) {
-      return `<div class="awning"></div><div class="outside">
-        <div class="bubble">今日准备中<br>第一杯草莓奶昔还缺食材！<br>
-        ${button('accept','暂未营业','',true)}</div></div>
-        <div class="work">采购清单<div class="shelf">${items((k,i,n,c,q)=>button('add',`<b>${i}</b>${n} × ${q}`,k,true))}</div></div>`;
-    }
-    const [face,guest] = guests[game.served % guests.length];
-    const [icon,name,price,needs] = recipe();
-    const ready = game.order === 'ready', mixing = game.order === 'mixing';
-    return `<div class="awning"></div><div class="outside"><div><big>${face}</big>${guest}</div>
-      <div class="bubble">请给我一份<br><strong>${icon} ${name} · $${price}</strong><br>
-      ${ready ? button('serve','递给顾客') : mixing ? '等候中…' : button('accept','接单')}</div></div>
-      <div class="work"><strong>食谱　${needs.map(k=>ingredients[k].slice(0,2).join('')).join(' + ')}</strong>
-      <div class="shelf">${items((k,i,n,c,q)=>button('add',`<b>${i}</b>${n} × ${q}`, k,!mixing || game.tray.includes(k)))}</div>
-      <div class="tray"><span>${ready ? icon : game.tray.map(k=>ingredients[k][0]).join(' ') || '🥣'}</span>
-      ${button('make',ready?'已做好':'制作', '',!mixing || game.tray.length < needs.length)}</div></div>`;
-  },
-  store() {
-    return '<div class="awning"></div>'+sign('小镇超市')+'<div class="goods">'+
-      items((k,i,n,c,q)=>button('buy',`<big>${i}</big>${n} · $${c}<small>库存 ${q}　购买 +1</small>`,k,game.tutorial && !shoppingList().includes(k)))+'</div>';
-  },
-  visit() {
-    const [,name,icon,,,,label] = parked();
-    return '<div class="awning"></div>'+sign(name)+`<big>${icon}</big>${button('visit',label)}`;
-  }
+  window:counter,
+  store:supermarket,
+  visit:destination
 };
 function toolbar() {
   if (current === 'lobby') return '';
@@ -597,8 +824,7 @@ function render(message='') {
     if (!saveGame()) message = '存档不可用，进度仅本次有效。';
   }
   const playing = current !== 'lobby';
-  const time = game?.time || 0;
-  $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
+  updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
@@ -606,6 +832,7 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
     const turn = (previous === 'bedroom' && current === 'window') ||
       (previous === 'window' && current === 'bedroom');
@@ -645,11 +872,11 @@ function render(message='') {
   }
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
-    window:'打开地图，去超市买'+shoppingList().map(k=>ingredients[k][1]).join('和')+'。',
+    window:'今日准备中，快去补充食材吧。',
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'接单 → 选择食材 → 制作 → 交付　·　右滑回卧室',store:'点击购买一份食材',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'按到店顺序制作　·　右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -675,6 +902,7 @@ function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
   const selected = creating ? freshGame() : loadGame(slot);
   if (!selected) return showSlots(false);
+  nextArrival = selected.time+5;
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
@@ -708,6 +936,19 @@ document.addEventListener('click', async event => {
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key);
+    case 'supplies':
+      if (parked()[0]==='store') { current='store'; break; }
+      current='map';
+      render();
+      return drive('store');
+    case 'aisle': return switchAisle(Number(key));
+    case 'open': {
+      const message = act('open');
+      nextArrival = game.time+5;
+      render(saveGame()?message:'存档不可用，进度仅本次有效。');
+      scene.querySelector('.guest')?.classList.add('walking');
+      return;
+    }
     case 'computer':
       if ((event.detail && computerContact !== control) || control.getAnimations().length) return;
       if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -724,7 +965,7 @@ document.addEventListener('click', async event => {
       const [key,name,,,,,,text] = parked();
       return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
     }
-    case 'go': current = key; break;
+    case 'go': if (key==='lobby') saveGame(); current = key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
@@ -776,7 +1017,7 @@ async function wakeUp(hour) {
     }).finished;
     night.classList.add('rising');
     await ceiling.animate([{transform:'none'},{transform:'translateY(-20%) scale(1.08)'}],
-      {delay:800,duration:740,easing:'ease-in-out'}).finished;
+      {delay:350,duration:420,easing:'ease-in-out'}).finished;
   }
   night.close();
   night.classList.remove('waking','morning','rising');
@@ -787,14 +1028,24 @@ async function wakeUp(hour) {
 </script>
 <script>
 // Capture the starting point, including the rounded corners of the scene.
-const inVan = () => current === 'bedroom' || current === 'window';
+const canSwipe = () => ['bedroom','window','store'].includes(current);
 function startsInside(event) {
-  if (!inVan() || document.querySelector('dialog[open]')) return false;
+  if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
   return event.clientX >= r.left && event.clientX <= r.right &&
     event.clientY >= r.top && event.clientY <= r.bottom;
 }
+function switchAisle(index) {
+  if (index===aisle || index<0 || index>=aisles.length) return;
+  const direction = Math.sign(index-aisle);
+  aisle=index;
+  render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('still')) {
+    scene.querySelector('.rack').animate([{transform:'translateX('+direction*12+'%)',opacity:.5},{transform:'none',opacity:1}],{duration:250,easing:'ease-out'});
+  }
+}
 function canTurn(dx) {
+  if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
   return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
 }
 function previewTurn(dx) {
@@ -805,6 +1056,7 @@ function previewTurn(dx) {
 function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
+  if (current==='store') return switchAisle(aisle - Math.sign(dx));
   current = dx < 0 ? 'window' : 'bedroom';
   render();
 }
@@ -854,18 +1106,21 @@ document.addEventListener('click', event => {
 // Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
 let wheelEnd;
+let aisleDirection=0;
 document.addEventListener('wheel', event => {
-  if (!inVan() || event.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
+    aisleDirection=0;
     distance = 0;
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
+  if (current==='store' && aisleDirection===Math.sign(dx)) return;
   if (!canTurn(dx)) {
     distance = 0;
     scene.style.translate = '';
@@ -873,6 +1128,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
+  if (current==='store') aisleDirection=Math.sign(distance);
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

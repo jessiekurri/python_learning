@@ -1,12 +1,22 @@
 // Capture the starting point, including the rounded corners of the scene.
-const inVan = () => current === 'bedroom' || current === 'window';
+const canSwipe = () => ['bedroom','window','store'].includes(current);
 function startsInside(event) {
-  if (!inVan() || document.querySelector('dialog[open]')) return false;
+  if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
   return event.clientX >= r.left && event.clientX <= r.right &&
     event.clientY >= r.top && event.clientY <= r.bottom;
 }
+function switchAisle(index) {
+  if (index===aisle || index<0 || index>=aisles.length) return;
+  const direction = Math.sign(index-aisle);
+  aisle=index;
+  render();
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('still')) {
+    scene.querySelector('.rack').animate([{transform:'translateX('+direction*12+'%)',opacity:.5},{transform:'none',opacity:1}],{duration:250,easing:'ease-out'});
+  }
+}
 function canTurn(dx) {
+  if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
   return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
 }
 function previewTurn(dx) {
@@ -17,6 +27,7 @@ function previewTurn(dx) {
 function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
+  if (current==='store') return switchAisle(aisle - Math.sign(dx));
   current = dx < 0 ? 'window' : 'bedroom';
   render();
 }
@@ -66,18 +77,21 @@ document.addEventListener('click', event => {
 // Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
 let wheelEnd;
+let aisleDirection=0;
 document.addEventListener('wheel', event => {
-  if (!inVan() || event.ctrlKey || document.querySelector('dialog[open]')) return;
+  if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
+    aisleDirection=0;
     distance = 0;
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
+  if (current==='store' && aisleDirection===Math.sign(dx)) return;
   if (!canTurn(dx)) {
     distance = 0;
     scene.style.translate = '';
@@ -85,6 +99,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
+  if (current==='store') aisleDirection=Math.sign(distance);
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

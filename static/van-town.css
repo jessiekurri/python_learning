@@ -1,0 +1,93 @@
+.hud{display:flex;align-items:center;gap:14px;background:#ffdf74;border:2px solid #774a2a;border-radius:16px;padding:5px 12px;box-shadow:inset 0 -4px #efb344}
+.hud[hidden]{display:none}
+#money{border-left:2px solid #d49935;padding-left:12px;color:var(--ink)}
+#inventory:has(p:nth-child(10)){display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}
+#inventory:has(p:nth-child(10)) p{margin:0;padding:6px 0;background:#ffeaca;border-radius:9px}
+.line{display:flex;align-items:end;justify-content:center;gap:clamp(3px,2vw,22px);width:min(96%,740px)}
+.guest{flex:1;max-width:205px;font-size:15px}
+.guest strong{display:block;background:var(--paper);border:2px solid;border-radius:14px;padding:7px 1px;color:var(--ink)}
+.guest:first-child strong{background:#ffdb7c}
+.outside .guest big{font-size:clamp(50px,7vw,76px);line-height:1.1;margin-top:5px}
+.standby{padding:24px 0 34px;font-size:36px}
+.window .shelf{max-width:540px}
+.window .bubble button:disabled{opacity:.55}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .walking{animation:walk-in .68s ease-out}
+ @keyframes walk-in{
+  0%{transform:translate(35px,6px);opacity:0}
+  45%{transform:translate(16px,-4px);opacity:.7}
+  70%{transform:translate(7px,2px)}
+  100%{transform:none;opacity:1}
+ }
+}
+#scene.store,#scene.visit{padding:0}
+.store{touch-action:pan-y pinch-zoom;user-select:none}
+.market,.street{height:100%;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.market{--trim:#437c9b;--frame:#a8dfef;--wall:#e0f7fa;--inside:#bcecfb;
+ background:repeating-linear-gradient(90deg,#ffffff42 0 2px,transparent 2px 50px),linear-gradient(var(--wall) 0 81%,var(--frame) 81%)}
+.bay1{--trim:#6e823b;--frame:#bbd881;--inside:#eac48c;--wall:#ffffd4}
+.bay2{--trim:#976344;--frame:#eeb581;--inside:#ffd8a4;--wall:#ffedcf}
+.aisle-tabs{display:flex;gap:8px}
+.aisle-tabs button{padding:4px 18px;font-size:15px}
+.aisle-tabs button:disabled{background:var(--trim);color:white;border-color:var(--trim)}
+.shop-sign{margin:14px auto 8px;font-size:21px}
+.shop-sign small{font-size:11px;color:var(--trim);letter-spacing:3px}
+.rack{display:grid;width:min(92%,690px);grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;
+ background:linear-gradient(transparent 48%,var(--trim) 48% 51%,transparent 51%),var(--inside);padding:12px;
+ border:5px solid var(--trim);border-radius:22px 22px 10px 10px;box-shadow:0 7px var(--frame),0 10px var(--trim),0 15px 15px #402f211f}
+.wide{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rack button{padding:5px 0;font-size:16px;border:2px solid var(--trim);border-radius:10px;box-shadow:0 3px var(--trim);background:#fffaf0}
+.rack small{font-size:12px;letter-spacing:0}
+.rack big{font-size:48px;filter:drop-shadow(0 3px 2px #80513630)}
+.bay0 .rack button{background:linear-gradient(120deg,#f4fdff 35%,#fff 35% 43%,#e1faff 43%)}
+.bay1 .rack button{background:linear-gradient(#fffad3 52%,#f0bc7a 52% 60%,#ffda97 60%)}
+.bay2 .rack button{background:linear-gradient(#ffe8c7 52%,#fff7ea 52%)}
+.street{position:relative;background:linear-gradient(#a6e2ff,#fff4ce 62%,#aace88 62% 75%,#eed1a0 75%);gap:24px}
+.facade{width:min(82%,560px);border:4px solid var(--ink);border-radius:23px 23px 3px 3px;background:var(--paint);box-shadow:0 8px #73534644}
+.facade h2{margin:10px;color:#49322c}
+.facade small{font-size:11px;letter-spacing:3px}
+.canopy{margin:0 -5%;height:35px;border:3px solid;border-radius:8px 8px 14px 14px;background:repeating-linear-gradient(90deg,var(--paint) 0 9.09%,#fff9e5 9.09% 18.18%);box-shadow:0 5px #0002}
+.showcase{display:grid;grid-template-columns:2fr 1fr 2fr;gap:4%;padding:18px 5% 0}
+.showcase span,.showcase i{display:grid;place-items:center;border:3px solid var(--ink);border-radius:12px;background:linear-gradient(125deg,#daf6ff 35%,#fff 35% 42%,#cbeef2 42%);font-size:clamp(22px,4.6vw,50px);height:100px}
+.showcase i{height:134px;border-radius:8px 8px 0 0;background:radial-gradient(circle at 80% 55%,#ffbd37 4%,transparent 5%),linear-gradient(#b4eff7 45%,#fff4d5 45%)}
+.books .showcase span,.repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
+.bank .canopy{background:#f6ebcf;border-radius:0}
+.bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
+.street.fair .showcase,.fuel .showcase{background:#fff4dd}
+.street.fair{gap:24px}
+.street.fuel .canopy,.street.fair .canopy{height:50px}
+.street.fuel .showcase span,.street.fair .showcase span{border:none;background:none}
+.evening{background:linear-gradient(#181b41,#464b79)}
+.scenery .stars{display:none}
+.evening .scenery .stars{display:inline}
+.evening .scenery svg rect{fill:#252b61}
+.evening .scenery svg>path:nth-child(3){fill:#454778}
+.evening .scenery svg>path:nth-child(4){fill:#2c3754}
+.evening .scenery svg>path:nth-child(5){fill:#344c53}
+.evening .scenery svg{background:#222849}
+.evening .garland{color:#ffbf48;text-shadow:0 0 8px orange}
+.evening .outside,.evening .street{background:radial-gradient(circle at 85% 24%,#fff4b8 0 14px,transparent 15px),radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
+.evening .guest{color:white}
+.evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
+.evening #scene.map{background:#203665}
+.evening .map svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
+.evening .lake{color:white;text-shadow:0 1px #282b59}
+.evening .pin button{box-shadow:0 3px var(--ink),0 0 16px #ffe891b3}
+@media(max-width:760px){
+ .hud{padding:5px 6px;gap:6px;font-size:13px}
+ #money{padding-left:6px}
+ .guest,.guest strong{font-size:12px}
+ .guest strong{min-height:48px;display:grid;place-items:center;padding:2px}
+ .rack{width:96%;padding:6px;gap:10px 5px;border-width:3px}
+ .rack button,.aisle-tabs button{font-size:13px}
+ .rack small{font-size:11px}
+ .rack big{font-size:36px}
+ .aisle-tabs button{padding:5px 10px}
+ .window .shelf button{font-size:12px}
+ .tray span{font-size:24px}
+ .tray button{padding:8px}
+}
+@media(max-width:380px){
+ .hud{font-size:11px;gap:3px}
+ .rack button{font-size:11px}
+}
