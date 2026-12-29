@@ -116,3 +116,16 @@
  .wall-row{gap:1px}
  #computer-screen #wallpapers .wall-row button{font-size:clamp(10px,3vw,12px);padding:2px}
 }
+
+/* Map artwork fills the app, leaving navigation to the desktop bar. */
+#town-app{position:absolute;inset:0;background:#70cee9;container-type:size;overflow:hidden}
+#town-app svg{display:block;width:100%;height:100%}
+#computer-screen #town-app button{
+ position:absolute;translate:-50% calc(-100% - 2.5cqh);white-space:nowrap;
+ padding:4px clamp(4px,1cqw,12px);font-size:clamp(12px,2cqw,17px);
+ border-radius:20px;box-shadow:0 2px var(--os-ink)}
+#computer-screen #town-app button:is(:hover,:focus-visible){background:var(--os-tint)}
+#town-app [data-vehicle]{position:absolute;translate:-50% -50%;font-size:clamp(21px,5cqw,40px);
+ line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #49382966)}
+.evening #town-app{background:#203665}
+.evening #town-app svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}

@@ -13,7 +13,7 @@ const parked = () => stops.find(s=>s[0]===game.stop) || stops[0];
 const position = (x,y) => ({left:x/9+'%',top:y/5.4+'%'});
 let driving = false;
 
-function townMap() {
+function townArtwork() {
   const road = 'M180 153 '+stops.map(s=>s[5]).join(' ');
   const trees = [[50,135],[245,71],[290,79],[570,74],[820,170],[842,200],[239,269],[266,250],[653,265],[687,280],[54,393],[291,489],[595,395],[812,431]];
   return `<svg viewBox="0 0 900 540" preserveAspectRatio="none" aria-hidden="true">
@@ -36,16 +36,21 @@ function townMap() {
       <use href="#route" stroke="#fff7d9" stroke-width="4" stroke-dasharray="12 15"/>
     </g>
     ${stops.map(([,,,x,y])=>`<circle cx="${x}" cy="${y}" r="11" fill="#fff4be" stroke="#96583c" stroke-width="4"/>`).join('')}
-  </svg><div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
+  </svg>`;
+}
+
+function townMap() {
+  return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}`,key)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
-async function drive(key) {
+async function drive(key, surface = scene) {
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
-  const path = $('#route');
+  const path = surface.querySelector('#route');
+  const marker = surface.querySelector('[data-vehicle], #camper');
   const total = path.getTotalLength();
   // Measure segment endpoints so the van follows the shorter arc, including across the seam.
   const ruler = path.cloneNode();
@@ -60,15 +65,25 @@ async function drive(key) {
   let delta = end-start;
   if (Math.abs(delta)>total/2) delta -= Math.sign(delta)*total;
   driving = true;
-  $('footer').textContent = '正在前往'+stops[to][1]+'…';
+  if (surface === scene) $('footer').textContent = '正在前往'+stops[to][1]+'…';
   if (delta && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     const frames = Array.from({length:81},(_,i)=>{
       const {x,y} = path.getPointAtLength((start+delta*i/80+total)%total);
       return position(x,y);
     });
-    await $('#camper').animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
+    try {
+      await marker.animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
+    } catch (error) {
+      driving = false;
+      if (error.name === 'AbortError') return;
+      throw error;
+    }
   }
   driving = false;
+  if (surface !== scene) {
+    if (!marker.isConnected || !desktop.open || surface.hidden) return;
+    desktop.close();
+  }
   if (from !== to) game.fuel = Math.max(0, game.fuel - 1);
   game.stop = key;
   current = key==='store'?'store':'visit';

@@ -50,7 +50,23 @@ const assert=require('node:assert/strict');
       await p.waitForSelector('#computer-screen iframe');
       await click('#os-home');
       await click('#os-map');
-      await p.waitForSelector('#scene.map');
+      await p.waitForSelector('#town-app');
+      assert.equal(await p.evaluate(()=>current),'bedroom');
+      assert.equal(await p.locator('#town-app button').count(),8);
+      assert.equal(await p.locator('#town-app .controls,#town-app [data-act]').count(),0);
+      assert.ok(await p.locator('#town-app').evaluate(el=>{
+        const r=el.getBoundingClientRect();
+        return [...el.querySelectorAll('button')].every(b=>{
+          const s=b.getBoundingClientRect();
+          return s.left>=r.left && s.right<=r.right && s.top>=r.top && s.bottom<=r.bottom;
+        });
+      }));
+      await click('#os-home');
+      await p.waitForSelector('#os-apps');
+      await click('#os-map');
+      await click('#town-app [data-stop=books]');
+      await p.waitForSelector('#scene.visit');
+      assert.equal(await p.evaluate(()=>game.stop),'books');
       await click('.controls [data-key=cockpit]');
       for(const key of await p.evaluate(()=>stops.map(s=>s[0]))) {
         await p.evaluate(k=>{game.stop=k;render();},key);
@@ -62,6 +78,8 @@ const assert=require('node:assert/strict');
       }
       await click('.navigator');
       await p.waitForSelector('#scene.map');
+      await click('#scene [data-key=store]');
+      await p.waitForSelector('#scene.store');
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
       await p.close();

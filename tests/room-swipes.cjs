@@ -233,7 +233,8 @@ async function check() {
       }
       await click('.computer');
       await click('#os-map');
-      await p.waitForSelector('#scene.map');
+      await p.waitForSelector('#computer-screen[open] #town-app');
+      assert.equal(await p.evaluate(()=>current),'bedroom');
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
       await p.close();
