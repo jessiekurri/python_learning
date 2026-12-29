@@ -165,10 +165,10 @@ function act(action, key) {
       if (game.made!==null) return '先放入托盘或丢弃成品。';
       if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';
       game.tray.push(key);
-      return '点击碗撤回最后一种食材';
+      return '点击碗放回最后一种食材';
     case 'undo':
       game.tray.pop();
-      return '已撤回一份食材';
+      return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
       delete game.selected;

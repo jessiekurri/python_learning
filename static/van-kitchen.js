@@ -21,7 +21,7 @@ function plating() {
       aria-pressed="${game.selected===slot}">${i===null?'＋':recipes[i][0]}</button>`;
   });
   return `<div class="plating">
-    <button data-act="undo" aria-label="撤回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
+    <button data-act="undo" aria-label="放回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
     ${button('make','制作','',!game.tray.length)}
     <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
     <div class="plates">${plates.join('')}</div></div>`;
