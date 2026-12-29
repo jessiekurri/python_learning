@@ -8,7 +8,7 @@
 .scenery:before,.scenery:after{content:"";position:absolute;inset:0 auto 0 0;width:21%;background:repeating-linear-gradient(90deg,#e97562 0 23%,#ff9c80 23% 50%);clip-path:polygon(0 0,100% 0,40% 64%,68% 100%,0 100%)}
 .scenery:after{left:auto;right:0;transform:scaleX(-1)}
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
-.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg)}
+.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
 .rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
@@ -105,7 +105,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
-.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none}
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
