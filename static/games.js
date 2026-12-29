@@ -328,10 +328,29 @@
       if(pipes[0].x < -58) pipes.shift();
     }
   }
+  const playTime=$('play-time');
+  let activeSeconds=0,lastAction=-Infinity;
+  function playProgress() {
+    if (!playTime) return;
+    const rule=timing.arcade[game];
+    playTime.textContent='每玩 '+rule.seconds+' 秒 +'+rule.minutes+' 分钟 · 还需 '+Math.ceil(rule.seconds-activeSeconds)+' 秒';
+  }
+  function countPlay(dt,now) {
+    if (!playTime || document.hidden || dt>1 || now-lastAction>timing.idleSeconds*1000) return;
+    const rule=timing.arcade[game];
+    const before=Math.floor(activeSeconds);
+    activeSeconds+=dt;
+    if (activeSeconds>=rule.seconds) {
+      activeSeconds-=rule.seconds;
+      window.parent.accountPlay?.(window,game);
+    }
+    if (before!==Math.floor(activeSeconds)) playProgress();
+  }
   function frame(now) {
     if(state==='running') {
       const dt=(now-last)/1000;
       last=now;
+      countPlay(dt,now);
       advance(game==='mole'?dt:Math.min(dt,.05));
       draw();
     }
@@ -346,6 +365,7 @@
   let touch;
   board.addEventListener('pointerdown',event=>{
     if(state!=='running') return;
+    lastAction=performance.now();
     const rect=board.getBoundingClientRect();
     const x=event.clientX-rect.left,z=event.clientY-rect.top;
     if(game==='bird') speed=-312;
@@ -369,6 +389,7 @@
       return;
     }
     if (state !== 'running') return;
+    if (!event.repeat && ((game==='snake' && directions[event.key]) || (game==='mole' && /^[1-9]$/.test(event.key)) || (game==='bird' && event.code==='Space'))) lastAction=performance.now();
     if(game==='snake' && directions[event.key]){event.preventDefault();steer(directions[event.key])}
     if(game==='mole' && !event.repeat && /^[1-9]$/.test(event.key)) whack(Number(event.key)-1);
     if(game==='bird' && event.code==='Space' && event.target===board){
@@ -398,6 +419,7 @@
     draw();
     button.onclick=()=>{
       game=button.dataset.game;
+      activeSeconds=0;lastAction=-Infinity;playProgress();
       surface(board);reset();draw();
       best=0;
       try {best=Number(localStorage.getItem(bestKey+game))||0} catch {}

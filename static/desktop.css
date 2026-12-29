@@ -30,3 +30,5 @@ h1{font:750 clamp(20px,4vw,28px)/1.2 system-ui;letter-spacing:.05em;margin:clamp
  .games b{margin:auto;font-size:15px}
  .stage{width:min(100%,max(160px,100svh - 190px))}
 }
+#play-time{text-align:center;font-size:12px;font-weight:700}
+#play .stage{width:min(100%,max(150px,100svh - 196px))}

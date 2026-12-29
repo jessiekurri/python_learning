@@ -22,6 +22,7 @@ def export(destination):
         for path, target in pages.items():
             html = html.replace(f'href="{path}"', f'href="{target}"')
         html = html.replace('"/static/', '"static/')
+        html = html.replace('href="/van#', 'href="van.html#')
         for name, version in versions.items():
             html = html.replace(f'"static/{name}"', f'"static/{name}?v={version}"')
         (destination / filename).write_text(html, encoding="utf-8")
@@ -31,7 +32,7 @@ def export(destination):
     for page in destination.glob("*.html"):
         for link in re.findall(r'(?:src|href)="([^"]+)"', page.read_text(encoding="utf-8")):
             if not link.startswith("#"):
-                assert not link.startswith("/") and (destination / link.partition("?")[0]).is_file(), link
+                assert not link.startswith("/") and (destination / link.partition("#")[0].partition("?")[0]).is_file(), link
 
 
 if __name__ == "__main__":

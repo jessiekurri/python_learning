@@ -6,7 +6,7 @@ function pumpDesk() {
     <div class="fuel-level">当前油量　${game.fuel} / ${tankCapacity} L
       <meter min="0" max="${tankCapacity}" value="${game.fuel}"></meter>
     </div>
-    <div class="quote">$${fuelPrice.toFixed(2)} / L<br>点车上的油箱查看</div>
+    <div class="quote">$${fuelPrice.toFixed(2)} / L<br>加油 ${timing.costs.fuel} 分钟</div>
   </div>`;
 }
 
@@ -29,7 +29,7 @@ function previewFuel(pin) {
     <div class="pump-flow">⛽<progress max="1" value="0"></progress></div>
     <output></output></div>
     <div class="pump-actions"><button class="cancel-fuel">取消</button>
-    <button class="confirm-fuel" hidden>确认</button></div>`;
+    <button class="confirm-fuel" hidden>确认 · ${timing.costs.fuel} 分钟</button></div>`;
   const bar = quote.querySelector('progress');
   const output = quote.querySelector('output');
   const confirm = quote.querySelector('.confirm-fuel');
@@ -54,6 +54,7 @@ function previewFuel(pin) {
     confirm.disabled = true;
     game.cash -= cost;
     game.fuel += litres;
+    advanceTime(timing.costs.fuel);
     render(saveGame() ? '加油完成 · 已加 '+litres+' L，支付 $'+cost : '进度仅本次有效。');
   };
   requestAnimationFrame(animate);

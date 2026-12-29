@@ -6,6 +6,7 @@
 <title>Game room · Mimi’s Shop</title>
 {% if not desktop %}{% include 'page-fade.html' %}{% endif %}
 <link rel="stylesheet" href="/static/games.css">
+{% if desktop %}<script src="/static/time-config.js"></script>{% endif %}
 <script defer src="/static/games.js"></script>
 <script defer src="/static/rewards.js"></script>
 {% if desktop %}
@@ -41,6 +42,7 @@
 <section id="play" hidden>
 <div class="bar"><h2></h2><button id="pause">Pause</button></div>
 <div class="bar stats"><span>Score <b id="score">0</b></span><span id="clock"></span><span>Best <b id="best">0</b></span></div>
+{% if desktop %}<div id="play-time"></div>{% endif %}
 <div class="stage">
 <canvas id="board" tabindex="0" aria-describedby="help"></canvas>
 <div id="overlay"><strong id="message" role="status"></strong><button id="start">Start</button></div>

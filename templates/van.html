@@ -34,10 +34,11 @@
     <div class="skylight" aria-hidden="true"><span>✦　·　☾　˚　✧</span></div>
     <div class="lamp" aria-hidden="true"></div>
     <div class="alarm">
-      <h2 id="wake-title">明天几点起床？</h2>
-      {% for hour in [6,8,10] %}
-      <button data-act="sleep" data-key="{{ hour }}">{{ '%02d'|format(hour) }}:00</button>
-      {% endfor %}
+      <h2 id="wake-title">休息到 <output id="wake-target"></output></h2>
+      <div id="dial" aria-hidden="true"><i></i><b></b></div>
+      <input id="rest-range" type="range" aria-label="休息时长">
+      <small id="rest-summary"></small>
+      <button id="confirm-rest" data-act="sleep">开始休息</button>
       <form method="dialog"><button>先不睡</button></form>
     </div>
   </div>
@@ -53,6 +54,8 @@
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script src="/static/van-fuel.js"></script>
 <script src="/static/van-garage.js"></script>
+<script src="/static/time-config.js"></script>
+<script src="/static/van-time.js"></script>
 <script src="/static/van-model.js"></script>
 <script src="/static/van-map.js"></script>
 <script src="/static/van-town.js"></script>

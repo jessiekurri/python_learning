@@ -39,7 +39,7 @@ const assert=require('node:assert/strict');
       await click('plate',0);await click('plate',0);await click('plate',2);
       assert.deepEqual((await state()).plates,[null,null,1]);
       await p.evaluate(()=>{
-        game.open=true;game.nextArrival=game.time+100;
+        game.open=true;game.time=600;game.plan=[];
         game.plates=[0,0,1];game.made=3;
         game.queue=[[12,13],[0,1],[0,0]].map((items,guest)=>({items,left:[...items],guest,initial:18,patience:18}));
         render();
@@ -73,12 +73,9 @@ const assert=require('node:assert/strict');
         return [game.cash,game.time,game.served];
       }),[done.cash,done.time,1]);
       await p.evaluate(()=>{
-        game.queue[0].patience=2;game.nextArrival=game.time+2;
-        // Give the new arrival enough patience to survive the nine remaining minutes.
-        const random=Math.random;
-        Math.random=()=>.5;
-        try { game.plates=[0,0,null];serveOrder(2);serveOrder(2); }
-        finally { Math.random=random; }
+        game.queue[0].patience=2;
+        game.plan=[{guest:3,items:[2],at:game.time+2,initial:18}];
+        game.plates=[0,0,null];serveOrder(2);serveOrder(2);
       });
       const after=await state();
       assert.equal(after.time,done.time+11);
@@ -99,10 +96,10 @@ const assert=require('node:assert/strict');
             act('plate',j);
           }
           serveOrder(1);
-          if (game.time!==480 || game.cash!==30) throw Error('Early payment');
+          if (game.time!==420 || game.cash!==30) throw Error('Early payment');
           game=loadAfterSave();
           serveOrder(1);
-          results.push(game.time===480+minutes*2 && game.cash===30+price*2 &&
+          results.push(game.time===420+minutes*2 && game.cash===30+price*2 &&
             needs.every(k=>game.stock[k]===3) && game.served===1);
         }
         function loadAfterSave(){saveGame();return loadGame();}
@@ -116,15 +113,16 @@ const assert=require('node:assert/strict');
         results.push(game.made===1 && game.queue[0].left[0]===1);
         game=freshGame();game.tutorial=null;
         for(const k in game.stock) game.stock[k]=12;
-        act('open');arrive();arrive();arrive();
+        game.plan=[0,1,2].map(guest=>({guest,items:[0],at:600+5*guest,initial:18}));
+        act('open');advanceTime(10);
         results.push(game.queue.length===3 && new Set(game.queue.map(q=>q.guest)).size===3);
         const patience=game.queue[0].patience;
-        for(let i=0;i<10;i++) advanceOrderTime(0,true);
-        results.push(game.queue[0].patience===patience-1 && game.time===480);
+        for(let i=0;i<10;i++) expireGuests(1);
+        results.push(game.queue[0].patience===patience-1 && game.time===610);
         game.open=false;
         game.queue.forEach((q,i)=>q.patience=1+i*5);
-        advanceOrderTime(1);
-        results.push(game.queue.length===0 && game.time===496 && game.reviews.length===3);
+        advanceTime(1);
+        results.push(game.queue.length===0 && game.time===626 && game.reviews.length===3);
         return results;
       });
       assert.ok(checks.every(Boolean));

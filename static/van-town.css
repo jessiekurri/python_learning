@@ -90,3 +90,33 @@
  .hud{font-size:11px;gap:3px}
  .rack button{font-size:11px}
 }
+
+/* Fit schedule controls within the existing game frame. */
+.controls{gap:6px}
+.controls button{font-size:14px;padding:5px 10px}
+#clock{white-space:nowrap}
+.pin button{line-height:1.1}
+.pin button small{font-size:10px;letter-spacing:0}
+.market .shop-sign{margin:4px auto}
+.market [data-act=basket]{font-size:14px;padding:5px 14px;margin-top:10px;background:#fff1b0}
+.window .guest .urgent strong{background:#ffc4ba;border-color:#b02b31}
+.window .guest .urgent small{background:#fff0ea;color:#a21523;border-radius:10px}
+#bag{max-height:90svh;overflow:auto}
+#inventory [data-act=activity],#inventory [data-act=checkout]{display:block;margin:10px auto;padding:6px 12px}
+#inventory [data-act=less]{margin:4px;padding:1px 10px}
+#mode{padding:6px;font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fffaf3}
+.supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.supplies div{display:flex;justify-content:space-between;gap:12px;padding:5px 9px;border-radius:8px;background:#fff0cb;font-size:14px}
+#comments form{display:flex;gap:5px;margin-top:8px}
+#comments input{min-width:0;flex:1;border:1px solid var(--os-ink);border-radius:10px;padding:6px}
+#comments button{font-size:12px;padding:4px 8px}
+@media(max-width:600px){
+ .controls{padding-inline:3px;font-size:12px;gap:4px}
+ .controls button{font-size:12px;padding:5px}
+ .pin button{padding:2px 4px}
+ .pin span{font-size:20px}
+ .supplies{grid-template-columns:1fr}
+ .market .shop-sign{font-size:15px}
+ .window .bubble{padding:5px}
+ .window .bubble button{padding:5px 7px;font-size:12px}
+}

@@ -68,8 +68,9 @@ const assert=require('node:assert/strict');
       assert.equal(await p.locator('#town-app .pin').count(),8);
       const mapStyle = el=>['.truck','.pin button','.lake'].map(selector=>{
         const node=el.querySelector(selector), css=getComputedStyle(node);
-        return [node.innerHTML,css.background,css.fontSize,css.border,css.padding,css.color];
+        return [node.innerHTML.replace(/\d+分/,'旅行时间'),css.background,css.fontSize,css.border,css.padding,css.color];
       });
+      assert.equal(await p.locator('#town-app [data-key=store] small').innerText(),'0分');
       const computerMap=await p.locator('#town-app').evaluate(mapStyle);
       await click('#town-app [data-key=books]');
       await p.waitForSelector('#scene.visit');
@@ -85,6 +86,7 @@ const assert=require('node:assert/strict');
       }
       await click('.navigator');
       await p.waitForSelector('#scene.map');
+      assert.equal(await p.locator('#scene [data-key=store] small').innerText(),'10分');
       assert.deepEqual(await p.locator('#scene').evaluate(mapStyle),computerMap);
       await click('#scene [data-key=store]');
       await p.waitForSelector('#scene.store');

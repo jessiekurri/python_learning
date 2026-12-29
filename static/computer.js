@@ -238,11 +238,32 @@ function openReviews() {
   const comments = desktop.querySelector('#comments');
   comments.textContent = game.reviews?.length ? '' : '还没有点评，等顾客尝过甜品再来看看吧！';
   const notes = ['好吃到舔爪爪！','甜度刚好，下次还来！','想再打包一份！','今天的小确幸～','一口就爱上了！'];
-  for (const {guest,dish,day,bad} of game.reviews || []) {
+  for (const review of game.reviews || []) {
+    const {guest,dish,day,bad}=review;
     const card = document.createElement('article');
     const name = document.createElement('b');
     name.textContent = guests[guest].join(' ')+' · 第 '+day+' 天';
     card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+(bad?'等了好久，只好先走了。':notes[guest]));
+    const form=document.createElement('form');
+    const input=document.createElement('input');
+    input.placeholder='回复顾客';
+    input.value=review.reply||'';
+    input.required=true;
+    const send=document.createElement('button');
+    send.textContent=review.reply?'修改 · 0分':'发送 · '+timing.costs.reply+'分';
+    form.append(input,send);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const text=input.value.trim();
+      if (!text || !game.reviews.includes(review)) return;
+      const first=!review.reply;
+      review.reply=text;
+      if (first) advanceTime(timing.costs.reply);
+      send.textContent='已保存 · 修改免费';
+      saveGame();
+      render();
+    };
+    card.append(form);
     comments.append(card);
   }
   showApp('opinions');
@@ -253,4 +274,12 @@ function openMap() {
   townApp.innerHTML = townMap();
   placeCamper(townApp);
   showApp('town-app');
+}
+
+// Only the embedded game frame may debit play time.
+function accountPlay(source,key) {
+  if (source!==screenFrame.contentWindow || !desktop.open || screenFrame.hidden || !Object.hasOwn(timing.arcade,key)) return;
+  advanceTime(timing.arcade[key].minutes);
+  saveGame();
+  render();
 }
