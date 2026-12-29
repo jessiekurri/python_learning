@@ -167,3 +167,16 @@ main .outgoing{position:relative;overflow:hidden;min-height:0;min-width:0;pointe
 }
 body:has(#home-host:not([hidden])){display:block;background:#c3e9f7}
 body > main[hidden]{display:none}
+
+.slot{position:relative;min-width:0}
+#inventory .slot>button:first-child{width:100%;height:100%}
+.slot small{width:100%;padding-inline:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot:has(svg) small{padding-inline:6px 27px}
+#inventory .slot button:has(svg){position:absolute;right:4px;top:8px;display:grid;place-items:center;width:30px;min-height:30px;padding:0;background:none;border:0;box-shadow:none}
+#slot-name input{display:block;width:100%;font:inherit;color:inherit;padding:8px 12px;margin:10px auto;border:2px solid;border-radius:12px}
+#slot-name [role=alert]{color:#ae3333;font-size:14px}
+#slot-name button{float:none;margin-top:16px;padding:6px 24px;font-size:17px}
+@media(max-width:720px){
+ #inventory .slot button:has(svg){top:50%;translate:0 -50%;right:66%}
+ .slot:has(svg) small{padding-inline:0 26px}
+}
