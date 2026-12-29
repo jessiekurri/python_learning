@@ -105,6 +105,7 @@ function realSecond() {
   const penalty=expireGuests(1);
   if (penalty) {
     advanceTime(penalty);
+    if (restPicker.open) previewRest(targetTime);
     render('顾客等不及离开了，已计入差评。');
   } else if (current==='window') {
     for (const q of game.queue) {

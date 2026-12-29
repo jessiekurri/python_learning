@@ -75,6 +75,7 @@ function render(message='') {
   }
   studioResize.disconnect();
   scene.innerHTML = views[current]();
+  if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
   if (rooms.includes(current)) {
@@ -99,27 +100,72 @@ function modal(title, content) {
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
+const slotName = (slot,saved) => saved?.name || '存档 0'+slot;
 function showSlots(creating) {
+  const names = [];
   const cards = slots.map(slot => {
     const saved = loadGame(slot);
+    names.push(slotName(slot,saved));
     const stop = stops.find(place => place[0] === saved?.stop) || stops[0];
     const info = saved
       ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${shifts[saved.mode].label} · ${formatTime(saved.time)}<br> $${Number(saved.cash)}</div>`
       : '<span>＋</span><b>空存档</b>';
-    const label = creating ? (saved ? '覆盖…' : '创建') : (saved ? '读取' : '暂无进度');
-    return button(creating ? 'create' : 'resume',
-      `<small>存档 0${slot}</small>${info}<strong>${label}</strong>`,slot,!creating && !saved);
+    const label = creating ? (saved ? '覆盖' : '创建') : (saved ? '读取' : '暂无进度');
+    const edit = saved ? button(creating?'rename-new':'rename','<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-label="重命名"><path d="M4 16 17 3l4 4L8 20l-5 1zM14 6l4 4"/></svg>',slot) : '';
+    return `<div class="slot">${button(creating ? 'create' : 'resume',
+      '<small></small>'+info+'<strong>'+label+'</strong>',slot,!creating && !saved)}${edit}</div>`;
   }).join('');
   modal(creating ? '选择新存档位置' : '存档库',
-    '<div class="save-slots">'+cards+'</div>'+button('start','返回'));
+    '<div class="save-slots">'+cards+'</div>'+(creating?'':button('start','返回')));
+  bag.querySelectorAll('.slot small').forEach((el,i)=>{el.textContent=el.title=names[i];});
 }
 
-function openSlot(slot, creating) {
+function nameSlot(slot, creating, returnToNew) {
+  const saved=loadGame(slot);
+  const overwrite=creating && saved;
+  modal(creating ? (overwrite?'覆盖存档 0'+slot+'？':'创建新存档') : '修改存档名',
+    `<form id="slot-name">
+      <label>存档名称<input autocomplete="off" placeholder="存档 0${slot}"></label>
+      <small>中文最多 5 个字，英文最多 20 个字符</small>
+      <div role="alert"></div>
+      ${overwrite?'<p>这个位置的旧进度将被替换，无法恢复。</p>':''}
+      <button>${overwrite?'确认覆盖':creating?'创建':'保存'}</button>
+    </form>`);
+  const form=$('#slot-name'), input=form.querySelector('input'), error=form.querySelector('[role=alert]');
+  if (!creating) input.value=saved.name || '';
+  input.focus();
+  input.select();
+  function validate() {
+    const chars=Array.from(input.value.trim());
+    const valid=chars.length<=20 && chars.filter(c=>/\p{Script=Han}/u.test(c)).length<=5;
+    error.textContent=valid?'':'名称过长，请缩短后再保存';
+    form.querySelector('button').disabled=!valid;
+    return valid;
+  }
+  input.oninput=validate;
+  form.onsubmit=e=>{
+    e.preventDefault();
+    if (!validate()) return;
+    const name=input.value.trim();
+    if (creating) {
+      bag.close();
+      return openSlot(slot,true,name);
+    }
+    saved.name=name;
+    try { localStorage.setItem(saveKey(slot),JSON.stringify(saved)); }
+    catch { error.textContent='保存失败，请检查存储空间'; return; }
+    if (activeSlot===slot && game) game.name=name;
+    showSlots(returnToNew);
+  };
+}
+
+function openSlot(slot, creating, name='') {
   if (!slots.includes(slot)) return;
   const selected = creating ? freshGame(entryMode) : loadGame(slot);
   if (!selected) return showSlots(false);
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
   activeSlot = slot;
+  if (creating) selected.name=name;
   game = selected;
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
   current = 'bedroom';
@@ -138,19 +184,14 @@ document.addEventListener('click', async event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
-  if (action === 'sleep') return wakeUp(restMinutes());
+  if (action === 'sleep') return confirmRest();
   switch(action) {
     case 'start':
-      return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+button('load','读取以往的存档')+'</div>');
+      return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+(slots.some(slot=>loadGame(slot))?button('load','读取以往存档'):'')+'</div>');
     case 'new': return showSlots(true);
     case 'load': return showSlots(false);
-    case 'create':
-      if (loadGame(Number(key))) {
-        return modal('覆盖存档 '+key+'？','<p>这个位置的旧进度将被替换，无法恢复。</p>'+
-          button('new','返回')+' '+button('overwrite','确认覆盖',key));
-      }
-      return openSlot(Number(key),true);
-    case 'overwrite': return openSlot(Number(key),true);
+    case 'create': return nameSlot(Number(key),true,true);
+    case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
     case 'forecast': return stockPlan();
@@ -184,7 +225,7 @@ document.addEventListener('click', async event => {
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
-    case 'rest': return showRest();
+    case 'rest': case 'adjust': return showRest(action==='rest');
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': return showActivities();
@@ -195,8 +236,7 @@ document.addEventListener('click', async event => {
       current=key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
-    case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
-    case 'motion': document.body.classList.toggle('still'); return;
+    case 'settings': return modal('设置','');
     default: {
       const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);

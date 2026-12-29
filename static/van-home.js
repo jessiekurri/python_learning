@@ -7,6 +7,13 @@
   const home = camper.querySelector('header a');
   const camperTitle = document.title;
   function switchView(start) {
+    if (!start && entryMode!==modeFromURL()) {
+      entryMode=modeFromURL();
+      activeSlot=lastSlot();
+      game=loadGame();
+      current='lobby';
+      render();
+    }
     camper.hidden = start;
     host.hidden = !start;
     if (start) document.dispatchEvent(new Event('shopexit'));

@@ -55,23 +55,14 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  background:radial-gradient(ellipse at center,#ffca8370,transparent 65%),repeating-linear-gradient(90deg,#413853 0 8%,#332d47 8% 8.5%);box-shadow:inset 0 0 12vw 3vw #0b0a21}
 .skylight{width:min(65vw,420px);padding:4vh 0;border:10px solid #978099;border-radius:42px;box-shadow:0 0 0 6px #34283c,inset 0 9px #171634;background:linear-gradient(#212549,#586896);color:#fff6b9;font-size:clamp(22px,5vw,44px);transform:perspective(280px) rotateX(17deg)}
 .lamp{width:min(15vh,130px);aspect-ratio:1;border:8px solid #846458;border-radius:50%;background:#fff6c6;box-shadow:0 0 0 5px #543b42,0 0 70px 24px #ffcf74ad,inset 0 0 14px #ffc665}
-.alarm{padding:20px 10px 28px;border-radius:26px;background:#211c38bb}
-.alarm h2{margin:0 0 16px}
-.alarm button{color:var(--ink);padding:10px 15px}
-.alarm form button{margin-top:16px;background:#e2daf9}
-@media(prefers-reduced-motion:no-preference){
- body:not(.still) #night[open]:not(.waking),body:not(.still) #night[open]:not(.waking)::backdrop{animation:darken .18s both}
- body:not(.still) #night[open]:not(.waking) .ceiling{animation:darken .4s .2s both}
- body:not(.still) #night[open]:not(.waking) .alarm{animation:darken .22s .58s both}
  @keyframes darken{from{opacity:0;visibility:hidden}to{opacity:1;visibility:visible}}
-}
 /* Let gestures start on inactive ingredients as well as the counter. */
 #scene.window button:disabled{pointer-events:none}
 
 #night.waking[open],#night.waking[open]::backdrop,
-#night.waking[open] .ceiling,#night.waking[open] .alarm{animation:none}
+#night.waking[open] .ceiling{animation:none}
 #night.waking{overflow:hidden}
-.morning .alarm,body:not(.evening) #night .skylight span{visibility:hidden}
+body:not(.evening) #night .skylight span{visibility:hidden}
 body:not(.evening) #night .ceiling{
  background:radial-gradient(ellipse at top,#fffacbcc,transparent 75%),repeating-linear-gradient(90deg,#edc9a8 0 8%,#cda686 8% 8.5%);
  box-shadow:inset 0 0 12vw 3vw #955d4844
@@ -107,16 +98,51 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
  @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
 }
 
-.alarm{text-align:center;max-width:96vw;min-width:min(340px,95vw)}
-#dial{width:min(160px,23svh);aspect-ratio:1;position:relative;border-radius:50%;margin:8px auto;
- background:radial-gradient(circle,#fffbde 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
- border:6px solid #f5ae74;box-shadow:0 5px #753d3a;touch-action:none;cursor:grab}
-#dial :is(i,b){position:absolute;bottom:50%;left:48%;width:4%;height:27%;border-radius:10px;transform-origin:50% 100%;background:#513334}
-#dial b{background:#e96a59;height:40%;width:3%;left:48.5%}
-#dial:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
-#rest-range{width:84%;accent-color:#ffcb79}
-#rest-summary{display:block;margin:6px;letter-spacing:0}
-#night .alarm{padding:10px}
-#night .alarm h2{margin:0;font-size:19px}
-#night .alarm button{padding:5px 14px;margin-top:4px;font-size:15px}
-#night .alarm form{display:inline}
+
+/* A shared clock face for the bedroom, bedside view and time picker. */
+.nightstand{position:absolute;left:49%;width:12%;bottom:22%;height:16%;min-height:40px}
+.nightstand,.in-bed .clock-place:after{background:linear-gradient(#efa76b 12%,#9a5942 13% 17%,#ce8056 18%);border:var(--line);border-radius:10px;box-shadow:0 5px #734634}
+.nightstand:after,.in-bed .clock-place:before{content:'';position:absolute;inset:24% 7% 12%;border:2px solid #844b38;border-radius:8px;background:radial-gradient(circle,#ffdd84 0 8%,#83513a 9% 13%,#ffc692 14%)}
+.clock-face,.clock-face:enabled:active{display:block;aspect-ratio:1;position:relative;padding:0;border-radius:50%;
+ background:radial-gradient(circle,#fff9dd 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
+ border:3px solid #693f38;box-shadow:0 0 0 5px #f5ae74,0 0 0 8px #693f38,0 11px 0 5px #63392f42}
+.nightstand button.clock-face{position:absolute;width:65%;left:17.5%;bottom:110%;box-shadow:0 0 0 3px #f5ae74,0 0 0 5px #693f38}
+.clock-face :is(i,b){position:absolute;bottom:50%;left:48%;width:4%;height:26%;border-radius:10px;transform-origin:50% 100%;background:#513334}
+.clock-face b{background:#e96a59;height:38%;width:3%;left:48.5%}
+.clock-face:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
+@media(max-width:600px){
+ .bed{width:45%}
+ .desk{width:36%}
+ .nightstand{left:46%;width:16%;bottom:27%;height:12%}
+ .nightstand button.clock-face{width:75%;left:12.5%}
+}
+#rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
+#rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.alarm{--size:min(34vw,54svh,320px);min-height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:24px 14px}
+#dial{width:var(--size);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#dial:active{cursor:grabbing}
+#dial:focus:not(:focus-visible){outline:none}
+#dial span{position:absolute;inset:6%;font-size:calc(var(--size)*.066);line-height:1.15;rotate:calc(var(--n)*30deg);pointer-events:none}
+#dial span::first-line{color:#634137}
+#dial span em{display:inline-block;font-style:normal;rotate:calc(var(--n)*-30deg)}
+.rest-copy{max-width:min(92vw,314px);font-variant-numeric:tabular-nums}
+.rest-copy h2{margin:0;font-size:clamp(22px,4vw,32px)}
+.rest-copy p{font-size:15px;margin:8px auto}
+.rest-copy small{display:block;margin:8px auto 20px}
+.rest-copy form{display:inline}
+.rest-copy button{float:none;font-size:16px;padding:8px 14px;background:#bce69d}
+.rest-copy form button{background:var(--paper);margin-left:6px}
+#rest-picker.in-bed{background:linear-gradient(transparent 76%,#ce885c 76%),repeating-linear-gradient(90deg,#ffe4be 0 48px,#ffedcd 48px 96px)}
+.in-bed .alarm{--size:min(28vw,38svh,220px);padding-bottom:15svh;background:linear-gradient(155deg,transparent 79%,#fff6d8 79.3% 82%,#875c53 82.3% 82.7%,#e99594 83%)}
+.evening .in-bed .alarm{background-color:#40305b55}
+.in-bed .clock-place{position:relative;margin-inline:5vw}
+.in-bed .clock-place:after{content:'';position:absolute;top:calc(100% + 7px);left:-30%;width:160%;height:74%}
+.in-bed .clock-place:before{inset:122% -21% auto;height:36%;z-index:1}
+.in-bed #dial{z-index:2}
+@media(max-width:660px) and (orientation:portrait){
+ .alarm{flex-direction:column;gap:5svh;--size:min(69vw,39svh)}
+ .in-bed .alarm{flex-direction:column-reverse;--size:min(50vw,30svh);padding-bottom:24svh}
+}
+@media(prefers-reduced-motion:no-preference){
+ #rest-picker[open]{animation:darken .24s both}
+}

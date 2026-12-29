@@ -29,17 +29,26 @@
     {% endfor %}
   </div>
 </template>
-<dialog id="night" aria-labelledby="wake-title">
+<dialog id="night" aria-label="天窗">
   <div class="ceiling">
     <div class="skylight" aria-hidden="true"><span>✦　·　☾　˚　✧</span></div>
     <div class="lamp" aria-hidden="true"></div>
-    <div class="alarm">
-      <h2 id="wake-title">休息到 <output id="wake-target"></output></h2>
-      <div id="dial" aria-hidden="true"><i></i><b></b></div>
-      <input id="rest-range" type="range" aria-label="休息时长">
+  </div>
+</dialog>
+<dialog id="rest-picker" aria-labelledby="wake-title">
+  <div class="alarm">
+    <div class="clock-place">
+      <div id="dial" class="clock-face" role="slider" tabindex="0" aria-label="调整目标时间">
+        {% for n in range(1,13) %}<span style="--n:{{ n }}"><em>{{ n }}</em></span>{% endfor %}
+        <i></i><b></b>
+      </div>
+    </div>
+    <div class="rest-copy">
+      <h2 id="wake-title"><span></span> <output id="wake-target"></output></h2>
+      <p>拨动短针调小时，长针调分钟</p>
       <small id="rest-summary"></small>
       <button id="confirm-rest" data-act="sleep">开始休息</button>
-      <form method="dialog"><button>先不睡</button></form>
+      <form method="dialog"><button>取消</button></form>
     </div>
   </div>
 </dialog>

@@ -14,6 +14,7 @@ async function check() {
       await p.goto(process.argv[2]);
       const click = selector=>touch ? p.tap(selector) : p.click(selector);
       for (const action of ['start','new','create']) await click('[data-act='+action+']');
+      await click('#slot-name button');
       await p.waitForSelector('#night',{state:'hidden'});
       const box = await p.locator('#scene').boundingBox();
       await p.evaluate(()=>{

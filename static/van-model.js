@@ -37,13 +37,17 @@ const recipes = [
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
 const slots = [1, 2, 3, 4, 5];
-const entryMode = location.hash === '#normal' ? 'normal' : 'easy';
+const modeFromURL = () => location.hash === '#normal' ? 'normal' : 'easy';
+let entryMode = modeFromURL();
 const saveKey = slot => `mimi.van.${entryMode}.${slot}`;
-let activeSlot = 1;
-try {
+let activeSlot = lastSlot();
+function lastSlot() {
+ try {
   const last = Number(localStorage.getItem(saveKey('last')) ?? localStorage.getItem('mimi.van.last'));
-  if (slots.includes(last)) activeSlot = last;
-} catch { /* Storage may be unavailable in private browsing. */ }
+  if (slots.includes(last)) return last;
+ } catch { /* Storage may be unavailable in private browsing. */ }
+ return 1;
+}
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
   const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:30, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
