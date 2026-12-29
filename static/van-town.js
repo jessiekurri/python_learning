@@ -1,9 +1,15 @@
 let aisle = 0;
-let nextArrival = 0;
-function guestCard({guest,dish}) {
-  const [face,name] = guests[guest];
-  const [icon,title] = recipes[dish];
-  return `<div class="guest"><strong>${icon} ${title}</strong><big>${face}</big>${name}</div>`;
+function guestCard(order) {
+  const {guest,left,items,patience,initial}=order;
+  const [face,name]=guests[guest];
+  const price=items.reduce((sum,i)=>sum+recipes[i][2],0);
+  const label=Object.entries(counts(left)).map(([i,n])=>recipes[i][0]+recipes[i][1]+(n>1?'×'+n:'')).join('<br>');
+  return `<div class="guest">
+    <button data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
+      <strong>${label}</strong><big>${face}</big>
+      <small>${name} · ${items.length-left.length}/${items.length} · $${price}</small>
+      <meter min="0" max="${initial}" low="${initial*.3}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
+    </button></div>`;
 }
 function counter() {
   const shop = button('supplies','前往超市');
@@ -13,7 +19,7 @@ function counter() {
   if (closed) display = '今日已打烊';
   else if (game.tutorial) display = '今日准备中，快去补充食材吧<br>'+shop;
   else if (game.open) {
-    const stocked = recipes.some(dish=>dish[3].every(key=>game.stock[key]>0));
+    const stocked = game.made!==null && game.made>=0 || game.plates.some(i=>i!==null) || recipes.some(dish=>canMake(game.stock,dish[3]));
     display = stocked ? '营业中 · 等待顾客' : '今日准备中，快去补充食材吧<br>'+shop;
   }
   else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
@@ -57,25 +63,58 @@ function updateClock() {
   $('.hud').hidden = !playing;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
 }
-function advanceMinute() {
-  if (current==='lobby' || document.hidden || document.querySelector('dialog[open]') || game.time>=1439) return;
-  game.time++;
-  updateClock();
-  if (game.time===1320) {
-    game.open = false;
-    if (current==='window') render('打烊啦！可以完成手上的订单。');
-    saveGame();
-  }
-  if (game.open && current==='window' && !scene.querySelector('.leaving') && game.time>=nextArrival) {
-    nextArrival = game.time + 4 + Math.floor(Math.random()*5);
-    if (arrive()) {
-      if (game.queue.length===1) render();
-      else scene.querySelector('.line').insertAdjacentHTML('beforeend',guestCard(game.queue.at(-1)));
-      scene.querySelector('.guest:last-child').classList.add('walking');
-      saveGame();
+// Apply each crossed minute in order. Departures free seats before arrivals.
+function advanceOrderTime(minutes, realSecond=false) {
+  let changed=false;
+  while (minutes>0 || realSecond) {
+    if (!realSecond) {
+      minutes--;
+      game.time=Math.min(1439,game.time+1);
+      if (game.time>=1320) game.open=false;
     }
+    for (const q of [...game.queue]) {
+      if (realSecond) {
+        q.waitSeconds=(q.waitSeconds || 0)+1;
+        if (q.waitSeconds<10) continue;
+        q.waitSeconds=0;
+      }
+      if (--q.patience>0) continue;
+      removeOrder(q,true);
+      minutes+=5;
+      changed=true;
+    }
+    if (!realSecond && game.open && game.time>=game.nextArrival) {
+      game.nextArrival=game.time+5+Math.floor(Math.random()*11);
+      if (arrive()) changed=true;
+    }
+    realSecond=false;
   }
-  if (game.time%10===0 || game.time===1439) saveGame();
+  return changed;
+}
+function advanceMinute() {
+  if (current==='lobby' || document.hidden || !game || driving) return;
+  if (game.queue.length) {
+    const tick=game.queue.some(q=>q.waitSeconds===9);
+    const changed=advanceOrderTime(0,true);
+    if (!tick) return;
+    if (changed) render('有顾客等不及离开了。');
+    else if (current==='window') {
+      for (const q of game.queue) {
+        const meter=scene.querySelector(`[data-act=serve][data-key="${q.guest}"] meter`);
+        if (meter) meter.value=q.patience;
+      }
+    }
+    saveGame();
+    return;
+  }
+  if (document.querySelector('dialog[open]') || game.time>=1439) return;
+  const changed=advanceOrderTime(1);
+  updateClock();
+  if (changed || game.time===1320) {
+    render();
+    scene.querySelector('.guest:last-child')?.classList.add('walking');
+  }
+  if (changed || game.time%10===0 || game.time===1439) saveGame();
 }
 setInterval(advanceMinute,1000);
 window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });

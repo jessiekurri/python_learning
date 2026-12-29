@@ -1,11 +1,8 @@
 .window{grid-template-rows:minmax(0,1fr) auto}
 .window .outside{padding:42px 0 3px}
-.window .guest big{font-size:clamp(40px,6vw,65px)}
-.kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:29px minmax(0,1fr) 17%;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
+.kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:40px minmax(0,1fr) 44px;min-width:0;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
 .kitchen::before{content:"";position:absolute;inset:54% -18% -13%;transform:perspective(210px) rotateX(45deg);z-index:-1;background:repeating-linear-gradient(90deg,#fff1ba66 0 3px,transparent 3px 12.5%),repeating-linear-gradient(#9f583d38 0 2px,transparent 2px 35%)}
 .ticket{margin:auto;padding:1px 10px;background:#fff8db;border-radius:6px;box-shadow:0 2px #985738;font-size:14px;white-space:nowrap}
-.ticket span{margin-left:4px}
-.ticket .checked{color:#537f4e;text-decoration:line-through}
 .countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:22% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
 .kitchen .countertop button{position:relative;background:none;border:0;box-shadow:none;padding:0;color:#512f23;font:inherit;min-width:0;min-height:0}
 .countertop [data-act=add]{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:end}
@@ -53,27 +50,19 @@
 .blender:before{content:"";position:absolute;right:-6%;top:19%;width:34%;height:29%;border:5px solid #43455b;border-radius:10px}
 .blender:after{content:"";position:absolute;inset:66% 0 0 -7%;background:radial-gradient(circle,#fff2a0 5px,#9a433e 6px,transparent 7px),linear-gradient(90deg,#d05b58,#ffb690,#e57160);border:3px solid #43455b;border-radius:10px 10px 6px 6px;box-shadow:inset 0 -5px #923c39}
 .crusher:enabled .blender{filter:drop-shadow(0 0 7px #fff866)}
-.plating{display:flex;justify-content:center;align-items:center;gap:10px}
-.plating span{background:radial-gradient(ellipse,#ffe9c8 49%,white 53%);min-width:100px;font-size:23px;border-radius:50%;box-shadow:0 4px #ca9f80,0 7px 4px #85472955;padding:0 9px}
-.plating button{padding:4px 14px;font-size:15px;background:#bde8ae;border:2px solid;box-shadow:0 3px #704535}
+.plating{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0}
+.plating button{height:34px;padding:0 8px;line-height:1;white-space:nowrap;font-size:15px;background:#bde8ae;border:2px solid;box-shadow:0 3px #704535}
 .plating button:disabled{background:#ece0ce}
 .store .aisle-tabs :disabled{pointer-events:none}
 main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 @media(max-width:900px){
- .window .guest big{font-size:40px}
  .window .bubble{font-size:14px}
- .ticket{font-size:12px;padding:4px 5px}
- .ticket span{margin-left:1px}
- .plating{gap:5px;font-size:12px}
- .plating span{font-size:18px;padding:0 4px;min-width:50px}
- .plating button{font-size:13px;padding:4px 8px}
- .window .paw{top:calc(100% - 31px)}
+ .window .paw{top:calc(100% - 14px)}
 }
 @media(max-width:600px){
  .countertop{grid-template-columns:25% 1fr 16%;column-gap:2%}
  .wood-rack{padding:0;border-width:3px}
  .countertop small{font-size:10px;padding:1px}
- .window .guest strong{min-height:35px}
  .window .turn{top:33%}
  .hamper b{font-size:16px}
  .hamper small{font-size:9px}
@@ -82,3 +71,28 @@ main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-us
 }
 body.still .icebox .door{transition:none}
 @media(prefers-reduced-motion:reduce){.icebox .door{transition:none!important}}
+
+/* The order slip and serving rail stay inside the existing counter. */
+.recipe-strip{display:grid;place-items:center;min-width:0}
+.recipe-strip .ticket{font-size:13px;line-height:17px;max-width:99%;overflow:auto;white-space:nowrap}
+.plating [data-act=undo]{width:clamp(72px,25vw,220px);overflow:auto;font-size:18px;background:#ffefcc}
+.plates{display:flex;gap:4px;padding-left:7px;border-left:2px solid #aa6637}
+.plates button{min-width:50px;background:#fffaf1;font-size:20px;border-radius:12px}
+.plates [aria-pressed=true]{background:#fff188;outline:2px solid #fff}
+.window .guest button{width:100%;border:0;box-shadow:none;padding:0;background:transparent;color:inherit;line-height:1.15}
+.window .guest strong{display:grid;place-content:center;min-height:0;padding:3px 0;background:var(--paper);font-size:14px}
+.window .guest [aria-pressed=true] strong{background:#ffdb7c}
+.window .guest big{display:block;margin:1px auto;font-size:clamp(34px,4vw,52px)}
+.guest small,.guest meter{display:block;margin:auto}
+.guest meter{width:70%;height:10px}
+@media(max-width:900px){
+ .window .line{gap:3px;width:95%}
+ .window .guest strong{font-size:11px}
+ .window .guest small{font-size:11px;letter-spacing:0}
+ .recipe-strip .ticket{font-size:11px;padding:1px 3px}
+ .plating{gap:3px}
+ .plating button{font-size:13px;padding:0 5px}
+ .plates{padding-left:3px;gap:2px}
+ .plates button{min-width:34px;font-size:16px}
+ .plating [data-act=undo]{font-size:15px}
+}

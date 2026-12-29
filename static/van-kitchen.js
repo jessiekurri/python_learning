@@ -1,20 +1,35 @@
 function needed(key) {
-  return game.order==='mixing' && recipe()[3].includes(key) && !game.tray.includes(key);
+  const order=hintedOrder();
+  return order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
+}
+function orderTicket() {
+  const order=hintedOrder();
+  if (!order) return '';
+  const lines=Object.entries(counts(order.left)).map(([i,n])=>{
+    const [,name,,needs]=recipes[i];
+    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
+    return `<div><b>${name} ×${n}</b>　每份：${list}</div>`;
+  });
+  return `<div class="ticket">${lines.join('')}</div>`;
+}
+function plating() {
+  const bowl=game.made===null ? game.tray.map(k=>ingredients[k][0]).join('') || '🥣' :
+    game.made<0?'💩':recipes[game.made][0];
+  const plates=game.plates.map((i,slot)=>{
+    const label='托盘 '+(slot+1)+' · '+(i===null?'空':recipes[i][1]);
+    return `<button data-act="plate" data-key="${slot}" title="${label}" aria-label="${label}"
+      aria-pressed="${game.selected===slot}">${i===null?'＋':recipes[i][0]}</button>`;
+  });
+  return `<div class="plating">
+    <button data-act="undo" aria-label="撤回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
+    ${button('make','制作','',!game.tray.length)}
+    <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
+    <div class="plates">${plates.join('')}</div></div>`;
 }
 function kitchen() {
-  const [icon,name,price,needs] = recipe();
-  const active = game.queue.length>0;
-  const ready = game.order==='ready';
-  const complete = active && !ready && needs.every(k=>game.tray.includes(k));
-  const slush = active && name.endsWith('冰沙');
-  const ticket = active ? `<b>${name} · $${price}</b> ${needs.map(k=>
-    `<span class="${needed(k)?'':'checked'}">${ingredients[k][1]}</span>`).join(' ')}` : 'MIMI　✦　甜品操作台';
   const crusher = `<button class="crusher" data-act="crush"
-    ${slush && complete?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
-  const tray = !active ? '🥣' : ready ? icon : game.tray.map(k=>ingredients[k][0]).join('') || '🥣';
-  const action = !active ? '' : ready ? button('serve','递给顾客') :
-    slush ? (complete ? '<b>点碎冰机</b>' : '<b>取食材</b>') : button('make','制作','',!complete);
-  return `<div class="kitchen"><div class="ticket">${ticket}</div>
+    ${game.tray.includes('ice')?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
+  return `<div class="kitchen"><div class="recipe-strip">${orderTicket()}</div>
     <div class="countertop">
       <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
         <button class="fridge-toggle" data-act="fridge" aria-expanded="${fridgeOpen}">${fridgeOpen?'关门':'冰箱'}</button>
@@ -25,7 +40,7 @@ function kitchen() {
       <div class="harvest">${[0,3].map(i=>`<div class="hamper">${aisles[1][2].slice(i,i+3).map(stockObject).join('')}</div>`).join('')}</div>
       ${crusher}
     </div>
-    <div class="plating"><span>${tray}</span>${action}</div></div>`;
+    ${plating()}</div>`;
 }
 
 let fridgeOpen = false;
@@ -42,7 +57,7 @@ function toggleFridge(control) {
 }
 function availableStock(key) {
   // A portion on the tray is reserved until the recipe is made.
-  return Math.max(0,game.stock[key] - Number(game.tray.includes(key)));
+  return Math.max(0,game.stock[key] - game.tray.filter(k=>k===key).length);
 }
 function portion(key) {
   return `<i>${ingredients[key][0]}</i>`;
@@ -53,7 +68,7 @@ function stockObject(key) {
   const wanted = needed(key);
   const items = portion(key).repeat(Math.min(count,portionLimit));
   return `<button data-act="add" data-key="${key}" class="${wanted?'wanted':''}"
-    aria-label="${label}，可用 ${count}" ${wanted && count?'':'disabled'}>
+    aria-label="${label}，可用 ${count}" ${game.made===null && count?'':'disabled'}>
     <b aria-hidden="true">${items}</b><small>${label}</small>
   </button>`;
 }
@@ -78,20 +93,26 @@ async function crushIce(control) {
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
 
-async function deliver(control) {
-  if (game.order!=='ready') return;
-  control.disabled=true;
-  const guest=scene.querySelector('.guest');
-  const message=act('serve');
-  const saved=saveGame();
-  if (guest && animateKitchen()) {
-    guest.classList.add('leaving');
-    guest.querySelector('strong').textContent='谢谢招待！';
-    await guest.animate([
-      {opacity:1,transform:'none'},
-      {opacity:1,transform:'translate(-6px,-6px)',offset:.35},
-      {opacity:0,transform:'translate(-78px,4px)'}
-    ],{duration:640,easing:'ease-in',fill:'forwards'}).finished;
+function deliver(control) {
+  const guest=Number(control.dataset.key);
+  const order=game.queue.find(q=>q.guest===guest);
+  if (!order) return;
+  const card=control.closest('.guest');
+  const rect=card.getBoundingClientRect();
+  const waiting=new Set(game.queue);
+  const message=serveOrder(guest);
+  render(saveGame()?message:'存档不可用，进度仅本次有效。');
+  for (const q of game.queue) {
+    if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');
   }
-  if (control.isConnected && !control.closest('[inert]')) render(saved?message:'存档不可用，进度仅本次有效。');
+  if (!game.queue.includes(order) && animateKitchen()) {
+    const frame=scene.getBoundingClientRect();
+    card.inert=true;
+    card.querySelector('strong').textContent='谢谢招待！';
+    Object.assign(card.style,{position:'absolute',left:rect.left-frame.left+'px',
+      top:rect.top-frame.top+'px',width:rect.width+'px',pointerEvents:'none'});
+    scene.append(card);
+    card.animate([{opacity:1},{opacity:0,transform:'translate(-78px,4px)'}],
+      {duration:500,easing:'ease-in'}).finished.then(()=>card.remove());
+  }
 }
