@@ -18,7 +18,7 @@ function counter() {
   let display='';
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市 · '+trip('store').minutes+'分 · '+trip('store').fuel+'L')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
+      button('supplies','去超市')+' '+button('open','营业');
   } else if (game.open) {
     const next=game.plan[game.cursor]?.at??s.close;
     display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
@@ -35,9 +35,9 @@ function supermarket() {
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
       const [icon,label,cost] = ingredients[key];
-      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}</small>`,key);
+      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
-    ${button('basket','🛒 结账台 · $'+basketCost()+' · '+timing.costs.checkout+' 分钟')}</div>`;
+    ${button('basket',basketLabel())}</div>`;
 }
 
 const storefronts = {
@@ -79,13 +79,26 @@ function stockPlan() {
     <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
+const stockLabel=key=>`库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}`;
+const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
+function refreshMarket(key) {
+  const label=scene.querySelector(`.rack [data-key="${key}"] small`);
+  if (label) label.textContent=stockLabel(key);
+  scene.querySelector('[data-act=basket]').textContent=basketLabel();
+}
 function showBasket() {
   const cost=basketCost();
   const rows=Object.entries(game.basket||{}).map(([k,n])=>
     `<div>${ingredients[k][1]} × ${n}　$${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
-  modal('购物篮 · $'+cost,(rows.join('')||'还没有选食材')+
-    '<p>'+(cost>game.cash?'余额不足':'余额 $'+game.cash)+'</p>'+
-    button('checkout','确认结账 · '+timing.costs.checkout+' 分钟','',!cost || cost>game.cash));
+  if (!bag.open) modal('购物篮','<div class="basket-list" tabindex="0" aria-label="已选商品"></div><p></p>'+
+    button('checkout','确认结账 · '+timing.costs.checkout+' 分钟'));
+  $('#bagTitle').textContent='购物篮 · $'+cost;
+  const list=$('.basket-list');
+  const offset=list.scrollTop;
+  list.innerHTML=rows.join('')||'还没有选食材';
+  list.scrollTop=offset;
+  list.nextElementSibling.textContent=cost>game.cash?'余额不足':'余额 $'+game.cash;
+  $('#inventory [data-act=checkout]').disabled=!cost || cost>game.cash;
 }
 const activities={
   repair:[['light','轻度维修'],['medium','中度维修'],['heavy','重度维修']],

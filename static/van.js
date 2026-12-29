@@ -26,13 +26,30 @@ const views = {
   store:supermarket,
   visit:destination
 };
+const exitGame=$('#exit-game');
+let exitAnimations=[];
+function pauseForExit() {
+  exitAnimations=scene.getAnimations({subtree:true}).filter(a=>a.playState==='running');
+  exitAnimations.forEach(a=>a.pause());
+  exitGame.querySelector('[role=alert]').hidden=true;
+  exitGame.showModal();
+}
+exitGame.addEventListener('close',()=>{
+  for (const a of exitAnimations) if (a.playState==='paused') a.play();
+  exitAnimations=[];
+});
 function toolbar() {
-  if (current === 'lobby') return '';
-  const inside = rooms.includes(current);
-  const atShop = !inside && current !== 'map';
-  const location = parked()[1] + (atShop ? '' : '旁');
-  return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
+  const destination=$('#destination');
+  destination.hidden=current==='lobby';
+  if (destination.hidden) return '';
+  const inside=rooms.includes(current);
+  const [key,name]=parked();
+  destination.textContent=inside?'去'+name:'回房车';
+  destination.dataset.key=inside?(key==='store'?'store':'visit'):'cockpit';
+  destination.disabled=inside && game.open;
+  const location=name+(inside || current==='map'?'旁':'');
+  return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
+    <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
 }
 function render(message='') {
   const playing = current !== 'lobby';
@@ -41,7 +58,6 @@ function render(message='') {
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
-  $('header [data-key=lobby]').hidden = !playing;
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
@@ -58,6 +74,8 @@ function render(message='') {
         // Keep the new room opaque underneath so the frame never flashes through.
         const old = scene.cloneNode(true);
         old.removeAttribute('id');
+        // Cloning a canvas copies its dimensions, not its painted pixels.
+        if (previous==='window') paintBell(old);
         old.inert = true;
         old.style.translate = '';
         old.classList.add('outgoing');
@@ -186,9 +204,21 @@ document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
-  if (bag.open) bag.close();
+  if (exitGame.open && !['cancel-exit','confirm-exit'].includes(action)) return;
+  if (bag.open && action!=='less') bag.close();
   if (action === 'sleep') return confirmRest();
   switch(action) {
+    case 'exit': return pauseForExit();
+    case 'cancel-exit': return exitGame.close();
+    case 'confirm-exit':
+      if (!exitGame.open) return;
+      if (!saveGame()) {
+        exitGame.querySelector('[role=alert]').hidden=false;
+        return;
+      }
+      exitGame.close();
+      current='lobby';
+      return render();
     case 'start':
       return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+(slots.some(slot=>loadGame(slot))?button('load','读取以往存档'):'')+'</div>');
     case 'new': return showSlots(true);
@@ -199,10 +229,15 @@ document.addEventListener('click', async event => {
     case 'drive': return drive(key,control.closest('.map'));
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
+    case 'buy':
+      $('footer').textContent=act('buy',key);
+      refreshMarket(key);
+      saveGame();
+      return;
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
-      saveGame();render();return showBasket();
+      saveGame();refreshMarket(key);return showBasket();
     case 'wait':
       if (!game.open || game.queue.length) return;
       advanceTime((game.plan[game.cursor]?.at??shift().close)-game.time);
@@ -236,7 +271,6 @@ document.addEventListener('click', async event => {
     case 'activity': return performActivity(key);
     case 'go':
       if (game.open && ['store','visit'].includes(key)) return;
-      if (key==='lobby') saveGame();
       current=key; break;
     case 'bag': {
       const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');

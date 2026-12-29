@@ -488,6 +488,25 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
  .window .bubble button{padding:5px 7px;font-size:12px}
 }
 
+.controls [data-act=exit]{display:grid;place-content:center;flex:none;width:38px;height:38px;padding:0;font-size:26px;line-height:1;background:#ffb197}
+#exit-game h2{margin:0}
+#exit-game [role=alert]{color:#ae3333}
+#exit-game button{width:42%;margin:0 2% 5px;padding:8px}
+#exit-game [data-act=confirm-exit]{background:#bce69d}
+@media(max-width:899px){
+ main .controls{grid-row:1;border:0;padding-bottom:6px}
+ main:has(.controls) header{grid-row:2;border-bottom:var(--line);padding-top:4px}
+}
+.rack button:enabled:active{transform:none;box-shadow:0 3px var(--trim);filter:brightness(.95)}
+.rack small{white-space:nowrap}
+#bag:has(.basket-list){width:min(94vw,390px);height:min(80svh,460px);min-height:0;padding:16px}
+#bag:has(.basket-list) #bagTitle{margin:0 0 10px;font-size:20px;line-height:40px}
+#inventory:has(.basket-list){height:calc(100% - 50px);display:grid;grid-template-rows:minmax(0,1fr) auto auto}
+.basket-list{overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 8px;background:#fff1d5;border-radius:12px;line-height:46px}
+.basket-list div{display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-bottom:1px dashed #daae7f}
+.basket-list+p{margin:8px 0 0}
+#inventory .basket-list [data-act=less]{line-height:1.5}
+
 </style>
 <style>
 .workshop{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#f9e5c4;--wall:#abc7cf}
@@ -596,7 +615,7 @@ html:has(.workshop){overscroll-behavior-x:none}
 .hamper small{z-index:2;font-size:.85em}
 .hamper b{margin-bottom:3px}
 .crusher{grid-column:3;grid-row:1/3;align-self:end;display:grid;justify-items:center;gap:5px}
-.blender{display:block;position:relative;width:70%;max-width:91px;height:clamp(105px,14vw,155px);filter:drop-shadow(2px 5px 3px #82402550)}
+.blender{display:block;position:relative;width:63%;max-width:76px;height:clamp(111px,14.8vw,164px);filter:drop-shadow(2px 5px 3px #82402550)}
 .blender em{position:absolute;inset:7% 8% 30% 0;display:grid;place-items:center;font-size:2em;font-style:normal;border:3px solid #43455b;border-top:10px solid #43455b;border-radius:9% 9% 27% 27%;background:repeating-linear-gradient(0deg,transparent 0 14%,#48789488 14% 16%) right 5px center/18% 90% no-repeat,linear-gradient(100deg,#91bddd,#effcff 30%,#aae4ff 45%,#77bdd8)}
 .blender:before{content:"";position:absolute;right:-6%;top:19%;width:34%;height:29%;border:5px solid #43455b;border-radius:10px}
 .blender:after{content:"";position:absolute;inset:66% 0 0 -7%;background:radial-gradient(circle,#fff2a0 5px,#9a433e 6px,transparent 7px),linear-gradient(90deg,#d05b58,#ffb690,#e57160);border:3px solid #43455b;border-radius:10px 10px 6px 6px;box-shadow:inset 0 -5px #923c39}
@@ -650,9 +669,9 @@ body.still .icebox .door{transition:none}
 
 </style>
 <style>
-.bell-model{position:relative;display:block;width:60px;aspect-ratio:24/19;flex:none;filter:drop-shadow(0 3px 1px #6d392e3a)}
+.bell-model{position:relative;display:block;width:74px;aspect-ratio:24/19;flex:none;filter:drop-shadow(0 3px 1px #6d392e3a)}
 .bell-model canvas{display:block;width:100%;height:100%}
-.bell-model i{position:absolute;left:33%;top:48%;width:8%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff 0 11%,transparent 14%),#482a32}
+.bell-model i{position:absolute;left:33%;top:48%;width:8%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff 0 11%,transparent 14%),#161a25}
 .bell-model i+i{left:59%}
 .bell-model b{position:absolute;right:0;top:5%;font:24px/1 system-ui;rotate:15deg}
 @media(prefers-reduced-motion:no-preference){
@@ -663,7 +682,7 @@ body.still .icebox .door{transition:none}
 @keyframes bell-pop{30%{transform:scale(1.1,.8)}60%{transform:scale(.93,1.12)}80%{transform:scale(1.04,.96)}}
 .kitchen .recipe-strip{display:flex;align-items:center;gap:5px;padding:0 2%;text-align:left;min-width:0}
 .call-bell,.call-bell:enabled:active{display:flex;align-items:center;flex:none;background:transparent;border:0;box-shadow:none;padding:0;font-size:14px;line-height:1.1;position:relative;z-index:2}
-.call-bell .bell-model{width:49px}
+.call-bell .bell-model{width:68px}
 .call-bell .bell-model b{font-size:15px}
 .recipe-strip .ticket{min-width:0;max-height:38px}
 .bell-prompt{font-size:13px;margin:auto;text-align:center}
@@ -688,7 +707,7 @@ body.still .icebox .door{transition:none}
 .bell-item button,#bell-guide section button{padding:5px 11px;font-size:14px;background:#bce69d}
 .bell-item button:disabled{background:#eee4d6}
 @media(max-width:600px){
- .call-bell .bell-model{width:43px}
+ .call-bell .bell-model{width:57px}
  .call-bell>span:last-child{display:none}
  .bell-prompt{font-size:11px}
  #bell-guide nav{padding:5px 2px;gap:1px}
@@ -699,7 +718,7 @@ body.still .icebox .door{transition:none}
  .pin button small{white-space:nowrap}
 }
 .bell-fit{display:grid;place-items:center;padding:12px 0 18px;background:radial-gradient(ellipse at 50% 85%,#efd8ae 0 18%,transparent 19%)}
-.bell-fit .bell-model{width:150px}
+.bell-fit .bell-model{width:170px}
 .bell-fit .bell-model b{font-size:48px}
 @media(min-width:651px){
  .kitchen .recipe-strip{padding-inline:48px}
@@ -1027,7 +1046,7 @@ body.still .icebox .door{transition:none}
   </div>
 </dialog>
 <main>
-  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
+  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
@@ -1120,6 +1139,13 @@ body.still .icebox .door{transition:none}
   <div role="status" id="admin-status">This browser only</div>
 </aside>
 <button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
+<dialog id="exit-game" aria-labelledby="exit-title">
+  <h2 id="exit-title">游戏已暂停</h2>
+  <p>确认保存并退出吗？</p>
+  <p role="alert" hidden>保存失败，请检查存储空间后重试。</p>
+  <button data-act="cancel-exit" autofocus>取消</button>
+  <button data-act="confirm-exit">确认</button>
+</dialog>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <dialog id="bell-guide" aria-labelledby="bell-title">
   <div class="bell-head">
@@ -1643,7 +1669,7 @@ function restFor(minutes) {
   }
 }
 function advanceTime(minutes,{rest=false,save=true}={}) {
-  if (bellGuide.paused() || game.finished || minutes<=0) return;
+  if (exitGame.open || bellGuide.paused() || game.finished || minutes<=0) return;
   const s=shift();
   let end=Math.min(s.end,game.time+minutes);
   // Half-minute ticks preserve fractional patience and departure-before-arrival ordering.
@@ -1668,7 +1694,7 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
   if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
-  if (bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  if (exitGame.open || bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();
@@ -2044,7 +2070,7 @@ function counter() {
   let display='';
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市 · '+trip('store').minutes+'分 · '+trip('store').fuel+'L')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
+      button('supplies','去超市')+' '+button('open','营业');
   } else if (game.open) {
     const next=game.plan[game.cursor]?.at??s.close;
     display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
@@ -2061,9 +2087,9 @@ function supermarket() {
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
       const [icon,label,cost] = ingredients[key];
-      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}</small>`,key);
+      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
-    ${button('basket','🛒 结账台 · $'+basketCost()+' · '+timing.costs.checkout+' 分钟')}</div>`;
+    ${button('basket',basketLabel())}</div>`;
 }
 
 const storefronts = {
@@ -2105,13 +2131,26 @@ function stockPlan() {
     <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
+const stockLabel=key=>`库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}`;
+const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
+function refreshMarket(key) {
+  const label=scene.querySelector(`.rack [data-key="${key}"] small`);
+  if (label) label.textContent=stockLabel(key);
+  scene.querySelector('[data-act=basket]').textContent=basketLabel();
+}
 function showBasket() {
   const cost=basketCost();
   const rows=Object.entries(game.basket||{}).map(([k,n])=>
     `<div>${ingredients[k][1]} × ${n}　$${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
-  modal('购物篮 · $'+cost,(rows.join('')||'还没有选食材')+
-    '<p>'+(cost>game.cash?'余额不足':'余额 $'+game.cash)+'</p>'+
-    button('checkout','确认结账 · '+timing.costs.checkout+' 分钟','',!cost || cost>game.cash));
+  if (!bag.open) modal('购物篮','<div class="basket-list" tabindex="0" aria-label="已选商品"></div><p></p>'+
+    button('checkout','确认结账 · '+timing.costs.checkout+' 分钟'));
+  $('#bagTitle').textContent='购物篮 · $'+cost;
+  const list=$('.basket-list');
+  const offset=list.scrollTop;
+  list.innerHTML=rows.join('')||'还没有选食材';
+  list.scrollTop=offset;
+  list.nextElementSibling.textContent=cost>game.cash?'余额不足':'余额 $'+game.cash;
+  $('#inventory [data-act=checkout]').disabled=!cost || cost>game.cash;
 }
 const activities={
   repair:[['light','轻度维修'],['medium','中度维修'],['heavy','重度维修']],
@@ -3018,11 +3057,11 @@ function paintBell(root) {
   const ctx=canvas.getContext('2d');
   if (paintBell.image) {ctx.drawImage(paintBell.image,0,0);return;}
   const profile=[
-    [95,147,'#65392f'],[96,139,'#8a4334'],[91,130,'#f47b56'],[79,127,'#713d2a'],
-    [83,122,'#935022'],[80,114,'#ffc34c'],[74,108,'#ec892c'],
-    [72,93,'#ffb633'],[66,77,'#ffc345'],[54,62,'#ffd25b'],[38,52,'#ffdb77'],
-    [18,47,'#ffe799'],[11,45,'#883c24'],[11,32,'#c06422'],
-    [23,31,'#884126'],[24,23,'#eb8236'],[19,17,'#ffbc42'],[1,15,'#fff1a7']
+    [95,147,'#161923'],[96,139,'#272d38'],[91,130,'#484e5b'],[79,127,'#141722'],
+    [83,122,'#49505e'],[80,114,'#e4edf4'],[74,108,'#778292'],
+    [72,93,'#b9c5d4'],[66,77,'#cbd5df'],[54,62,'#e1e9f1'],[38,52,'#f2f7ff'],
+    [18,47,'#e8eef6'],[11,45,'#292f38'],[11,32,'#8791a2'],
+    [23,31,'#111520'],[24,23,'#313844'],[19,17,'#535b67'],[1,15,'#9ba6b3']
   ];
   const point=([r,y],a)=>[120+r*Math.cos(a),y+r*.23*Math.sin(a)];
   ctx.lineJoin='round';
@@ -3038,10 +3077,10 @@ function paintBell(root) {
     for (let r=1;r<rings.length;r++) {
       const radius=profile[r][0],color=profile[r][2];
       const shade=ctx.createLinearGradient(120-radius,0,120+radius,0);
-      for (const [t,c] of [[0,'#74342060'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#80371488']]) shade.addColorStop(t,c);
+      for (const [t,c] of [[0,'#29354670'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#27314199']]) shade.addColorStop(t,c);
       for (const i of [24,0]) {
         const points=rings[r-1].slice(i,i+25).concat(rings[r].slice(i,i+25).reverse());
-        if (outline) polygon(points,'#5b3329','#5b3329',9);
+        if (outline) polygon(points,'#1b2029','#1b2029',9);
         else {
           polygon(points,color,color,1);
           if (!i) polygon(points,shade,shade,.6);
@@ -3049,11 +3088,9 @@ function paintBell(root) {
       }
     }
   }
-  ctx.fillStyle='#fff9d1';
+  ctx.fillStyle='#ffffff';
   ctx.beginPath();ctx.ellipse(85,74,13,5,-.7,0,2*Math.PI);ctx.fill();
   ctx.beginPath();ctx.arc(68,89,3,0,2*Math.PI);ctx.fill();
-  ctx.strokeStyle='#6a372a';ctx.lineWidth=4;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(120,106,8,.45,Math.PI-.45);ctx.stroke();
   paintBell.image=canvas;
 }
 
@@ -3087,13 +3124,30 @@ const views = {
   store:supermarket,
   visit:destination
 };
+const exitGame=$('#exit-game');
+let exitAnimations=[];
+function pauseForExit() {
+  exitAnimations=scene.getAnimations({subtree:true}).filter(a=>a.playState==='running');
+  exitAnimations.forEach(a=>a.pause());
+  exitGame.querySelector('[role=alert]').hidden=true;
+  exitGame.showModal();
+}
+exitGame.addEventListener('close',()=>{
+  for (const a of exitAnimations) if (a.playState==='paused') a.play();
+  exitAnimations=[];
+});
 function toolbar() {
-  if (current === 'lobby') return '';
-  const inside = rooms.includes(current);
-  const atShop = !inside && current !== 'map';
-  const location = parked()[1] + (atShop ? '' : '旁');
-  return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
+  const destination=$('#destination');
+  destination.hidden=current==='lobby';
+  if (destination.hidden) return '';
+  const inside=rooms.includes(current);
+  const [key,name]=parked();
+  destination.textContent=inside?'去'+name:'回房车';
+  destination.dataset.key=inside?(key==='store'?'store':'visit'):'cockpit';
+  destination.disabled=inside && game.open;
+  const location=name+(inside || current==='map'?'旁':'');
+  return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
+    <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
 }
 function render(message='') {
   const playing = current !== 'lobby';
@@ -3102,7 +3156,6 @@ function render(message='') {
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
-  $('header [data-key=lobby]').hidden = !playing;
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
@@ -3119,6 +3172,8 @@ function render(message='') {
         // Keep the new room opaque underneath so the frame never flashes through.
         const old = scene.cloneNode(true);
         old.removeAttribute('id');
+        // Cloning a canvas copies its dimensions, not its painted pixels.
+        if (previous==='window') paintBell(old);
         old.inert = true;
         old.style.translate = '';
         old.classList.add('outgoing');
@@ -3247,9 +3302,21 @@ document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
-  if (bag.open) bag.close();
+  if (exitGame.open && !['cancel-exit','confirm-exit'].includes(action)) return;
+  if (bag.open && action!=='less') bag.close();
   if (action === 'sleep') return confirmRest();
   switch(action) {
+    case 'exit': return pauseForExit();
+    case 'cancel-exit': return exitGame.close();
+    case 'confirm-exit':
+      if (!exitGame.open) return;
+      if (!saveGame()) {
+        exitGame.querySelector('[role=alert]').hidden=false;
+        return;
+      }
+      exitGame.close();
+      current='lobby';
+      return render();
     case 'start':
       return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+(slots.some(slot=>loadGame(slot))?button('load','读取以往存档'):'')+'</div>');
     case 'new': return showSlots(true);
@@ -3260,10 +3327,15 @@ document.addEventListener('click', async event => {
     case 'drive': return drive(key,control.closest('.map'));
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
+    case 'buy':
+      $('footer').textContent=act('buy',key);
+      refreshMarket(key);
+      saveGame();
+      return;
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
-      saveGame();render();return showBasket();
+      saveGame();refreshMarket(key);return showBasket();
     case 'wait':
       if (!game.open || game.queue.length) return;
       advanceTime((game.plan[game.cursor]?.at??shift().close)-game.time);
@@ -3297,7 +3369,6 @@ document.addEventListener('click', async event => {
     case 'activity': return performActivity(key);
     case 'go':
       if (game.open && ['store','visit'].includes(key)) return;
-      if (key==='lobby') saveGame();
       current=key; break;
     case 'bag': {
       const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');

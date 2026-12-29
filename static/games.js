@@ -328,23 +328,15 @@
       if(pipes[0].x < -58) pipes.shift();
     }
   }
-  const playTime=$('play-time');
   let activeSeconds=0,lastAction=-Infinity;
-  function playProgress() {
-    if (!playTime) return;
-    const rule=timing.arcade[game];
-    playTime.textContent='每玩 '+rule.seconds+' 秒 +'+rule.minutes+' 分钟 · 还需 '+Math.ceil(rule.seconds-activeSeconds)+' 秒';
-  }
   function countPlay(dt,now) {
-    if (!playTime || document.hidden || dt>1 || now-lastAction>timing.idleSeconds*1000) return;
+    if (!inCamper || document.hidden || dt>1 || now-lastAction>timing.idleSeconds*1000) return;
     const rule=timing.arcade[game];
-    const before=Math.floor(activeSeconds);
     activeSeconds+=dt;
     if (activeSeconds>=rule.seconds) {
       activeSeconds-=rule.seconds;
       window.parent.accountPlay?.(window,game);
     }
-    if (before!==Math.floor(activeSeconds)) playProgress();
   }
   function frame(now) {
     if(state==='running') {
@@ -419,7 +411,7 @@
     draw();
     button.onclick=()=>{
       game=button.dataset.game;
-      activeSeconds=0;lastAction=-Infinity;playProgress();
+      activeSeconds=0;lastAction=-Infinity;
       surface(board);reset();draw();
       best=0;
       try {best=Number(localStorage.getItem(bestKey+game))||0} catch {}
