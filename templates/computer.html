@@ -1,10 +1,9 @@
 <dialog id="computer-screen" aria-label="Mimi 的电脑">
   <form method="dialog" class="os-bar">
+    <button aria-label="关闭电脑">×</button>
     <strong>🐾 Mimi OS</strong>
-    <button type="button" id="os-home" hidden>‹ 桌面</button>
     <span id="os-time"></span>
     <button type="button" id="os-settings" aria-label="桌面设置" title="桌面设置">⚙︎</button>
-    <button aria-label="关闭电脑">×</button>
   </form>
   <div id="workspace">
     <div id="os-apps">
@@ -29,12 +28,22 @@
       </div>
       {% endfor %}
     </section>
-    <div id="town-app" class="map" hidden aria-label="小镇地图"></div>
-    <section id="opinions" hidden>
-      <h2>动物点评</h2><p id="business"></p><div id="comments"></div>
-    </section>
+    <div id="app-window" hidden role="group" aria-labelledby="app-title">
+      <div id="app-bar">
+        <button id="app-close" aria-label="关闭软件">×</button>
+        <button id="app-size" aria-label="最大化">□</button>
+        <strong id="app-title"></strong>
+      </div>
+      <div class="app-body">
+        <div id="town-app" class="map" hidden aria-label="小镇地图"></div>
+        <section id="opinions" hidden>
+          <p id="business"></p><div id="comments"></div>
+        </section>
+        <iframe hidden title="小游戏和积分商城" data-href="/desktop"></iframe>
+      </div>
+      <i data-resize="x"></i><i data-resize="y"></i><i data-resize="xy"></i>
+    </div>
   </div>
-  <iframe hidden title="小游戏和积分商城" data-href="/desktop"></iframe>
   <div id="os-search" hidden role="dialog" aria-modal="false" aria-label="搜索软件">
     <div class="os-search-box">
       <div class="os-search-field">

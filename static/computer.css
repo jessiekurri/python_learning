@@ -2,14 +2,9 @@
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button:active{box-shadow:none}
 .os-bar button{min-width:36px;line-height:26px}
-.os-bar button:not(#os-home){font-size:21px}
+.os-bar button{font-size:21px}
 #os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 #workspace{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
-#workspace[hidden]{display:none}
-#workspace #os-apps[hidden]{display:flex;visibility:hidden;opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
- body:not(.still) #workspace #os-apps[hidden]{transition:opacity .18s,visibility 0s .18s}
-}
 #workspace,#wallpapers i{background:var(--view);background-size:cover}
 [data-view=grid]{--check:#a597e634;--base:#f3efff}
 [data-view=mint]{--check:#4eb49936;--base:#eafff2}
@@ -49,7 +44,6 @@
 @media(max-width:600px){
  .os-bar{font-size:12px;gap:5px;padding:7px}
  #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
- .os-bar:has(#os-home:not([hidden])) strong{display:none}
  #workspace section{padding:12px}
  #os-apps{flex-direction:column;top:5%}
  #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 23%,#eeeaff33 24% 32%}
@@ -120,3 +114,45 @@
 /* Map artwork fills the app, leaving navigation to the desktop bar. */
 #town-app{position:absolute;inset:0;overflow:hidden;background:#70cee9;color:var(--ink);text-align:center}
 .evening #town-app{background:#203665}
+
+#app-window{position:absolute;overflow:hidden;border:3px solid var(--os-ink);border-radius:16px;
+ background:#fffaf0;color:var(--os-ink);box-shadow:0 7px 22px #30224742}
+#app-window:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr)}
+#app-bar{display:flex;align-items:center;gap:7px;padding:5px 9px;background:var(--os-tint);
+ border-bottom:2px solid var(--os-ink);font-size:15px;touch-action:none;cursor:move;user-select:none}
+#app-bar button,.map-close{padding:0;width:29px;height:29px;border:2px solid currentColor;
+ border-radius:50%;font:800 20px/1 system-ui;box-shadow:none}
+#app-close,.map-close{background:#ffb6a9}
+#app-size{background:#b8e7bf}
+#app-title{margin-left:4px}
+.app-body{position:relative;min-height:0;overflow:hidden}
+#workspace #opinions{width:100%;height:100%;max-height:none;border:none;border-radius:0;box-shadow:none}
+#app-window.dragging iframe{pointer-events:none}
+#app-window.expanded{border-radius:0}
+.expanded #app-bar{cursor:default}
+.expanded [data-resize]{display:none}
+[data-resize]{position:absolute;right:0;bottom:0;touch-action:none;z-index:3}
+[data-resize=x]{top:42px;width:8px;cursor:ew-resize}
+[data-resize=y]{left:0;height:8px;cursor:ns-resize}
+[data-resize=xy]{width:22px;height:22px;cursor:nwse-resize;
+ background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+
+.map-back{position:absolute;inset:0;filter:brightness(.67)}
+.onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
+ overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}
+.evening .onboard-map{background:#203665}
+.map-close{position:absolute;left:6px;top:6px;z-index:1}
+.onboard-map,#town-app{container-type:size}
+.map .pin{translate:-50% calc(-100% - min(4cqh,24px))}
+.map .pin button{min-width:min(21cqw,80px);font-size:clamp(11px,3.5cqh,15px);padding:2px min(1cqw,9px)}
+.map .pin span{font-size:min(6cqh,30px)}
+.map .lake{font-size:min(5cqw,6cqh,26px);letter-spacing:0}
+.map #camper .truck{font-size:min(1.6cqw,1.35cqh,6px)}
+@container (height < 310px) {
+ .map .pin span{display:none}
+ .map .pin button{padding:1px 3px}
+}
+@container (width < 330px) {
+ .map .pin button{font-size:11px;padding-inline:1px}
+ .map .pin button small{font-size:9px}
+}

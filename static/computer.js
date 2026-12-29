@@ -1,7 +1,7 @@
 const desktop = document.querySelector('#computer-screen');
 const screenFrame = desktop.querySelector('iframe');
 const workspace = desktop.querySelector('#workspace');
-const homeButton = desktop.querySelector('#os-home');
+const appWindow = desktop.querySelector('#app-window');
 const wallpaperOptions = desktop.querySelectorAll('[data-view]');
 const osSearch = desktop.querySelector('#os-search');
 const search = desktop.querySelector('#os-search-input');
@@ -19,8 +19,8 @@ const osAppCatalog = [
 let activeResult = 0;
 const fitScreen = new ResizeObserver(([entry]) => {
   const frame = entry.target.getBoundingClientRect();
-  desktop.style.width = frame.width+'px';
-  desktop.style.height = frame.height+'px';
+  desktop.style.width = frame.width * .93+'px';
+  desktop.style.height = frame.height * .9+'px';
 });
 fitScreen.observe(document.querySelector('main'));
 
@@ -31,7 +31,6 @@ function desktopMotion() {
 const townApp = desktop.querySelector('#town-app');
 const picker = desktop.querySelector('#wallpapers');
 const handle = desktop.querySelector('#wall-handle');
-const settingsButton = desktop.querySelector('#os-settings');
 function revealApp(panel) {
   if (desktopMotion()) panel.animate(
     [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
@@ -45,24 +44,29 @@ function showApp(id) {
   if (id !== 'town-app') clearTownApp();
   closeWallpaperPicker();
   const games = id === 'os-games';
-  homeButton.hidden = id === 'os-apps';
-  settingsButton.hidden = games;
-  screenFrame.hidden = true;
-  workspace.inert = games;
-  for (const panel of workspace.children) panel.hidden = panel.id !== id;
-  if (games) {
-    screenFrame.src = screenFrame.dataset.href;
-  } else {
+  const home = id === 'os-apps';
+  const changed = appWindow.dataset.app !== id;
+  appWindow.hidden = home;
+  appWindow.dataset.app = id;
+  townApp.hidden = id !== 'town-app';
+  desktop.querySelector('#opinions').hidden = id !== 'opinions';
+  if (!games) {
+    screenFrame.hidden = true;
     screenFrame.removeAttribute('src');
-    revealApp(desktop.querySelector('#'+id));
   }
+  if (home || !changed) return;
+  desktop.querySelector('#app-title').textContent = {
+    opinions:'动物点评', 'town-app':'小镇地图', 'os-games':'游戏大厅'
+  }[id];
+  resetAppWindow();
+  if (games) screenFrame.src = screenFrame.dataset.href;
+  revealApp(appWindow);
 }
 screenFrame.addEventListener('load', () => {
   if (!desktop.open || !screenFrame.hasAttribute('src')) return;
   try {
     screenFrame.contentWindow.addEventListener('keydown', handleDesktopKeydown, true);
   } catch { /* Same-origin expected; ignore if blocked. */ }
-  workspace.inert = true;
   screenFrame.hidden = false;
   revealApp(screenFrame);
 });
@@ -197,12 +201,11 @@ search.addEventListener('keydown', event => {
     matches[activeResult].run();
   }
 });
-homeButton.onclick = () => showApp('os-apps');
+desktop.querySelector('#app-close').onclick = () => showApp('os-apps');
 for (const app of osAppCatalog) desktop.querySelector('#'+app.id).onclick = app.run;
 
 function openWallpaperPicker() {
   if (!picker.hidden) return;
-  if (workspace.querySelector('#os-apps').hidden) showApp('os-apps');
   picker.style.left = picker.style.top = '';
   picker.hidden = false;
   revealApp(picker);
@@ -285,3 +288,61 @@ function accountPlay(source,key) {
   saveGame();
   render();
 }
+
+// 窗口坐标始终相对桌面，最大化时保留原来的尺寸和位置。
+const appBar = desktop.querySelector('#app-bar');
+const sizeButton = desktop.querySelector('#app-size');
+let windowBox, windowDrag;
+function fitAppWindow() {
+  if (appWindow.hidden || !workspace.clientWidth || !windowBox) return;
+  const w = workspace.clientWidth, h = workspace.clientHeight;
+  const box = appWindow.classList.contains('expanded') ? {x:0,y:0,w,h} : windowBox;
+  box.w = Math.min(w, Math.max(Math.min(340,w*.86), box.w));
+  box.h = Math.min(h, Math.max(Math.min(300,h*.8), box.h));
+  box.x = Math.max(0, Math.min(w-box.w, box.x));
+  box.y = Math.max(0, Math.min(h-box.h, box.y));
+  Object.assign(appWindow.style, {
+    left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'
+  });
+}
+function expandApp(full) {
+  appWindow.classList.toggle('expanded',full);
+  sizeButton.textContent = full ? '❐' : '□';
+  sizeButton.setAttribute('aria-label', full ? '还原窗口' : '最大化');
+  fitAppWindow();
+}
+function resetAppWindow() {
+  const w = workspace.clientWidth, h = workspace.clientHeight;
+  const width = w < 500 ? w*.92 : w*.76;
+  windowBox = {x:w>=700?w-width-w*.04:(w-width)/2,y:h*.08,w:width,h:h*.84};
+  expandApp(false);
+}
+sizeButton.onclick = () => expandApp(!appWindow.classList.contains('expanded'));
+new ResizeObserver(fitAppWindow).observe(workspace);
+appWindow.addEventListener('pointerdown', e => {
+  if (e.button || windowDrag || appWindow.classList.contains('expanded') || e.target.closest('button')) return;
+  const edge = e.target.dataset.resize;
+  if (!edge && !appBar.contains(e.target)) return;
+  e.preventDefault();
+  appWindow.setPointerCapture(e.pointerId);
+  windowDrag = {id:e.pointerId,x:e.clientX,y:e.clientY,edge,box:{...windowBox}};
+  appWindow.classList.add('dragging');
+});
+appWindow.addEventListener('pointermove', e => {
+  if (windowDrag?.id !== e.pointerId) return;
+  const {x,y,edge,box} = windowDrag;
+  const dx=e.clientX-x, dy=e.clientY-y;
+  if (!edge) {
+    windowBox.x=box.x+dx;
+    windowBox.y=box.y+dy;
+  } else {
+    if (edge.includes('x')) windowBox.w=Math.min(workspace.clientWidth-box.x,box.w+dx);
+    if (edge.includes('y')) windowBox.h=Math.min(workspace.clientHeight-box.y,box.h+dy);
+  }
+  fitAppWindow();
+});
+appWindow.addEventListener('lostpointercapture', e => {
+  if (windowDrag?.id !== e.pointerId) return;
+  windowDrag = null;
+  appWindow.classList.remove('dragging');
+});

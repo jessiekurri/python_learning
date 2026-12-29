@@ -226,7 +226,7 @@ async function check() {
       }
       await click('#scene .navigator');
       await p.waitForSelector('#scene.map');
-      await click('header [data-key=cockpit]');
+      await click('.map-close');
       await p.waitForSelector('#scene.cockpit');
       for (const room of ['window','bedroom']) {
         await p.locator('#scene .prev').evaluate(button=>button.click());

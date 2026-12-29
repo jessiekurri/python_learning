@@ -33,7 +33,7 @@ const assert=require('node:assert/strict');
       if(i===23) assert.equal(await time(),420);
     }
     assert.equal(await time(),425);
-    await p.click('#os-home');
+    await p.click('#app-close');
     assert.equal(await p.evaluate(()=>loadGame().time),425);
     assert.deepEqual(errors,[]);
     console.log('Idle, pause, replay, 30-second debit and exit passed');

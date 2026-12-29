@@ -120,13 +120,13 @@ const assert=require('node:assert/strict');
       assert.equal((await state()).time,605);
       await p.fill('#comments input','下次见！');await click('#comments form button');
       assert.equal((await state()).time,605);
-      await click('#os-home');await click('#os-map');
+      await click('#app-close');await click('#os-map');
       assert.equal(await p.locator('#town-app button:disabled').count(),8);
-      await click('#os-home');await click('#os-games');
+      await click('#app-close');await click('#os-games');
       const f=p.frameLocator('#computer-screen iframe');
       await f.locator('[data-game=mole]').click();
       assert.equal(await f.locator('#play-time').count(),0);
-      await click('#os-home');
+      await click('#app-close');
       await click('.os-bar button[aria-label="关闭电脑"]');
       await p.evaluate(()=>{
         game=freshGame(entryMode);
