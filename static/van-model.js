@@ -111,6 +111,9 @@ function matchDish(keys) {
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
+  recordReview(order,bad);
+}
+function recordReview(order,bad) {
   if (bad) game.missed++;
   game.reviews ??= [];
   game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
@@ -137,6 +140,7 @@ function serveOrder(guest) {
   game.cash+=price;
   game.served++;
   removeOrder(order);
+  if (game.open) addScheduled();
   advanceTime(minutes);
   return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }

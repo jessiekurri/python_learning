@@ -4,28 +4,49 @@ const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
 
+// Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
+function visitCount(g,day) {
+  g.visitCounts ??= {};
+  return g.visitCounts[day] ??= randomInt(...shifts[g.mode].count);
+}
+function arrivalTimes(g,day,count) {
+  g.arrivals ??= {};
+  if (!g.arrivals[day]) {
+    const s=shifts[g.mode];
+    // Keep the opening guest, then allow friends to arrive together in small groups.
+    const times=[s.open];
+    while (times.length<count) {
+      const at=randomInt(s.open,s.close-1);
+      const roll=Math.random();
+      const size=roll<.05?3:roll<.25?2:1;
+      for (let i=0;i<size && times.length<count;i++) times.push(at);
+    }
+    g.arrivals[day]=times.sort((a,b)=>a-b);
+  }
+  return g.arrivals[day];
+}
+function scheduleVisits(g) {
+  if (g.plan[0]?.at!=null) return;
+  const times=arrivalTimes(g,g.day,g.plan.length);
+  g.plan.forEach((order,i)=>{order.at=times[i];});
+  delete g.arrivals[g.day];
+}
 function planDay(g) {
   const s=shifts[g.mode];
-  const count=randomInt(...s.count);
-  const [minGap,maxGap]=timing.gap;
-  const interval=(s.close-s.open)/count;
-  const jitter=Math.floor(Math.min(interval-minGap,maxGap-interval)/2);
-  // One window per customer. A guest must leave before the fourth overlaps.
-  const times=Array.from({length:count},(_,i)=>s.open+Math.round(i*interval)+(i?randomInt(-jitter,i===count-1?0:jitter):0));
+  const count=visitCount(g,g.day);
+  delete g.visitCounts[g.day];
   const demand=emptyStock();
   const plan=[];
-  for (const [i,at] of times.entries()) {
-    const latest=Math.min(s.close,times[i+timing.capacity]??s.close)-at;
+  for (let i=0;i<count;i++) {
     const roll=Math.random();
-    let group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
-    while (group>0 && s.patience[group][0]>latest) group--;
+    const group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
     const [min,max]=s.patience[group];
-    const initial=randomInt(min*2,Math.min(max,latest)*2)/2;
+    const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
     const items=[randomInt(0,recipes.length-1)];
     if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
     for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
-    plan.push({at,guest,items,initial});
+    plan.push({guest,items,initial});
   }
   g.plan=plan;
   g.demand=demand;
@@ -35,20 +56,30 @@ function planDay(g) {
 }
 function restoreDay(g) {
   g.mode=Object.hasOwn(shifts,g.mode)?g.mode:'easy';
-  if (g.plan) return;
+  if (g.plan) {
+    if (g.open) scheduleVisits(g);
+    else if (g.time<shifts[g.mode].open && !g.cursor) {
+      for (const q of g.plan) delete q.at;
+    }
+    return;
+  }
   const s=shifts[g.mode];
   g.time=Math.max(s.start,Math.min(g.time,s.end-1));
   if (g.queue.length) g.time=Math.max(s.open,Math.min(g.time,s.close-1));
   planDay(g);
+  if (g.time<s.open) return;
+  scheduleVisits(g);
   // Legacy orders have already arrived. Reserve their places until their deadlines.
   const until=g.time+Math.max(0,...g.queue.map(q=>q.patience));
   while (g.plan[g.cursor]?.at<until) g.cursor++;
   g.open=g.time>=s.open && g.time<s.close;
 }
 function addScheduled() {
-  while (game.plan[game.cursor]?.at<=game.time) {
+  while (game.queue.length<timing.capacity && game.plan[game.cursor]?.at<=game.time) {
     const q=game.plan[game.cursor++];
-    game.queue.push({...q,left:[...q.items],patience:q.initial,waitSeconds:0});
+    const free=guests.map((_,i)=>i).filter(i=>!game.queue.some(order=>order.guest===i));
+    const guest=free.includes(q.guest)?q.guest:pick(free);
+    game.queue.push({...q,guest,left:[...q.items],patience:q.initial,waitSeconds:0});
   }
 }
 function expireGuests(seconds=0) {
@@ -85,7 +116,7 @@ function endDay(save=true) {
 // Process every skipped trading day, but persist only the final result in the caller.
 function restFor(minutes) {
   const {start,end}=shift();
-  while (minutes>0 && game.day<timing.days) {
+  while (minutes>0 && !game.finished) {
     const remaining=end-game.time;
     const elapsed=Math.min(minutes,remaining);
     advanceTime(elapsed,{rest:true,save:false});
@@ -102,13 +133,18 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     game.time+=.5;
     if (!rest) end=Math.min(s.end,end+expireGuests());
     if (game.time===s.open) {
+      scheduleVisits(game);
       game.open=true;
       delete game.tutorial;
       if (!rooms.includes(current)) current='cockpit';
     }
     if (rest) for (const q of [...game.queue]) removeOrder(q,true);
+    if (game.time===s.close) {
+      game.open=false;
+      // Anyone still waiting outside never occupied a counter slot.
+      while (game.cursor<game.plan.length) recordReview(game.plan[game.cursor++],true);
+    }
     if (game.open) addScheduled();
-    if (game.time===s.close) game.open=false;
   }
   if (game.time>=s.end) endDay(save);
 }
@@ -116,6 +152,7 @@ function realSecond() {
   if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
+    if (game.open) addScheduled();
     advanceTime(penalty);
     if (restPicker.open) previewRest(targetTime);
     render('顾客等不及离开了，已计入差评。');

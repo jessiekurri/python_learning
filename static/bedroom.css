@@ -131,10 +131,12 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #dial span{position:absolute;inset:6%;font-size:calc(var(--size)*.066);line-height:1.15;rotate:calc(var(--n)*30deg);pointer-events:none}
 #dial span::first-line{color:#634137}
 #dial span em{display:inline-block;font-style:normal;rotate:calc(var(--n)*-30deg)}
-.rest-copy{max-width:min(92vw,314px);font-variant-numeric:tabular-nums}
-.rest-copy h2{margin:0;font-size:clamp(22px,4vw,32px)}
+.rest-copy{width:min(92vw,314px);flex:none;font-variant-numeric:tabular-nums}
+.rest-copy h2{margin:0;font-size:clamp(18px,3.2vw,26px);white-space:nowrap}
 .rest-copy p{font-size:15px;margin:8px auto}
-.rest-copy small{display:block;margin:8px auto 20px}
+.rest-copy small{display:block;margin:6px auto;line-height:1.4}
+#rest-summary span{display:block;height:1.4em;white-space:nowrap}
+#rest-limit{color:#933327;font-size:13px}
 .rest-copy form{display:inline}
 .rest-copy button{float:none;font-size:16px;padding:8px 14px;background:#bce69d}
 .rest-copy form button{background:var(--paper);margin-left:6px}
@@ -152,8 +154,11 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .in-bed .rest-copy{position:absolute;left:77%;top:33%;width:40%;translate:-50% -50%}
 @media(max-height:420px) and (orientation:landscape){
  .in-bed .rest-copy{width:44%;left:76%;top:30%}
- .rest-copy p,.rest-copy small{margin:4px 0;font-size:13px}
+ .rest-copy p,.rest-copy small{margin:3px 0;font-size:12px}
  .rest-copy button{padding:5px 12px;font-size:14px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ .rest-copy{width:48vw}
 }
 @media(max-width:660px) and (orientation:portrait){
  .alarm{flex-direction:column;gap:9svh;--size:min(63vw,34svh)}

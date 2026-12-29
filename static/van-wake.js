@@ -11,26 +11,53 @@ function setHands(face,time) {
   face.querySelector('b').style.rotate=time*6+'deg';
 }
 // Keep the dial continuous across midnight. Closed hours resolve to the next opening of the day.
-const lastWake=()=> (timing.days-game.day)*dayMinutes+shift().start;
+function lastWake() {
+  const lastDay=game.day>=95 ? timing.days : timing.days-1;
+  const limit=(lastDay-game.day)*dayMinutes+shift().end;
+  return game.time+Math.floor((limit-game.time-1)/timing.restStep)*timing.restStep;
+}
+function missedDuringRest(days,until) {
+  let missed=game.queue.length;
+  const {open,close}=shift();
+  for (let offset=0;offset<=days;offset++) {
+    const end=offset===days?until:close;
+    if (end<=open) continue;
+    const day=game.day+offset;
+    const count=offset?visitCount(game,day):game.plan.length;
+    const cursor=offset?0:game.cursor;
+    if (end>=close) {
+      missed+=count-cursor;
+    } else if (!offset && game.plan[0]?.at!=null) {
+      missed+=game.plan.slice(cursor).filter(q=>q.at<end).length;
+    } else {
+      missed+=arrivalTimes(game,day,count).filter(at=>at<end).length;
+    }
+  }
+  return missed;
+}
 function wakeTarget(time) {
   const {start,end}=shift();
   const days=Math.floor((time-start)/dayMinutes);
   return time-days*dayMinutes>=end ? (days+1)*dayMinutes+start : time;
 }
 function previewRest(time) {
+  if (game.time>=lastWake()) {
+    restPicker.close();
+    return modal('不能再睡了！','第 '+timing.days+' 天');
+  }
   const step=timing.restStep;
   const steps=Math.max(1,Math.round((time-game.time)/step));
   targetTime=Math.min(lastWake(),game.time+steps*step);
   const wake=wakeTarget(targetTime);
   const days=Math.floor((wake-shift().start)/dayMinutes);
-  const missed=game.queue.length+game.plan.slice(game.cursor).filter(q=>q.at<wake).length;
-  const label=(days?'第 '+(game.day+days)+' 天 ':'')+formatTime(wake);
+  const missed=missedDuringRest(days,wake-days*dayMinutes);
+  const label='第 '+(game.day+days)+' 天 '+formatTime(wake);
+  const duration=wake-game.time;
   $('#wake-target').textContent=label;
-  const warning=days>1 || (days && wake-days*dayMinutes>shift().open)
-    ? ' · 错过的订单会计入差评' : missed?' · 错过 '+missed+' 位顾客':'';
-  $('#rest-summary').textContent=(days+game.day===timing.days
-    ? '到第 99 天就不能再睡了！'
-    : '现在 '+formatTime(game.time)+' · '+(wake!==targetTime?'夜间休息，早上起床':days?'跨天休息':(wake-game.time)+' 分钟后'))+warning;
+  $('#rest-duration').textContent=Math.floor(duration/dayMinutes)+'天'+Math.floor(duration%dayMinutes/60)+'小时'+duration%60+'分钟';
+  $('#rest-missed').textContent='预计错过 '+missed+' 位顾客';
+  $('#rest-limit').textContent=targetTime===lastWake() ?
+    (game.day<95?'第 95 天起可以睡到第 99 天':'不能再睡了！'):'';
   dial.setAttribute('aria-valuemin',game.time+step);
   dial.setAttribute('aria-valuemax',lastWake());
   dial.setAttribute('aria-valuenow',targetTime);
@@ -39,7 +66,7 @@ function previewRest(time) {
   $('#confirm-rest').textContent=restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
 }
 function showRest(inBed) {
-  if (game.day>=timing.days) return modal('不能再睡了！','第 '+timing.days+' 天');
+  if (lastWake()<=game.time) return modal('不能再睡了！','第 '+timing.days+' 天');
   dragHand=null;
   restPicker.classList.toggle('in-bed',inBed);
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
