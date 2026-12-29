@@ -53,6 +53,9 @@ async function check() {
               trace.push(current);
               if (gap>8) await wait(gap-8);
               await pulse(second);
+              if (current !== 'window') throw Error('Second turn without pause at '+gap+'ms');
+              await wait(230);
+              await pulse(second);
               trace.push(current);
             }
           }
@@ -95,7 +98,7 @@ async function check() {
           } else {
             for (const n of [1,4,15,9,3,1]) await p.mouse.wheel(dir*n,0);
           }
-          await p.waitForTimeout(touch?65:155);
+          await p.waitForTimeout(240);
           if (previous!==room) turns++;
           previous=room;
           assert.equal(await p.evaluate(()=>current),room);
@@ -106,7 +109,7 @@ async function check() {
       }
       if (!touch) {
         assert.equal(await p.evaluate(()=>stats.moves),moves);
-        // Restart before the 100 ms idle timer, with the pointer parked.
+        // Restart after a clear pause, with the pointer parked.
         for (let round=0;round<3;round++) {
           for (const dir of [1,-1]) {
             for (const n of [6,17,25,13,7,3,1]) await p.mouse.wheel(dir*n,0);
@@ -118,7 +121,7 @@ async function check() {
               assert.equal(await p.evaluate(()=>current),sign===1?'window':dir===1?'bedroom':'cockpit');
               turns++;
             }
-            await p.waitForTimeout(25);
+            await p.waitForTimeout(240);
             for (const n of [1,5,14,8,3,1]) await p.mouse.wheel(dir*n,0);
             assert.equal(await p.evaluate(()=>current),dir===1?'cockpit':'bedroom');
             turns+=2;
@@ -140,11 +143,13 @@ async function check() {
         assert.equal(await p.evaluate(()=>current),'window');
         await click('#scene .next');
       } else {
-        for(let i=0;i<2;i++) {
+        for(let i=0;i<3;i++) {
+          if (i===2) await p.waitForTimeout(240);
           for(const n of [0,35,null]) await cd.send('Input.dispatchTouchEvent',{
             type:n===null?'touchEnd':n?'touchMove':'touchStart',
             touchPoints:n===null?[]:[{x:x-n,y,id:1}]
           });
+          assert.equal(await p.evaluate(()=>current),i===2?'cockpit':'window');
         }
       }
       await click('#scene .navigator');
