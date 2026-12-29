@@ -200,7 +200,7 @@ body > main[hidden]{display:none}
 .scenery:before,.scenery:after{content:"";position:absolute;inset:0 auto 0 0;width:21%;background:repeating-linear-gradient(90deg,#e97562 0 23%,#ff9c80 23% 50%);clip-path:polygon(0 0,100% 0,40% 64%,68% 100%,0 100%)}
 .scenery:after{left:auto;right:0;transform:scaleX(-1)}
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
-.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg)}
+.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
 .rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
@@ -219,7 +219,7 @@ body > main[hidden]{display:none}
 }
 .computer svg :is(path,rect){pointer-events:visiblePainted}
 .computer span{top:40%;left:50%;color:#32234d}
-.turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
+.turn{position:absolute;top:50%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
 @media(pointer:coarse),(max-width:650px){
@@ -297,7 +297,8 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
-.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:62%;width:38%;translate:-50% -16%;transform:none;background:none}
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
+.nightstand button.clock-face:enabled:hover{filter:brightness(1.045)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
@@ -311,7 +312,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .clock-face b{background:#e96a59;height:38%;width:3%;left:48.5%}
 .clock-face:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
 @media(max-width:600px){
- .nightstand button.clock-face{width:50%;left:67%}
+ .nightstand button.clock-face{width:40%;left:62%}
 }
 #rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
 #rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -358,7 +359,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 
 </style>
 <style>
-.hud{display:flex;align-items:center;gap:14px;background:#ffdf74;border:2px solid #774a2a;border-radius:16px;padding:5px 12px;box-shadow:inset 0 -4px #efb344}
+.hud{display:flex;align-items:center;gap:14px;border:var(--line);border-radius:18px;color:inherit;background:#ffdf74;padding:6px 13px;box-shadow:0 4px var(--ink),inset 0 -4px #783c2512}
 .hud[hidden]{display:none}
 #money{border-left:2px solid #d49935;padding-left:12px;color:var(--ink)}
 #inventory:has(p:nth-child(10)){display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}
@@ -433,7 +434,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .evening .lake{color:white;text-shadow:0 1px #282b59}
 .evening .pin button{box-shadow:0 3px var(--ink),0 0 16px #ffe891b3}
 @media(max-width:760px){
- .hud{padding:5px 6px;gap:6px;font-size:13px}
+ .hud{height:39px;padding:6px;gap:6px;font-size:13px}
  #money{padding-left:6px}
  .guest,.guest strong{font-size:12px}
  .guest strong{min-height:48px;display:grid;place-items:center;padding:2px}
@@ -461,7 +462,8 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .market [data-act=basket]{font-size:14px;padding:5px 14px;margin-top:10px;background:#fff1b0}
 .window .guest .urgent strong{background:#ffc4ba;border-color:#b02b31}
 .window .guest .urgent small{background:#fff0ea;color:#a21523;border-radius:10px}
-#bag{max-height:90svh;overflow:auto}
+#bag{max-height:90svh;overflow:auto;min-height:260px}
+#bagTitle{text-align:center}
 #inventory [data-act=activity],#inventory [data-act=checkout]{display:block;margin:10px auto;padding:6px 12px}
 #inventory [data-act=less]{margin:4px;padding:1px 10px}
 #mode{padding:6px;font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fffaf3}
@@ -547,7 +549,7 @@ html:has(.workshop){overscroll-behavior-x:none}
 .kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:40px minmax(0,1fr) 44px;min-width:0;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
 .kitchen::before{content:"";position:absolute;inset:54% -18% -13%;transform:perspective(210px) rotateX(45deg);z-index:-1;background:repeating-linear-gradient(90deg,#fff1ba66 0 3px,transparent 3px 12.5%),repeating-linear-gradient(#9f583d38 0 2px,transparent 2px 35%)}
 .ticket{margin:auto;padding:1px 10px;background:#fff8db;border-radius:6px;box-shadow:0 2px #985738;font-size:14px;white-space:nowrap}
-.countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:22% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
+.countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:19% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
 .kitchen .countertop button{position:relative;background:none;border:0;box-shadow:none;padding:0;color:#512f23;font:inherit;min-width:0;min-height:0}
 .countertop [data-act=add]{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:end}
 .countertop small{font-size:.9em;position:relative;white-space:nowrap;padding:1px 3px;border-radius:4px;background:#ffe6ba;line-height:1.1}
@@ -589,7 +591,7 @@ html:has(.workshop){overscroll-behavior-x:none}
 .hamper small{z-index:2;font-size:.85em}
 .hamper b{margin-bottom:3px}
 .crusher{grid-column:3;grid-row:1/3;align-self:end;display:grid;justify-items:center;gap:5px}
-.blender{display:block;position:relative;width:80%;max-width:114px;height:clamp(95px,13vw,142px);filter:drop-shadow(2px 5px 3px #82402550)}
+.blender{display:block;position:relative;width:70%;max-width:91px;height:clamp(105px,14vw,155px);filter:drop-shadow(2px 5px 3px #82402550)}
 .blender em{position:absolute;inset:7% 8% 30% 0;display:grid;place-items:center;font-size:2em;font-style:normal;border:3px solid #43455b;border-top:10px solid #43455b;border-radius:9% 9% 27% 27%;background:repeating-linear-gradient(0deg,transparent 0 14%,#48789488 14% 16%) right 5px center/18% 90% no-repeat,linear-gradient(100deg,#91bddd,#effcff 30%,#aae4ff 45%,#77bdd8)}
 .blender:before{content:"";position:absolute;right:-6%;top:19%;width:34%;height:29%;border:5px solid #43455b;border-radius:10px}
 .blender:after{content:"";position:absolute;inset:66% 0 0 -7%;background:radial-gradient(circle,#fff2a0 5px,#9a433e 6px,transparent 7px),linear-gradient(90deg,#d05b58,#ffb690,#e57160);border:3px solid #43455b;border-radius:10px 10px 6px 6px;box-shadow:inset 0 -5px #923c39}
@@ -604,7 +606,7 @@ main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-us
  .window .paw{top:calc(100% - 14px)}
 }
 @media(max-width:600px){
- .countertop{grid-template-columns:25% 1fr 16%;column-gap:2%}
+ .countertop{grid-template-columns:23% 1fr 16%;column-gap:2%}
  .wood-rack{padding:0;border-width:3px}
  .countertop small{font-size:10px;padding:1px}
  .window .turn{top:33%}
@@ -856,7 +858,7 @@ body.still .icebox .door{transition:none}
     <div class="nightstand">
       <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">
         <svg viewBox="0 0 100 100" aria-hidden="true" stroke="#653d33" stroke-width="8" stroke-linejoin="round">
-          <path fill="#ffcd79" d="M26 86 16 115H26L39 93M74 86 84 115H74L61 93"/>
+          <path fill="#ffcd79" d="M26 86 16 108H26L39 93M74 86 84 108H74L61 93"/>
           <path fill="#f06e5f" d="M2 24C-10 4 9-13 29-2ZM98 24C110 4 91-13 71-2Z"/>
           <circle cx="50" cy="50" r="51" fill="#ef705e"/>
           <circle cx="50" cy="50" r="39" fill="#fff6cf" stroke-width="5"/>
@@ -1439,6 +1441,7 @@ const timing = {
 
 </script>
 <script>
+const dayMinutes=1440;
 const shift = () => shifts[game.mode] || shifts.easy;
 const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
@@ -1507,7 +1510,7 @@ function expireGuests(seconds=0) {
   }
   return penalty;
 }
-function endDay() {
+function endDay(save=true) {
   game.open=false;
   game.basket={};
   if (game.day>=timing.days) {
@@ -1520,9 +1523,20 @@ function endDay() {
     planDay(game);
   }
   for (const dialog of document.querySelectorAll('dialog[open]:not(.waking)')) dialog.close();
-  saveGame();
+  if (save) saveGame();
 }
-function advanceTime(minutes,{rest=false}={}) {
+// Process every skipped trading day, but persist only the final result in the caller.
+function restFor(minutes) {
+  const {start,end}=shift();
+  while (minutes>0 && game.day<timing.days) {
+    const remaining=end-game.time;
+    const elapsed=Math.min(minutes,remaining);
+    advanceTime(elapsed,{rest:true,save:false});
+    minutes-=elapsed;
+    if (elapsed===remaining) minutes-=dayMinutes+start-end;
+  }
+}
+function advanceTime(minutes,{rest=false,save=true}={}) {
   if (game.finished || minutes<=0) return;
   const s=shift();
   let end=Math.min(s.end,game.time+minutes);
@@ -1539,7 +1553,7 @@ function advanceTime(minutes,{rest=false}={}) {
     if (game.open) addScheduled();
     if (game.time===s.close) game.open=false;
   }
-  if (game.time>=s.end) endDay();
+  if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
   if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
@@ -1731,10 +1745,10 @@ function act(action, key) {
       if (game.made!==null) return '先放入托盘或丢弃成品。';
       if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';
       game.tray.push(key);
-      return '点击碗撤回最后一种食材';
+      return '点击碗放回最后一种食材';
     case 'undo':
       game.tray.pop();
-      return '已撤回一份食材';
+      return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
       delete game.selected;
@@ -1952,10 +1966,6 @@ function updateClock() {
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';
   $('#os-time').textContent=$('#clock').textContent;
   if (playing && !townApp.hidden) townApp.querySelectorAll('button').forEach(b=>b.disabled=game.open);
-  if (playing && $('#night').open && !$('#night').classList.contains('waking')) {
-    restRange.max=Math.ceil((shift().end-game.time)/timing.restStep);
-    previewRest();
-  }
 }
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
@@ -1964,11 +1974,11 @@ function stockPlan() {
   const s=shift();
   const rows=Object.entries(game.demand).filter(([,n])=>n).map(([k,n])=>{
     const amount=estimate(n);
-    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount} / ${Math.ceil(amount*timing.buffer)}</b></div>`;
+    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
   modal('今日备货 · 约 '+estimate(game.plan.length)+' 位顾客',
     `<p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求 / 建议备货（120%）</p><div class="supplies">${rows.join('')}</div>
+    <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`);
 }
 function showBasket() {
@@ -2041,7 +2051,7 @@ function plating() {
       aria-pressed="${game.selected===slot}">${i===null?'＋':recipes[i][0]}</button>`;
   });
   return `<div class="plating">
-    <button data-act="undo" aria-label="撤回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
+    <button data-act="undo" aria-label="放回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
     ${button('make','制作','',!game.tray.length)}
     <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
     <div class="plates">${plates.join('')}</div></div>`;
@@ -2715,7 +2725,7 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${button('forecast','备货单')}
+    ${button('forecast','购买清单')}
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
@@ -2917,7 +2927,10 @@ document.addEventListener('click', async event => {
       if (game.open && ['store','visit'].includes(key)) return;
       if (key==='lobby') saveGame();
       current=key; break;
-    case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
+    case 'bag': {
+      const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');
+      return modal('我的背包', bagItems || '<div style="min-height:120px;display:grid;place-items:center;text-align:center">这里还什么都没有哦</div>');
+    }
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置','');
     default: {
@@ -2949,23 +2962,36 @@ function setHands(face,time) {
   face.querySelector('i').style.rotate=time/2+'deg';
   face.querySelector('b').style.rotate=time*6+'deg';
 }
+// Keep the dial continuous across midnight. Closed hours resolve to the next opening of the day.
+const lastWake=()=> (timing.days-game.day)*dayMinutes+shift().start;
+function wakeTarget(time) {
+  const {start,end}=shift();
+  const days=Math.floor((time-start)/dayMinutes);
+  return time-days*dayMinutes>=end ? (days+1)*dayMinutes+start : time;
+}
 function previewRest(time) {
-  const remaining=shift().end-game.time;
-  const minutes=Math.min(remaining,Math.max(1,Math.round((time-game.time)/timing.restStep))*timing.restStep);
-  targetTime=game.time+minutes;
-  const missed=game.queue.length+game.plan.slice(game.cursor).filter(q=>q.at<targetTime).length;
-  const label=(targetTime>=1440?'次日 ':'')+formatTime(targetTime);
+  const step=timing.restStep;
+  const steps=Math.max(1,Math.round((time-game.time)/step));
+  targetTime=Math.min(lastWake(),game.time+steps*step);
+  const wake=wakeTarget(targetTime);
+  const days=Math.floor((wake-shift().start)/dayMinutes);
+  const missed=game.queue.length+game.plan.slice(game.cursor).filter(q=>q.at<wake).length;
+  const label=(days?'第 '+(game.day+days)+' 天 ':'')+formatTime(wake);
   $('#wake-target').textContent=label;
-  $('#rest-summary').textContent='现在 '+formatTime(game.time)+' · '+minutes+' 分钟后'+
-    (missed?' · 错过 '+missed+' 位顾客':'');
-  dial.setAttribute('aria-valuemin',game.time+Math.min(timing.restStep,remaining));
-  dial.setAttribute('aria-valuemax',shift().end);
+  const warning=days>1 || (days && wake-days*dayMinutes>shift().open)
+    ? ' · 错过的订单会计入差评' : missed?' · 错过 '+missed+' 位顾客':'';
+  $('#rest-summary').textContent=(days+game.day===timing.days
+    ? '到第 99 天就不能再睡了！'
+    : '现在 '+formatTime(game.time)+' · '+(wake!==targetTime?'夜间休息，早上起床':days?'跨天休息':(wake-game.time)+' 分钟后'))+warning;
+  dial.setAttribute('aria-valuemin',game.time+step);
+  dial.setAttribute('aria-valuemax',lastWake());
   dial.setAttribute('aria-valuenow',targetTime);
   dial.setAttribute('aria-valuetext',label);
   setHands(dial,targetTime);
-  $('#confirm-rest').textContent=targetTime===shift().end?'结束今天':restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
+  $('#confirm-rest').textContent=restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
 }
 function showRest(inBed) {
+  if (game.day>=timing.days) return modal('不能再睡了！','第 '+timing.days+' 天');
   dragHand=null;
   restPicker.classList.toggle('in-bed',inBed);
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
@@ -2974,10 +3000,10 @@ function showRest(inBed) {
 }
 function confirmRest() {
   if (!restPicker.open) return;
-  const minutes=targetTime-game.time;
+  const minutes=wakeTarget(targetTime)-game.time;
   restPicker.close();
   if (restPicker.classList.contains('in-bed')) return wakeUp(minutes);
-  advanceTime(minutes,{rest:true});
+  restFor(minutes);
   render(saveGame()?'时间已调整':'存档不可用，进度仅本次有效。');
 }
 function pointerAngle(e) {
@@ -2999,13 +3025,13 @@ dial.onpointermove=e=>{
   const {angle,radius}=pointerAngle(e);
   if (radius<.05) return;
   dragHand.time+=arc(angle-dragHand.angle)*dragHand.minutesPerTurn/360;
-  dragHand.time=Math.max(game.time+timing.restStep,Math.min(shift().end,dragHand.time));
+  dragHand.time=Math.max(game.time+timing.restStep,Math.min(lastWake(),dragHand.time));
   dragHand.angle=angle;
   previewRest(dragHand.time);
 };
 dial.onlostpointercapture=()=>{dragHand=null;};
 dial.onkeydown=e=>{
-  const delta={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10,PageUp:60,PageDown:-60,End:1440,Home:-1440}[e.key];
+  const delta={ArrowLeft:-10,ArrowDown:-10,ArrowRight:10,ArrowUp:10,PageUp:60,PageDown:-60,End:lastWake(),Home:-lastWake()}[e.key];
   if (delta) {e.preventDefault();previewRest(targetTime+delta);}
 };
 
@@ -3021,7 +3047,7 @@ async function wakeUp(minutes) {
   if (motion && minutes) {
     await ceiling.animate([{clipPath:open},{clipPath:closed}],{duration:440,easing:'ease-in'}).finished;
   }
-  if (minutes) advanceTime(minutes,{rest:true});
+  if (minutes) restFor(minutes);
   const greeting=minutes?'休息结束 · '+formatTime(game.time):'';
   render(saveGame() ? greeting : '存档不可用，进度仅本次有效。');
   night.classList.add('morning');
@@ -3062,14 +3088,6 @@ function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
   return rooms.includes(current) && !!adjacentRoom(-Math.sign(dx));
 }
-function previewTurn(dx) {
-  // The camper crossfades in place. Translating before the threshold makes
-  // the outgoing room snap back when the fade starts.
-  if (current !== 'store') return;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scene.style.translate = canTurn(dx) ? dx + 'px' : '';
-  }
-}
 function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
@@ -3101,11 +3119,11 @@ function trackSwipe(event) {
     scene.style.translate = '';
     return;
   }
-  if (Math.abs(dx) < 6) return previewTurn(dx);
+  if (Math.abs(dx) < 6) return;
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
-  if (rooms.includes(current)) {
+  if (canSwipe()) {
     const dir = Math.sign(dx);
     if (dir === lastRoomDir && !roomReady(event.timeStamp)) return;
     lastRoomDir = dir;
@@ -3133,8 +3151,6 @@ document.addEventListener('click', event => {
 
 let distance = 0;
 let wheelEnd;
-let aisleDirection=0;
-let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
@@ -3145,69 +3161,42 @@ document.addEventListener('wheel', event => {
     wheelEnd = null;
     roomStream = null;
     distance = 0;
-  }, current === 'store' ? 100 : roomPause);
+  }, roomPause);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
-  if (rooms.includes(current)) {
-    const dir = Math.sign(dx);
-    const speed = Math.abs(dx);
-    if (roomStream && (now - roomStream.lastTime >= roomPause || dir !== roomStream.dir)) {
-      roomStream = null;
-      distance = 0;
-    }
-    if (roomStream) {
-      roomStream.lastTime = now;
-      if (!roomReady(now)) {
-        // Track the settling speed during the cooldown so a strong flick
-        // still decaying past 200ms cannot look like a fresh push.
-        roomStream.floor = roomStream.floor * 0.5 + speed * 0.5;
-        roomStream.riseCount = 0;
-        roomStream.riseTravel = 0;
-        return;
-      }
-      const floor = roomStream.floor;
-      if (speed < Math.max(6, floor * 1.6)) {
-        roomStream.floor = Math.min(floor, speed);
-        roomStream.riseCount = 0;
-        roomStream.riseTravel = 0;
-        return;
-      }
-      // Require two sustained samples clearly above the coasting floor so
-      // quantized wobble or a single spike cannot turn a second room, while
-      // gradual acceleration and firm pushes still go through.
-      roomStream.riseCount++;
-      roomStream.riseTravel += speed - floor;
-      if (roomStream.riseCount < 2 || roomStream.riseTravel < 8) return;
-      roomStream = null;
-      distance = 0;
-    }
-    if (!canTurn(dx)) {
-      distance = 0;
-      scene.style.translate = '';
+  const dir = Math.sign(dx);
+  const speed = Math.abs(dx);
+  if (roomStream && (now - roomStream.lastTime >= roomPause || dir !== roomStream.dir)) {
+    roomStream = null;
+    distance = 0;
+  }
+  if (roomStream) {
+    roomStream.lastTime = now;
+    if (!roomReady(now)) {
+      // Track the settling speed during the cooldown so a strong flick
+      // still decaying past 200ms cannot look like a fresh push.
+      roomStream.floor = roomStream.floor * 0.5 + speed * 0.5;
+      roomStream.riseCount = 0;
+      roomStream.riseTravel = 0;
       return;
     }
-    distance += dx;
-    // Allow immediate deliberate reversals while ignoring tiny lift recoil.
-    const threshold = dir !== lastRoomDir && !roomReady(now) ? 6 : 3;
-    if (Math.abs(distance) < threshold) return previewTurn(distance);
-    lastRoomTurn = now;
-    lastRoomDir = Math.sign(distance);
-    roomStream = {dir:lastRoomDir, floor:speed, lastTime:now, riseCount:0, riseTravel:0};
-    turnView(distance);
+    const floor = roomStream.floor;
+    if (speed < Math.max(6, floor * 1.6)) {
+      roomStream.floor = Math.min(floor, speed);
+      roomStream.riseCount = 0;
+      roomStream.riseTravel = 0;
+      return;
+    }
+    // Require two sustained samples clearly above the coasting floor so
+    // quantized wobble or a single spike cannot turn twice, while
+    // gradual acceleration and firm pushes still go through.
+    roomStream.riseCount++;
+    roomStream.riseTravel += speed - floor;
+    if (roomStream.riseCount < 2 || roomStream.riseTravel < 8) return;
+    roomStream = null;
     distance = 0;
-    return;
-  }
-  const gap=now-lastWheelTime;
-  const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
-  if (Math.abs(dx)<lastSpeed*.8) slowing=true;
-  lastSpeed=Math.abs(dx);
-  lastWheelTime=now;
-  if (current==='store' && aisleDirection===Math.sign(dx)) {
-    // A short burst often starts with a small delta, followed by a larger one.
-    // Distinguish that ramp from a fresh swipe after a pause or deceleration.
-    if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
   }
   if (!canTurn(dx)) {
     distance = 0;
@@ -3215,8 +3204,12 @@ document.addEventListener('wheel', event => {
     return;
   }
   distance += dx;
-  if (Math.abs(distance) < 3) return previewTurn(distance);
-  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
+  // Allow immediate deliberate reversals while ignoring tiny lift recoil.
+  const threshold = dir !== lastRoomDir && !roomReady(now) ? 6 : 3;
+  if (Math.abs(distance) < threshold) return;
+  lastRoomTurn = now;
+  lastRoomDir = Math.sign(distance);
+  roomStream = {dir:lastRoomDir, floor:speed, lastTime:now, riseCount:0, riseTravel:0};
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

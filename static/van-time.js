@@ -1,3 +1,4 @@
+const dayMinutes=1440;
 const shift = () => shifts[game.mode] || shifts.easy;
 const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
@@ -66,7 +67,7 @@ function expireGuests(seconds=0) {
   }
   return penalty;
 }
-function endDay() {
+function endDay(save=true) {
   game.open=false;
   game.basket={};
   if (game.day>=timing.days) {
@@ -79,9 +80,20 @@ function endDay() {
     planDay(game);
   }
   for (const dialog of document.querySelectorAll('dialog[open]:not(.waking)')) dialog.close();
-  saveGame();
+  if (save) saveGame();
 }
-function advanceTime(minutes,{rest=false}={}) {
+// Process every skipped trading day, but persist only the final result in the caller.
+function restFor(minutes) {
+  const {start,end}=shift();
+  while (minutes>0 && game.day<timing.days) {
+    const remaining=end-game.time;
+    const elapsed=Math.min(minutes,remaining);
+    advanceTime(elapsed,{rest:true,save:false});
+    minutes-=elapsed;
+    if (elapsed===remaining) minutes-=dayMinutes+start-end;
+  }
+}
+function advanceTime(minutes,{rest=false,save=true}={}) {
   if (game.finished || minutes<=0) return;
   const s=shift();
   let end=Math.min(s.end,game.time+minutes);
@@ -98,7 +110,7 @@ function advanceTime(minutes,{rest=false}={}) {
     if (game.open) addScheduled();
     if (game.time===s.close) game.open=false;
   }
-  if (game.time>=s.end) endDay();
+  if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
   if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;

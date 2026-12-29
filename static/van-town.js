@@ -64,10 +64,6 @@ function updateClock() {
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';
   $('#os-time').textContent=$('#clock').textContent;
   if (playing && !townApp.hidden) townApp.querySelectorAll('button').forEach(b=>b.disabled=game.open);
-  if (playing && $('#night').open && !$('#night').classList.contains('waking')) {
-    restRange.max=Math.ceil((shift().end-game.time)/timing.restStep);
-    previewRest();
-  }
 }
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
@@ -76,11 +72,11 @@ function stockPlan() {
   const s=shift();
   const rows=Object.entries(game.demand).filter(([,n])=>n).map(([k,n])=>{
     const amount=estimate(n);
-    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount} / ${Math.ceil(amount*timing.buffer)}</b></div>`;
+    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
   modal('今日备货 · 约 '+estimate(game.plan.length)+' 位顾客',
     `<p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求 / 建议备货（120%）</p><div class="supplies">${rows.join('')}</div>
+    <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`);
 }
 function showBasket() {

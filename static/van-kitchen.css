@@ -3,7 +3,7 @@
 .kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:40px minmax(0,1fr) 44px;min-width:0;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
 .kitchen::before{content:"";position:absolute;inset:54% -18% -13%;transform:perspective(210px) rotateX(45deg);z-index:-1;background:repeating-linear-gradient(90deg,#fff1ba66 0 3px,transparent 3px 12.5%),repeating-linear-gradient(#9f583d38 0 2px,transparent 2px 35%)}
 .ticket{margin:auto;padding:1px 10px;background:#fff8db;border-radius:6px;box-shadow:0 2px #985738;font-size:14px;white-space:nowrap}
-.countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:22% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
+.countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:19% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
 .kitchen .countertop button{position:relative;background:none;border:0;box-shadow:none;padding:0;color:#512f23;font:inherit;min-width:0;min-height:0}
 .countertop [data-act=add]{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:end}
 .countertop small{font-size:.9em;position:relative;white-space:nowrap;padding:1px 3px;border-radius:4px;background:#ffe6ba;line-height:1.1}
@@ -45,7 +45,7 @@
 .hamper small{z-index:2;font-size:.85em}
 .hamper b{margin-bottom:3px}
 .crusher{grid-column:3;grid-row:1/3;align-self:end;display:grid;justify-items:center;gap:5px}
-.blender{display:block;position:relative;width:80%;max-width:114px;height:clamp(95px,13vw,142px);filter:drop-shadow(2px 5px 3px #82402550)}
+.blender{display:block;position:relative;width:70%;max-width:91px;height:clamp(105px,14vw,155px);filter:drop-shadow(2px 5px 3px #82402550)}
 .blender em{position:absolute;inset:7% 8% 30% 0;display:grid;place-items:center;font-size:2em;font-style:normal;border:3px solid #43455b;border-top:10px solid #43455b;border-radius:9% 9% 27% 27%;background:repeating-linear-gradient(0deg,transparent 0 14%,#48789488 14% 16%) right 5px center/18% 90% no-repeat,linear-gradient(100deg,#91bddd,#effcff 30%,#aae4ff 45%,#77bdd8)}
 .blender:before{content:"";position:absolute;right:-6%;top:19%;width:34%;height:29%;border:5px solid #43455b;border-radius:10px}
 .blender:after{content:"";position:absolute;inset:66% 0 0 -7%;background:radial-gradient(circle,#fff2a0 5px,#9a433e 6px,transparent 7px),linear-gradient(90deg,#d05b58,#ffb690,#e57160);border:3px solid #43455b;border-radius:10px 10px 6px 6px;box-shadow:inset 0 -5px #923c39}
@@ -60,7 +60,7 @@ main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-us
  .window .paw{top:calc(100% - 14px)}
 }
 @media(max-width:600px){
- .countertop{grid-template-columns:25% 1fr 16%;column-gap:2%}
+ .countertop{grid-template-columns:23% 1fr 16%;column-gap:2%}
  .wood-rack{padding:0;border-width:3px}
  .countertop small{font-size:10px;padding:1px}
  .window .turn{top:33%}
