@@ -1968,41 +1968,10 @@ function turnView(dx) {
   render();
 }
 
-// Track touch on the persistent frame. A room swap can detach the touched
-// element, so do not rely on pointer capture or a final event from that element.
-const roomFrame = scene.closest('main');
-let finger = null;
-roomFrame.addEventListener('touchstart', event => {
-  finger = null;
-  if (event.touches.length !== 1 || !rooms.includes(current) || document.querySelector('dialog[open]')) return;
-  gesture = null;
-  const touch = event.touches[0];
-  finger = {x:touch.clientX, y:touch.clientY, id:touch.identifier};
-  swiped = false;
-}, {passive:true, capture:true});
-function touchRoom(event) {
-  if (!finger || !rooms.includes(current)) return;
-  const touch = Array.from(event.changedTouches).find(t => t.identifier === finger.id);
-  if (!touch) return;
-  const dx = touch.clientX - finger.x;
-  const dy = touch.clientY - finger.y;
-  if (Math.abs(dx) < 9 || Math.abs(dx) < Math.abs(dy)*.85) return;
-  if (event.cancelable) event.preventDefault();
-  finger = null;
-  swiped = true;
-  turnView(dx);
-}
-roomFrame.addEventListener('touchmove',touchRoom,{passive:false,capture:true});
-roomFrame.addEventListener('touchend',event => {
-  touchRoom(event);
-  finger = null;
-}, {passive:false,capture:true});
-roomFrame.addEventListener('touchcancel',()=>{ finger = null; },true);
-
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
-  if (!event.isPrimary || (event.pointerType === 'touch' && 'ontouchstart' in window && rooms.includes(current))) return;
+  if (!event.isPrimary) return;
   swiped = false;
   gesture = null;
   if (event.button !== 0 || !startsInside(event)) return;
@@ -2042,7 +2011,6 @@ document.addEventListener('lostpointercapture', event => {
 window.addEventListener('blur', () => {
   gesture = null;
   swiped = false;
-  finger = null;
   roomStroke = null;
 });
 document.addEventListener('click', event => {
@@ -2053,33 +2021,35 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Room navigation belongs to the active game, not the element under the
-// mouse. Track real elapsed time, including when event timestamps are coarse.
+// With two rooms the edge stopped momentum automatically. In a loop we
+// need to distinguish a fading tail from the next push in either direction.
 let roomStroke = null;
 function trackRoomWheel(event, dx) {
   if (!dx || Math.abs(event.deltaX) < Math.abs(event.deltaY)*.8) return;
   event.preventDefault();
   const now = event.timeStamp || performance.now();
-  if (!roomStroke || now - roomStroke.last >= 155) {
-    roomStroke = {travel:0, locked:false, lastPush:now, tail:0};
+  const gap = roomStroke ? now - roomStroke.last : Infinity;
+  const speed = Math.abs(dx);
+  const settled = roomStroke?.turned && (roomStroke.tail >= 2 || roomStroke.peak <= 2);
+  const nextPush = settled && ((gap >= 70 && (speed > 2 || roomStroke.peak <= 2)) ||
+    (speed >= 5 && now - roomStroke.lastPush >= 100));
+  if (gap >= 120 || nextPush) {
+    roomStroke = {travel:0, turned:false, peak:0, tail:0, lastPush:now};
   }
   const stroke = roomStroke;
   stroke.last = now;
-  if (stroke.locked) {
-    if (Math.abs(dx) <= 2) {
-      stroke.tail++;
-      return;
+  stroke.peak = Math.max(stroke.peak,speed);
+  if (stroke.turned) {
+    if (speed <= 2) stroke.tail++;
+    else {
+      stroke.tail = 0;
+      stroke.lastPush = now;
     }
-    const rested = stroke.tail >= 4 && now - stroke.lastPush >= 135;
-    stroke.tail = 0;
-    stroke.lastPush = now;
-    if (!rested || Math.abs(dx) < 5) return;
-    stroke.locked = false;
-    stroke.travel = 0;
+    return;
   }
   stroke.travel += dx;
-  if (Math.abs(stroke.travel) < 5) return;
-  stroke.locked = true;
+  if (Math.abs(stroke.travel) < 3) return;
+  stroke.turned = true;
   stroke.lastPush = now;
   turnView(stroke.travel);
 }
