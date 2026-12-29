@@ -19,14 +19,6 @@ function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
   return rooms.includes(current) && !!adjacentRoom(-Math.sign(dx));
 }
-function previewTurn(dx) {
-  // The camper crossfades in place. Translating before the threshold makes
-  // the outgoing room snap back when the fade starts.
-  if (current !== 'store') return;
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    scene.style.translate = canTurn(dx) ? dx + 'px' : '';
-  }
-}
 function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
@@ -58,7 +50,7 @@ function trackSwipe(event) {
     scene.style.translate = '';
     return;
   }
-  if (Math.abs(dx) < 6) return previewTurn(dx);
+  if (Math.abs(dx) < 6) return;
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
@@ -145,7 +137,7 @@ document.addEventListener('wheel', event => {
   distance += dx;
   // Allow immediate deliberate reversals while ignoring tiny lift recoil.
   const threshold = dir !== lastRoomDir && !roomReady(now) ? 6 : 3;
-  if (Math.abs(distance) < threshold) return previewTurn(distance);
+  if (Math.abs(distance) < threshold) return;
   lastRoomTurn = now;
   lastRoomDir = Math.sign(distance);
   roomStream = {dir:lastRoomDir, floor:speed, lastTime:now, riseCount:0, riseTravel:0};
