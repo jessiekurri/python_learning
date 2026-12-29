@@ -204,7 +204,9 @@ body > main[hidden]{display:none}
 .rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
-.bed{left:17%;width:44%;bottom:20%}
+.bed-group{position:absolute;left:3%;width:46%;bottom:20%;aspect-ratio:420/230}
+.bed{inset:0;width:100%;pointer-events:none}
+.bed svg :is(path,rect),.bed span{pointer-events:visiblePainted}
 .desk{right:6%;width:32%;bottom:20%}
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
 .bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
@@ -226,7 +228,7 @@ body > main[hidden]{display:none}
 @media(max-width:600px){
  .scenery{left:24%;width:52%;height:29%}
  .portrait{left:3%;top:20%}
- .bed{left:20%;width:42%;bottom:26%}
+ .bed-group{left:1%;width:54%;bottom:26%}
  .desk{right:1%;width:36%;bottom:26%}
  .bed span{padding:1px 6px}
 }
@@ -292,28 +294,22 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 
 
 /* A shared clock face for the bedroom, bedside view and time picker. */
-.nightstand{position:absolute;left:3%;width:15%;bottom:24%;height:18%}
-.nightstand,.in-bed .clock-place{
- --wood:repeating-linear-gradient(178deg,#ffefd527 0 2px,transparent 3px 8px,#98593312 9px 10px),#dfa36d;
- background:var(--wood);border:var(--line);border-radius:9px;box-shadow:0 5px #734634
-}
-.nightstand:after,.in-bed .clock-place:after{
- content:'';position:absolute;inset:17% 5% 8%;border:2px solid #844b38;border-radius:5px;
- background:radial-gradient(circle,#ffdd84 0 8%,#83513a 9% 13%,transparent 14%),var(--wood);
- box-shadow:inset 0 4px #7c472536,inset 0 0 0 100vmax #ffdb9d47
-}
+.nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
+.nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
+.nightstand button.clock-face{position:absolute;bottom:104%;left:62%;width:38%;translate:-50% -16%;transform:none;background:none}
+.nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
+.nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
+.nightstand .clock-face b{height:33%;background:#653d33}
+.nightstand button:before{content:'';position:absolute;inset:-20%}
 .clock-face,.clock-face:enabled:active{display:block;aspect-ratio:1;position:relative;padding:0;border-radius:50%;
  background:radial-gradient(circle,#fff9dd 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
  border:none;box-shadow:none}
 .alarm-case{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
-.nightstand button.clock-face{position:absolute;width:53%;left:23.5%;bottom:100%;translate:0 -16%;transform:none}
-.nightstand button:before{content:'';position:absolute;inset:-20%}
 .clock-face :is(i,b){position:absolute;bottom:50%;left:48%;width:4%;height:26%;border-radius:10px;transform-origin:50% 100%;background:#513334}
 .clock-face b{background:#e96a59;height:38%;width:3%;left:48.5%}
 .clock-face:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
 @media(max-width:600px){
- .nightstand{left:2%;width:19%;bottom:28%;height:11%}
- .nightstand button.clock-face{width:68%;left:16%}
+ .nightstand button.clock-face{width:50%;left:67%}
 }
 #rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
 #rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -335,14 +331,16 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .in-bed .alarm{--size:min(30vw,36svh,310px);position:relative;overflow:hidden;display:block}
 .evening .in-bed .alarm{background:linear-gradient(115deg,#38305d55,#ffe5b866)}
 .in-bed .clock-place{
+ --wood:repeating-linear-gradient(178deg,#ffefd527 0 2px,transparent 3px 8px,#98593312 9px 10px),#dfa36d;
+ background:var(--wood);border:var(--line);
  position:absolute;top:60%;left:-5vw;width:78vw;height:74vh;
  border-radius:0 4vw 0 0;border-width:4px;box-shadow:inset 0 7px #ffe2ab82,10px 7px 20px #86563240
 }
-.in-bed .clock-place:after{inset:5vw 5vw 0 0;border-width:4px;border-radius:0;background:var(--wood);box-shadow:0 -4px 0 #653722,inset -9px 10px 10px #70371450,inset 0 0 0 100vmax #ffdda357}
-.in-bed #dial{position:absolute;bottom:100%;left:47%;translate:-50% -16%}
-.in-bed .rest-copy{position:absolute;left:75%;top:33%;width:43%;translate:-50% -50%}
+.in-bed .clock-place:after{content:'';position:absolute;border:solid #844b38;inset:5vw 5vw 0 0;border-width:4px;border-radius:0;background:var(--wood);box-shadow:0 -4px 0 #653722,inset -9px 10px 10px #70371450,inset 0 0 0 100vmax #ffdda357}
+.in-bed #dial{position:absolute;bottom:100%;left:53%;translate:-50% -16%}
+.in-bed .rest-copy{position:absolute;left:77%;top:33%;width:40%;translate:-50% -50%}
 @media(max-height:420px) and (orientation:landscape){
- .in-bed .rest-copy{width:48%;left:74%;top:30%}
+ .in-bed .rest-copy{width:44%;left:76%;top:30%}
  .rest-copy p,.rest-copy small{margin:4px 0;font-size:13px}
  .rest-copy button{padding:5px 12px;font-size:14px}
 }
@@ -852,34 +850,34 @@ body.still .icebox .door{transition:none}
   <div class="garland" aria-hidden="true">✦　●　★　●　✦　●　★　●　✦</div>
   <div class="portrait" aria-hidden="true">🌷</div>
   <div class="rug" aria-hidden="true"></div>
-  <div class="nightstand">
-    <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间"><svg class="alarm-case" viewBox="0 0 100 100" aria-hidden="true" fill="#ed6557" stroke="#603b32" stroke-width="2.5" stroke-linejoin="round">
-  <ellipse cx="50" cy="116" rx="47" ry="4" stroke="none" fill="#78392b38"/>
-  <path fill="#ffcb71" d="M22 88 11 113Q11 117 18 116L35 94M78 88 89 113Q89 117 82 116L65 94"/>
-  <path fill="none" d="M15 9Q50-46 85 9M50 0V-14M9-1 23 14M91-1 77 14"/>
-  <rect x="44" y="-17" width="12" height="6" rx="2" fill="#ffd373"/>
-  <path d="M-4 18C-17-2 5-24 26-9ZM104 18C117-2 95-24 74-9Z"/>
-  <path d="M-4 2Q-1-8 10-9M90-9Q101-8 104 2" fill="none" stroke="#ffb6a0" stroke-linecap="round"/>
-  <circle cx="50" cy="50" r="52" fill="none" stroke-width="10"/>
-  <circle cx="50" cy="50" r="52" fill="none" stroke="#ec6454" stroke-width="6"/>
-  <path d="M5 24Q17 3 41-1" stroke="#ffb59b" fill="none" stroke-linecap="round"/>
-</svg><i></i><b></b></button>
+  <div class="bed-group">
+    <div class="nightstand">
+      <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">
+        <svg viewBox="0 0 100 100" aria-hidden="true" stroke="#653d33" stroke-width="8" stroke-linejoin="round">
+          <path fill="#ffcd79" d="M26 86 16 115H26L39 93M74 86 84 115H74L61 93"/>
+          <path fill="#f06e5f" d="M2 24C-10 4 9-13 29-2ZM98 24C110 4 91-13 71-2Z"/>
+          <circle cx="50" cy="50" r="51" fill="#ef705e"/>
+          <circle cx="50" cy="50" r="39" fill="#fff6cf" stroke-width="5"/>
+        </svg>
+        <i></i><b></b>
+      </button>
+    </div>
+    <button class="furniture bed" data-act="rest">
+      <svg viewBox="0 0 420 230" aria-hidden="true">
+        <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
+          <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
+          <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
+          <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
+          <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
+          <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
+          <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
+          <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
+          <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
+        </g>
+      </svg>
+      <span>睡觉</span>
+    </button>
   </div>
-  <button class="furniture bed" data-act="rest">
-    <svg viewBox="0 0 420 230" aria-hidden="true">
-      <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
-        <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
-        <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
-        <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
-        <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
-        <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
-        <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
-        <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
-        <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
-      </g>
-    </svg>
-    <span>睡觉</span>
-  </button>
   <div class="furniture desk">
     <svg viewBox="0 0 300 280" aria-hidden="true">
       <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
