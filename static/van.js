@@ -32,7 +32,7 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${button('forecast','备货单')}
+    ${button('forecast','购买清单')}
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
