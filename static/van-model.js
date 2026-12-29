@@ -63,8 +63,11 @@ function loadGame(slot = activeSlot) {
   } catch { return null; }
 }
 function saveGame() {
-  try { localStorage.setItem(saveKey(activeSlot), JSON.stringify(game)); return true; }
-  catch { return false; }
+  try {
+    localStorage.setItem(saveKey(activeSlot), JSON.stringify(game));
+    window.dispatchEvent(new Event('camperchange'));
+    return true;
+  } catch { return false; }
 }
 let game = loadGame();
 function recipe() { return recipes[game.queue[0]?.dish ?? 0]; }

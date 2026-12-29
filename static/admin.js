@@ -6,20 +6,24 @@ function initAdminPanel() {
   const usd = byId('admin-usd');
   const points = byId('admin-points');
   const status = byId('admin-status');
-  const key = 'jessies-shop.game-points.v2';
+  const inCamper = document.body.hasAttribute('data-camper');
+  const key = inCamper ? 'mimi.camper.points.v1' : 'jessies-shop.game-points.v2';
   const clamp = (value, max) => Math.max(0, Math.min(value, max));
-  const layoutKey = 'jessies-shop.admin-layout';
+  const layoutKey = inCamper ? 'mimi.camper.admin-layout' : 'jessies-shop.admin-layout';
   let drag, slide, dockingSide;
 
   function scores() {
-    return JSON.parse(localStorage.getItem(key)) ?? {
+    return JSON.parse(localStorage.getItem(key)) ?? (inCamper ? {points: 0, redeemed: []} : {
       points: Number(localStorage.getItem('jessies-shop.game-points.v1')), redeemed: []
-    };
+    });
   }
 
   function refresh() {
     try {
-      if (document.activeElement !== usd) usd.value = (shopState.read().cents / 100).toFixed(2);
+      if (document.activeElement !== usd) {
+        usd.value = inCamper ? Number(game?.cash ?? 0).toFixed(2)
+          : (shopState.read().cents / 100).toFixed(2);
+      }
       if (document.activeElement !== points) points.value = scores().points;
     } catch {
       status.textContent = 'Browser storage unavailable.';
@@ -44,11 +48,24 @@ function initAdminPanel() {
       }
     };
   }
-  editor(byId('admin-wallet'), usd, 100, cents =>
-    shopState.save({...shopState.read(), cents}), 'Wallet updated.');
+  editor(byId('admin-wallet'), usd, 100, cents => {
+    if (inCamper) {
+      if (!game) throw new Error('No active game');
+      game.cash = cents / 100;
+      if (!saveGame()) throw new Error('Storage failed');
+      const money = byId('money');
+      if (money && current !== 'lobby') money.textContent = '$' + game.cash;
+      return;
+    }
+    shopState.save({...shopState.read(), cents});
+  }, 'Wallet updated.');
   editor(byId('admin-score'), points, 1, value => {
     localStorage.setItem(key, JSON.stringify({...scores(), points:value}));
     window.dispatchEvent(new Event('adminpoints'));
+    const frame = inCamper && document.querySelector('#computer-screen iframe');
+    if (frame?.hasAttribute('src')) {
+      try { frame.contentWindow.dispatchEvent(new Event('adminpoints')); } catch { /* Same-origin expected. */ }
+    }
   }, 'Points updated.');
 
   function move(x,y) {
@@ -156,7 +173,7 @@ function initAdminPanel() {
     refresh();
     move(20, (innerHeight - panel.offsetHeight) / 2);
   });
-  for (const event of ['storage','shopchange','gamepoints']) {
+  for (const event of ['storage','shopchange','gamepoints','camperchange']) {
     window.addEventListener(event, () => {
       if (!panel.hidden || !tab.hidden) refresh();
     });
