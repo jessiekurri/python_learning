@@ -1,14 +1,14 @@
 function needed(key) {
   const order=hintedOrder();
-  return order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
+  return bellGuide.data().tips && order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
 }
 function orderTicket() {
   const order=hintedOrder();
   if (!order) return '';
   const lines=Object.entries(counts(order.left)).map(([i,n])=>{
     const [,name,,needs,minutes]=recipes[i];
-    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
-    return `<div><b>${name} ×${n} · ${minutes*n}分</b> ${list}</div>`;
+    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+(q>1?'×'+q:'')).join(' ');
+    return `<div><b>${name}${n>1?' ×'+n:''} · ${minutes*n}分</b> ${list}</div>`;
   });
   return `<div class="ticket">${lines.join('')}</div>`;
 }
@@ -26,10 +26,18 @@ function plating() {
     <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
     <div class="plates">${plates.join('')}</div></div>`;
 }
+function recipeStrip() {
+  const order=hintedOrder();
+  const help=game.open?'点铃查看食谱':'点铃查看购买清单';
+  const dish=game.tray.length?matchDish(game.tray):-1;
+  const time=dish>=0?'制作 '+recipes[dish][4]+' 分钟 · 交付时结算':help;
+  const detail=bellGuide.data().tips && order?orderTicket():`<span class="bell-prompt">${time}</span>`;
+  return bellGuide.counterBell()+detail;
+}
 function kitchen() {
   const crusher = `<button class="crusher" data-act="crush"
     ${game.tray.includes('ice')?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
-  return `<div class="kitchen"><div class="recipe-strip">${orderTicket()}</div>
+  return `<div class="kitchen"><div class="recipe-strip">${recipeStrip()}</div>
     <div class="countertop">
       <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
         <button class="fridge-toggle" data-act="fridge" aria-expanded="${fridgeOpen}">${fridgeOpen?'关门':'冰箱'}</button>
@@ -100,7 +108,11 @@ function deliver(control) {
   const card=control.closest('.guest');
   const rect=card.getBoundingClientRect();
   const waiting=new Set(game.queue);
-  const message=serveOrder(guest);
+  let message;
+  if (game.plates.every(i=>i===null) && bellGuide.data().tips) {
+    game.focus=guest;
+    message=guests[guest][1]+'的食谱已显示';
+  } else message=serveOrder(guest);
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
   for (const q of game.queue) {
     if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');

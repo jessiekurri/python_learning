@@ -1,0 +1,227 @@
+// All progress belongs to the active camper save. The dialog itself is transient.
+const bellGuide=(()=>{
+  const panel=document.querySelector('#bell-guide');
+  const lessons={
+    room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
+    clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
+    window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
+    map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
+    store:['出行','采购食材','滑动切换货架。点食材加入购物篮，在结账台支付后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动逛货架，选好后去结账台。'],
+    kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
+    orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
+    patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
+    outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','服务铃装饰已解锁，去服装店看看吧！'],
+    fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
+    fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
+    books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
+    bank:['出行','银行','借款和还款每次 100 美元，分别需要 '+timing.costs.bank+' 分钟。余额足够才能还款。','在柜台查看欠款和可用操作。'],
+    repair:['出行','修车','选择维修程度前先看耗时，别错过开店时间。','点检查车况选择维修项目。'],
+    market:['出行','集市','点柜台选择聊天、听故事或参加活动，每次行动耗时不同。','点活动查看需要的时间。'],
+    cockpit:['房车','驾驶区','仪表盘显示剩余油量。点导航打开地图，点地点出发。','点导航查看小镇地图。'],
+    garage:['出行','改装房车','双指拖动查看车身，选择部位后再选择颜色，也可以更换轮胎。','先选车身部位，再挑颜色。']
+  };
+  const steps=[
+    ['window','切换到营业窗口','左右滑动切换房间'],
+    ['map','打开小镇地图','点驾驶区导航或电脑上的地图'],
+    ['drive','移动房车','在地图选择另一个地点'],
+    ['shop','购买食材','超市选好食材后完成一次结账'],
+    ['make','制作甜品','按食谱搭配，成功制作一份料理'],
+    ['serve','交付订单','将成品放入托盘，点顾客完成一整单']
+  ];
+  const ornaments={
+    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
+  };
+  const data=()=>game.bell??={seen:[],done:[],owned:[],wear:'',tips:false};
+  const unlocked=()=>steps.every(([id])=>data().done.includes(id));
+  function finish(id) {
+    const b=data();
+    if (!b.done.includes(id)) b.done.push(id);
+  }
+  function learn(id) {
+    const b=data();
+    if (!lessons[id] || b.seen.includes(id)) return '';
+    b.seen.push(id);
+    saveGame();
+    return '🛎️ '+lessons[id][3];
+  }
+  function notice() {
+    if (current==='lobby') return '';
+    if ((current==='window' || current==='map') && !data().done.includes(current)) {
+      finish(current);
+      saveGame();
+    }
+    if (unlocked() && !data().seen.includes('outfit')) return learn('outfit');
+    if (current==='window') {
+      if (!data().seen.includes('window')) return learn('window');
+      if (game.queue.length) {
+        const first=learn('orders');
+        const rules=learn('patience');
+        return first || rules;
+      }
+      return learn('kitchen');
+    }
+    return learn(({bedroom:'room',cockpit:'cockpit',map:'map',store:'store',visit:parked()[0]})[current]);
+  }
+  function tasks() {
+    const pending=steps.filter(([id])=>!data().done.includes(id));
+    const progress=steps.length-pending.length;
+    const daily=game.open && !data().servedToday;
+    return `<section><h3>新手任务 · ${progress} / ${steps.length}</h3>
+      <progress aria-label="新手任务进度" max="${steps.length}" value="${progress}"></progress>
+      ${pending.length?'<p>下一步 · '+pending[0][2]+'</p>':'<p>已完成！服务铃常驻柜台，装饰已解锁。</p>'}
+      ${steps.map(([id,title,hint])=>`<div class="bell-step">${data().done.includes(id)?'✓':'○'} ${title}<small>${hint}</small></div>`).join('')}</section>
+      ${daily?`<section><h3>今日首单 · 0 / 1</h3>完成一位顾客的全部料理<br>第 ${game.day} 天 ${formatTime(shift().close)} 截止 · 剩余 ${shift().close-game.time} 分钟<p>点食谱，按当前顾客的订单备餐。</p></section>`:''}`;
+  }
+  function tutorials() {
+    const groups=new Map();
+    for (const id of data().seen) {
+      if (!lessons[id]) continue;
+      const [category,title,body]=lessons[id];
+      if (!groups.has(category)) groups.set(category,[]);
+      groups.get(category).push(`<details><summary>${title}</summary><p>${body}</p></details>`);
+    }
+    return [...groups].map(([name,list])=>'<section><h3>'+name+'</h3>'+list.join('')+'</section>').join('');
+  }
+  function cookbook() {
+    const q=hintedOrder();
+    return (q?`<section><h3>${guests[q.guest].join(' ')} 的订单</h3>${orderTicket()}
+      <p>点柜台订单切换食谱。托盘里有对应餐品时会直接交付，整单完成后结算制作时间。</p>
+      <button data-guide="toggle">${data().tips?'收起柜台食谱':'显示柜台食谱'}</button></section>`:'')+
+      '<section><h3>全部食谱 · 每份制作时间</h3>'+recipes.map(([icon,name,,needs,time])=>
+        `<div class="bell-step">${icon} ${name} · ${time} 分钟<small>${needs.map(k=>ingredients[k][1]).join(' ＋ ')}</small></div>`).join('')+'</section>';
+  }
+  function wardrobe(shop=false) {
+    const b=data();
+    if (!unlocked()) return '<p>完成新手任务后解锁服务铃装饰。</p>';
+    const rows=Object.entries(ornaments).filter(([id])=>shop || b.owned.includes(id)).map(([id,[icon,name,cost]])=>{
+      const own=b.owned.includes(id);
+      const control=shop?button('buy-bell',own?'已拥有':'$'+cost+' · '+timing.costs.fashion+'分',id,own||game.cash<cost):
+        `<button data-wear="${id}">${id===b.wear?'摘下':'佩戴'}</button>`;
+      return `<div class="bell-item">${icon} ${name} ${control}</div>`;
+    });
+    const preview=shop?'':'<div class="bell-fit">'+model()+'</div>';
+    return '<section><h3>服务铃专属</h3>'+preview+(rows.join('')||'<p>去服装店购买第一件装饰吧。</p>')+'</section>';
+  }
+  function buy(id) {
+    if (game.open || current!=='visit' || parked()[0]!=='fashion' || !unlocked() ||
+        !Object.hasOwn(ornaments,id) || data().owned.includes(id)) return;
+    const [,name,price]=ornaments[id];
+    if (game.cash<price) return;
+    game.cash-=price;
+    data().owned.push(id);
+    advanceTime(timing.costs.fashion);
+    render(saveGame()?'已购买'+name+'，点柜台服务铃佩戴。':'存档不可用');
+  }
+  function model() {
+    return `<span class="bell-model" aria-hidden="true"><canvas width="240" height="190"></canvas>
+      <i></i><i></i><b>${ornaments[data().wear]?.[0]||''}</b></span>`;
+  }
+  function counterBell() {
+    return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
+  }
+  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰'};
+  function page(id) {
+    if (id==='toggle') {
+      data().tips=!data().tips;
+      id='recipes';
+    } else if (id==='recipes') data().tips=true;
+    if (id==='recipes') {
+      learn('kitchen');
+      if (game.queue.length) { learn('orders'); learn('patience'); }
+    }
+    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe};
+    panel.querySelector('nav').innerHTML=Object.entries(tabs).map(([key,name])=>
+      `<button data-guide="${key}" aria-pressed="${id===key}">${name}</button>`).join('');
+    const content=panel.querySelector('article');
+    content.innerHTML=views[id]();
+    content.scrollTop=0;
+    panel.querySelector('.bell-preview').innerHTML=model();
+    paintBell(panel);
+    paintBell(content);
+    saveGame();
+  }
+  function chatter() {
+    const line={bow:'这只蝴蝶结像草莓糖！',leaf:'铃铛也发芽啦？',crown:'今天是国王值班呀！'}[data().wear];
+    const q=game.queue.find(order=>[0,1,2].includes(order.guest));
+    if (!line || !q || data().chatDay===game.day) return '';
+    data().chatDay=game.day;
+    saveGame();
+    return guests[q.guest][0]+'「'+line+'」';
+  }
+  let suspended=[];
+  function open() {
+    if (current!=='window' || panel.open) return;
+    page(game.queue.length?'recipes':'tasks');
+    suspended=scene.getAnimations({subtree:true}).filter(a=>a.playState==='running');
+    suspended.forEach(a=>a.pause());
+    panel.showModal();
+  }
+  panel.addEventListener('click',event=>{
+    const el=event.target.closest('button');
+    if (el?.dataset.guide) page(el.dataset.guide);
+    const id=el?.dataset.wear;
+    if (id && unlocked() && data().owned.includes(id)) {
+      data().wear=data().wear===id?'':id;
+      page('style');
+    }
+  });
+  panel.addEventListener('close',()=>{
+    suspended.forEach(a=>{if (a.playState==='paused') a.play();});
+    suspended=[];
+    if (current!=='window') return;
+    const strip=scene.querySelector('.recipe-strip');
+    strip.innerHTML=recipeStrip();
+    paintBell(strip);
+    for (const el of scene.querySelectorAll('[data-act=add]')) {
+      el.classList.toggle('wanted',!!needed(el.dataset.key));
+    }
+    scene.querySelector('.icebox').classList.toggle('wanted',aisles[0][2].some(needed));
+  });
+  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,open,paused:()=>panel.open};
+})();
+
+// Revolve the bell profile and project its rings with a fixed, slightly elevated camera.
+function paintBell(root) {
+  const canvas=root.querySelector('.bell-model canvas');
+  if (!canvas) return;
+  const ctx=canvas.getContext('2d');
+  if (paintBell.image) {ctx.drawImage(paintBell.image,0,0);return;}
+  const profile=[
+    [95,147,'#65392f'],[96,139,'#8a4334'],[91,130,'#f47b56'],[79,127,'#713d2a'],
+    [83,122,'#935022'],[80,114,'#ffc34c'],[74,108,'#ec892c'],
+    [72,93,'#ffb633'],[66,77,'#ffc345'],[54,62,'#ffd25b'],[38,52,'#ffdb77'],
+    [18,47,'#ffe799'],[11,45,'#883c24'],[11,32,'#c06422'],
+    [23,31,'#884126'],[24,23,'#eb8236'],[19,17,'#ffbc42'],[1,15,'#fff1a7']
+  ];
+  const point=([r,y],a)=>[120+r*Math.cos(a),y+r*.23*Math.sin(a)];
+  ctx.lineJoin='round';
+  function polygon(points,fill,stroke,width) {
+    ctx.beginPath();
+    for (const p of points) ctx.lineTo(...p);
+    ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
+  }
+  const rings=profile.map(row=>Array.from({length:49},(_,i)=>point(row,i*Math.PI/24)));
+  for (const outline of [true,false]) {
+    for (let r=1;r<rings.length;r++) {
+      const radius=profile[r][0],color=profile[r][2];
+      const shade=ctx.createLinearGradient(120-radius,0,120+radius,0);
+      for (const [t,c] of [[0,'#74342060'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#80371488']]) shade.addColorStop(t,c);
+      for (const i of [24,0]) {
+        const points=rings[r-1].slice(i,i+25).concat(rings[r].slice(i,i+25).reverse());
+        if (outline) polygon(points,'#5b3329','#5b3329',9);
+        else {
+          polygon(points,color,color,1);
+          if (!i) polygon(points,shade,shade,.6);
+        }
+      }
+    }
+  }
+  ctx.fillStyle='#fff9d1';
+  ctx.beginPath();ctx.ellipse(85,74,13,5,-.7,0,2*Math.PI);ctx.fill();
+  ctx.beginPath();ctx.arc(68,89,3,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='#6a372a';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(120,106,8,.45,Math.PI-.45);ctx.stroke();
+  paintBell.image=canvas;
+}

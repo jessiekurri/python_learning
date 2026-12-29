@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="/static/van-town.css">
 <link rel="stylesheet" href="/static/van-garage.css">
 <link rel="stylesheet" href="/static/van-kitchen.css">
+<link rel="stylesheet" href="/static/van-bell.css">
 <link rel="stylesheet" href="/static/computer.css">
 <link rel="stylesheet" href="/static/cockpit.css">
 <link rel="stylesheet" href="/static/admin.css">
@@ -61,6 +62,15 @@
 {% include 'computer.html' %}
 {% include 'admin.html' %}
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
+<dialog id="bell-guide" aria-labelledby="bell-title">
+  <div class="bell-head">
+    <div class="bell-preview"></div>
+    <div><strong id="bell-title">服务铃</strong><small>已暂停 · 换装不耗时</small></div>
+    <form method="dialog"><button aria-label="关闭服务铃">×</button></form>
+  </div>
+  <nav aria-label="服务铃功能"></nav>
+  <article></article>
+</dialog>
 <script src="/static/van-fuel.js"></script>
 <script src="/static/van-garage.js"></script>
 <script src="/static/time-config.js"></script>
@@ -74,6 +84,7 @@
 <script src="/static/admin.js"></script>
 <script>initAdminPanel();</script>
 <script src="/static/cockpit.js"></script>
+<script src="/static/van-bell.js"></script>
 <script src="/static/van.js"></script>
 <script src="/static/van-wake.js"></script>
 <script src="/static/van-turn.js"></script>
