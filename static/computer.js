@@ -48,9 +48,14 @@ function cancelDismiss(panel) {
 }
 function dismissWindow(panel, close) {
   if (dismissals.has(panel)) return;
-  if (!desktopMotion()) return close();
+  if (document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return close();
+  const opacity = getComputedStyle(panel).opacity;
+  if (panel === desktop) {
+    desktop.style.setProperty('--fade-start',opacity);
+    desktop.classList.add('powering-off');
+  }
   const animation = panel.animate(
-    [{opacity:getComputedStyle(panel).opacity,scale:'1'}, {opacity:0,scale:'.96'}],
+    [{opacity,scale:'1'}, {opacity:0,scale:panel.classList.contains('map-layer')?'1':'.96'}],
     {duration:190,easing:'ease-in',fill:'forwards'});
   dismissals.set(panel,animation);
   animation.onfinish = () => {
@@ -180,13 +185,13 @@ document.addEventListener('openadmin', () => {
 }, true);
 function dismissDesktop(event) {
   event.preventDefault();
-  if (desktopMotion()) desktop.classList.add('powering-off');
   dismissWindow(desktop, () => desktop.close());
 }
 desktop.querySelector('.os-bar').onsubmit = dismissDesktop;
 desktop.addEventListener('cancel', dismissDesktop);
 desktop.addEventListener('close', () => {
   desktop.classList.remove('powering-off');
+  desktop.style.removeProperty('--fade-start');
   cancelDismiss(desktop);
   cancelDismiss(appWindow);
   clearTownApp();
