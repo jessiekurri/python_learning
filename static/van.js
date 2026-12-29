@@ -99,10 +99,14 @@ function modal(title, content) {
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
+const playableModes = ['easy', 'normal'];
 let newMode='easy';
 function showSlots(creating) {
   const cards = slots.map(slot => {
     const saved = loadGame(slot);
+    if (saved && !playableModes.includes(saved.mode)) {
+      return button('resume', `<small>存档 0${slot}</small><b>已保留</b><strong>暂未开放</strong>`,slot,true);
+    }
     const stop = stops.find(place => place[0] === saved?.stop) || stops[0];
     const info = saved
       ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${shifts[saved.mode].label} · ${formatTime(saved.time)}<br> $${Number(saved.cash)}</div>`
@@ -112,12 +116,15 @@ function showSlots(creating) {
       `<small>存档 0${slot}</small>${info}<strong>${label}</strong>`,slot,!creating && !saved);
   }).join('');
   modal(creating ? '选择新存档位置' : '存档库',
-    (creating?'<label>模式 <select id="mode">'+Object.entries(shifts).map(([k,s])=>`<option value="${k}" ${k===newMode?'selected':''}>${s.label} · ${formatTime(s.start)} 起床</option>`).join('')+'</select></label>':'')+'<div class="save-slots">'+cards+'</div>'+button('start','返回'));
+    (creating?'<label>模式 <select id="mode">'+playableModes.map(k=>`<option value="${k}" ${k===newMode?'selected':''}>${shifts[k].label} · ${formatTime(shifts[k].start)} 起床</option>`).join('')+'</select></label>':'')+'<div class="save-slots">'+cards+'</div>'+button('start','返回'));
 }
 
 function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
-  const selected = creating ? freshGame(newMode) : loadGame(slot);
+  const saved = loadGame(slot);
+  if (saved && !playableModes.includes(saved.mode)) return showSlots(creating);
+  if (creating && !playableModes.includes(newMode)) return showSlots(true);
+  const selected = creating ? freshGame(newMode) : saved;
   if (!selected) return showSlots(false);
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
   activeSlot = slot;
