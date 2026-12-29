@@ -41,7 +41,17 @@ const assert=require('node:assert/strict');
       await click('#slot-name button');
       await act('resume');
       assert.equal(await p.evaluate(()=>game.name),'abcdefghijklmnopqrst');
-      await act('adjust');
+      // The lower rim must stay under the pointer while :active is applied.
+      const alarm=p.locator('.nightstand [data-act=adjust]');
+      const face=await alarm.boundingBox();
+      const x=face.x+face.width/2, y=face.y+face.height*.94;
+      if (width===320) await p.touchscreen.tap(x,y);
+      else {
+        await p.mouse.move(x,y);
+        await p.mouse.down();
+        assert.deepEqual(await alarm.boundingBox(),face);
+        await p.mouse.up();
+      }
       assert.ok(await p.isVisible('#rest-picker:not(.in-bed)'));
       const dial=await p.locator('#dial').boundingBox();
       for(const [angle,r,delta,time] of [[215,.21,30,490],[60,.36,60,500]]){
