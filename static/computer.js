@@ -120,7 +120,8 @@ function handleDesktopKeydown(event) {
       event.key.toLowerCase() === 'f') {
     event.preventDefault();
     event.stopPropagation();
-    openSearch();
+    if (osSearch.hidden) openSearch();
+    else closeSearch();
     return;
   }
   if (event.key === 'Escape' && !osSearch.hidden) {
@@ -142,7 +143,6 @@ desktop.addEventListener('close', () => {
   const tab = document.getElementById('admin-tab');
   if (panel && tab && panel.parentElement === desktop) document.body.append(panel, tab);
 });
-desktop.querySelector('#os-search-open').onclick = openSearch;
 osSearch.onclick = event => {
   if (event.target === osSearch) closeSearch();
 };
