@@ -17,24 +17,34 @@
   <div class="garland" aria-hidden="true">✦　●　★　●　✦　●　★　●　✦</div>
   <div class="portrait" aria-hidden="true">🌷</div>
   <div class="rug" aria-hidden="true"></div>
-  <div class="nightstand">
-    <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">{% include 'alarm-case.html' %}<i></i><b></b></button>
+  <div class="bed-group">
+    <div class="nightstand">
+      <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">
+        <svg viewBox="0 0 100 100" aria-hidden="true" stroke="#653d33" stroke-width="8" stroke-linejoin="round">
+          <path fill="#ffcd79" d="M26 86 16 115H26L39 93M74 86 84 115H74L61 93"/>
+          <path fill="#f06e5f" d="M2 24C-10 4 9-13 29-2ZM98 24C110 4 91-13 71-2Z"/>
+          <circle cx="50" cy="50" r="51" fill="#ef705e"/>
+          <circle cx="50" cy="50" r="39" fill="#fff6cf" stroke-width="5"/>
+        </svg>
+        <i></i><b></b>
+      </button>
+    </div>
+    <button class="furniture bed" data-act="rest">
+      <svg viewBox="0 0 420 230" aria-hidden="true">
+        <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
+          <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
+          <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
+          <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
+          <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
+          <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
+          <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
+          <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
+          <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
+        </g>
+      </svg>
+      <span>睡觉</span>
+    </button>
   </div>
-  <button class="furniture bed" data-act="rest">
-    <svg viewBox="0 0 420 230" aria-hidden="true">
-      <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
-        <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
-        <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
-        <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
-        <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
-        <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
-        <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
-        <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
-        <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
-      </g>
-    </svg>
-    <span>睡觉</span>
-  </button>
   <div class="furniture desk">
     <svg viewBox="0 0 300 280" aria-hidden="true">
       <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
