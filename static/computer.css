@@ -120,9 +120,9 @@
 #app-window:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr)}
 #app-bar{display:flex;align-items:center;gap:7px;padding:5px 9px;background:var(--os-tint);
  border-bottom:2px solid var(--os-ink);font-size:15px;touch-action:none;cursor:move;user-select:none}
-#app-bar button,.map-close{padding:0;width:29px;height:29px;border:2px solid currentColor;
+#app-bar button{padding:0;width:29px;height:29px;border:2px solid currentColor;
  border-radius:50%;font:800 20px/1 system-ui;box-shadow:none}
-#app-close,.map-close{background:#ffb6a9}
+#app-close{background:#ffb6a9}
 #app-size{background:#b8e7bf}
 #app-title{margin-left:4px}
 .app-body{position:relative;min-height:0;overflow:hidden}
@@ -138,10 +138,10 @@
  background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
 
 .map-back{position:absolute;inset:0;filter:brightness(.67)}
+#scene .map-dismiss{position:absolute;inset:0;background:transparent;border:0;box-shadow:none;transform:none}
 .onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
  overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}
 .evening .onboard-map{background:#203665}
-.map-close{position:absolute;left:6px;top:6px;z-index:1}
 .onboard-map,#town-app{container-type:size}
 .map .pin{translate:-50% calc(-100% - min(4cqh,24px))}
 .map .pin button{min-width:min(21cqw,80px);font-size:clamp(11px,3.5cqh,15px);padding:2px min(1cqw,9px)}

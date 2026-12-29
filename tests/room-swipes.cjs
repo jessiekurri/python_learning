@@ -226,7 +226,8 @@ async function check() {
       }
       await click('#scene .navigator');
       await p.waitForSelector('#scene.map');
-      await click('.map-close');
+      const edge=await p.locator('#scene').boundingBox();
+      await (touch ? p.touchscreen.tap(edge.x+6,edge.y+80) : p.mouse.click(edge.x+6,edge.y+80));
       await p.waitForSelector('#scene.cockpit');
       for (const room of ['window','bedroom']) {
         await p.locator('#scene .prev').evaluate(button=>button.click());
