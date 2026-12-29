@@ -48,6 +48,31 @@ async function check() {
       assert.equal(await page.evaluate(()=>current),room);
       assert.deepEqual(await page.locator('#scene').boundingBox(),box);
     }
+    // Replay closely spaced strokes with deterministic event timestamps.
+    // Checking the actual sequence catches skipped rooms as well as missed swipes.
+    const sequences = await page.evaluate(() => {
+      let time = performance.now() + 500;
+      const results = [];
+      for (const deltas of [[2,10,18,6,2,1], [1,1,2], [3,12,22,7,4,2,1,1,1,1,1,1,1,1]]) {
+        for (const direction of [1,-1,1,-1,1,-1,1,-1,1,1,1,-1,-1,-1]) {
+          for (const value of deltas) {
+            const wheel = new WheelEvent('wheel', {
+              clientX:550, clientY:380, deltaX:-direction*value, bubbles:true, cancelable:true
+            });
+            Object.defineProperty(wheel,'timeStamp',{value:time});
+            document.elementFromPoint(550,380).dispatchEvent(wheel);
+            time += 16;
+          }
+          time += 70;
+          results.push(current);
+        }
+        time += 400;
+      }
+      return results;
+    });
+    const cycle = ['cockpit','window','cockpit','window','cockpit','window','cockpit','window',
+      'cockpit','bedroom','window','bedroom','cockpit','window'];
+    assert.deepEqual(sequences, [...cycle,...cycle,...cycle]);
   } finally {
     await browser.close();
   }
