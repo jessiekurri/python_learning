@@ -1,4 +1,4 @@
-.hud{display:flex;align-items:center;gap:14px;border:var(--line);border-radius:18px;color:inherit;background:#bce69d;padding:6px 13px;box-shadow:0 4px var(--ink),inset 0 -4px #783c2512}
+.hud{display:flex;align-items:center;gap:14px;border:var(--line);border-radius:18px;color:inherit;background:#ffdf74;padding:6px 13px;box-shadow:0 4px var(--ink),inset 0 -4px #783c2512}
 .hud[hidden]{display:none}
 #money{border-left:2px solid #d49935;padding-left:12px;color:var(--ink)}
 #inventory:has(p:nth-child(10)){display:grid;grid-template-columns:1fr 1fr;gap:5px;font-size:14px}
