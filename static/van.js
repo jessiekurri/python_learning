@@ -236,7 +236,7 @@ document.addEventListener('click', async event => {
       current=key; break;
     case 'bag': {
       const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');
-      return modal('我的背包', bagItems || '<div style="min-height:120px;display:grid;place-items:center;text-align:center">这里还什么都没有哦</div>');
+      return modal('我的背包', bagItems || '<div style="text-align:center;padding-top:16px">这里还什么都没有哦</div>');
     }
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置','');
