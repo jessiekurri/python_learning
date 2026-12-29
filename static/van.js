@@ -195,7 +195,6 @@ document.addEventListener('click', async event => {
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
     case 'forecast': return stockPlan();
-    case 'portrait': return modal('墙画','<div style="font-size:96px;text-align:center;filter:drop-shadow(0 6px #83523835)">🌷</div>');
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
