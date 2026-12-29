@@ -76,9 +76,8 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Only the middle room can be skipped by momentum. Ignore that direction
-// until the wheel stream ends, but allow immediate travel back.
-let roomDirection = 0;
+// Track the fall and renewed push of two strokes within one wheel stream.
+let roomDirection = 0, roomPeak = 0, roomLow = Infinity;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -96,10 +95,19 @@ document.addEventListener('wheel', event => {
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
-  if (current === 'window' && roomDirection === Math.sign(dx)) return;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
+  const speed = Math.abs(dx);
+  if (current === 'window' && roomDirection === Math.sign(dx)) {
+    if (speed <= roomPeak * .65) roomLow = Math.min(roomLow, speed);
+    const renewed = speed >= Math.max(roomLow + 2, roomLow * 1.6);
+    const restarted = gap >= 60 && speed >= 3 && speed >= lastSpeed;
+    roomPeak = Math.max(roomPeak, speed);
+    lastSpeed = speed;
+    lastWheelTime = now;
+    if (!renewed && !restarted) return;
+  }
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
@@ -117,7 +125,11 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
-  if (rooms.includes(current)) roomDirection = Math.sign(distance);
+  if (rooms.includes(current)) {
+    roomDirection = Math.sign(distance);
+    roomPeak = speed;
+    roomLow = Infinity;
+  }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
