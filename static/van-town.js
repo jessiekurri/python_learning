@@ -64,10 +64,6 @@ function updateClock() {
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';
   $('#os-time').textContent=$('#clock').textContent;
   if (playing && !townApp.hidden) townApp.querySelectorAll('button').forEach(b=>b.disabled=game.open);
-  if (playing && $('#night').open && !$('#night').classList.contains('waking')) {
-    restRange.max=Math.ceil((shift().end-game.time)/timing.restStep);
-    previewRest();
-  }
 }
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);

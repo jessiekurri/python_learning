@@ -125,6 +125,26 @@ const assert=require('node:assert/strict');
       assert.match(await f.locator('#play-time').innerText(),/30/);
       await click('#os-home');
       await click('.os-bar button[aria-label="关闭电脑"]');
+      await p.evaluate(()=>{
+        game=freshGame(entryMode);
+        current='bedroom';
+        render();
+      });
+      await act('rest');
+      await p.evaluate(()=>previewRest(2*1440+500));
+      assert.match(await p.innerText('#wake-target'),/第 3 天 08:20/);
+      await act('sleep');
+      assert.deepEqual(await p.evaluate(()=>[game.day,game.time,loadGame().day]),[3,500,3]);
+      assert.ok(await p.evaluate(()=>game.reviews.length>=60));
+      await act('adjust');
+      await p.locator('#dial').press('End');
+      assert.match(await p.innerText('#wake-target'),/第 99 天/);
+      assert.match(await p.innerText('#rest-summary'),/不能再睡了！/);
+      await act('sleep');
+      assert.deepEqual(await p.evaluate(()=>[game.day,game.time,loadGame().day]),[99,420,99]);
+      await act('rest');
+      assert.equal(await p.innerText('#bagTitle'),'不能再睡了！');
+      await click('#bag form button');
       const result=await p.evaluate(()=>{
         const check=(v,m)=>{if(!v) throw Error(m)};
         for(const [mode,s] of Object.entries(shifts)) {
