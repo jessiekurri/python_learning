@@ -32,8 +32,7 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>📍 ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
-    ${atShop ? button('go','退出','map') : ''}</div>`;
+    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
   if (current === 'window' && game.tutorial === 'window') {
@@ -41,6 +40,7 @@ function render(message='') {
     if (!saveGame()) message = '存档不可用，进度仅本次有效。';
   }
   const playing = current !== 'lobby';
+  if (!playing) document.dispatchEvent(new Event('shopexit'));
   updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
@@ -102,7 +102,7 @@ function render(message='') {
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;

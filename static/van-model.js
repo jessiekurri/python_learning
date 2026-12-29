@@ -63,8 +63,11 @@ function loadGame(slot = activeSlot) {
   } catch { return null; }
 }
 function saveGame() {
-  try { localStorage.setItem(saveKey(activeSlot), JSON.stringify(game)); return true; }
-  catch { return false; }
+  try {
+    localStorage.setItem(saveKey(activeSlot), JSON.stringify(game));
+    window.dispatchEvent(new Event('camperchange'));
+    return true;
+  } catch { return false; }
 }
 let game = loadGame();
 function recipe() { return recipes[game.queue[0]?.dish ?? 0]; }
@@ -110,7 +113,7 @@ function act(action, key) {
       if (game.tutorial) {
         if (shoppingList().length) return label + '已入库，继续补货吧。';
         delete game.tutorial;
-        return '食材齐了！回房车，左滑到窗口开张吧。';
+        return '食材齐了！回房车，右滑到窗口开张吧。';
       }
       return label + ' × 1 已放入背包';
     }

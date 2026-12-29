@@ -530,20 +530,28 @@ body.still .icebox .door{transition:none}
 
 </style>
 <style>
-.os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:#e5dcff;border-bottom:3px solid #503e78}
-#computer-screen button{color:#413765;background:#fffdf9;border:2px solid #55477a;box-shadow:0 3px #55477a;border-radius:13px;padding:4px 12px}
-#computer-screen button:active{box-shadow:none}
+.os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:var(--os-tint);border-bottom:3px solid var(--os-ink)}
+#computer-screen :is(.os-bar,#workspace,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
+#computer-screen :is(.os-bar,#workspace,#os-search) button:active{box-shadow:none}
 .os-bar button{min-width:36px;line-height:26px}
 .os-bar button:not(#os-home){font-size:21px}
 #os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 #workspace{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
-#workspace[hidden],#os-apps[hidden]{display:none}
+#workspace[hidden]{display:none}
+#workspace #os-apps[hidden]{display:flex;visibility:hidden;opacity:0;pointer-events:none}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) #workspace #os-apps[hidden]{transition:opacity .18s,visibility 0s .18s}
+}
 #workspace,#wallpapers i{background:var(--view);background-size:cover}
-[data-view=grid]{
- --stripe:#a597e634 0 50%,transparent 50%;
- --view:linear-gradient(90deg,var(--stripe)),linear-gradient(var(--stripe)),#f3efff}
-#workspace[data-view=grid]{background-size:48px 48px}
-#wallpapers [data-view=grid] i{background-size:16px 16px}
+[data-view=grid]{--check:#a597e634;--base:#f3efff}
+[data-view=mint]{--check:#4eb49936;--base:#eafff2}
+[data-view=sky]{--check:#62aff337;--base:#effaff}
+[data-view=berry]{--view:radial-gradient(circle,#efa0ac 19%,transparent 21%),#ffedf0}
+[data-view=lemon]{--view:repeating-linear-gradient(90deg,#fffbe0 0 50%,#ffe689 50% 90%,#ffd455 90% 100%)}
+:is([data-view=grid],[data-view=mint],[data-view=sky]){
+ --stripe:var(--check) 0 50%,transparent 50%;
+ --view:linear-gradient(90deg,var(--stripe)),linear-gradient(var(--stripe)),var(--base)}
+#workspace:is([data-view=grid],[data-view=mint],[data-view=sky],[data-view=berry],[data-view=lemon]){background-size:48px 48px}
 [data-view=day]{
  --sky:#74cfff,#bcecff 40%,#fff4d6 65%;
  --orb:circle closest-side at 78% 23%,#fff69e 40%,#fff9bd66 41% 51%;
@@ -560,37 +568,85 @@ body.still .icebox .door{transition:none}
  --view:radial-gradient(ellipse 73% 35% at 5% 118%,var(--sand) 99%,transparent 100%),
  linear-gradient(transparent 64%,var(--foam) 64% 65%,var(--far) 65% 72%,var(--mid) 72% 82%,var(--near) 82%),
  radial-gradient(var(--orb),transparent 52%),linear-gradient(var(--sky))}
-#workspace:not([data-view=grid])::after{content:"";position:absolute;z-index:-1;top:42%;right:8%;width:clamp(65px,14%,155px);aspect-ratio:2.6;background:radial-gradient(ellipse 25% 50% at 54% 52%,white 98%,transparent),radial-gradient(ellipse 18% 34% at 29% 66%,white 98%,transparent),radial-gradient(ellipse 21% 31% at 78% 69%,white 98%,transparent);opacity:.78}
+#workspace:is([data-view=day],[data-view=sea],[data-view=stars])::after{content:"";position:absolute;z-index:-1;top:42%;right:8%;width:clamp(65px,14%,155px);aspect-ratio:2.6;background:radial-gradient(ellipse 25% 50% at 54% 52%,white 98%,transparent),radial-gradient(ellipse 18% 34% at 29% 66%,white 98%,transparent),radial-gradient(ellipse 21% 31% at 78% 69%,white 98%,transparent);opacity:.78}
 #workspace[data-view=stars]::after{opacity:.22}
 #os-apps{position:absolute;inset:8% auto auto 5%;display:flex;gap:clamp(14px,3vw,44px)}
 #computer-screen #os-apps button{background:none;box-shadow:none;border:none;padding:4px;color:white;text-shadow:0 2px 3px #253357,0 0 5px #253357;letter-spacing:1px}
 #os-apps span{display:grid;place-items:center;width:clamp(78px,9vw,112px);aspect-ratio:1;margin:0 auto 10px;border-radius:28%;background:linear-gradient(#fff0b2,#ffad6e);border:3px solid #fff;box-shadow:0 5px #55477a59,inset 0 -6px #5c336115;font-size:clamp(42px,5vw,62px);text-shadow:none}
-#os-games span{background:linear-gradient(#d9caff,#a68afa)}
-#workspace section{width:min(90%,610px);max-height:90%;padding:18px;overflow:auto;background:#fffaf0;border:3px solid #55477a;border-radius:22px;box-shadow:0 6px #55477a55}
+#workspace section{width:min(90%,610px);max-height:90%;padding:18px;overflow:auto;background:#fffaf0;border:3px solid var(--os-ink);border-radius:22px;box-shadow:0 6px #55477a55}
 #workspace h2{font-size:20px;margin:0 0 12px}
-#wallpapers div{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-#computer-screen #wallpapers button{padding:5px;font-size:14px}
-#computer-screen #wallpapers [aria-pressed=true]{background:#dfd2ff}
-#wallpapers i{display:block;aspect-ratio:1.4;border-radius:8px;margin-bottom:5px}
 #comments{font-size:15px}
-#comments article{text-align:left;background:white;padding:12px;border:1px solid #e0d8ec;border-radius:14px;margin-top:8px;font-weight:500}
-#comments b{display:block;margin-bottom:4px;color:#79509d}
+#comments article{text-align:left;background:white;padding:12px;border:1px solid var(--os-tint);border-radius:14px;margin-top:8px;font-weight:500}
+#comments b{display:block;margin-bottom:4px;color:var(--os-ink)}
 @media(max-width:600px){
  .os-bar{font-size:12px;gap:5px;padding:7px}
  #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
  .os-bar:has(#os-home:not([hidden])) strong{display:none}
  #workspace section{padding:12px}
- #wallpapers div{grid-template-columns:repeat(2,1fr)}
  #os-apps{flex-direction:column;top:5%}
  #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 23%,#eeeaff33 24% 32%}
 }
 #workspace,#computer-screen iframe{grid-area:2/1;min-width:0}
 #computer-screen iframe{position:relative;z-index:2}
-#workspace::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background-image:var(--previous-wallpaper,none);background-size:var(--previous-size,cover)}
-#os-map span{background:linear-gradient(#b9f6dc,#69c6ac)}
+#workspace::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background-color:var(--previous-color,transparent);background-image:var(--previous-wallpaper,none);background-size:var(--previous-size,cover)}
 @media(max-width:600px){
  #os-apps{gap:12px}
  #os-apps span{width:70px;font-size:38px;margin-bottom:4px}
+}
+#os-search{grid-area:2/1;position:relative;z-index:5;display:grid;justify-items:center;align-content:start;padding:clamp(18px,6%,48px) 16px 16px;background:#231b3d66;backdrop-filter:blur(3px)}
+#os-search[hidden]{display:none}
+.os-search-box{width:min(100%,420px);background:#fffaf0;border:3px solid var(--os-ink);border-radius:20px;box-shadow:0 12px 32px #1c133866;overflow:hidden;text-align:left}
+.os-search-field{display:flex;align-items:center;gap:10px;padding:10px 14px;background:white;border-bottom:2px solid var(--os-tint)}
+.os-search-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--os-ink);font:600 16px/1.4 system-ui}
+.os-search-field kbd{font:700 12px/1 system-ui;color:var(--os-ink);background:var(--os-tint);border:1px solid var(--os-tint);border-radius:7px;padding:4px 6px}
+#os-search-results{display:grid;gap:6px;padding:8px;max-height:240px;overflow:auto}
+#os-search-results:empty{display:none}
+#computer-screen #os-search-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-width:2px;box-shadow:none;text-align:left;font-size:15px}
+#computer-screen #os-search-results button:is(:hover,:focus-visible,[aria-selected=true]){background:var(--os-tint);border-color:var(--os-ink)}
+#os-search-results span{font-size:20px;line-height:1}
+#os-search-empty{margin:0;padding:16px;text-align:center;color:var(--os-ink);font-size:14px}
+#admin-panel button,#admin-tab{box-shadow:none}
+#admin-panel button:hover,#admin-tab:hover{filter:none}
+#admin-panel button:active,#admin-tab:active{transform:none;box-shadow:none}
+
+#computer-screen{
+ --os-tint:#e5dcff;--os-ink:#503e78;
+ border-color:var(--os-ink);color:var(--os-ink);background:var(--os-tint);
+ box-shadow:0 6px var(--os-ink);transition:border-color .25s,color .25s,box-shadow .25s}
+#computer-screen[data-theme=mint]{--os-tint:#bbefda;--os-ink:#225c50}
+#computer-screen[data-theme=sky]{--os-tint:#cce8ff;--os-ink:#325a88}
+#computer-screen[data-theme=berry]{--os-tint:#ffd3dd;--os-ink:#88384d}
+#computer-screen[data-theme=lemon]{--os-tint:#ffe991;--os-ink:#75501e}
+#computer-screen[data-theme=day]{--os-tint:#aeeafa;--os-ink:#185a74}
+#computer-screen[data-theme=sea]{--os-tint:#ffceae;--os-ink:#853f37}
+#computer-screen[data-theme=stars]{--os-tint:#c6cbff;--os-ink:#292f67}
+#computer-screen iframe{border-color:var(--os-ink)}
+.os-bar{transition:background .25s,border-color .25s}
+#computer-screen #os-apps button:active{transform:none}
+#os-apps #os-games span{background:linear-gradient(#d9caff,#a68afa)}
+#os-apps #os-map span{background:linear-gradient(#b9f6dc,#69c6ac)}
+#workspace #wallpapers{
+ position:absolute;z-index:1;right:4%;bottom:6%;width:min(92%,480px);height:fit-content;
+ padding:0 12px 10px;background:#fffdf9f7;box-shadow:0 8px 24px #33234e30;
+ max-height:96%;text-align:left;border-radius:18px}
+#wall-handle{position:sticky;top:0;z-index:1;display:flex;align-items:center;justify-content:space-between;
+ background:var(--os-tint);margin:0 -12px;padding:6px 10px 6px 14px;touch-action:none;cursor:grab;user-select:none}
+#wall-handle:active{cursor:grabbing}
+#wall-handle h2{font-size:15px;margin:0}
+#computer-screen #wallpapers #wall-close{padding:0;width:28px;height:28px;border-radius:50%;box-shadow:none;line-height:20px}
+#wallpapers h3{font-size:13px;margin:8px 0 4px}
+.wall-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+#computer-screen #wallpapers .wall-row button{min-width:0;padding:3px;border:2px solid transparent;border-radius:10px;
+ background:none;box-shadow:none;font-size:12px;line-height:1.4;white-space:nowrap}
+#computer-screen #wallpapers .wall-row [aria-pressed=true]{background:var(--os-tint);border-color:var(--os-ink)}
+.wall-row i{display:block;aspect-ratio:1.55;border-radius:6px;margin-bottom:3px;box-shadow:inset 0 0 0 1px #0001}
+#wallpapers .wall-row:not(:last-child) i{background-size:16px 16px}
+@media(max-width:600px){
+ #workspace:has(#wallpapers:not([hidden])) #os-apps{flex-direction:row;left:2%;right:2%;justify-content:space-around;gap:0;font-size:13px}
+ #workspace #wallpapers{right:2%;bottom:3%;width:96%;padding-inline:6px}
+ #wall-handle{margin-inline:-6px}
+ .wall-row{gap:1px}
+ #computer-screen #wallpapers .wall-row button{font-size:clamp(10px,3vw,12px);padding:2px}
 }
 
 </style>
@@ -628,8 +684,38 @@ body.still .icebox .door{transition:none}
 }
 
 </style>
+<style>
+#admin-panel,#admin-tab{position:fixed;z-index:12;background:#fffaf3;color:#25204a;box-shadow:0 10px 36px #22184e33}
+#admin-panel{width:min(310px,calc(100vw - 16px));max-height:calc(100dvh - 12px);overflow:auto;border-radius:20px;border:1px solid #ded9ec}
+#admin-grip{display:flex;align-items:center;gap:6px;padding:10px;background:#25204a;color:white;cursor:grab;touch-action:none;user-select:none}
+#admin-grip:active{cursor:grabbing}
+#admin-title{flex:1;padding-left:5px}
+#admin-grip button{background:#ffffff17;color:white;font-size:21px;border:0;padding:0;width:32px;height:32px}
+#admin-grip button:hover{background:#ffffff42}
+#admin-panel form{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;margin:14px 18px}
+#admin-panel label{grid-column:1/-1;font-size:.9rem;font-weight:650}
+#admin-panel input{border:1px solid #d6cfea;border-radius:12px;min-width:0;padding:10px;color:inherit;font:600 1rem system-ui}
+#admin-panel form button{background:#5041bd;color:white;border:0;border-radius:12px}
+#admin-status{padding:0 18px 14px;font-size:.82rem;color:#615b76}
+#admin-tab{writing-mode:vertical-rl;padding:14px 8px;background:#5041bd;color:white;border:none;border-radius:12px 0 0 12px}
+#admin-tab[data-side=left]{border-radius:0 12px 12px 0}
+#admin-panel .admin-ads{display:flex;align-items:center;justify-content:space-between;margin:14px 18px;font-weight:650;font-size:.9rem;cursor:pointer}
+#admin-panel #admin-ads{appearance:none;cursor:pointer;margin:0;padding:3px;width:46px;height:26px;border:0;border-radius:16px;background:#827d91}
+#admin-ads::before{content:"";display:block;width:20px;height:20px;background:white;border-radius:50%}
+#admin-panel #admin-ads:checked{background:#5041bd}
+#admin-ads:checked::before{transform:translateX(20px)}
+/* Keep page-wide button and strong rules out of the floating controls. */
+#admin-panel,#admin-tab{font:16px/1.25 system-ui;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#admin-title{margin:0;font:700 16px/20px system-ui}
+#admin-panel button,#admin-tab{font:600 15px/20px system-ui;cursor:pointer;margin:0}
+#admin-grip button{font-size:21px;border-radius:50%}
+#admin-panel form button{padding:10px 18px}
+#admin-panel input{margin:0}
+#admin-panel form button,#admin-tab{width:auto}
+
+</style>
 </head>
-<body>
+<body data-camper>
 <template id="bedroom">
   <div class="scenery" aria-hidden="true">
     <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice">
@@ -743,25 +829,83 @@ body.still .icebox .door{transition:none}
   </form>
   <div id="workspace">
     <div id="os-apps">
-      <button id="os-reviews"><span>🐶</span>动物点评</button>
+      <button id="os-reviews"><span>🐱</span>动物点评</button>
       <button id="os-map"><span>🗺️</span>小镇地图</button>
       <button id="os-games"><span>🎮</span>游戏大厅</button>
     </div>
-    <section id="wallpapers" hidden>
-      <h2>桌面壁纸</h2>
-      <div>
-        <button data-view="grid"><i></i>丁香格纹</button>
-        <button data-view="day"><i></i>晴日海湾</button>
-        <button data-view="sea"><i></i>落日海湾</button>
-        <button data-view="stars"><i></i>月夜海湾</button>
+    <section id="wallpapers" hidden role="dialog" aria-labelledby="wall-title">
+      <div id="wall-handle">
+        <h2 id="wall-title">桌面壁纸</h2>
+        <button id="wall-close" aria-label="保存并关闭壁纸设置">×</button>
       </div>
+
+      <h3>默认桌面</h3>
+      <div class="wall-row">
+
+        <button data-view="grid"><i></i>丁香格纹</button>
+
+        <button data-view="mint"><i></i>薄荷格纹</button>
+
+        <button data-view="sky"><i></i>晴空格纹</button>
+
+        <button data-view="berry"><i></i>草莓斑点</button>
+
+        <button data-view="lemon"><i></i>柠檬条纹</button>
+
+      </div>
+
+      <h3>风景快照</h3>
+      <div class="wall-row">
+
+        <button data-view="day"><i></i>晴日海湾</button>
+
+        <button data-view="sea"><i></i>落日海湾</button>
+
+        <button data-view="stars"><i></i>月夜海湾</button>
+
+      </div>
+
     </section>
     <section id="opinions" hidden>
       <h2>动物点评</h2><p id="business"></p><div id="comments"></div>
     </section>
   </div>
   <iframe hidden title="小游戏和积分商城" data-href="desktop.html"></iframe>
+  <div id="os-search" hidden role="dialog" aria-modal="false" aria-label="搜索软件">
+    <div class="os-search-box">
+      <div class="os-search-field">
+        <span aria-hidden="true">🔍</span>
+        <input id="os-search-input" type="search" placeholder="搜索软件… (⌘F)" aria-label="搜索软件" autocomplete="off">
+        <kbd>⌘F</kbd>
+      </div>
+      <div id="os-search-results" role="listbox" aria-label="搜索结果"></div>
+      <p id="os-search-empty" hidden>未找到匹配的软件</p>
+    </div>
+  </div>
 </dialog>
+<aside id="admin-panel" aria-labelledby="admin-title" hidden>
+  <div id="admin-grip">
+    <button id="admin-close" aria-label="Close admin panel">×</button>
+    <strong id="admin-title">Admin panel</strong>
+    <button data-side="left" aria-label="Dock left">‹</button>
+    <button data-side="right" aria-label="Dock right">›</button>
+  </div>
+  <form id="admin-wallet">
+    <label for="admin-usd">Wallet · USD</label>
+    <input id="admin-usd" type="number" min="0" step="0.01" inputmode="decimal" required>
+    <button>Set</button>
+  </form>
+  <form id="admin-score">
+    <label for="admin-points">Game points</label>
+    <input id="admin-points" type="number" min="0" step="1" inputmode="numeric" required>
+    <button>Set</button>
+  </form>
+  <label class="admin-ads">Show ads
+    <input id="admin-ads" type="checkbox" role="switch" checked>
+  </label>
+  <div role="status" id="admin-status">This browser only</div>
+</aside>
+<button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script>
 const tankCapacity = 30;
@@ -1194,8 +1338,11 @@ function loadGame(slot = activeSlot) {
   } catch { return null; }
 }
 function saveGame() {
-  try { localStorage.setItem(saveKey(activeSlot), JSON.stringify(game)); return true; }
-  catch { return false; }
+  try {
+    localStorage.setItem(saveKey(activeSlot), JSON.stringify(game));
+    window.dispatchEvent(new Event('camperchange'));
+    return true;
+  } catch { return false; }
 }
 let game = loadGame();
 function recipe() { return recipes[game.queue[0]?.dish ?? 0]; }
@@ -1241,7 +1388,7 @@ function act(action, key) {
       if (game.tutorial) {
         if (shoppingList().length) return label + '已入库，继续补货吧。';
         delete game.tutorial;
-        return '食材齐了！回房车，左滑到窗口开张吧。';
+        return '食材齐了！回房车，右滑到窗口开张吧。';
       }
       return label + ' × 1 已放入背包';
     }
@@ -1546,6 +1693,20 @@ const screenFrame = desktop.querySelector('iframe');
 const workspace = desktop.querySelector('#workspace');
 const homeButton = desktop.querySelector('#os-home');
 const wallpaperOptions = desktop.querySelectorAll('[data-view]');
+const osSearch = desktop.querySelector('#os-search');
+const search = desktop.querySelector('#os-search-input');
+const searchResults = desktop.querySelector('#os-search-results');
+const searchEmpty = desktop.querySelector('#os-search-empty');
+const adminCommand = 'jessie';
+const normalize = text => text.toLowerCase().normalize('NFD')
+  .replace(/\p{M}/gu, '').replace(/[-\s]+/g, ' ').trim();
+const osAppCatalog = [
+  {id:'os-reviews', icon:'🐱', name:'动物点评', keywords:'点评 评价 评论 顾客 reviews opinions', run:openReviews},
+  {id:'os-map', icon:'🗺️', name:'小镇地图', keywords:'地图 导航 map town', run:openMap},
+  {id:'os-games', icon:'🎮', name:'游戏大厅', keywords:'游戏 小游戏 积分 商城 games arcade points', run:() => showApp('os-games')},
+  {id:'os-settings', icon:'⚙︎', name:'桌面设置', keywords:'设置 壁纸 主题 wallpaper settings', run:openWallpaperPicker}
+].map(app => ({...app, text:normalize(app.name + ' ' + app.keywords)}));
+let activeResult = 0;
 const fitScreen = new ResizeObserver(([entry]) => {
   const frame = entry.target.getBoundingClientRect();
   desktop.style.width = frame.width+'px';
@@ -1557,38 +1718,50 @@ function desktopMotion() {
   return desktop.open && !document.body.classList.contains('still') &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
-function showApp(id) {
-  const games = id === 'os-games';
-  homeButton.hidden = id === 'os-apps';
-  desktop.querySelector('#os-settings').hidden = games || id === 'wallpapers';
-  if (games) {
-    screenFrame.src = screenFrame.dataset.href;
-    return;
-  }
-  screenFrame.hidden = true;
-  screenFrame.removeAttribute('src');
-  workspace.inert = false;
-  for (const panel of workspace.children) panel.hidden = panel.id !== id;
-  if (desktopMotion()) desktop.querySelector('#'+id).animate(
+const picker = desktop.querySelector('#wallpapers');
+const handle = desktop.querySelector('#wall-handle');
+const settingsButton = desktop.querySelector('#os-settings');
+function revealApp(panel) {
+  if (desktopMotion()) panel.animate(
     [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
     {duration:300,easing:'ease-out'});
 }
+function showApp(id) {
+  closeWallpaperPicker();
+  const games = id === 'os-games';
+  homeButton.hidden = id === 'os-apps';
+  settingsButton.hidden = games;
+  screenFrame.hidden = true;
+  workspace.inert = games;
+  for (const panel of workspace.children) panel.hidden = panel.id !== id;
+  if (games) {
+    screenFrame.src = screenFrame.dataset.href;
+  } else {
+    screenFrame.removeAttribute('src');
+    revealApp(desktop.querySelector('#'+id));
+  }
+}
 screenFrame.addEventListener('load', () => {
   if (!desktop.open || !screenFrame.hasAttribute('src')) return;
+  try {
+    screenFrame.contentWindow.addEventListener('keydown', handleDesktopKeydown, true);
+  } catch { /* Same-origin expected; ignore if blocked. */ }
   workspace.inert = true;
   screenFrame.hidden = false;
-  if (desktopMotion()) screenFrame.animate([{opacity:0},{opacity:1}],{duration:320});
+  revealApp(screenFrame);
 });
 function setWallpaper(view) {
   if (desktopMotion() && workspace.dataset.view !== view) {
     const old = getComputedStyle(workspace);
     workspace.style.setProperty('--previous-wallpaper',old.backgroundImage);
+    workspace.style.setProperty('--previous-color',old.backgroundColor);
     workspace.style.setProperty('--previous-size',old.backgroundSize);
     workspace.animate([{opacity:1},{opacity:0}],{
       pseudoElement:'::before',duration:440,easing:'ease-in-out'
     });
   }
   workspace.dataset.view = view;
+  desktop.dataset.theme = view;
   for (const option of wallpaperOptions) {
     option.setAttribute('aria-pressed',String(option.dataset.view === view));
   }
@@ -1596,22 +1769,154 @@ function setWallpaper(view) {
 function openComputer() {
   setWallpaper(game.wallpaper === 'meadow' ? 'day' : game.wallpaper || 'grid');
   desktop.querySelector('#os-time').textContent = document.querySelector('#clock').textContent;
+  closeSearch();
   showApp('os-apps');
   desktop.showModal();
+  const panel = document.getElementById('admin-panel');
+  const tab = document.getElementById('admin-tab');
+  if (panel && tab && (!panel.hidden || !tab.hidden)) desktop.append(panel, tab);
 }
-desktop.addEventListener('close', () => screenFrame.removeAttribute('src'));
+function closeSearch() {
+  if (osSearch.hidden) return;
+  osSearch.hidden = true;
+  search.value = '';
+}
+function renderSearchResults() {
+  const query = normalize(search.value);
+  const terms = query ? query.split(' ') : [];
+  const matches = osAppCatalog.filter(app => terms.every(term => app.text.includes(term)));
+  activeResult = Math.min(activeResult, Math.max(0, matches.length - 1));
+  searchResults.textContent = '';
+  for (const [index, app] of matches.entries()) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.role = 'option';
+    button.setAttribute('aria-selected', String(index === activeResult));
+    const icon = document.createElement('span');
+    icon.setAttribute('aria-hidden', 'true');
+    icon.textContent = app.icon;
+    button.append(icon, app.name);
+    button.onclick = () => {
+      closeSearch();
+      app.run();
+    };
+    searchResults.append(button);
+  }
+  searchEmpty.hidden = matches.length > 0;
+  return matches;
+}
+function openSearch() {
+  if (!desktop.open) return;
+  osSearch.hidden = false;
+  activeResult = 0;
+  renderSearchResults();
+  search.focus();
+  search.select();
+}
+function handleDesktopKeydown(event) {
+  if (!desktop.open) return;
+  if (event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey &&
+      event.key.toLowerCase() === 'f') {
+    event.preventDefault();
+    event.stopPropagation();
+    if (osSearch.hidden) openSearch();
+    else closeSearch();
+    return;
+  }
+  if (event.key === 'Escape' && !osSearch.hidden) {
+    event.preventDefault();
+    event.stopPropagation();
+    closeSearch();
+  } else if (event.key === 'Escape' && !picker.hidden) {
+    event.preventDefault();
+    closeWallpaperPicker();
+  }
+}
+document.addEventListener('keydown', handleDesktopKeydown, true);
+document.addEventListener('openadmin', () => {
+  const panel = document.getElementById('admin-panel');
+  const tab = document.getElementById('admin-tab');
+  if (desktop.open && panel && tab) desktop.append(panel, tab);
+}, true);
+desktop.addEventListener('close', () => {
+  closeWallpaperPicker();
+  closeSearch();
+  screenFrame.removeAttribute('src');
+  const panel = document.getElementById('admin-panel');
+  const tab = document.getElementById('admin-tab');
+  if (panel && tab && panel.parentElement === desktop) document.body.append(panel, tab);
+});
+osSearch.onclick = event => {
+  if (event.target === osSearch) closeSearch();
+};
+search.addEventListener('input', () => {
+  activeResult = 0;
+  renderSearchResults();
+});
+search.addEventListener('keydown', event => {
+  if (event.isComposing) return;
+  if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+    const matches = renderSearchResults();
+    if (!matches.length) return;
+    event.preventDefault();
+    const step = event.key === 'ArrowDown' ? 1 : -1;
+    activeResult = (activeResult + step + matches.length) % matches.length;
+    renderSearchResults();
+    return;
+  }
+  if (event.key !== 'Enter') return;
+  if (search.value === adminCommand) {
+    event.preventDefault();
+    search.blur();
+    search.value = '';
+    closeSearch();
+    document.dispatchEvent(new Event('openadmin'));
+    return;
+  }
+  const matches = renderSearchResults();
+  if (matches[activeResult]) {
+    event.preventDefault();
+    closeSearch();
+    matches[activeResult].run();
+  }
+});
 homeButton.onclick = () => showApp('os-apps');
-desktop.querySelector('#os-games').onclick = () => showApp('os-games');
-desktop.querySelector('#os-settings').onclick = () => showApp('wallpapers');
-for (const option of wallpaperOptions) {
-  option.onclick = () => {
-    game.wallpaper = option.dataset.view;
-    setWallpaper(game.wallpaper);
-    saveGame();
-    showApp('os-apps');
-  };
+for (const app of osAppCatalog) desktop.querySelector('#'+app.id).onclick = app.run;
+
+function openWallpaperPicker() {
+  if (!picker.hidden) return;
+  if (workspace.querySelector('#os-apps').hidden) showApp('os-apps');
+  picker.style.left = picker.style.top = '';
+  picker.hidden = false;
+  revealApp(picker);
 }
-desktop.querySelector('#os-reviews').onclick = () => {
+function closeWallpaperPicker() {
+  if (picker.hidden) return;
+  picker.hidden = true;
+  game.wallpaper = workspace.dataset.view;
+  saveGame();
+}
+desktop.querySelector('#wall-close').onclick = closeWallpaperPicker;
+for (const option of wallpaperOptions) option.onclick = () => setWallpaper(option.dataset.view);
+
+function placePicker(x,y) {
+  picker.style.left = Math.max(0,Math.min(x,workspace.clientWidth-picker.offsetWidth))+'px';
+  picker.style.top = Math.max(0,Math.min(y,workspace.clientHeight-picker.offsetHeight))+'px';
+}
+let wallDrag;
+handle.onpointerdown = event => {
+  if (!event.isPrimary || event.button || event.target.closest('button')) return;
+  handle.setPointerCapture(event.pointerId);
+  wallDrag = {id:event.pointerId,x:event.clientX-picker.offsetLeft,y:event.clientY-picker.offsetTop};
+};
+handle.onpointermove = event => {
+  if (wallDrag?.id === event.pointerId) placePicker(event.clientX-wallDrag.x,event.clientY-wallDrag.y);
+};
+handle.onlostpointercapture = () => { wallDrag = null; };
+new ResizeObserver(() => {
+  if (!picker.hidden && picker.style.left) placePicker(picker.offsetLeft,picker.offsetTop);
+}).observe(workspace);
+function openReviews() {
   desktop.querySelector('#business').textContent = '接待 '+game.served+' 位 · 售出 '+game.found.length+' 种 · '+(game.order==='waiting'?'暂无订单':recipe()[1]);
   const comments = desktop.querySelector('#comments');
   comments.textContent = game.reviews?.length ? '' : '还没有点评，等顾客尝过甜品再来看看吧！';
@@ -1625,14 +1930,228 @@ desktop.querySelector('#os-reviews').onclick = () => {
   }
   showApp('opinions');
   comments.parentElement.scrollTop = 0;
-};
-desktop.querySelector('#os-map').onclick = () => {
+}
+function openMap() {
+  closeWallpaperPicker();
   desktop.close();
   current = 'map';
   render();
-};
+}
 
 </script>
+<script>
+// Keep the balance and cart in one record so checkout needs one storage write.
+const shopState = (() => {
+  const key = 'jessies-shop.state.v2';
+  function read() {
+    const raw = localStorage.getItem(key);
+    if (raw) return JSON.parse(raw);
+    // Carry over existing visitors' data on the first save.
+    const coins = Number(localStorage.getItem('jessies-shop.wallet.v1'));
+    return {
+      cents: Math.round(coins * 100),
+      items: JSON.parse(localStorage.getItem('jessies-shop.cart.v1')) || {}
+    };
+  }
+
+  function save(state) {
+    localStorage.setItem(key, JSON.stringify(state));
+    window.dispatchEvent(new Event('shopchange'));
+  }
+
+  return {read, save};
+})();
+
+</script>
+<script>
+function initAdminPanel() {
+  const byId = id => document.getElementById(id);
+  const panel = byId('admin-panel');
+  const grip = byId('admin-grip');
+  const tab = byId('admin-tab');
+  const usd = byId('admin-usd');
+  const points = byId('admin-points');
+  const status = byId('admin-status');
+  const inCamper = document.body.hasAttribute('data-camper');
+  const key = inCamper ? 'mimi.camper.points.v1' : 'jessies-shop.game-points.v2';
+  const clamp = (value, max) => Math.max(0, Math.min(value, max));
+  const layoutKey = inCamper ? 'mimi.camper.admin-layout' : 'jessies-shop.admin-layout';
+  let drag, slide, dockingSide;
+
+  function scores() {
+    return JSON.parse(localStorage.getItem(key)) ?? (inCamper ? {points: 0, redeemed: []} : {
+      points: Number(localStorage.getItem('jessies-shop.game-points.v1')), redeemed: []
+    });
+  }
+
+  function refresh() {
+    try {
+      if (document.activeElement !== usd) {
+        usd.value = inCamper ? Number(game?.cash ?? 0).toFixed(2)
+          : (shopState.read().cents / 100).toFixed(2);
+      }
+      if (document.activeElement !== points) points.value = scores().points;
+    } catch {
+      status.textContent = 'Browser storage unavailable.';
+    }
+  }
+
+  function editor(form, input, scale, save, message) {
+    form.onsubmit = event => {
+      event.preventDefault();
+      const amount = input.valueAsNumber;
+      const value = Math.round(amount * scale);
+      if (!Number.isSafeInteger(value) || value < 0 || value / scale !== amount) {
+        status.textContent = 'Enter a valid nonnegative amount.';
+        return;
+      }
+      try {
+        save(value);
+        input.value = scale === 100 ? amount.toFixed(2) : amount;
+        status.textContent = message;
+      } catch {
+        status.textContent = 'Could not save to browser storage.';
+      }
+    };
+  }
+  editor(byId('admin-wallet'), usd, 100, cents => {
+    if (inCamper) {
+      if (!game) throw new Error('No active game');
+      game.cash = cents / 100;
+      if (!saveGame()) throw new Error('Storage failed');
+      const money = byId('money');
+      if (money && current !== 'lobby') money.textContent = '$' + game.cash;
+      return;
+    }
+    shopState.save({...shopState.read(), cents});
+  }, 'Wallet updated.');
+  editor(byId('admin-score'), points, 1, value => {
+    localStorage.setItem(key, JSON.stringify({...scores(), points:value}));
+    window.dispatchEvent(new Event('adminpoints'));
+    const frame = inCamper && document.querySelector('#computer-screen iframe');
+    if (frame?.hasAttribute('src')) {
+      try { frame.contentWindow.dispatchEvent(new Event('adminpoints')); } catch { /* Same-origin expected. */ }
+    }
+  }, 'Points updated.');
+
+  function move(x,y) {
+    panel.style.left = clamp(x, innerWidth - panel.offsetWidth) + 'px';
+    panel.style.top = clamp(y, innerHeight - panel.offsetHeight) + 'px';
+  }
+  function showTab(side, top) {
+    panel.hidden = true;
+    tab.hidden = false;
+    tab.dataset.side = side;
+    tab.style.left = side === 'left' ? '0' : 'auto';
+    tab.style.right = side === 'right' ? '0' : 'auto';
+    tab.style.top = clamp(top, innerHeight - tab.offsetHeight) + 'px';
+  }
+  function dock(side) {
+    if (slide) return;
+    const top = panel.offsetTop;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      showTab(side, top);
+      return;
+    }
+    const dx = side === 'left' ? -panel.offsetLeft - panel.offsetWidth - 32
+      : innerWidth - panel.offsetLeft + 32;
+    dockingSide = side;
+    panel.inert = true;
+    slide = panel.animate([{transform:'translateX(0)'}, {transform:'translateX(' + dx + 'px)'}],
+      {duration:360, easing:'cubic-bezier(.4,0,.2,1)'});
+    slide.onfinish = () => {
+      showTab(side, top);
+      panel.inert = false;
+      slide = dockingSide = null;
+    };
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (panel.hidden && tab.hidden) return;
+    const side = dockingSide || (tab.hidden ? null : tab.dataset.side);
+    const top = panel.hidden ? tab.offsetTop : panel.offsetTop;
+    sessionStorage.setItem(layoutKey, JSON.stringify({side, top, left:panel.offsetLeft}));
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+  });
+  function exitAdmin() {
+    slide?.cancel();
+    slide = dockingSide = drag = null;
+    panel.inert = false;
+    panel.hidden = tab.hidden = true;
+    sessionStorage.removeItem(layoutKey);
+  }
+  document.addEventListener('shopexit', exitAdmin);
+  function restoreLayout() {
+    const onHome = inCamper && (
+      (typeof current !== 'undefined' && current === 'lobby') ||
+      document.getElementById('home-host')?.hidden === false
+    );
+    if (document.body.classList.contains('on-start') || onHome) return exitAdmin();
+    panel.hidden = tab.hidden = true;
+    const saved = JSON.parse(sessionStorage.getItem(layoutKey));
+    if (!saved) return;
+    refresh();
+    if (saved.side) return showTab(saved.side, saved.top);
+    panel.hidden = false;
+    move(saved.left, saved.top);
+    if (document.body.hasAttribute('data-game-room')) {
+      dock(panel.offsetLeft + panel.offsetWidth / 2 <= innerWidth / 2 ? 'left' : 'right');
+    }
+  }
+  restoreLayout();
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) restoreLayout();
+  });
+
+  for (const button of grip.querySelectorAll('[data-side]')) {
+    button.onclick = () => dock(button.dataset.side);
+  }
+  tab.onclick = () => {
+    panel.hidden = false;
+    move(tab.dataset.side === 'left' ? 8 : innerWidth - panel.offsetWidth - 8, tab.offsetTop);
+    tab.hidden = true;
+  };
+  grip.onpointerdown = event => {
+    if (event.button !== 0 || event.target.closest('button') || drag) return;
+    event.preventDefault();
+    drag = {id:event.pointerId, x:event.clientX - panel.offsetLeft, y:event.clientY - panel.offsetTop};
+    grip.setPointerCapture(event.pointerId);
+  };
+  grip.onpointermove = event => {
+    if (event.pointerId === drag?.id) move(event.clientX - drag.x, event.clientY - drag.y);
+  };
+  grip.onpointerup = event => {
+    if (event.pointerId !== drag?.id) return;
+    const x = event.clientX - drag.x;
+    move(x, event.clientY - drag.y);
+    if (x < -24) dock('left');
+    else if (x + panel.offsetWidth > innerWidth + 24) dock('right');
+  };
+  grip.onlostpointercapture = () => { drag = null; };
+  window.addEventListener('resize', () => {
+    if (!panel.hidden) move(panel.offsetLeft, panel.offsetTop);
+    if (!tab.hidden) tab.style.top = clamp(tab.offsetTop, innerHeight - tab.offsetHeight) + 'px';
+  });
+  byId('admin-close').onclick = exitAdmin;
+  document.addEventListener('openadmin', () => {
+    if (slide) return;
+    panel.hidden = false;
+    tab.hidden = true;
+    status.textContent = 'This browser only';
+    refresh();
+    move(20, (innerHeight - panel.offsetHeight) / 2);
+  });
+  for (const event of ['storage','shopchange','gamepoints','camperchange']) {
+    window.addEventListener(event, () => {
+      if (!panel.hidden || !tab.hidden) refresh();
+    });
+  }
+}
+
+</script>
+<script>initAdminPanel();</script>
 <script>
 function cockpitView() {
   const [,name,icon] = parked();
@@ -1709,8 +2228,7 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>📍 ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
-    ${atShop ? button('go','退出','map') : ''}</div>`;
+    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
   if (current === 'window' && game.tutorial === 'window') {
@@ -1718,6 +2236,7 @@ function render(message='') {
     if (!saveGame()) message = '存档不可用，进度仅本次有效。';
   }
   const playing = current !== 'lobby';
+  if (!playing) document.dispatchEvent(new Event('shopexit'));
   updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
@@ -1779,7 +2298,7 @@ function render(message='') {
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -1969,14 +2488,18 @@ function turnView(dx) {
 }
 
 const roomPause = 200;
-let touchDirection = 0, lastTouchEnd = -Infinity;
+// Only a successful turn starts the cooldown, never a blocked or coasting sample.
+let lastRoomTurn = -Infinity;
+let lastRoomDir = 0;
+let roomStream = null;
+const roomReady = now => now - lastRoomTurn >= roomPause;
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
   if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
-  gesture = {blocked:event.timeStamp - lastTouchEnd < roomPause ? touchDirection : 0, id:event.pointerId, x:event.clientX, y:event.clientY};
+  gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
@@ -1992,8 +2515,10 @@ function trackSwipe(event) {
   if (!canTurn(dx)) return;
   swiped = true;
   if (rooms.includes(current)) {
-    gesture.direction = Math.sign(dx);
-    if (gesture.direction === gesture.blocked) return;
+    const dir = Math.sign(dx);
+    if (dir === lastRoomDir && !roomReady(event.timeStamp)) return;
+    lastRoomDir = dir;
+    lastRoomTurn = event.timeStamp;
   }
   turnView(dx);
 }
@@ -2001,10 +2526,6 @@ document.addEventListener('pointermove', trackSwipe, true);
 function endSwipe(event) {
   if (gesture?.id !== event.pointerId) return;
   if (event.type === 'pointerup') trackSwipe(event);
-  if (gesture.direction) {
-    touchDirection = gesture.direction;
-    lastTouchEnd = event.timeStamp;
-  }
   if (gesture.moved) swiped = true;
   scene.style.translate = '';
   gesture = null;
@@ -2019,9 +2540,6 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Track deliberate movement separately from the lifetime of the wheel stream.
-let lastRoomMotion = -Infinity;
-let roomDirection = 0;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -2034,21 +2552,63 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    roomDirection = 0;
+    roomStream = null;
     distance = 0;
   }, current === 'store' ? 100 : roomPause);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
-  const gap=now-lastWheelTime;
-  if (current === 'window' && roomDirection === Math.sign(dx)) {
-    // Tiny coasting deltas neither extend the pause nor start a second turn.
-    if (Math.abs(dx) < 3) return;
-    const rested = now - lastRoomMotion >= roomPause;
-    lastRoomMotion = now;
-    if (!rested) return;
+  if (rooms.includes(current)) {
+    const dir = Math.sign(dx);
+    const speed = Math.abs(dx);
+    if (roomStream && (now - roomStream.lastTime >= roomPause || dir !== roomStream.dir)) {
+      roomStream = null;
+      distance = 0;
+    }
+    if (roomStream) {
+      roomStream.lastTime = now;
+      if (!roomReady(now)) {
+        // Track the settling speed during the cooldown so a strong flick
+        // still decaying past 200ms cannot look like a fresh push.
+        roomStream.floor = roomStream.floor * 0.5 + speed * 0.5;
+        roomStream.riseCount = 0;
+        roomStream.riseTravel = 0;
+        return;
+      }
+      const floor = roomStream.floor;
+      if (speed < Math.max(6, floor * 1.6)) {
+        roomStream.floor = Math.min(floor, speed);
+        roomStream.riseCount = 0;
+        roomStream.riseTravel = 0;
+        return;
+      }
+      // Require two sustained samples clearly above the coasting floor so
+      // quantized wobble or a single spike cannot turn a second room, while
+      // gradual acceleration and firm pushes still go through.
+      roomStream.riseCount++;
+      roomStream.riseTravel += speed - floor;
+      if (roomStream.riseCount < 2 || roomStream.riseTravel < 8) return;
+      roomStream = null;
+      distance = 0;
+    }
+    if (!canTurn(dx)) {
+      distance = 0;
+      scene.style.translate = '';
+      return;
+    }
+    distance += dx;
+    // Allow immediate deliberate reversals while ignoring tiny lift recoil.
+    const threshold = dir !== lastRoomDir && !roomReady(now) ? 6 : 3;
+    if (Math.abs(distance) < threshold) return previewTurn(distance);
+    lastRoomTurn = now;
+    lastRoomDir = Math.sign(distance);
+    roomStream = {dir:lastRoomDir, floor:speed, lastTime:now, riseCount:0, riseTravel:0};
+    turnView(distance);
+    distance = 0;
+    return;
   }
+  const gap=now-lastWheelTime;
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
@@ -2066,10 +2626,6 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
-  if (rooms.includes(current)) {
-    roomDirection = Math.sign(distance);
-    lastRoomMotion = now;
-  }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
@@ -2215,6 +2771,7 @@ body.on-start > :is(.shop-nav,header,.menu-tools,#menu,#no-results,.shop-tools,#
   function switchView(start) {
     camper.hidden = start;
     host.hidden = !start;
+    if (start) document.dispatchEvent(new Event('shopexit'));
     document.title = start ? 'Mimi’s Shop | Start' : camperTitle;
     window.scrollTo(0,0);
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
