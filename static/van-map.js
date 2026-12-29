@@ -46,11 +46,18 @@ function townMap() {
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
+function placeCamper(surface) {
+  const [,,,x,y] = parked();
+  Object.assign(surface.querySelector('#camper').style,position(x,y));
+  const [roof,body,base]=game.trim.panels.map(paintColor);
+  surface.querySelector('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
+}
+
 async function drive(key, surface = scene) {
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
-  const marker = surface.querySelector('[data-vehicle], #camper');
+  const marker = surface.querySelector('#camper');
   const total = path.getTotalLength();
   // Measure segment endpoints so the van follows the shorter arc, including across the seam.
   const ruler = path.cloneNode();

@@ -53,7 +53,7 @@ const assert=require('node:assert/strict');
       await p.waitForSelector('#town-app');
       assert.equal(await p.evaluate(()=>current),'bedroom');
       assert.equal(await p.locator('#town-app button').count(),8);
-      assert.equal(await p.locator('#town-app .controls,#town-app [data-act]').count(),0);
+      assert.equal(await p.locator('#town-app .controls,#town-app [data-act]:not([data-act=drive])').count(),0);
       assert.ok(await p.locator('#town-app').evaluate(el=>{
         const r=el.getBoundingClientRect();
         return [...el.querySelectorAll('button')].every(b=>{
@@ -64,7 +64,14 @@ const assert=require('node:assert/strict');
       await click('#os-home');
       await p.waitForSelector('#os-apps');
       await click('#os-map');
-      await click('#town-app [data-stop=books]');
+      assert.ok(await p.isVisible('#town-app #camper .truck'));
+      assert.equal(await p.locator('#town-app .pin').count(),8);
+      const mapStyle = el=>['.truck','.pin button','.lake'].map(selector=>{
+        const node=el.querySelector(selector), css=getComputedStyle(node);
+        return [node.innerHTML,css.background,css.fontSize,css.border,css.padding,css.color];
+      });
+      const computerMap=await p.locator('#town-app').evaluate(mapStyle);
+      await click('#town-app [data-key=books]');
       await p.waitForSelector('#scene.visit');
       assert.equal(await p.evaluate(()=>game.stop),'books');
       await click('.controls [data-key=cockpit]');
@@ -78,6 +85,7 @@ const assert=require('node:assert/strict');
       }
       await click('.navigator');
       await p.waitForSelector('#scene.map');
+      assert.deepEqual(await p.locator('#scene').evaluate(mapStyle),computerMap);
       await click('#scene [data-key=store]');
       await p.waitForSelector('#scene.store');
       assert.deepEqual(errors,[]);
