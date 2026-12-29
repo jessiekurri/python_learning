@@ -19,7 +19,11 @@ const views = {
       ${button('locked','🔒 无限模式','',true)}
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
-  map: townMap,
+  map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
+    <div class="onboard-map map">
+      <button class="map-close" data-act="go" data-key="cockpit" aria-label="关闭地图">×</button>
+      ${townMap()}
+    </div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -42,12 +46,12 @@ function toolbar() {
   const destination=$('#destination');
   destination.hidden=current==='lobby';
   if (destination.hidden) return '';
-  const inside=rooms.includes(current);
+  const inside=rooms.includes(current) || current==='map';
   const [key,name]=parked();
   destination.textContent=inside?'去'+name:'回房车';
   destination.dataset.key=inside?(key==='store'?'store':'visit'):'cockpit';
   destination.disabled=inside && game.open;
-  const location=name+(inside || current==='map'?'旁':'');
+  const location=name+(inside?'旁':'');
   return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
     <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
 }
@@ -226,7 +230,7 @@ document.addEventListener('click', async event => {
     case 'create': return nameSlot(Number(key),true,true);
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key,control.closest('.map'));
+    case 'drive': return drive(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'buy':

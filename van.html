@@ -733,14 +733,9 @@ body.still .icebox .door{transition:none}
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button:active{box-shadow:none}
 .os-bar button{min-width:36px;line-height:26px}
-.os-bar button:not(#os-home){font-size:21px}
+.os-bar button{font-size:21px}
 #os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
 #workspace{position:relative;isolation:isolate;display:grid;place-items:center;overflow:hidden}
-#workspace[hidden]{display:none}
-#workspace #os-apps[hidden]{display:flex;visibility:hidden;opacity:0;pointer-events:none}
-@media(prefers-reduced-motion:no-preference){
- body:not(.still) #workspace #os-apps[hidden]{transition:opacity .18s,visibility 0s .18s}
-}
 #workspace,#wallpapers i{background:var(--view);background-size:cover}
 [data-view=grid]{--check:#a597e634;--base:#f3efff}
 [data-view=mint]{--check:#4eb49936;--base:#eafff2}
@@ -780,7 +775,6 @@ body.still .icebox .door{transition:none}
 @media(max-width:600px){
  .os-bar{font-size:12px;gap:5px;padding:7px}
  #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
- .os-bar:has(#os-home:not([hidden])) strong{display:none}
  #workspace section{padding:12px}
  #os-apps{flex-direction:column;top:5%}
  #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 23%,#eeeaff33 24% 32%}
@@ -851,6 +845,48 @@ body.still .icebox .door{transition:none}
 /* Map artwork fills the app, leaving navigation to the desktop bar. */
 #town-app{position:absolute;inset:0;overflow:hidden;background:#70cee9;color:var(--ink);text-align:center}
 .evening #town-app{background:#203665}
+
+#app-window{position:absolute;overflow:hidden;border:3px solid var(--os-ink);border-radius:16px;
+ background:#fffaf0;color:var(--os-ink);box-shadow:0 7px 22px #30224742}
+#app-window:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr)}
+#app-bar{display:flex;align-items:center;gap:7px;padding:5px 9px;background:var(--os-tint);
+ border-bottom:2px solid var(--os-ink);font-size:15px;touch-action:none;cursor:move;user-select:none}
+#app-bar button,.map-close{padding:0;width:29px;height:29px;border:2px solid currentColor;
+ border-radius:50%;font:800 20px/1 system-ui;box-shadow:none}
+#app-close,.map-close{background:#ffb6a9}
+#app-size{background:#b8e7bf}
+#app-title{margin-left:4px}
+.app-body{position:relative;min-height:0;overflow:hidden}
+#workspace #opinions{width:100%;height:100%;max-height:none;border:none;border-radius:0;box-shadow:none}
+#app-window.dragging iframe{pointer-events:none}
+#app-window.expanded{border-radius:0}
+.expanded #app-bar{cursor:default}
+.expanded [data-resize]{display:none}
+[data-resize]{position:absolute;right:0;bottom:0;touch-action:none;z-index:3}
+[data-resize=x]{top:42px;width:8px;cursor:ew-resize}
+[data-resize=y]{left:0;height:8px;cursor:ns-resize}
+[data-resize=xy]{width:22px;height:22px;cursor:nwse-resize;
+ background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
+
+.map-back{position:absolute;inset:0;filter:brightness(.67)}
+.onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
+ overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}
+.evening .onboard-map{background:#203665}
+.map-close{position:absolute;left:6px;top:6px;z-index:1}
+.onboard-map,#town-app{container-type:size}
+.map .pin{translate:-50% calc(-100% - min(4cqh,24px))}
+.map .pin button{min-width:min(21cqw,80px);font-size:clamp(11px,3.5cqh,15px);padding:2px min(1cqw,9px)}
+.map .pin span{font-size:min(6cqh,30px)}
+.map .lake{font-size:min(5cqw,6cqh,26px);letter-spacing:0}
+.map #camper .truck{font-size:min(1.6cqw,1.35cqh,6px)}
+@container (height < 310px) {
+ .map .pin span{display:none}
+ .map .pin button{padding:1px 3px}
+}
+@container (width < 330px) {
+ .map .pin button{font-size:11px;padding-inline:1px}
+ .map .pin button small{font-size:9px}
+}
 
 </style>
 <style>
@@ -1053,11 +1089,10 @@ body.still .icebox .door{transition:none}
 </main>
 <dialog id="computer-screen" aria-label="Mimi 的电脑">
   <form method="dialog" class="os-bar">
+    <button aria-label="关闭电脑">×</button>
     <strong>🐾 Mimi OS</strong>
-    <button type="button" id="os-home" hidden>‹ 桌面</button>
     <span id="os-time"></span>
     <button type="button" id="os-settings" aria-label="桌面设置" title="桌面设置">⚙︎</button>
-    <button aria-label="关闭电脑">×</button>
   </form>
   <div id="workspace">
     <div id="os-apps">
@@ -1098,12 +1133,22 @@ body.still .icebox .door{transition:none}
       </div>
 
     </section>
-    <div id="town-app" class="map" hidden aria-label="小镇地图"></div>
-    <section id="opinions" hidden>
-      <h2>动物点评</h2><p id="business"></p><div id="comments"></div>
-    </section>
+    <div id="app-window" hidden role="group" aria-labelledby="app-title">
+      <div id="app-bar">
+        <button id="app-close" aria-label="关闭软件">×</button>
+        <button id="app-size" aria-label="最大化">□</button>
+        <strong id="app-title"></strong>
+      </div>
+      <div class="app-body">
+        <div id="town-app" class="map" hidden aria-label="小镇地图"></div>
+        <section id="opinions" hidden>
+          <p id="business"></p><div id="comments"></div>
+        </section>
+        <iframe hidden title="小游戏和积分商城" data-href="desktop.html"></iframe>
+      </div>
+      <i data-resize="x"></i><i data-resize="y"></i><i data-resize="xy"></i>
+    </div>
   </div>
-  <iframe hidden title="小游戏和积分商城" data-href="desktop.html"></iframe>
   <div id="os-search" hidden role="dialog" aria-modal="false" aria-label="搜索软件">
     <div class="os-search-box">
       <div class="os-search-field">
@@ -2327,7 +2372,7 @@ function deliver(control) {
 const desktop = document.querySelector('#computer-screen');
 const screenFrame = desktop.querySelector('iframe');
 const workspace = desktop.querySelector('#workspace');
-const homeButton = desktop.querySelector('#os-home');
+const appWindow = desktop.querySelector('#app-window');
 const wallpaperOptions = desktop.querySelectorAll('[data-view]');
 const osSearch = desktop.querySelector('#os-search');
 const search = desktop.querySelector('#os-search-input');
@@ -2345,8 +2390,8 @@ const osAppCatalog = [
 let activeResult = 0;
 const fitScreen = new ResizeObserver(([entry]) => {
   const frame = entry.target.getBoundingClientRect();
-  desktop.style.width = frame.width+'px';
-  desktop.style.height = frame.height+'px';
+  desktop.style.width = frame.width * .93+'px';
+  desktop.style.height = frame.height * .9+'px';
 });
 fitScreen.observe(document.querySelector('main'));
 
@@ -2357,7 +2402,6 @@ function desktopMotion() {
 const townApp = desktop.querySelector('#town-app');
 const picker = desktop.querySelector('#wallpapers');
 const handle = desktop.querySelector('#wall-handle');
-const settingsButton = desktop.querySelector('#os-settings');
 function revealApp(panel) {
   if (desktopMotion()) panel.animate(
     [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
@@ -2371,24 +2415,29 @@ function showApp(id) {
   if (id !== 'town-app') clearTownApp();
   closeWallpaperPicker();
   const games = id === 'os-games';
-  homeButton.hidden = id === 'os-apps';
-  settingsButton.hidden = games;
-  screenFrame.hidden = true;
-  workspace.inert = games;
-  for (const panel of workspace.children) panel.hidden = panel.id !== id;
-  if (games) {
-    screenFrame.src = screenFrame.dataset.href;
-  } else {
+  const home = id === 'os-apps';
+  const changed = appWindow.dataset.app !== id;
+  appWindow.hidden = home;
+  appWindow.dataset.app = id;
+  townApp.hidden = id !== 'town-app';
+  desktop.querySelector('#opinions').hidden = id !== 'opinions';
+  if (!games) {
+    screenFrame.hidden = true;
     screenFrame.removeAttribute('src');
-    revealApp(desktop.querySelector('#'+id));
   }
+  if (home || !changed) return;
+  desktop.querySelector('#app-title').textContent = {
+    opinions:'动物点评', 'town-app':'小镇地图', 'os-games':'游戏大厅'
+  }[id];
+  resetAppWindow();
+  if (games) screenFrame.src = screenFrame.dataset.href;
+  revealApp(appWindow);
 }
 screenFrame.addEventListener('load', () => {
   if (!desktop.open || !screenFrame.hasAttribute('src')) return;
   try {
     screenFrame.contentWindow.addEventListener('keydown', handleDesktopKeydown, true);
   } catch { /* Same-origin expected; ignore if blocked. */ }
-  workspace.inert = true;
   screenFrame.hidden = false;
   revealApp(screenFrame);
 });
@@ -2523,12 +2572,11 @@ search.addEventListener('keydown', event => {
     matches[activeResult].run();
   }
 });
-homeButton.onclick = () => showApp('os-apps');
+desktop.querySelector('#app-close').onclick = () => showApp('os-apps');
 for (const app of osAppCatalog) desktop.querySelector('#'+app.id).onclick = app.run;
 
 function openWallpaperPicker() {
   if (!picker.hidden) return;
-  if (workspace.querySelector('#os-apps').hidden) showApp('os-apps');
   picker.style.left = picker.style.top = '';
   picker.hidden = false;
   revealApp(picker);
@@ -2611,6 +2659,64 @@ function accountPlay(source,key) {
   saveGame();
   render();
 }
+
+// 窗口坐标始终相对桌面，最大化时保留原来的尺寸和位置。
+const appBar = desktop.querySelector('#app-bar');
+const sizeButton = desktop.querySelector('#app-size');
+let windowBox, windowDrag;
+function fitAppWindow() {
+  if (appWindow.hidden || !workspace.clientWidth || !windowBox) return;
+  const w = workspace.clientWidth, h = workspace.clientHeight;
+  const box = appWindow.classList.contains('expanded') ? {x:0,y:0,w,h} : windowBox;
+  box.w = Math.min(w, Math.max(Math.min(340,w*.86), box.w));
+  box.h = Math.min(h, Math.max(Math.min(300,h*.8), box.h));
+  box.x = Math.max(0, Math.min(w-box.w, box.x));
+  box.y = Math.max(0, Math.min(h-box.h, box.y));
+  Object.assign(appWindow.style, {
+    left:box.x+'px',top:box.y+'px',width:box.w+'px',height:box.h+'px'
+  });
+}
+function expandApp(full) {
+  appWindow.classList.toggle('expanded',full);
+  sizeButton.textContent = full ? '❐' : '□';
+  sizeButton.setAttribute('aria-label', full ? '还原窗口' : '最大化');
+  fitAppWindow();
+}
+function resetAppWindow() {
+  const w = workspace.clientWidth, h = workspace.clientHeight;
+  const width = w < 500 ? w*.92 : w*.76;
+  windowBox = {x:w>=700?w-width-w*.04:(w-width)/2,y:h*.08,w:width,h:h*.84};
+  expandApp(false);
+}
+sizeButton.onclick = () => expandApp(!appWindow.classList.contains('expanded'));
+new ResizeObserver(fitAppWindow).observe(workspace);
+appWindow.addEventListener('pointerdown', e => {
+  if (e.button || windowDrag || appWindow.classList.contains('expanded') || e.target.closest('button')) return;
+  const edge = e.target.dataset.resize;
+  if (!edge && !appBar.contains(e.target)) return;
+  e.preventDefault();
+  appWindow.setPointerCapture(e.pointerId);
+  windowDrag = {id:e.pointerId,x:e.clientX,y:e.clientY,edge,box:{...windowBox}};
+  appWindow.classList.add('dragging');
+});
+appWindow.addEventListener('pointermove', e => {
+  if (windowDrag?.id !== e.pointerId) return;
+  const {x,y,edge,box} = windowDrag;
+  const dx=e.clientX-x, dy=e.clientY-y;
+  if (!edge) {
+    windowBox.x=box.x+dx;
+    windowBox.y=box.y+dy;
+  } else {
+    if (edge.includes('x')) windowBox.w=Math.min(workspace.clientWidth-box.x,box.w+dx);
+    if (edge.includes('y')) windowBox.h=Math.min(workspace.clientHeight-box.y,box.h+dy);
+  }
+  fitAppWindow();
+});
+appWindow.addEventListener('lostpointercapture', e => {
+  if (windowDrag?.id !== e.pointerId) return;
+  windowDrag = null;
+  appWindow.classList.remove('dragging');
+});
 
 </script>
 <script>
@@ -3117,7 +3223,11 @@ const views = {
       ${button('locked','🔒 无限模式','',true)}
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
-  map: townMap,
+  map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
+    <div class="onboard-map map">
+      <button class="map-close" data-act="go" data-key="cockpit" aria-label="关闭地图">×</button>
+      ${townMap()}
+    </div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -3140,12 +3250,12 @@ function toolbar() {
   const destination=$('#destination');
   destination.hidden=current==='lobby';
   if (destination.hidden) return '';
-  const inside=rooms.includes(current);
+  const inside=rooms.includes(current) || current==='map';
   const [key,name]=parked();
   destination.textContent=inside?'去'+name:'回房车';
   destination.dataset.key=inside?(key==='store'?'store':'visit'):'cockpit';
   destination.disabled=inside && game.open;
-  const location=name+(inside || current==='map'?'旁':'');
+  const location=name+(inside?'旁':'');
   return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
     <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
 }
@@ -3324,7 +3434,7 @@ document.addEventListener('click', async event => {
     case 'create': return nameSlot(Number(key),true,true);
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key,control.closest('.map'));
+    case 'drive': return drive(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'buy':
