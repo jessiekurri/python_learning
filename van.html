@@ -650,6 +650,66 @@ body.still .icebox .door{transition:none}
 
 </style>
 <style>
+.bell-model{position:relative;display:block;width:60px;aspect-ratio:24/19;flex:none;filter:drop-shadow(0 3px 1px #6d392e3a)}
+.bell-model canvas{display:block;width:100%;height:100%}
+.bell-model i{position:absolute;left:33%;top:48%;width:8%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff 0 11%,transparent 14%),#482a32}
+.bell-model i+i{left:59%}
+.bell-model b{position:absolute;right:0;top:5%;font:24px/1 system-ui;rotate:15deg}
+@media(prefers-reduced-motion:no-preference){
+ .bell-model i{animation:bell-blink 4.3s infinite}
+ .call-bell:hover .bell-model,#bell-guide[open] .bell-model{animation:bell-pop .42s ease-out;transform-origin:bottom}
+}
+@keyframes bell-blink{0%,76%,84%,100%{transform:scaleY(1)}79%{transform:scaleY(.06)}82%{transform:scaleY(1.2)}}
+@keyframes bell-pop{30%{transform:scale(1.1,.8)}60%{transform:scale(.93,1.12)}80%{transform:scale(1.04,.96)}}
+.kitchen .recipe-strip{display:flex;align-items:center;gap:5px;padding:0 2%;text-align:left;min-width:0}
+.call-bell,.call-bell:enabled:active{display:flex;align-items:center;flex:none;background:transparent;border:0;box-shadow:none;padding:0;font-size:14px;line-height:1.1;position:relative;z-index:2}
+.call-bell .bell-model{width:49px}
+.call-bell .bell-model b{font-size:15px}
+.recipe-strip .ticket{min-width:0;max-height:38px}
+.bell-prompt{font-size:13px;margin:auto;text-align:center}
+#bell-guide{width:min(94vw,600px);padding:0;overflow:hidden;color:var(--ink);background:#fff8e8;border-radius:24px;box-shadow:0 5px #92533a}
+#bell-guide::backdrop{background:#35203963;backdrop-filter:blur(4px)}
+#bell-guide[open]{display:grid;grid-template-rows:auto auto minmax(0,1fr);height:min(82svh,560px);max-height:94svh}
+.bell-head{display:flex;gap:10px;align-items:center;background:#ffe9b5;padding:10px 16px;text-align:left}
+.bell-head small,.bell-step small{font-size:13px;letter-spacing:0;color:#83503c}
+.bell-head form{margin-left:auto}
+#bell-guide nav{display:flex;gap:4px;padding:8px;justify-content:center;border-bottom:2px solid #efdbb8}
+#bell-guide nav button{flex:auto;border:none;box-shadow:none;font-size:14px;padding:8px 3px;border-radius:10px}
+#bell-guide nav [aria-pressed=true]{background:#89462f;color:white}
+#bell-guide article{overflow:auto;overscroll-behavior:contain;text-align:left;padding:12px 16px 22px;font-size:15px}
+#bell-guide section{border-radius:15px;background:white;padding:13px;margin-bottom:10px;border:2px solid #f1d8b4}
+#bell-guide h3,#bell-guide p{margin:4px 0 8px}
+#bell-guide summary{cursor:pointer;padding:6px 0}
+#bell-guide details p{font-weight:500}
+#bell-guide progress{width:100%;accent-color:#69965a}
+#bell-guide .ticket{white-space:normal;padding:8px}
+.bell-item,.bell-step{padding:7px 0;border-top:1px dashed #e8caa8}
+.bell-item{display:flex;justify-content:space-between;align-items:center;gap:4px}
+.bell-item button,#bell-guide section button{padding:5px 11px;font-size:14px;background:#bce69d}
+.bell-item button:disabled{background:#eee4d6}
+@media(max-width:600px){
+ .call-bell .bell-model{width:43px}
+ .call-bell>span:last-child{display:none}
+ .bell-prompt{font-size:11px}
+ #bell-guide nav{padding:5px 2px;gap:1px}
+ #bell-guide nav button{font-size:12px;padding:8px 1px}
+ #bell-guide article{padding:8px;font-size:14px}
+ .bell-head{padding:5px 10px}
+ .bell-head small{font-size:11px}
+ .pin button small{white-space:nowrap}
+}
+.bell-fit{display:grid;place-items:center;padding:12px 0 18px;background:radial-gradient(ellipse at 50% 85%,#efd8ae 0 18%,transparent 19%)}
+.bell-fit .bell-model{width:150px}
+.bell-fit .bell-model b{font-size:48px}
+@media(min-width:651px){
+ .kitchen .recipe-strip{padding-inline:48px}
+}
+@media(max-width:650px){
+ .window .guest small{letter-spacing:0;font-size:clamp(9px,2.9vw,11px);white-space:nowrap}
+}
+
+</style>
+<style>
 .os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:var(--os-tint);border-bottom:3px solid var(--os-ink)}
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
 #computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button:active{box-shadow:none}
@@ -1061,6 +1121,15 @@ body.still .icebox .door{transition:none}
 </aside>
 <button id="admin-tab" aria-label="Restore admin panel" hidden>Admin</button>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
+<dialog id="bell-guide" aria-labelledby="bell-title">
+  <div class="bell-head">
+    <div class="bell-preview"></div>
+    <div><strong id="bell-title">服务铃</strong><small>已暂停 · 换装不耗时</small></div>
+    <form method="dialog"><button aria-label="关闭服务铃">×</button></form>
+  </div>
+  <nav aria-label="服务铃功能"></nav>
+  <article></article>
+</dialog>
 <script>
 const tankCapacity = 30;
 const fuelPrice = 1;
@@ -1548,6 +1617,7 @@ function expireGuests(seconds=0) {
 }
 function endDay(save=true) {
   game.open=false;
+  bellGuide.data().servedToday=false;
   game.basket={};
   if (game.day>=timing.days) {
     game.finished=true;
@@ -1573,7 +1643,7 @@ function restFor(minutes) {
   }
 }
 function advanceTime(minutes,{rest=false,save=true}={}) {
-  if (game.finished || minutes<=0) return;
+  if (bellGuide.paused() || game.finished || minutes<=0) return;
   const s=shift();
   let end=Math.min(s.end,game.time+minutes);
   // Half-minute ticks preserve fractional patience and departure-before-arrival ordering.
@@ -1598,7 +1668,7 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
   if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
-  if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  if (bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();
@@ -1762,6 +1832,8 @@ function serveOrder(guest) {
   }
   game.cash+=price;
   game.served++;
+  bellGuide.finish('serve');
+  bellGuide.data().servedToday=true;
   removeOrder(order);
   if (game.open) addScheduled();
   advanceTime(minutes);
@@ -1783,6 +1855,7 @@ function act(action, key) {
       if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
       for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
       game.cash-=cost;
+      bellGuide.finish('shop');
       game.basket={};
       delete game.tutorial;
       advanceTime(timing.costs.checkout);
@@ -1803,6 +1876,7 @@ function act(action, key) {
       for (const k of game.tray) stock[k]--;
       game.tray=[];
       if (game.made<0) return '制作失败，点垃圾桶丢弃';
+      bellGuide.finish('make');
       return game.plates.includes(null) ? recipes[game.made][1]+'做好了！点空托盘放入' : '托盘已满，先交付或丢弃一份';
     }
     case 'plate': {
@@ -1881,12 +1955,12 @@ function trip(key) {
   const size=stops.length;
   const forward=(stops.findIndex(s=>s[0]===key)-stops.indexOf(parked())+size)%size;
   const direction=forward===size/2?(game.direction||1):forward<size/2?1:-1;
-  return {direction,minutes:Math.min(forward,size-forward)*timing.costs.stop};
+  return {direction,fuel:forward?1:0,minutes:Math.min(forward,size-forward)*timing.costs.stop};
 }
 function townMap() {
   return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
-    ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分</small>`,key,game.open)}</div>`).join('')}
+    ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
@@ -1899,7 +1973,7 @@ function placeCamper(surface) {
 
 async function drive(key, surface = scene) {
   if (game.open || driving) return;
-  const {direction,minutes}=trip(key);
+  const {direction,minutes,fuel}=trip(key);
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
@@ -1937,7 +2011,10 @@ async function drive(key, surface = scene) {
     if (!marker.isConnected || !desktop.open || surface.hidden) return;
     desktop.close();
   }
-  if (from !== to) game.fuel = Math.max(0, game.fuel - 1);
+  if (fuel) {
+    bellGuide.finish('drive');
+    game.fuel=Math.max(0,game.fuel-fuel);
+  }
   if (minutes) game.direction=direction;
   game.stop = key;
   current = key==='store'?'store':'visit';
@@ -1952,11 +2029,12 @@ function guestCard(order) {
   const {guest,left,items,patience,initial}=order;
   const [face,name]=guests[guest];
   const price=items.reduce((sum,i)=>sum+recipes[i][2],0);
+  const totalTime=items.reduce((sum,i)=>sum+recipes[i][4],0);
   const label=Object.entries(counts(left)).map(([i,n])=>recipes[i][0]+recipes[i][1]+(n>1?'×'+n:'')).join('<br>');
   return `<div class="guest">
     <button class="${patience<initial*timing.warning?'urgent':''}" data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
       <strong>${label}</strong><big>${face}</big>
-      <small>${name} · ${items.length-left.length}/${items.length} · $${price}</small>
+      <small>${name} ${items.length-left.length}/${items.length} $${price} ${totalTime}分</small>
       <meter min="0" max="${initial}" low="${initial*timing.warning}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
     </button></div>`;
 }
@@ -1966,7 +2044,7 @@ function counter() {
   let display='';
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市 · '+trip('store').minutes+'分')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
+      button('supplies','去超市 · '+trip('store').minutes+'分 · '+trip('store').fuel+'L')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
   } else if (game.open) {
     const next=game.plan[game.cursor]?.at??s.close;
     display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
@@ -2023,10 +2101,9 @@ function stockPlan() {
     const amount=estimate(n);
     return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
-  modal('今日备货 · 约 '+estimate(game.plan.length)+' 位顾客',
-    `<p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
+  return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
     <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
-    <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`);
+    <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
 function showBasket() {
   const cost=basketCost();
@@ -2049,7 +2126,7 @@ function showActivities() {
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].map(([action,label])=>
     button('activity',label+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' '));
+      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;
@@ -2077,15 +2154,15 @@ function performActivity(key) {
 <script>
 function needed(key) {
   const order=hintedOrder();
-  return order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
+  return bellGuide.data().tips && order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
 }
 function orderTicket() {
   const order=hintedOrder();
   if (!order) return '';
   const lines=Object.entries(counts(order.left)).map(([i,n])=>{
     const [,name,,needs,minutes]=recipes[i];
-    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
-    return `<div><b>${name} ×${n} · ${minutes*n}分</b> ${list}</div>`;
+    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+(q>1?'×'+q:'')).join(' ');
+    return `<div><b>${name}${n>1?' ×'+n:''} · ${minutes*n}分</b> ${list}</div>`;
   });
   return `<div class="ticket">${lines.join('')}</div>`;
 }
@@ -2103,10 +2180,18 @@ function plating() {
     <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
     <div class="plates">${plates.join('')}</div></div>`;
 }
+function recipeStrip() {
+  const order=hintedOrder();
+  const help=game.open?'点铃查看食谱':'点铃查看购买清单';
+  const dish=game.tray.length?matchDish(game.tray):-1;
+  const time=dish>=0?'制作 '+recipes[dish][4]+' 分钟 · 交付时结算':help;
+  const detail=bellGuide.data().tips && order?orderTicket():`<span class="bell-prompt">${time}</span>`;
+  return bellGuide.counterBell()+detail;
+}
 function kitchen() {
   const crusher = `<button class="crusher" data-act="crush"
     ${game.tray.includes('ice')?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
-  return `<div class="kitchen"><div class="recipe-strip">${orderTicket()}</div>
+  return `<div class="kitchen"><div class="recipe-strip">${recipeStrip()}</div>
     <div class="countertop">
       <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
         <button class="fridge-toggle" data-act="fridge" aria-expanded="${fridgeOpen}">${fridgeOpen?'关门':'冰箱'}</button>
@@ -2177,7 +2262,11 @@ function deliver(control) {
   const card=control.closest('.guest');
   const rect=card.getBoundingClientRect();
   const waiting=new Set(game.queue);
-  const message=serveOrder(guest);
+  let message;
+  if (game.plates.every(i=>i===null) && bellGuide.data().tips) {
+    game.focus=guest;
+    message=guests[guest][1]+'的食谱已显示';
+  } else message=serveOrder(guest);
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
   for (const q of game.queue) {
     if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');
@@ -2469,6 +2558,8 @@ function openReviews() {
 }
 function openMap() {
   if (!townApp.hidden) return;
+  bellGuide.finish('map');
+  bellGuide.learn('map');
   townApp.innerHTML = townMap();
   placeCamper(townApp);
   showApp('town-app');
@@ -2738,6 +2829,236 @@ function cockpitView() {
 
 </script>
 <script>
+// All progress belongs to the active camper save. The dialog itself is transient.
+const bellGuide=(()=>{
+  const panel=document.querySelector('#bell-guide');
+  const lessons={
+    room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
+    clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
+    window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
+    map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
+    store:['出行','采购食材','滑动切换货架。点食材加入购物篮，在结账台支付后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动逛货架，选好后去结账台。'],
+    kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
+    orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
+    patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
+    outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','服务铃装饰已解锁，去服装店看看吧！'],
+    fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
+    fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
+    books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
+    bank:['出行','银行','借款和还款每次 100 美元，分别需要 '+timing.costs.bank+' 分钟。余额足够才能还款。','在柜台查看欠款和可用操作。'],
+    repair:['出行','修车','选择维修程度前先看耗时，别错过开店时间。','点检查车况选择维修项目。'],
+    market:['出行','集市','点柜台选择聊天、听故事或参加活动，每次行动耗时不同。','点活动查看需要的时间。'],
+    cockpit:['房车','驾驶区','仪表盘显示剩余油量。点导航打开地图，点地点出发。','点导航查看小镇地图。'],
+    garage:['出行','改装房车','双指拖动查看车身，选择部位后再选择颜色，也可以更换轮胎。','先选车身部位，再挑颜色。']
+  };
+  const steps=[
+    ['window','切换到营业窗口','左右滑动切换房间'],
+    ['map','打开小镇地图','点驾驶区导航或电脑上的地图'],
+    ['drive','移动房车','在地图选择另一个地点'],
+    ['shop','购买食材','超市选好食材后完成一次结账'],
+    ['make','制作甜品','按食谱搭配，成功制作一份料理'],
+    ['serve','交付订单','将成品放入托盘，点顾客完成一整单']
+  ];
+  const ornaments={
+    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
+  };
+  const data=()=>game.bell??={seen:[],done:[],owned:[],wear:'',tips:false};
+  const unlocked=()=>steps.every(([id])=>data().done.includes(id));
+  function finish(id) {
+    const b=data();
+    if (!b.done.includes(id)) b.done.push(id);
+  }
+  function learn(id) {
+    const b=data();
+    if (!lessons[id] || b.seen.includes(id)) return '';
+    b.seen.push(id);
+    saveGame();
+    return '🛎️ '+lessons[id][3];
+  }
+  function notice() {
+    if (current==='lobby') return '';
+    if ((current==='window' || current==='map') && !data().done.includes(current)) {
+      finish(current);
+      saveGame();
+    }
+    if (unlocked() && !data().seen.includes('outfit')) return learn('outfit');
+    if (current==='window') {
+      if (!data().seen.includes('window')) return learn('window');
+      if (game.queue.length) {
+        const first=learn('orders');
+        const rules=learn('patience');
+        return first || rules;
+      }
+      return learn('kitchen');
+    }
+    return learn(({bedroom:'room',cockpit:'cockpit',map:'map',store:'store',visit:parked()[0]})[current]);
+  }
+  function tasks() {
+    const pending=steps.filter(([id])=>!data().done.includes(id));
+    const progress=steps.length-pending.length;
+    const daily=game.open && !data().servedToday;
+    return `<section><h3>新手任务 · ${progress} / ${steps.length}</h3>
+      <progress aria-label="新手任务进度" max="${steps.length}" value="${progress}"></progress>
+      ${pending.length?'<p>下一步 · '+pending[0][2]+'</p>':'<p>已完成！服务铃常驻柜台，装饰已解锁。</p>'}
+      ${steps.map(([id,title,hint])=>`<div class="bell-step">${data().done.includes(id)?'✓':'○'} ${title}<small>${hint}</small></div>`).join('')}</section>
+      ${daily?`<section><h3>今日首单 · 0 / 1</h3>完成一位顾客的全部料理<br>第 ${game.day} 天 ${formatTime(shift().close)} 截止 · 剩余 ${shift().close-game.time} 分钟<p>点食谱，按当前顾客的订单备餐。</p></section>`:''}`;
+  }
+  function tutorials() {
+    const groups=new Map();
+    for (const id of data().seen) {
+      if (!lessons[id]) continue;
+      const [category,title,body]=lessons[id];
+      if (!groups.has(category)) groups.set(category,[]);
+      groups.get(category).push(`<details><summary>${title}</summary><p>${body}</p></details>`);
+    }
+    return [...groups].map(([name,list])=>'<section><h3>'+name+'</h3>'+list.join('')+'</section>').join('');
+  }
+  function cookbook() {
+    const q=hintedOrder();
+    return (q?`<section><h3>${guests[q.guest].join(' ')} 的订单</h3>${orderTicket()}
+      <p>点柜台订单切换食谱。托盘里有对应餐品时会直接交付，整单完成后结算制作时间。</p>
+      <button data-guide="toggle">${data().tips?'收起柜台食谱':'显示柜台食谱'}</button></section>`:'')+
+      '<section><h3>全部食谱 · 每份制作时间</h3>'+recipes.map(([icon,name,,needs,time])=>
+        `<div class="bell-step">${icon} ${name} · ${time} 分钟<small>${needs.map(k=>ingredients[k][1]).join(' ＋ ')}</small></div>`).join('')+'</section>';
+  }
+  function wardrobe(shop=false) {
+    const b=data();
+    if (!unlocked()) return '<p>完成新手任务后解锁服务铃装饰。</p>';
+    const rows=Object.entries(ornaments).filter(([id])=>shop || b.owned.includes(id)).map(([id,[icon,name,cost]])=>{
+      const own=b.owned.includes(id);
+      const control=shop?button('buy-bell',own?'已拥有':'$'+cost+' · '+timing.costs.fashion+'分',id,own||game.cash<cost):
+        `<button data-wear="${id}">${id===b.wear?'摘下':'佩戴'}</button>`;
+      return `<div class="bell-item">${icon} ${name} ${control}</div>`;
+    });
+    const preview=shop?'':'<div class="bell-fit">'+model()+'</div>';
+    return '<section><h3>服务铃专属</h3>'+preview+(rows.join('')||'<p>去服装店购买第一件装饰吧。</p>')+'</section>';
+  }
+  function buy(id) {
+    if (game.open || current!=='visit' || parked()[0]!=='fashion' || !unlocked() ||
+        !Object.hasOwn(ornaments,id) || data().owned.includes(id)) return;
+    const [,name,price]=ornaments[id];
+    if (game.cash<price) return;
+    game.cash-=price;
+    data().owned.push(id);
+    advanceTime(timing.costs.fashion);
+    render(saveGame()?'已购买'+name+'，点柜台服务铃佩戴。':'存档不可用');
+  }
+  function model() {
+    return `<span class="bell-model" aria-hidden="true"><canvas width="240" height="190"></canvas>
+      <i></i><i></i><b>${ornaments[data().wear]?.[0]||''}</b></span>`;
+  }
+  function counterBell() {
+    return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
+  }
+  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰'};
+  function page(id) {
+    if (id==='toggle') {
+      data().tips=!data().tips;
+      id='recipes';
+    } else if (id==='recipes') data().tips=true;
+    if (id==='recipes') {
+      learn('kitchen');
+      if (game.queue.length) { learn('orders'); learn('patience'); }
+    }
+    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe};
+    panel.querySelector('nav').innerHTML=Object.entries(tabs).map(([key,name])=>
+      `<button data-guide="${key}" aria-pressed="${id===key}">${name}</button>`).join('');
+    const content=panel.querySelector('article');
+    content.innerHTML=views[id]();
+    content.scrollTop=0;
+    panel.querySelector('.bell-preview').innerHTML=model();
+    paintBell(panel);
+    paintBell(content);
+    saveGame();
+  }
+  function chatter() {
+    const line={bow:'这只蝴蝶结像草莓糖！',leaf:'铃铛也发芽啦？',crown:'今天是国王值班呀！'}[data().wear];
+    const q=game.queue.find(order=>[0,1,2].includes(order.guest));
+    if (!line || !q || data().chatDay===game.day) return '';
+    data().chatDay=game.day;
+    saveGame();
+    return guests[q.guest][0]+'「'+line+'」';
+  }
+  let suspended=[];
+  function open() {
+    if (current!=='window' || panel.open) return;
+    page(game.queue.length?'recipes':'tasks');
+    suspended=scene.getAnimations({subtree:true}).filter(a=>a.playState==='running');
+    suspended.forEach(a=>a.pause());
+    panel.showModal();
+  }
+  panel.addEventListener('click',event=>{
+    const el=event.target.closest('button');
+    if (el?.dataset.guide) page(el.dataset.guide);
+    const id=el?.dataset.wear;
+    if (id && unlocked() && data().owned.includes(id)) {
+      data().wear=data().wear===id?'':id;
+      page('style');
+    }
+  });
+  panel.addEventListener('close',()=>{
+    suspended.forEach(a=>{if (a.playState==='paused') a.play();});
+    suspended=[];
+    if (current!=='window') return;
+    const strip=scene.querySelector('.recipe-strip');
+    strip.innerHTML=recipeStrip();
+    paintBell(strip);
+    for (const el of scene.querySelectorAll('[data-act=add]')) {
+      el.classList.toggle('wanted',!!needed(el.dataset.key));
+    }
+    scene.querySelector('.icebox').classList.toggle('wanted',aisles[0][2].some(needed));
+  });
+  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,open,paused:()=>panel.open};
+})();
+
+// Revolve the bell profile and project its rings with a fixed, slightly elevated camera.
+function paintBell(root) {
+  const canvas=root.querySelector('.bell-model canvas');
+  if (!canvas) return;
+  const ctx=canvas.getContext('2d');
+  if (paintBell.image) {ctx.drawImage(paintBell.image,0,0);return;}
+  const profile=[
+    [95,147,'#65392f'],[96,139,'#8a4334'],[91,130,'#f47b56'],[79,127,'#713d2a'],
+    [83,122,'#935022'],[80,114,'#ffc34c'],[74,108,'#ec892c'],
+    [72,93,'#ffb633'],[66,77,'#ffc345'],[54,62,'#ffd25b'],[38,52,'#ffdb77'],
+    [18,47,'#ffe799'],[11,45,'#883c24'],[11,32,'#c06422'],
+    [23,31,'#884126'],[24,23,'#eb8236'],[19,17,'#ffbc42'],[1,15,'#fff1a7']
+  ];
+  const point=([r,y],a)=>[120+r*Math.cos(a),y+r*.23*Math.sin(a)];
+  ctx.lineJoin='round';
+  function polygon(points,fill,stroke,width) {
+    ctx.beginPath();
+    for (const p of points) ctx.lineTo(...p);
+    ctx.closePath();
+    ctx.fillStyle=fill;ctx.fill();
+    ctx.strokeStyle=stroke;ctx.lineWidth=width;ctx.stroke();
+  }
+  const rings=profile.map(row=>Array.from({length:49},(_,i)=>point(row,i*Math.PI/24)));
+  for (const outline of [true,false]) {
+    for (let r=1;r<rings.length;r++) {
+      const radius=profile[r][0],color=profile[r][2];
+      const shade=ctx.createLinearGradient(120-radius,0,120+radius,0);
+      for (const [t,c] of [[0,'#74342060'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#80371488']]) shade.addColorStop(t,c);
+      for (const i of [24,0]) {
+        const points=rings[r-1].slice(i,i+25).concat(rings[r].slice(i,i+25).reverse());
+        if (outline) polygon(points,'#5b3329','#5b3329',9);
+        else {
+          polygon(points,color,color,1);
+          if (!i) polygon(points,shade,shade,.6);
+        }
+      }
+    }
+  }
+  ctx.fillStyle='#fff9d1';
+  ctx.beginPath();ctx.ellipse(85,74,13,5,-.7,0,2*Math.PI);ctx.fill();
+  ctx.beginPath();ctx.arc(68,89,3,0,2*Math.PI);ctx.fill();
+  ctx.strokeStyle='#6a372a';ctx.lineWidth=4;ctx.lineCap='round';
+  ctx.beginPath();ctx.arc(120,106,8,.45,Math.PI-.45);ctx.stroke();
+  paintBell.image=canvas;
+}
+
+</script>
+<script>
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
 const bag = $('#bag');
@@ -2772,7 +3093,6 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${button('forecast','购买清单')}
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
@@ -2816,6 +3136,8 @@ function render(message='') {
   studioResize.disconnect();
   scene.innerHTML = views[current]();
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
+  if (current==='window') paintBell(scene);
+  const tip=bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
   if (rooms.includes(current)) {
@@ -2831,9 +3153,11 @@ function render(message='') {
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
     '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
-    game.time<shift().open && rooms.includes(current)?'查看备货单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
+    game.time<shift().open && rooms.includes(current)?'点柜台服务铃查看购买清单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
+  const hint=tip && !message.includes('存档') ? tip : message;
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -2934,7 +3258,8 @@ document.addEventListener('click', async event => {
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
-    case 'forecast': return stockPlan();
+    case 'bell': return bellGuide.open();
+    case 'buy-bell': return bellGuide.buy(key);
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
@@ -2965,7 +3290,7 @@ document.addEventListener('click', async event => {
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
-    case 'rest': case 'adjust': return showRest(action==='rest');
+    case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': return showActivities();

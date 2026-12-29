@@ -3,11 +3,12 @@ function guestCard(order) {
   const {guest,left,items,patience,initial}=order;
   const [face,name]=guests[guest];
   const price=items.reduce((sum,i)=>sum+recipes[i][2],0);
+  const totalTime=items.reduce((sum,i)=>sum+recipes[i][4],0);
   const label=Object.entries(counts(left)).map(([i,n])=>recipes[i][0]+recipes[i][1]+(n>1?'×'+n:'')).join('<br>');
   return `<div class="guest">
     <button class="${patience<initial*timing.warning?'urgent':''}" data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
       <strong>${label}</strong><big>${face}</big>
-      <small>${name} · ${items.length-left.length}/${items.length} · $${price}</small>
+      <small>${name} ${items.length-left.length}/${items.length} $${price} ${totalTime}分</small>
       <meter min="0" max="${initial}" low="${initial*timing.warning}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
     </button></div>`;
 }
@@ -17,7 +18,7 @@ function counter() {
   let display='';
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市 · '+trip('store').minutes+'分')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
+      button('supplies','去超市 · '+trip('store').minutes+'分 · '+trip('store').fuel+'L')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
   } else if (game.open) {
     const next=game.plan[game.cursor]?.at??s.close;
     display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
@@ -74,10 +75,9 @@ function stockPlan() {
     const amount=estimate(n);
     return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
-  modal('今日备货 · 约 '+estimate(game.plan.length)+' 位顾客',
-    `<p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
+  return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
     <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
-    <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`);
+    <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
 function showBasket() {
   const cost=basketCost();
@@ -100,7 +100,7 @@ function showActivities() {
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].map(([action,label])=>
     button('activity',label+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' '));
+      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;

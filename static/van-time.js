@@ -100,6 +100,7 @@ function expireGuests(seconds=0) {
 }
 function endDay(save=true) {
   game.open=false;
+  bellGuide.data().servedToday=false;
   game.basket={};
   if (game.day>=timing.days) {
     game.finished=true;
@@ -125,7 +126,7 @@ function restFor(minutes) {
   }
 }
 function advanceTime(minutes,{rest=false,save=true}={}) {
-  if (game.finished || minutes<=0) return;
+  if (bellGuide.paused() || game.finished || minutes<=0) return;
   const s=shift();
   let end=Math.min(s.end,game.time+minutes);
   // Half-minute ticks preserve fractional patience and departure-before-arrival ordering.
@@ -150,7 +151,7 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
   if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
-  if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  if (bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();

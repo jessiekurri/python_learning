@@ -139,6 +139,8 @@ function serveOrder(guest) {
   }
   game.cash+=price;
   game.served++;
+  bellGuide.finish('serve');
+  bellGuide.data().servedToday=true;
   removeOrder(order);
   if (game.open) addScheduled();
   advanceTime(minutes);
@@ -160,6 +162,7 @@ function act(action, key) {
       if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
       for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
       game.cash-=cost;
+      bellGuide.finish('shop');
       game.basket={};
       delete game.tutorial;
       advanceTime(timing.costs.checkout);
@@ -180,6 +183,7 @@ function act(action, key) {
       for (const k of game.tray) stock[k]--;
       game.tray=[];
       if (game.made<0) return '制作失败，点垃圾桶丢弃';
+      bellGuide.finish('make');
       return game.plates.includes(null) ? recipes[game.made][1]+'做好了！点空托盘放入' : '托盘已满，先交付或丢弃一份';
     }
     case 'plate': {

@@ -43,12 +43,12 @@ function trip(key) {
   const size=stops.length;
   const forward=(stops.findIndex(s=>s[0]===key)-stops.indexOf(parked())+size)%size;
   const direction=forward===size/2?(game.direction||1):forward<size/2?1:-1;
-  return {direction,minutes:Math.min(forward,size-forward)*timing.costs.stop};
+  return {direction,fuel:forward?1:0,minutes:Math.min(forward,size-forward)*timing.costs.stop};
 }
 function townMap() {
   return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
-    ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分</small>`,key,game.open)}</div>`).join('')}
+    ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
@@ -61,7 +61,7 @@ function placeCamper(surface) {
 
 async function drive(key, surface = scene) {
   if (game.open || driving) return;
-  const {direction,minutes}=trip(key);
+  const {direction,minutes,fuel}=trip(key);
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
@@ -99,7 +99,10 @@ async function drive(key, surface = scene) {
     if (!marker.isConnected || !desktop.open || surface.hidden) return;
     desktop.close();
   }
-  if (from !== to) game.fuel = Math.max(0, game.fuel - 1);
+  if (fuel) {
+    bellGuide.finish('drive');
+    game.fuel=Math.max(0,game.fuel-fuel);
+  }
   if (minutes) game.direction=direction;
   game.stop = key;
   current = key==='store'?'store':'visit';

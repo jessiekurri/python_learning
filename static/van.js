@@ -32,7 +32,6 @@ function toolbar() {
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
-    ${button('forecast','备货单')}
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
@@ -76,6 +75,8 @@ function render(message='') {
   studioResize.disconnect();
   scene.innerHTML = views[current]();
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
+  if (current==='window') paintBell(scene);
+  const tip=bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
   if (rooms.includes(current)) {
@@ -91,9 +92,11 @@ function render(message='') {
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
     '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
-    game.time<shift().open && rooms.includes(current)?'查看备货单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
+    game.time<shift().open && rooms.includes(current)?'点柜台服务铃查看购买清单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
+  const hint=tip && !message.includes('存档') ? tip : message;
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -194,7 +197,8 @@ document.addEventListener('click', async event => {
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
-    case 'forecast': return stockPlan();
+    case 'bell': return bellGuide.open();
+    case 'buy-bell': return bellGuide.buy(key);
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
@@ -225,7 +229,7 @@ document.addEventListener('click', async event => {
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
-    case 'rest': case 'adjust': return showRest(action==='rest');
+    case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': return showActivities();
@@ -234,7 +238,10 @@ document.addEventListener('click', async event => {
       if (game.open && ['store','visit'].includes(key)) return;
       if (key==='lobby') saveGame();
       current=key; break;
-    case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
+    case 'bag': {
+      const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');
+      return modal('我的背包', bagItems || '<div style="min-height:120px;display:grid;place-items:center;text-align:center">这里还什么都没有哦</div>');
+    }
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置','');
     default: {

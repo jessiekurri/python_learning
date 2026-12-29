@@ -271,6 +271,8 @@ function openReviews() {
 }
 function openMap() {
   if (!townApp.hidden) return;
+  bellGuide.finish('map');
+  bellGuide.learn('map');
   townApp.innerHTML = townMap();
   placeCamper(townApp);
   showApp('town-app');
