@@ -219,9 +219,18 @@ async function check() {
         });
         assert.equal(await p.evaluate(()=>current),'window');
       }
+      if (touch) {
+        await p.waitForTimeout(240);
+        await p.locator('#scene .next').evaluate(button=>button.click());
+      }
       await click('#scene .navigator');
       await p.waitForSelector('#scene.map');
-      await click('[data-key=bedroom]');
+      await click('.controls [data-key=cockpit]');
+      await p.waitForSelector('#scene.cockpit');
+      for (const room of ['window','bedroom']) {
+        await p.locator('#scene .prev').evaluate(button=>button.click());
+        await p.waitForSelector('#scene.'+room);
+      }
       await click('.computer');
       await click('#os-map');
       await p.waitForSelector('#scene.map');

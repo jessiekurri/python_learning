@@ -8,18 +8,26 @@
   </form>
   <div id="workspace">
     <div id="os-apps">
-      <button id="os-reviews"><span>🐶</span>动物点评</button>
+      <button id="os-reviews"><span>🐱</span>动物点评</button>
       <button id="os-map"><span>🗺️</span>小镇地图</button>
       <button id="os-games"><span>🎮</span>游戏大厅</button>
     </div>
-    <section id="wallpapers" hidden>
-      <h2>桌面壁纸</h2>
-      <div>
-        <button data-view="grid"><i></i>丁香格纹</button>
-        <button data-view="day"><i></i>晴日海湾</button>
-        <button data-view="sea"><i></i>落日海湾</button>
-        <button data-view="stars"><i></i>月夜海湾</button>
+    <section id="wallpapers" hidden role="dialog" aria-labelledby="wall-title">
+      <div id="wall-handle">
+        <h2 id="wall-title">桌面壁纸</h2>
+        <button id="wall-close" aria-label="保存并关闭壁纸设置">×</button>
       </div>
+      {% for title, choices in [
+        ('默认桌面', [('grid','丁香格纹'), ('mint','薄荷格纹'), ('sky','晴空格纹'), ('berry','草莓斑点'), ('lemon','柠檬条纹')]),
+        ('风景快照', [('day','晴日海湾'), ('sea','落日海湾'), ('stars','月夜海湾')])
+      ] %}
+      <h3>{{ title }}</h3>
+      <div class="wall-row">
+        {% for view, label in choices %}
+        <button data-view="{{ view }}"><i></i>{{ label }}</button>
+        {% endfor %}
+      </div>
+      {% endfor %}
     </section>
     <section id="opinions" hidden>
       <h2>动物点评</h2><p id="business"></p><div id="comments"></div>

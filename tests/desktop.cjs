@@ -1,0 +1,70 @@
+// node tests/desktop.cjs URL [webkit|chrome]
+const {webkit,chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+  const browser=process.argv[3]==='webkit'?await webkit.launch():await chromium.launch({channel:'chrome'});
+  try {
+    for(const width of [320,1100]) {
+      const mobile=width===320;
+      const p=await browser.newPage({viewport:{width,height:800},isMobile:mobile,hasTouch:mobile});
+      p.setDefaultTimeout(4500);
+      const errors=[];
+      p.on('pageerror',e=>errors.push(e.message));
+      const click=s=>mobile?p.tap(s):p.click(s);
+      await p.goto(process.argv[2]);
+      for(const action of ['start','new','create']) await click('[data-act='+action+']');
+      await p.waitForSelector('#night',{state:'hidden'});
+      const box=await p.locator('#scene').boundingBox();
+      await click('.computer');
+      await click('#os-settings');
+      await p.waitForTimeout(350);
+      const picker=p.locator('#wallpapers');
+      const before=await picker.boundingBox();
+      const handle=await p.locator('#wall-handle').boundingBox();
+      await p.mouse.move(handle.x+44,handle.y+12);
+      await p.mouse.down();
+      await p.mouse.move(0,0,{steps:4});
+      await p.mouse.up();
+      assert.ok((await picker.boundingBox()).y<before.y);
+      await p.mouse.move(handle.x+44,(await picker.boundingBox()).y+14);
+      await p.mouse.down();
+      await p.mouse.move(width,800,{steps:5});
+      await p.mouse.up();
+      const colors=new Set();
+      for(const view of ['grid','sky','mint','lemon','day','sea','stars','berry']) {
+        await click('#wallpapers [data-view='+view+']');
+        assert.equal(await p.locator('#workspace').getAttribute('data-view'),view);
+        assert.ok(await picker.isVisible() && await p.isVisible('#os-apps'));
+        await p.waitForTimeout(310);
+        colors.add(await p.locator('#computer-screen').evaluate(el=>getComputedStyle(el).borderColor));
+      }
+      assert.equal(colors.size,8);
+      assert.ok(await picker.evaluate(el=>el.scrollWidth<=el.clientWidth));
+      assert.notEqual(await p.evaluate(()=>game.wallpaper),'berry');
+      await click('#wall-close');
+      assert.equal(await p.evaluate(()=>loadGame().wallpaper),'berry');
+      await click('#os-reviews');
+      await p.waitForSelector('#opinions');
+      await click('#os-home');
+      await click('#os-games');
+      await p.waitForSelector('#computer-screen iframe');
+      await click('#os-home');
+      await click('#os-map');
+      await p.waitForSelector('#scene.map');
+      await click('.controls [data-key=cockpit]');
+      for(const key of await p.evaluate(()=>stops.map(s=>s[0]))) {
+        await p.evaluate(k=>{game.stop=k;render();},key);
+        await click('.controls [data-act=go]');
+        assert.equal(await p.locator('.controls [data-key=map]').count(),0);
+        assert.deepEqual(await p.locator('#scene').boundingBox(),box);
+        await click('.controls [data-key=cockpit]');
+        await p.waitForSelector('#scene.cockpit');
+      }
+      await click('.navigator');
+      await p.waitForSelector('#scene.map');
+      assert.deepEqual(errors,[]);
+      console.log(process.argv[3],width,'passed');
+      await p.close();
+    }
+  } finally {await browser.close();}
+})().catch(e=>{console.error(e);process.exitCode=1;});
