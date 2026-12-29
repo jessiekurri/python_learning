@@ -106,6 +106,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
 .nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
+.nightstand button.clock-face:enabled:hover{filter:brightness(1.045)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
