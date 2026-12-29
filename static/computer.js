@@ -28,6 +28,7 @@ function desktopMotion() {
   return desktop.open && !document.body.classList.contains('still') &&
     !matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
+const townApp = desktop.querySelector('#town-app');
 const picker = desktop.querySelector('#wallpapers');
 const handle = desktop.querySelector('#wall-handle');
 const settingsButton = desktop.querySelector('#os-settings');
@@ -36,7 +37,12 @@ function revealApp(panel) {
     [{opacity:0,transform:'translateY(4px)'},{opacity:1,transform:'none'}],
     {duration:300,easing:'ease-out'});
 }
+function clearTownApp() {
+  townApp.querySelector('[data-vehicle]')?.getAnimations().forEach(animation=>animation.cancel());
+  townApp.replaceChildren();
+}
 function showApp(id) {
+  if (id !== 'town-app') clearTownApp();
   closeWallpaperPicker();
   const games = id === 'os-games';
   homeButton.hidden = id === 'os-apps';
@@ -149,6 +155,7 @@ document.addEventListener('openadmin', () => {
   if (desktop.open && panel && tab) desktop.append(panel, tab);
 }, true);
 desktop.addEventListener('close', () => {
+  clearTownApp();
   closeWallpaperPicker();
   closeSearch();
   screenFrame.removeAttribute('src');
@@ -242,8 +249,22 @@ function openReviews() {
   comments.parentElement.scrollTop = 0;
 }
 function openMap() {
-  closeWallpaperPicker();
-  desktop.close();
-  current = 'map';
-  render();
+  if (!townApp.hidden) return;
+  townApp.innerHTML = townArtwork();
+  for (const [key,name,icon,x,y] of stops) {
+    const pin = document.createElement('button');
+    pin.textContent = icon + ' ' + name;
+    pin.dataset.stop = key;
+    Object.assign(pin.style,position(x,y));
+    pin.onclick = () => { if (!driving) drive(key,townApp); };
+    townApp.append(pin);
+  }
+  const [,,,x,y] = parked();
+  const marker = document.createElement('span');
+  marker.dataset.vehicle = '';
+  marker.textContent = '🚐';
+  marker.setAttribute('aria-label','房车停在'+parked()[1]);
+  Object.assign(marker.style,position(x,y));
+  townApp.append(marker);
+  showApp('town-app');
 }
