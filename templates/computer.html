@@ -3,6 +3,7 @@
     <strong>🐾 Mimi OS</strong>
     <button type="button" id="os-home" hidden>‹ 桌面</button>
     <span id="os-time"></span>
+    <button type="button" id="os-search-open" aria-label="搜索软件" title="搜索 (⌘F)">🔍</button>
     <button type="button" id="os-settings" aria-label="桌面设置" title="桌面设置">⚙︎</button>
     <button aria-label="关闭电脑">×</button>
   </form>
@@ -26,4 +27,15 @@
     </section>
   </div>
   <iframe hidden title="小游戏和积分商城" data-href="/desktop"></iframe>
+  <div id="os-search" hidden role="dialog" aria-modal="false" aria-label="搜索软件">
+    <div class="os-search-box">
+      <div class="os-search-field">
+        <span aria-hidden="true">🔍</span>
+        <input id="os-search-input" type="search" placeholder="搜索软件… (⌘F)" aria-label="搜索软件" autocomplete="off">
+        <kbd>⌘F</kbd>
+      </div>
+      <div id="os-search-results" role="listbox" aria-label="搜索结果"></div>
+      <p id="os-search-empty" hidden>未找到匹配的软件</p>
+    </div>
+  </div>
 </dialog>

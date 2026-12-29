@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="/static/van-kitchen.css">
 <link rel="stylesheet" href="/static/computer.css">
 <link rel="stylesheet" href="/static/cockpit.css">
+<link rel="stylesheet" href="/static/admin.css">
 </head>
 <body>
 {% include 'bedroom.html' %}
@@ -48,6 +49,7 @@
 
 </main>
 {% include 'computer.html' %}
+{% include 'admin.html' %}
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <script src="/static/van-fuel.js"></script>
 <script src="/static/van-garage.js"></script>
@@ -56,6 +58,9 @@
 <script src="/static/van-town.js"></script>
 <script src="/static/van-kitchen.js"></script>
 <script src="/static/computer.js"></script>
+<script src="/static/shop-state.js"></script>
+<script src="/static/admin.js"></script>
+<script>initAdminPanel();</script>
 <script src="/static/cockpit.js"></script>
 <script src="/static/van.js"></script>
 <script src="/static/van-wake.js"></script>

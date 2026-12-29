@@ -1,6 +1,6 @@
 .os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:#e5dcff;border-bottom:3px solid #503e78}
-#computer-screen button{color:#413765;background:#fffdf9;border:2px solid #55477a;box-shadow:0 3px #55477a;border-radius:13px;padding:4px 12px}
-#computer-screen button:active{box-shadow:none}
+#computer-screen :is(.os-bar,#workspace,#os-search) button{color:#413765;background:#fffdf9;border:2px solid #55477a;box-shadow:0 3px #55477a;border-radius:13px;padding:4px 12px}
+#computer-screen :is(.os-bar,#workspace,#os-search) button:active{box-shadow:none}
 .os-bar button{min-width:36px;line-height:26px}
 .os-bar button:not(#os-home){font-size:21px}
 #os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -60,3 +60,18 @@
  #os-apps{gap:12px}
  #os-apps span{width:70px;font-size:38px;margin-bottom:4px}
 }
+#os-search{grid-area:2/1;position:relative;z-index:5;display:grid;justify-items:center;align-content:start;padding:clamp(18px,6%,48px) 16px 16px;background:#231b3d66;backdrop-filter:blur(3px)}
+#os-search[hidden]{display:none}
+.os-search-box{width:min(100%,420px);background:#fffaf0;border:3px solid #503e78;border-radius:20px;box-shadow:0 12px 32px #1c133866;overflow:hidden;text-align:left}
+.os-search-field{display:flex;align-items:center;gap:10px;padding:10px 14px;background:white;border-bottom:2px solid #dfd2ff}
+.os-search-field input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:#332658;font:600 16px/1.4 system-ui}
+.os-search-field kbd{font:700 12px/1 system-ui;color:#6c5a99;background:#f0ebff;border:1px solid #d5c8f5;border-radius:7px;padding:4px 6px}
+#os-search-results{display:grid;gap:6px;padding:8px;max-height:240px;overflow:auto}
+#os-search-results:empty{display:none}
+#computer-screen #os-search-results button{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-width:2px;box-shadow:none;text-align:left;font-size:15px}
+#computer-screen #os-search-results button:is(:hover,:focus-visible,[aria-selected=true]){background:#e9e0ff;border-color:#664acf}
+#os-search-results span{font-size:20px;line-height:1}
+#os-search-empty{margin:0;padding:16px;text-align:center;color:#6e6188;font-size:14px}
+#admin-panel button,#admin-tab{box-shadow:none}
+#admin-panel button:hover,#admin-tab:hover{filter:none}
+#admin-panel button:active,#admin-tab:active{transform:none;box-shadow:none}
