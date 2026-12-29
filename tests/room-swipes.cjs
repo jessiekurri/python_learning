@@ -55,6 +55,13 @@ async function check() {
           for (const dir of [1,-1]) {
             for (const n of [6,17,25,13,7,3,1]) await p.mouse.wheel(dir*n,0);
             assert.equal(await p.evaluate(()=>current),'window');
+            // Reverse, then oscillate with uneven speed within each stroke.
+            // Every leg must stay within the same pair of rooms.
+            for (const sign of [-1,1,-1,1]) {
+              for (const n of [8,21,6,15,3,9,4,1]) await p.mouse.wheel(sign*dir*n,0);
+              assert.equal(await p.evaluate(()=>current),sign===1?'window':dir===1?'bedroom':'cockpit');
+              turns++;
+            }
             await p.waitForTimeout(25);
             for (const n of [1,5,14,8,3,1]) await p.mouse.wheel(dir*n,0);
             assert.equal(await p.evaluate(()=>current),dir===1?'cockpit':'bedroom');
