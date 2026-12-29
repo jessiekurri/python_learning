@@ -531,8 +531,8 @@ body.still .icebox .door{transition:none}
 </style>
 <style>
 .os-bar{display:flex;align-items:center;gap:10px;padding:8px 14px;font-size:16px;background:var(--os-tint);border-bottom:3px solid var(--os-ink)}
-#computer-screen :is(.os-bar,#workspace,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
-#computer-screen :is(.os-bar,#workspace,#os-search) button:active{box-shadow:none}
+#computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button{color:var(--os-ink);background:#fffdf9;border:2px solid var(--os-ink);box-shadow:0 3px var(--os-ink);border-radius:13px;padding:4px 12px}
+#computer-screen :is(.os-bar,#wallpapers,#os-apps,#os-search) button:active{box-shadow:none}
 .os-bar button{min-width:36px;line-height:26px}
 .os-bar button:not(#os-home){font-size:21px}
 #os-time{margin-left:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -650,17 +650,8 @@ body.still .icebox .door{transition:none}
 }
 
 /* Map artwork fills the app, leaving navigation to the desktop bar. */
-#town-app{position:absolute;inset:0;background:#70cee9;container-type:size;overflow:hidden}
-#town-app svg{display:block;width:100%;height:100%}
-#computer-screen #town-app button{
- position:absolute;translate:-50% calc(-100% - 2.5cqh);white-space:nowrap;
- padding:4px clamp(4px,1cqw,12px);font-size:clamp(12px,2cqw,17px);
- border-radius:20px;box-shadow:0 2px var(--os-ink)}
-#computer-screen #town-app button:is(:hover,:focus-visible){background:var(--os-tint)}
-#town-app [data-vehicle]{position:absolute;translate:-50% -50%;font-size:clamp(21px,5cqw,40px);
- line-height:1;pointer-events:none;filter:drop-shadow(0 2px 2px #49382966)}
+#town-app{position:absolute;inset:0;overflow:hidden;background:#70cee9;color:var(--ink);text-align:center}
 .evening #town-app{background:#203665}
-.evening #town-app svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
 
 </style>
 <style>
@@ -879,7 +870,7 @@ body.still .icebox .door{transition:none}
       </div>
 
     </section>
-    <div id="town-app" hidden aria-label="小镇地图"></div>
+    <div id="town-app" class="map" hidden aria-label="小镇地图"></div>
     <section id="opinions" hidden>
       <h2>动物点评</h2><p id="business"></p><div id="comments"></div>
     </section>
@@ -1487,11 +1478,18 @@ function townMap() {
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
+function placeCamper(surface) {
+  const [,,,x,y] = parked();
+  Object.assign(surface.querySelector('#camper').style,position(x,y));
+  const [roof,body,base]=game.trim.panels.map(paintColor);
+  surface.querySelector('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
+}
+
 async function drive(key, surface = scene) {
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
-  const marker = surface.querySelector('[data-vehicle], #camper');
+  const marker = surface.querySelector('#camper');
   const total = path.getTotalLength();
   // Measure segment endpoints so the van follows the shorter arc, including across the seam.
   const ruler = path.cloneNode();
@@ -1757,7 +1755,7 @@ function revealApp(panel) {
     {duration:300,easing:'ease-out'});
 }
 function clearTownApp() {
-  townApp.querySelector('[data-vehicle]')?.getAnimations().forEach(animation=>animation.cancel());
+  townApp.querySelector('#camper')?.getAnimations().forEach(animation=>animation.cancel());
   townApp.replaceChildren();
 }
 function showApp(id) {
@@ -1969,22 +1967,8 @@ function openReviews() {
 }
 function openMap() {
   if (!townApp.hidden) return;
-  townApp.innerHTML = townArtwork();
-  for (const [key,name,icon,x,y] of stops) {
-    const pin = document.createElement('button');
-    pin.textContent = icon + ' ' + name;
-    pin.dataset.stop = key;
-    Object.assign(pin.style,position(x,y));
-    pin.onclick = () => { if (!driving) drive(key,townApp); };
-    townApp.append(pin);
-  }
-  const [,,,x,y] = parked();
-  const marker = document.createElement('span');
-  marker.dataset.vehicle = '';
-  marker.textContent = '🚐';
-  marker.setAttribute('aria-label','房车停在'+parked()[1]);
-  Object.assign(marker.style,position(x,y));
-  townApp.append(marker);
+  townApp.innerHTML = townMap();
+  placeCamper(townApp);
   showApp('town-app');
 }
 
@@ -2335,12 +2319,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
-  if (current === 'map') {
-    const [,,,x,y] = parked();
-    Object.assign($('#camper').style,position(x,y));
-    const [roof,body,base]=game.trim.panels.map(paintColor);
-    $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
-  }
+  if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！左滑去营业窗口。' : '用电脑打开地图，去超市补充食材。',
@@ -2407,7 +2386,7 @@ document.addEventListener('click', async event => {
       return openSlot(Number(key),true);
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key);
+    case 'drive': return drive(key,control.closest('.map'));
     case 'supplies':
       if (parked()[0]==='store') { current='store'; break; }
       current='map';

@@ -38,7 +38,7 @@ function revealApp(panel) {
     {duration:300,easing:'ease-out'});
 }
 function clearTownApp() {
-  townApp.querySelector('[data-vehicle]')?.getAnimations().forEach(animation=>animation.cancel());
+  townApp.querySelector('#camper')?.getAnimations().forEach(animation=>animation.cancel());
   townApp.replaceChildren();
 }
 function showApp(id) {
@@ -250,21 +250,7 @@ function openReviews() {
 }
 function openMap() {
   if (!townApp.hidden) return;
-  townApp.innerHTML = townArtwork();
-  for (const [key,name,icon,x,y] of stops) {
-    const pin = document.createElement('button');
-    pin.textContent = icon + ' ' + name;
-    pin.dataset.stop = key;
-    Object.assign(pin.style,position(x,y));
-    pin.onclick = () => { if (!driving) drive(key,townApp); };
-    townApp.append(pin);
-  }
-  const [,,,x,y] = parked();
-  const marker = document.createElement('span');
-  marker.dataset.vehicle = '';
-  marker.textContent = '🚐';
-  marker.setAttribute('aria-label','房车停在'+parked()[1]);
-  Object.assign(marker.style,position(x,y));
-  townApp.append(marker);
+  townApp.innerHTML = townMap();
+  placeCamper(townApp);
   showApp('town-app');
 }

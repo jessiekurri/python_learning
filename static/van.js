@@ -89,12 +89,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
-  if (current === 'map') {
-    const [,,,x,y] = parked();
-    Object.assign($('#camper').style,position(x,y));
-    const [roof,body,base]=game.trim.panels.map(paintColor);
-    $('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
-  }
+  if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
     bedroom:game.tutorial === 'window' ? '早安，Mimi！左滑去营业窗口。' : '用电脑打开地图，去超市补充食材。',
@@ -161,7 +156,7 @@ document.addEventListener('click', async event => {
       return openSlot(Number(key),true);
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key);
+    case 'drive': return drive(key,control.closest('.map'));
     case 'supplies':
       if (parked()[0]==='store') { current='store'; break; }
       current='map';
