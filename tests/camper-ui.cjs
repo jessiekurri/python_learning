@@ -20,11 +20,25 @@ const assert=require('node:assert/strict');
       assert.deepEqual(await p.locator('#scene').boundingBox(),frame);
       const product=p.locator('.rack button').first();
       const box=await product.boundingBox();
+      const paint=()=>product.evaluate(el=>{
+        const css=getComputedStyle(el);
+        return [css.filter,css.background,css.boxShadow,css.transform];
+      });
+      const idle=await paint();
+      assert.equal(idle[0],'none');
+      assert.equal(await product.evaluate(el=>getComputedStyle(el).webkitTapHighlightColor),'rgba(0, 0, 0, 0)');
       if (!mobile) {
         await p.mouse.move(box.x+20,box.y+10);await p.mouse.down();
+        assert.deepEqual(await paint(),idle);
         assert.deepEqual(await product.boundingBox(),box);
         await p.mouse.up();
       }
+      for(let i=0;i<4;i++){
+        if(mobile) await product.tap(); else await product.click();
+        assert.deepEqual(await paint(),idle);
+        assert.deepEqual(await product.boundingBox(),box);
+      }
+      assert.equal(await product.evaluate(el=>game.basket[el.dataset.key]),mobile?4:5);
       await act('basket');
       const size=await p.locator('#bag').boundingBox();
       await click('#bag form button');
