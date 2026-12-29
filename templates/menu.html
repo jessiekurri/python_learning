@@ -11,7 +11,6 @@
 <script defer src="/static/cart.js"></script>
 <link rel="stylesheet" href="/static/menu.css">
 {% include 'overlay-head.html' %}
-<link rel="prefetch" href="{{ url_for('games') }}" as="document">
 <link rel="stylesheet" href="/static/start.css">
 </head>
 <body{% if on_start %} class="on-start"{% endif %}>
@@ -23,7 +22,6 @@
       <path fill-rule="evenodd" d="M8 1h15v22H8v-4h2v2h11l-7-2.5v-13L21 3H10v2H8zM15 12a.8 1 0 1 0 1.6 0 .8 1 0 1 0-1.6 0M1 10h6V7l5.5 5L7 17v-3H1z"/>
     </svg>
   </a>
-  <a class="game-link" href="{{ url_for('games') }}">🎮 Game</a>
 </div>
 <header><h1>Mimi’s <em>Shop</em></h1></header>
 <div class="menu-tools">
