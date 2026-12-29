@@ -177,7 +177,7 @@ body > main[hidden]{display:none}
 
 </style>
 <style>
-main:has(#scene:is(.bedroom,.window,.cockpit)){touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#scene.bedroom,#scene.window{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 :is(#scene,.outgoing).bedroom{
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }
@@ -218,7 +218,7 @@ main:has(#scene:is(.bedroom,.window,.cockpit)){touch-action:pan-y pinch-zoom;use
  .bed span{padding:1px 6px}
 }
 .paws{position:absolute;inset:0;pointer-events:none}
-html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
+html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
 .paw{position:absolute;width:clamp(62px,10%,96px);top:calc(100% - 94px);transform-origin:50% 5.714%;filter:drop-shadow(0 3px 3px #66362133)}
 .paw.left{left:23%;transform:rotate(22deg)}
 .paw.right{right:23%;transform:rotate(-22deg)}
@@ -285,11 +285,6 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  @keyframes screen-ready{from{opacity:0}to{opacity:1}}
  @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
 }
-
-/* Keep decorative children out of hit testing when a room is replaced. */
-:where(#scene.bedroom,#scene.window,#scene.cockpit) > :not(button){pointer-events:none}
-:where(#scene.bedroom,#scene.window,#scene.cockpit) button:enabled:not(.computer,.turn){pointer-events:auto}
-:where(#scene.bedroom,#scene.window,#scene.cockpit) button:not(.computer) > *{pointer-events:none}
 
 </style>
 <style>
@@ -592,45 +587,6 @@ body.still .icebox .door{transition:none}
 #workspace,#computer-screen iframe{grid-area:2/1;min-width:0}
 #computer-screen iframe{position:relative;z-index:2}
 #workspace::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background-image:var(--previous-wallpaper,none);background-size:var(--previous-size,cover)}
-#os-map span{background:linear-gradient(#b9f6dc,#69c6ac)}
-@media(max-width:600px){
- #os-apps{gap:12px}
- #os-apps span{width:70px;font-size:38px;margin-bottom:4px}
-}
-
-</style>
-<style>
-.cockpit{background:#624240;isolation:isolate}
-.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:linear-gradient(#87d4ff,#fff6ca);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
-.windshield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:100%}
-.evening .windshield{background:radial-gradient(circle at 73% 23%,#fff3cc 0 17px,transparent 18px),linear-gradient(#20284f,#936d97)}
-.evening .windshield svg{filter:brightness(.53) hue-rotate(28deg)}
-.evening .windshield svg>circle{display:none}
-.rearview{position:absolute;top:7%;left:50%;translate:-50%;width:clamp(106px,21%,200px);height:17%;border-radius:15px;border:6px solid #433848;background:linear-gradient(117deg,transparent 28%,#fff6 29% 39%,transparent 40% 45%,#fff6 46% 50%,transparent 51%),linear-gradient(#a7d7e5 60%,#78a793 60%)}
-.rearview:before{content:"";position:absolute;bottom:100%;left:45%;width:10%;height:150%;background:#433848}
-.parking-sign{position:absolute;bottom:13%;right:12%;background:#fff5d7;border:3px solid #754b38;box-shadow:0 4px #a66c48;border-radius:10px;padding:5px 12px;font-size:clamp(13px,2vw,21px)}
-.parking-sign:after{content:"";position:absolute;left:45%;top:100%;width:10%;height:23px;background:#754b38}
-.dashboard{position:absolute;inset:58% 0 0;background:linear-gradient(#ffdfac,#dc976c 20%,#f4bd89 21% 70%,#bd785a 71% 74%,#995d4b 75%);border-top:6px solid #543b3a;border-radius:14% 14% 0 0}
-.steering{position:absolute;top:-8%;left:28%;translate:-50%;width:clamp(182px,32vw,318px);aspect-ratio:1;border:clamp(18px,2.5vw,30px) solid #443744;box-shadow:inset 0 6px #291f33,0 7px #291f33,inset 0 12px 12px #543b3a44;border-radius:50%;display:grid;place-items:center}
-.steering:before{content:"";position:absolute;width:105%;height:25%;background:#453747;clip-path:polygon(0 0,50% 36%,100% 0,100% 64%,50% 100%,0 64%)}
-.steering i{position:relative;background:#f9b560;border:6px solid #443744;border-radius:50%;padding:4%;font:normal clamp(22px,3vw,38px)/1.2 system-ui}
-.fuel-dial{position:absolute;top:4%;left:28%;translate:-50%;display:grid;gap:3px;width:clamp(125px,21vw,215px);justify-items:center;padding:8px 5px 14px;color:#fff2c2;background:#302e43;border:5px solid #655465;border-radius:42% 42% 14px 14px;font-size:clamp(12px,1.6vw,17px);line-height:1.1}
-.fuel-dial meter{width:76%;height:17px;accent-color:#96f5b6}
-.fuel-dial strong{font-variant-numeric:tabular-nums}
-.dashboard .navigator{position:absolute;left:72%;top:8%;translate:-50%;width:clamp(119px,26vw,258px);padding:7px 7px 3px;background:#42394c;color:white;border:4px solid #302735;border-radius:16px;box-shadow:0 6px #69463c;font-size:clamp(14px,1.8vw,19px)}
-.navigator svg{display:block;width:100%;height:clamp(66px,11vw,112px);border-radius:7px;background:#a6d98d}
-.cockpit .paw{top:84%;width:clamp(46px,8%,80px)}
-.cockpit .left{left:11%}
-.cockpit .right{right:auto;left:39%}
-@media(max-width:650px){
- .steering{top:19%;width:46%;min-width:145px;border-width:14px}
- .fuel-dial{top:0;width:35%;padding:4px;border-width:3px;z-index:1}
- .fuel-dial meter{height:11px}
- .dashboard .navigator{left:76%;width:37%;padding:4px}
- .cockpit .left{left:3%}
- .cockpit .right{left:36%}
- .parking-sign{right:6%}
-}
 
 </style>
 </head>
@@ -749,7 +705,6 @@ body.still .icebox .door{transition:none}
   <div id="workspace">
     <div id="os-apps">
       <button id="os-reviews"><span>🐶</span>动物点评</button>
-      <button id="os-map"><span>🗺️</span>小镇地图</button>
       <button id="os-games"><span>🎮</span>游戏大厅</button>
     </div>
     <section id="wallpapers" hidden>
@@ -1246,7 +1201,7 @@ function act(action, key) {
       if (game.tutorial) {
         if (shoppingList().length) return label + '已入库，继续补货吧。';
         delete game.tutorial;
-        return '食材齐了！回房车，右滑到窗口开张吧。';
+        return '食材齐了！回房车，左滑到窗口开张吧。';
       }
       return label + ' × 1 已放入背包';
     }
@@ -1631,52 +1586,6 @@ desktop.querySelector('#os-reviews').onclick = () => {
   showApp('opinions');
   comments.parentElement.scrollTop = 0;
 };
-desktop.querySelector('#os-map').onclick = () => {
-  desktop.close();
-  current = 'map';
-  render();
-};
-
-</script>
-<script>
-function cockpitView() {
-  const [,name,icon] = parked();
-  return `<div class="windshield" aria-hidden="true">
-    <svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMax slice">
-      <circle cx="535" cy="100" r="34" fill="#fff5bc"/>
-      <path d="M0 173Q180 72 388 170T800 124V280H0" fill="#84bd93"/>
-      <path d="M0 130Q150 224 385 155T800 160V280H0" fill="#b5d979"/>
-      <path d="M98 280Q235 219 371 203T460 153H500Q613 201 480 228T419 280" fill="#ffdf9f" stroke="#fff4cc" stroke-width="7"/>
-      <path d="M248 280Q300 240 426 215T481 154" fill="none" stroke="#fff9e5" stroke-width="5" stroke-dasharray="18 12"/>
-      ${[[100,200,1.5],[232,175,1],[308,176,.68],[569,169,.8],[643,200,1.25],[730,220,1.65]].map(([x,y,size])=>
-        `<g transform="translate(${x} ${y}) scale(${size})" stroke="#456c55" stroke-width="3">
-          <rect x="-5" y="-45" width="10" height="45" fill="#bd8056"/>
-          <path d="M-22 -31Q-48 -35 -28 -65Q-22 -101 0 -96Q22 -96 26 -70Q54 -26 8 -29Z" fill="#62ad7e"/>
-          <path d="M-18 -63Q-15 -80 -6 -80" fill="none" stroke="#a3d989" stroke-width="8" stroke-linecap="round"/>
-        </g>`).join('')}
-    </svg>
-    <div class="rearview"></div>
-    <div class="parking-sign">${icon} ${name}旁</div>
-  </div>
-  <div class="dashboard">
-    <div class="fuel-dial">
-      <span>⛽ 油量</span>
-      <meter min="0" max="${tankCapacity}" low="6" optimum="${tankCapacity}" value="${game.fuel}"></meter>
-      <strong>${game.fuel} / ${tankCapacity} L</strong>
-    </div>
-    <div class="steering" aria-hidden="true"><i>🐾</i></div>
-    <button class="navigator" data-act="go" data-key="map" aria-label="打开小镇地图">
-      <svg viewBox="0 0 180 90" aria-hidden="true" preserveAspectRatio="xMidYMid slice">
-        <path d="M-5 29Q50 112 115 45T200 35" stroke="#6fc9ec" stroke-width="20" fill="none"/>
-        <path d="M0 25L180 78M41 0L18 90M142 0L120 90" stroke="#fff9df" stroke-width="10"/>
-        <path d="M25 90L38 49L90 61L99 30" fill="none" stroke="#635acd" stroke-width="7" stroke-linejoin="round"/>
-        <path d="M99 46Q67 8 99 7Q131 8 99 46" fill="#ff7762" stroke="#9c4536" stroke-width="3"/>
-        <circle cx="99" cy="22" r="6" fill="white"/>
-      </svg>
-      小镇地图
-    </button>
-  </div>`;
-}
 
 </script>
 <script>
@@ -1690,10 +1599,6 @@ const items = render => Object.entries(ingredients).map(([k,[icon,name,cost]]) =
   render(k,icon,name,cost,game.stock[k])).join('');
 const van = '<div class="truck"><b>🐱</b><span>🍦</span></div>';
 const sign = text => `<h2>${text}</h2>`;
-// Right swipes and the right arrow advance one stop in this loop.
-const rooms = ['bedroom','window','cockpit'];
-const roomNames = {bedroom:'卧室',cockpit:'驾驶区',window:'营业窗口'};
-const adjacentRoom = step => rooms[(rooms.indexOf(current)+step+rooms.length)%rooms.length];
 const views = {
   lobby() {
     return `<div class="brand"><small>★　MIMI’S SHOP　★</small><h1>Mimi 甜品房车</h1>${van}</div>
@@ -1703,19 +1608,18 @@ const views = {
   },
   map: townMap,
   bedroom() { return $('#bedroom').innerHTML; },
-  cockpit: cockpitView,
   window:counter,
   store:supermarket,
   visit:destination
 };
 function toolbar() {
   if (current === 'lobby') return '';
-  const inside = rooms.includes(current);
+  const inside = current === 'window' || current === 'bedroom';
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>📍 ${location}</strong>
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
-    ${atShop ? button('go','退出','map') : ''}</div>`;
+    ${current === 'map' ? '' : button('go',inside ? '🗺️ 地图' : '退出','map')}</div>`;
 }
 function render(message='') {
   if (current === 'window' && game.tutorial === 'window') {
@@ -1734,10 +1638,10 @@ function render(message='') {
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
-    const turn = rooms.includes(previous) && rooms.includes(current);
+    const turn = (previous === 'bedroom' && current === 'window') ||
+      (previous === 'window' && current === 'bedroom');
     const fading = $('.outgoing');
-    // Only a reversal can reuse the remaining opacity of the outgoing room.
-    const opacity = fading?.classList.contains(current) ? 1 - Number(getComputedStyle(fading).opacity) : 1;
+    const opacity = fading ? 1 - Number(getComputedStyle(fading).opacity) : 1;
     fading?.remove();
     scene.getAnimations().forEach(animation => animation.cancel());
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1763,13 +1667,11 @@ function render(message='') {
   scene.innerHTML = views[current]();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
-  if (rooms.includes(current)) {
+  if (current === 'bedroom' || current === 'window') {
     scene.append($('#paws').content.cloneNode(true));
-    for (const step of [-1,1]) {
-      const destination = adjacentRoom(step);
-      scene.insertAdjacentHTML('beforeend', `<button class="turn ${step>0?'next':'prev'}" data-act="go"
-        data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
-    }
+    const next = current === 'bedroom';
+    scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
+      data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
   }
   if (current === 'map') {
     const [,,,x,y] = parked();
@@ -1779,12 +1681,12 @@ function render(message='') {
   }
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
-    bedroom:game.tutorial === 'window' ? '早安，Mimi！右滑去营业窗口。' : '左滑去驾驶区，或用电脑打开地图。',
+    bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去驾驶区 · 右滑去营业窗口',cockpit:'左滑去营业窗口 · 右滑回卧室',map:'点击目的地出发',window:'左滑回卧室 · 右滑去驾驶区',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'按到店顺序制作　·　右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -1937,7 +1839,7 @@ async function wakeUp(hour) {
 </script>
 <script>
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => rooms.includes(current) || current==='store';
+const canSwipe = () => ['bedroom','window','store'].includes(current);
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -1955,7 +1857,7 @@ function switchAisle(index) {
 }
 function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
-  return rooms.includes(current);
+  return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
 }
 function previewTurn(dx) {
   // The camper crossfades in place. Translating before the threshold makes
@@ -1969,23 +1871,21 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
-  current = adjacentRoom(Math.sign(dx));
+  current = dx < 0 ? 'window' : 'bedroom';
   render();
 }
 
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
-  if (!event.isPrimary) return;
   swiped = false;
   gesture = null;
-  if (event.button !== 0 || !startsInside(event)) return;
+  if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
-  // The room contents are replaced during a swipe. Capture on the persistent
-  // frame once dragging begins, leaving ordinary taps on their own controls.
+  event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
-  if (!gesture || event.pointerId !== gesture.id || swiped || !canSwipe()) return;
+  if (!gesture || event.pointerId !== gesture.id || swiped) return;
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
   if (Math.abs(dx) <= Math.abs(dy)) {
@@ -1996,8 +1896,6 @@ function trackSwipe(event) {
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
-  const frame = scene.closest('main');
-  if (event.type === 'pointermove' && frame.isConnected && event.buttons) frame.setPointerCapture(event.pointerId);
   turnView(dx);
 }
 document.addEventListener('pointermove', trackSwipe, true);
@@ -2010,14 +1908,6 @@ function endSwipe(event) {
 }
 document.addEventListener('pointerup', endSwipe, true);
 document.addEventListener('pointercancel', endSwipe, true);
-document.addEventListener('lostpointercapture', event => {
-  if (event.target === scene.closest('main')) endSwipe(event);
-}, true);
-window.addEventListener('blur', () => {
-  gesture = null;
-  swiped = false;
-  clearRoomStroke();
-});
 document.addEventListener('click', event => {
   if (swiped && event.detail) {
     event.preventDefault();
@@ -2026,71 +1916,24 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// With two rooms the edge stopped momentum automatically. In a loop we
-// need to distinguish a fading tail from the next push in either direction.
-let roomStroke = null;
-let roomIdle;
-function clearRoomStroke() {
-  roomStroke = null;
-  clearTimeout(roomIdle);
-}
-function trackRoomWheel(event, dx) {
-  if (!dx || Math.abs(event.deltaX) < Math.abs(event.deltaY)*.8) return;
-  event.preventDefault();
-  // Release independently of the next event, even with a stationary cursor.
-  clearTimeout(roomIdle);
-  roomIdle = setTimeout(clearRoomStroke,120);
-  const now = event.timeStamp || performance.now();
-  const gap = roomStroke ? now - roomStroke.last : Infinity;
-  const speed = Math.abs(dx);
-  const settled = roomStroke?.turned && (roomStroke.tail >= 2 || roomStroke.peak <= 2);
-  // The next push often starts gently (1, 2, 3, 4...) before it peaks.
-  // After sustained low momentum, keep that ramp instead of losing it.
-  const ramp = settled && roomStroke.tail >= 4 && speed > 2 &&
-    now - roomStroke.lastPush >= 100;
-  const lightReverse = settled && roomStroke.peak <= 2 && dx * roomStroke.travel < 0;
-  const nextPush = ramp || lightReverse || (settled && (
-    (gap >= 70 && (speed > 2 || roomStroke.peak <= 2)) ||
-    (speed >= 5 && now - roomStroke.lastPush >= 100)));
-  if (gap >= 120 || nextPush) {
-    roomStroke = {travel:0, threshold:ramp ? 6 : 3, turned:false, peak:0, tail:0, lastPush:now};
-  }
-  const stroke = roomStroke;
-  stroke.last = now;
-  stroke.peak = Math.max(stroke.peak,speed);
-  if (stroke.turned) {
-    if (speed <= 2) stroke.tail++;
-    else {
-      stroke.tail = 0;
-      stroke.lastPush = now;
-    }
-    return;
-  }
-  stroke.travel += dx;
-  if (Math.abs(stroke.travel) < stroke.threshold) return;
-  stroke.turned = true;
-  stroke.lastPush = now;
-  turnView(stroke.travel);
-}
-
+// Same-direction inertia cannot move past the end of the two-room layout.
+// Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
 let wheelEnd;
-let swipeDirection=0;
+let aisleDirection=0;
 let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
-  const dx = -event.deltaX * unit;
-  if (rooms.includes(current)) return trackRoomWheel(event,dx);
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    swipeDirection = 0;
     distance = 0;
   }, 100);
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
+  const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
@@ -2098,7 +1941,7 @@ document.addEventListener('wheel', event => {
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
   lastWheelTime=now;
-  if (swipeDirection===Math.sign(dx)) {
+  if (current==='store' && aisleDirection===Math.sign(dx)) {
     // A short burst often starts with a small delta, followed by a larger one.
     // Distinguish that ramp from a fresh swipe after a pause or deceleration.
     if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
@@ -2110,9 +1953,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
-  swipeDirection=Math.sign(distance);
-  lastChange=now;
-  slowing=false;
+  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

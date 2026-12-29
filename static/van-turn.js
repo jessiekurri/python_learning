@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => rooms.includes(current) || current==='store';
+const canSwipe = () => ['bedroom','window','store'].includes(current);
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -17,7 +17,7 @@ function switchAisle(index) {
 }
 function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
-  return rooms.includes(current);
+  return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
 }
 function previewTurn(dx) {
   // The camper crossfades in place. Translating before the threshold makes
@@ -31,23 +31,21 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
-  current = adjacentRoom(Math.sign(dx));
+  current = dx < 0 ? 'window' : 'bedroom';
   render();
 }
 
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
-  if (!event.isPrimary) return;
   swiped = false;
   gesture = null;
-  if (event.button !== 0 || !startsInside(event)) return;
+  if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
   gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
-  // The room contents are replaced during a swipe. Capture on the persistent
-  // frame once dragging begins, leaving ordinary taps on their own controls.
+  event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
-  if (!gesture || event.pointerId !== gesture.id || swiped || !canSwipe()) return;
+  if (!gesture || event.pointerId !== gesture.id || swiped) return;
   const dx = event.clientX - gesture.x;
   const dy = event.clientY - gesture.y;
   if (Math.abs(dx) <= Math.abs(dy)) {
@@ -58,8 +56,6 @@ function trackSwipe(event) {
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
-  const frame = scene.closest('main');
-  if (event.type === 'pointermove' && frame.isConnected && event.buttons) frame.setPointerCapture(event.pointerId);
   turnView(dx);
 }
 document.addEventListener('pointermove', trackSwipe, true);
@@ -72,14 +68,6 @@ function endSwipe(event) {
 }
 document.addEventListener('pointerup', endSwipe, true);
 document.addEventListener('pointercancel', endSwipe, true);
-document.addEventListener('lostpointercapture', event => {
-  if (event.target === scene.closest('main')) endSwipe(event);
-}, true);
-window.addEventListener('blur', () => {
-  gesture = null;
-  swiped = false;
-  clearRoomStroke();
-});
 document.addEventListener('click', event => {
   if (swiped && event.detail) {
     event.preventDefault();
@@ -88,71 +76,24 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// With two rooms the edge stopped momentum automatically. In a loop we
-// need to distinguish a fading tail from the next push in either direction.
-let roomStroke = null;
-let roomIdle;
-function clearRoomStroke() {
-  roomStroke = null;
-  clearTimeout(roomIdle);
-}
-function trackRoomWheel(event, dx) {
-  if (!dx || Math.abs(event.deltaX) < Math.abs(event.deltaY)*.8) return;
-  event.preventDefault();
-  // Release independently of the next event, even with a stationary cursor.
-  clearTimeout(roomIdle);
-  roomIdle = setTimeout(clearRoomStroke,120);
-  const now = event.timeStamp || performance.now();
-  const gap = roomStroke ? now - roomStroke.last : Infinity;
-  const speed = Math.abs(dx);
-  const settled = roomStroke?.turned && (roomStroke.tail >= 2 || roomStroke.peak <= 2);
-  // The next push often starts gently (1, 2, 3, 4...) before it peaks.
-  // After sustained low momentum, keep that ramp instead of losing it.
-  const ramp = settled && roomStroke.tail >= 4 && speed > 2 &&
-    now - roomStroke.lastPush >= 100;
-  const lightReverse = settled && roomStroke.peak <= 2 && dx * roomStroke.travel < 0;
-  const nextPush = ramp || lightReverse || (settled && (
-    (gap >= 70 && (speed > 2 || roomStroke.peak <= 2)) ||
-    (speed >= 5 && now - roomStroke.lastPush >= 100)));
-  if (gap >= 120 || nextPush) {
-    roomStroke = {travel:0, threshold:ramp ? 6 : 3, turned:false, peak:0, tail:0, lastPush:now};
-  }
-  const stroke = roomStroke;
-  stroke.last = now;
-  stroke.peak = Math.max(stroke.peak,speed);
-  if (stroke.turned) {
-    if (speed <= 2) stroke.tail++;
-    else {
-      stroke.tail = 0;
-      stroke.lastPush = now;
-    }
-    return;
-  }
-  stroke.travel += dx;
-  if (Math.abs(stroke.travel) < stroke.threshold) return;
-  stroke.turned = true;
-  stroke.lastPush = now;
-  turnView(stroke.travel);
-}
-
+// Same-direction inertia cannot move past the end of the two-room layout.
+// Accept a reverse swipe immediately, even while the trackpad is coasting.
 let distance = 0;
 let wheelEnd;
-let swipeDirection=0;
+let aisleDirection=0;
 let lastWheelTime=-Infinity, lastSpeed=0, lastChange=-Infinity, slowing=false;
 document.addEventListener('wheel', event => {
   if (!canSwipe() || event.ctrlKey || document.querySelector('dialog[open]')) return;
-  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
-  const dx = -event.deltaX * unit;
-  if (rooms.includes(current)) return trackRoomWheel(event,dx);
   if (Math.abs(event.deltaX) <= Math.abs(event.deltaY) || (!wheelEnd && !startsInside(event))) return;
   event.preventDefault();
   clearTimeout(wheelEnd);
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    swipeDirection = 0;
     distance = 0;
   }, 100);
+  const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
+  const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
@@ -160,7 +101,7 @@ document.addEventListener('wheel', event => {
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
   lastWheelTime=now;
-  if (swipeDirection===Math.sign(dx)) {
+  if (current==='store' && aisleDirection===Math.sign(dx)) {
     // A short burst often starts with a small delta, followed by a larger one.
     // Distinguish that ramp from a fresh swipe after a pause or deceleration.
     if ((gap<60 || (accelerating && now-lastChange<125)) && !(slowing && accelerating)) return;
@@ -172,9 +113,7 @@ document.addEventListener('wheel', event => {
   }
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
-  swipeDirection=Math.sign(distance);
-  lastChange=now;
-  slowing=false;
+  if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

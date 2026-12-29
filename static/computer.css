@@ -55,8 +55,3 @@
 #workspace,#computer-screen iframe{grid-area:2/1;min-width:0}
 #computer-screen iframe{position:relative;z-index:2}
 #workspace::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;background-image:var(--previous-wallpaper,none);background-size:var(--previous-size,cover)}
-#os-map span{background:linear-gradient(#b9f6dc,#69c6ac)}
-@media(max-width:600px){
- #os-apps{gap:12px}
- #os-apps span{width:70px;font-size:38px;margin-bottom:4px}
-}
