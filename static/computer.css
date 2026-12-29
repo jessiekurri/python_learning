@@ -156,3 +156,9 @@
  .map .pin button{font-size:11px;padding-inline:1px}
  .map .pin button small{font-size:9px}
 }
+
+#app-window.sizing{
+ transition-property:left,top,width,height,border-radius;
+ transition-duration:280ms;
+ transition-timing-function:cubic-bezier(.22,.75,.25,1);
+}
