@@ -78,10 +78,18 @@ async function check() {
             await send([-12,-8,-3,-1]);
             trace.push(current);
           }
+          // The fingers rest while the trackpad still emits small wheel deltas.
+          for (const dir of [1,-1]) {
+            await send([12,9,5,3].map(n=>n*dir));
+            await send(Array(30).fill(0).map((_,i)=>dir*(i<8?2:1)));
+            trace.push(current);
+            await send([1,4,12,7,2].map(n=>n*dir));
+            trace.push(current);
+          }
           return trace;
         },{x,y});
         assert.deepEqual(results,Array(9).fill(['window','cockpit','window','bedroom']).flat()
-          .concat(Array(3).fill(['window','bedroom']).flat()));
+          .concat(Array(3).fill(['window','bedroom']).flat(),['window','cockpit','window','bedroom']));
         turns+=results.length;
         assert.equal(await p.evaluate(()=>stats.turns),turns);
         await p.waitForTimeout(125);
