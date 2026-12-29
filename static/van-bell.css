@@ -1,6 +1,6 @@
-.bell-model{position:relative;display:block;width:60px;aspect-ratio:24/19;flex:none;filter:drop-shadow(0 3px 1px #6d392e3a)}
+.bell-model{position:relative;display:block;width:74px;aspect-ratio:24/19;flex:none;filter:drop-shadow(0 3px 1px #6d392e3a)}
 .bell-model canvas{display:block;width:100%;height:100%}
-.bell-model i{position:absolute;left:33%;top:48%;width:8%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff 0 11%,transparent 14%),#482a32}
+.bell-model i{position:absolute;left:33%;top:48%;width:8%;height:15%;border-radius:50%;background:radial-gradient(circle at 35% 29%,#fff 0 11%,transparent 14%),#161a25}
 .bell-model i+i{left:59%}
 .bell-model b{position:absolute;right:0;top:5%;font:24px/1 system-ui;rotate:15deg}
 @media(prefers-reduced-motion:no-preference){
@@ -11,7 +11,7 @@
 @keyframes bell-pop{30%{transform:scale(1.1,.8)}60%{transform:scale(.93,1.12)}80%{transform:scale(1.04,.96)}}
 .kitchen .recipe-strip{display:flex;align-items:center;gap:5px;padding:0 2%;text-align:left;min-width:0}
 .call-bell,.call-bell:enabled:active{display:flex;align-items:center;flex:none;background:transparent;border:0;box-shadow:none;padding:0;font-size:14px;line-height:1.1;position:relative;z-index:2}
-.call-bell .bell-model{width:49px}
+.call-bell .bell-model{width:68px}
 .call-bell .bell-model b{font-size:15px}
 .recipe-strip .ticket{min-width:0;max-height:38px}
 .bell-prompt{font-size:13px;margin:auto;text-align:center}
@@ -36,7 +36,7 @@
 .bell-item button,#bell-guide section button{padding:5px 11px;font-size:14px;background:#bce69d}
 .bell-item button:disabled{background:#eee4d6}
 @media(max-width:600px){
- .call-bell .bell-model{width:43px}
+ .call-bell .bell-model{width:57px}
  .call-bell>span:last-child{display:none}
  .bell-prompt{font-size:11px}
  #bell-guide nav{padding:5px 2px;gap:1px}
@@ -47,7 +47,7 @@
  .pin button small{white-space:nowrap}
 }
 .bell-fit{display:grid;place-items:center;padding:12px 0 18px;background:radial-gradient(ellipse at 50% 85%,#efd8ae 0 18%,transparent 19%)}
-.bell-fit .bell-model{width:150px}
+.bell-fit .bell-model{width:170px}
 .bell-fit .bell-model b{font-size:48px}
 @media(min-width:651px){
  .kitchen .recipe-strip{padding-inline:48px}

@@ -187,11 +187,11 @@ function paintBell(root) {
   const ctx=canvas.getContext('2d');
   if (paintBell.image) {ctx.drawImage(paintBell.image,0,0);return;}
   const profile=[
-    [95,147,'#65392f'],[96,139,'#8a4334'],[91,130,'#f47b56'],[79,127,'#713d2a'],
-    [83,122,'#935022'],[80,114,'#ffc34c'],[74,108,'#ec892c'],
-    [72,93,'#ffb633'],[66,77,'#ffc345'],[54,62,'#ffd25b'],[38,52,'#ffdb77'],
-    [18,47,'#ffe799'],[11,45,'#883c24'],[11,32,'#c06422'],
-    [23,31,'#884126'],[24,23,'#eb8236'],[19,17,'#ffbc42'],[1,15,'#fff1a7']
+    [95,147,'#161923'],[96,139,'#272d38'],[91,130,'#484e5b'],[79,127,'#141722'],
+    [83,122,'#49505e'],[80,114,'#e4edf4'],[74,108,'#778292'],
+    [72,93,'#b9c5d4'],[66,77,'#cbd5df'],[54,62,'#e1e9f1'],[38,52,'#f2f7ff'],
+    [18,47,'#e8eef6'],[11,45,'#292f38'],[11,32,'#8791a2'],
+    [23,31,'#111520'],[24,23,'#313844'],[19,17,'#535b67'],[1,15,'#9ba6b3']
   ];
   const point=([r,y],a)=>[120+r*Math.cos(a),y+r*.23*Math.sin(a)];
   ctx.lineJoin='round';
@@ -207,10 +207,10 @@ function paintBell(root) {
     for (let r=1;r<rings.length;r++) {
       const radius=profile[r][0],color=profile[r][2];
       const shade=ctx.createLinearGradient(120-radius,0,120+radius,0);
-      for (const [t,c] of [[0,'#74342060'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#80371488']]) shade.addColorStop(t,c);
+      for (const [t,c] of [[0,'#29354670'],[.24,'#ffffff55'],[.55,'#ffffff00'],[1,'#27314199']]) shade.addColorStop(t,c);
       for (const i of [24,0]) {
         const points=rings[r-1].slice(i,i+25).concat(rings[r].slice(i,i+25).reverse());
-        if (outline) polygon(points,'#5b3329','#5b3329',9);
+        if (outline) polygon(points,'#1b2029','#1b2029',9);
         else {
           polygon(points,color,color,1);
           if (!i) polygon(points,shade,shade,.6);
@@ -218,10 +218,8 @@ function paintBell(root) {
       }
     }
   }
-  ctx.fillStyle='#fff9d1';
+  ctx.fillStyle='#ffffff';
   ctx.beginPath();ctx.ellipse(85,74,13,5,-.7,0,2*Math.PI);ctx.fill();
   ctx.beginPath();ctx.arc(68,89,3,0,2*Math.PI);ctx.fill();
-  ctx.strokeStyle='#6a372a';ctx.lineWidth=4;ctx.lineCap='round';
-  ctx.beginPath();ctx.arc(120,106,8,.45,Math.PI-.45);ctx.stroke();
   paintBell.image=canvas;
 }

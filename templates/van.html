@@ -54,13 +54,20 @@
   </div>
 </dialog>
 <main>
-  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button data-act="go" data-key="lobby">主菜单</button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
+  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
 </main>
 {% include 'computer.html' %}
 {% include 'admin.html' %}
+<dialog id="exit-game" aria-labelledby="exit-title">
+  <h2 id="exit-title">游戏已暂停</h2>
+  <p>确认保存并退出吗？</p>
+  <p role="alert" hidden>保存失败，请检查存储空间后重试。</p>
+  <button data-act="cancel-exit" autofocus>取消</button>
+  <button data-act="confirm-exit">确认</button>
+</dialog>
 <dialog id="bag" aria-labelledby="bagTitle"><form method="dialog"><button aria-label="关闭">×</button></form><h2 id="bagTitle">我的背包</h2><div id="inventory"></div></dialog>
 <dialog id="bell-guide" aria-labelledby="bell-title">
   <div class="bell-head">

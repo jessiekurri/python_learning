@@ -20,12 +20,11 @@ const assert=require('node:assert/strict');
     await frame.locator('#start').click();
     await p.waitForTimeout(1300);
     assert.equal(await time(),420);
-    assert.match(await label.innerText(),/还需 30 秒/);
+    assert.equal(await label.count(),0);
     await frame.locator('#board').click();
     await frame.locator('#pause').click();
-    const paused=await label.innerText();
     await p.waitForTimeout(1200);
-    assert.equal(await label.innerText(),paused);
+    assert.equal(await time(),420);
     await frame.locator('#start').click();
     for(let i=0;i<35;i++){
       if (await frame.locator('#start').isVisible()) await frame.locator('#start').click();

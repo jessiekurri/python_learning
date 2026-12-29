@@ -76,13 +76,13 @@ const assert=require('node:assert/strict');
       await click('#town-app [data-key=books]');
       await p.waitForSelector('#scene.visit');
       assert.equal(await p.evaluate(()=>game.stop),'books');
-      await click('.controls [data-key=cockpit]');
+      await click('header [data-key=cockpit]');
       for(const key of await p.evaluate(()=>stops.map(s=>s[0]))) {
         await p.evaluate(k=>{game.stop=k;render();},key);
-        await click('.controls [data-act=go]');
+        await click('header [data-act=go]');
         assert.equal(await p.locator('.controls [data-key=map]').count(),0);
         assert.deepEqual(await p.locator('#scene').boundingBox(),box);
-        await click('.controls [data-key=cockpit]');
+        await click('header [data-key=cockpit]');
         await p.waitForSelector('#scene.cockpit');
       }
       await click('.navigator');
