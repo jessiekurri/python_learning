@@ -32,7 +32,14 @@ async function check() {
         const results = await p.evaluate(async ({x,y})=>{
           const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
           const trace = [];
-          for (const gap of [8,16,32,60]) {
+          const steady = [12,12,12,12,12];
+          const coast = [12,12,12,9,6];
+          const cases = [
+            [32,steady,steady], [48,steady,[11,13,12,11,12]], [80,steady,steady],
+            [8,coast,coast], [16,coast,coast],
+            ...[8,16,32,60].map(gap=>[gap,[4,14,31,24,13,8,5,3],[2,6,17,22,13,6,2,1]])
+          ];
+          for (const [gap,first,second] of cases) {
             for (const dir of [1,-1]) {
               const pulse = async values=>{
                 for (const n of values) {
@@ -42,17 +49,17 @@ async function check() {
                   await wait(8);
                 }
               };
-              await pulse([4,14,31,24,13,8,5,3]);
+              await pulse(first);
               trace.push(current);
               if (gap>8) await wait(gap-8);
-              await pulse([2,6,17,22,13,6,2,1]);
+              await pulse(second);
               trace.push(current);
             }
           }
           return trace;
         },{x,y});
-        assert.deepEqual(results,Array(4).fill(['window','cockpit','window','bedroom']).flat());
-        turns+=16;
+        assert.deepEqual(results,Array(9).fill(['window','cockpit','window','bedroom']).flat());
+        turns+=results.length;
         assert.equal(await p.evaluate(()=>stats.turns),turns);
         await p.waitForTimeout(125);
       }
