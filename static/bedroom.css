@@ -86,24 +86,19 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #computer-screen iframe{width:100%;height:100%;border:0;border-block:2px solid #503e78;background:#edf4ff}
 #business{font-size:clamp(11px,2vw,14px);text-align:center;padding:7px}
 
-#computer-screen::backdrop{background:black;opacity:.58}
+#computer-screen::backdrop,.map-layer{background:rgb(0 0 0 / .58)}
 @media(prefers-reduced-motion:no-preference){
- body:not(.still) #computer-screen[open]::backdrop{animation:power-on .56s ease-in-out both}
- body:not(.still) #computer-screen[open]{animation:screen-ready .22s step-end both}
+ body:not(.still) #computer-screen[open],
+ body:not(.still) #computer-screen[open]::backdrop,
+ body:not(.still) .map-layer{
+  animation:panel-in .28s ease-out both;
+ }
  body:not(.still) #computer-screen.powering-off[open]::backdrop{
-  animation:power-off .19s ease-in both;
+  animation:panel-out .19s ease-in both;
  }
- @keyframes power-off{from{opacity:.58}to{opacity:0}}
- @keyframes power-on{0%{opacity:0}35%,48%{opacity:1}100%{opacity:.58}}
- /* Swap the bedroom for the desktop under a fully opaque cover. */
- body:not(.still) #computer-screen[open]::after{
-  content:"";position:fixed;inset:0;z-index:1;background:black;pointer-events:none;
-  animation:screen-light .3s .26s ease-out both;
- }
- @keyframes screen-ready{from{opacity:0}to{opacity:1}}
- @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
+ @keyframes panel-in{from{opacity:0}to{opacity:1}}
+ @keyframes panel-out{from{opacity:var(--fade-start,1)}to{opacity:0}}
 }
-
 
 /* A shared clock face for the bedroom, bedside view and time picker. */
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}

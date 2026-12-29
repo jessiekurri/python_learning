@@ -278,24 +278,19 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #computer-screen iframe{width:100%;height:100%;border:0;border-block:2px solid #503e78;background:#edf4ff}
 #business{font-size:clamp(11px,2vw,14px);text-align:center;padding:7px}
 
-#computer-screen::backdrop{background:black;opacity:.58}
+#computer-screen::backdrop,.map-layer{background:rgb(0 0 0 / .58)}
 @media(prefers-reduced-motion:no-preference){
- body:not(.still) #computer-screen[open]::backdrop{animation:power-on .56s ease-in-out both}
- body:not(.still) #computer-screen[open]{animation:screen-ready .22s step-end both}
+ body:not(.still) #computer-screen[open],
+ body:not(.still) #computer-screen[open]::backdrop,
+ body:not(.still) .map-layer{
+  animation:panel-in .28s ease-out both;
+ }
  body:not(.still) #computer-screen.powering-off[open]::backdrop{
-  animation:power-off .19s ease-in both;
+  animation:panel-out .19s ease-in both;
  }
- @keyframes power-off{from{opacity:.58}to{opacity:0}}
- @keyframes power-on{0%{opacity:0}35%,48%{opacity:1}100%{opacity:.58}}
- /* Swap the bedroom for the desktop under a fully opaque cover. */
- body:not(.still) #computer-screen[open]::after{
-  content:"";position:fixed;inset:0;z-index:1;background:black;pointer-events:none;
-  animation:screen-light .3s .26s ease-out both;
- }
- @keyframes screen-ready{from{opacity:0}to{opacity:1}}
- @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
+ @keyframes panel-in{from{opacity:0}to{opacity:1}}
+ @keyframes panel-out{from{opacity:var(--fade-start,1)}to{opacity:0}}
 }
-
 
 /* A shared clock face for the bedroom, bedside view and time picker. */
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
@@ -872,7 +867,8 @@ body.still .icebox .door{transition:none}
 [data-resize=xy]{width:22px;height:22px;cursor:nwse-resize;
  background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
 
-.map-back{position:absolute;inset:0;filter:brightness(.67)}
+.map-back,.map-layer{position:absolute;inset:0}
+.map-layer{z-index:3}
 #scene .map-dismiss{position:absolute;inset:0;background:transparent;border:0;box-shadow:none;transform:none}
 .onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
  overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}
@@ -2429,9 +2425,14 @@ function cancelDismiss(panel) {
 }
 function dismissWindow(panel, close) {
   if (dismissals.has(panel)) return;
-  if (!desktopMotion()) return close();
+  if (document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return close();
+  const opacity = getComputedStyle(panel).opacity;
+  if (panel === desktop) {
+    desktop.style.setProperty('--fade-start',opacity);
+    desktop.classList.add('powering-off');
+  }
   const animation = panel.animate(
-    [{opacity:getComputedStyle(panel).opacity,scale:'1'}, {opacity:0,scale:'.96'}],
+    [{opacity,scale:'1'}, {opacity:0,scale:panel.classList.contains('map-layer')?'1':'.96'}],
     {duration:190,easing:'ease-in',fill:'forwards'});
   dismissals.set(panel,animation);
   animation.onfinish = () => {
@@ -2561,13 +2562,13 @@ document.addEventListener('openadmin', () => {
 }, true);
 function dismissDesktop(event) {
   event.preventDefault();
-  if (desktopMotion()) desktop.classList.add('powering-off');
   dismissWindow(desktop, () => desktop.close());
 }
 desktop.querySelector('.os-bar').onsubmit = dismissDesktop;
 desktop.addEventListener('cancel', dismissDesktop);
 desktop.addEventListener('close', () => {
   desktop.classList.remove('powering-off');
+  desktop.style.removeProperty('--fade-start');
   cancelDismiss(desktop);
   cancelDismiss(appWindow);
   clearTownApp();
@@ -3268,8 +3269,8 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
-    <button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
-    <div class="onboard-map map">${townMap()}</div>`,
+    <div class="map-layer"><button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
+    <div class="onboard-map map">${townMap()}</div></div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -3311,6 +3312,9 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  const openingMap = previous==='cockpit' && current==='map';
+  const closingMap = previous==='map' && current==='cockpit';
+  const cockpitItems = openingMap ? [...scene.children] : null;
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
@@ -3334,7 +3338,7 @@ function render(message='') {
           duration:320, easing:'ease-in-out', fill:'forwards'
         });
         fade.onfinish = () => old.remove();
-      } else {
+      } else if (!openingMap && !closingMap) {
         scene.animate([{opacity:0.35},{opacity:1}], {duration:220,easing:'ease-out'});
       }
     }
@@ -3342,6 +3346,7 @@ function render(message='') {
   }
   studioResize.disconnect();
   scene.innerHTML = views[current]();
+  if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window') paintBell(scene);
   const tip=bellGuide.notice();
@@ -3454,14 +3459,21 @@ let computerContact = null;
 scene.addEventListener('pointerdown', event => {
   computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
 });
+function closeNavigation() {
+  const layer = scene.querySelector('.map-layer');
+  dismissWindow(layer, () => {
+    if (current!=='map' || !layer.isConnected) return;
+    current='cockpit';
+    render();
+  });
+}
 document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
-  if (driving) return;
+  if (driving || (current==='map' && dismissals.has(scene.querySelector('.map-layer')))) return;
   if (!control) {
     if (current==='map' && event.target.closest('main') === scene.parentElement &&
         !event.target.closest('.onboard-map,footer,button,a')) {
-      current='cockpit';
-      render();
+      closeNavigation();
     }
     return;
   }
@@ -3532,6 +3544,7 @@ document.addEventListener('click', async event => {
     case 'visit': return showActivities();
     case 'activity': return performActivity(key);
     case 'go':
+      if (current==='map' && key==='cockpit') return closeNavigation();
       if (game.open && ['store','visit'].includes(key)) return;
       current=key; break;
     case 'bag': {

@@ -137,7 +137,8 @@
 [data-resize=xy]{width:22px;height:22px;cursor:nwse-resize;
  background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
 
-.map-back{position:absolute;inset:0;filter:brightness(.67)}
+.map-back,.map-layer{position:absolute;inset:0}
+.map-layer{z-index:3}
 #scene .map-dismiss{position:absolute;inset:0;background:transparent;border:0;box-shadow:none;transform:none}
 .onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
  overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}

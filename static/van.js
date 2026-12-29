@@ -20,8 +20,8 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
-    <button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
-    <div class="onboard-map map">${townMap()}</div>`,
+    <div class="map-layer"><button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
+    <div class="onboard-map map">${townMap()}</div></div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -63,6 +63,9 @@ function render(message='') {
   $('.controls')?.remove();
   scene.insertAdjacentHTML('beforebegin', toolbar());
   const previous = scene.className;
+  const openingMap = previous==='cockpit' && current==='map';
+  const closingMap = previous==='map' && current==='cockpit';
+  const cockpitItems = openingMap ? [...scene.children] : null;
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
@@ -86,7 +89,7 @@ function render(message='') {
           duration:320, easing:'ease-in-out', fill:'forwards'
         });
         fade.onfinish = () => old.remove();
-      } else {
+      } else if (!openingMap && !closingMap) {
         scene.animate([{opacity:0.35},{opacity:1}], {duration:220,easing:'ease-out'});
       }
     }
@@ -94,6 +97,7 @@ function render(message='') {
   }
   studioResize.disconnect();
   scene.innerHTML = views[current]();
+  if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window') paintBell(scene);
   const tip=bellGuide.notice();
@@ -206,14 +210,21 @@ let computerContact = null;
 scene.addEventListener('pointerdown', event => {
   computerContact = document.elementFromPoint(event.clientX, event.clientY)?.closest('.computer');
 });
+function closeNavigation() {
+  const layer = scene.querySelector('.map-layer');
+  dismissWindow(layer, () => {
+    if (current!=='map' || !layer.isConnected) return;
+    current='cockpit';
+    render();
+  });
+}
 document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
-  if (driving) return;
+  if (driving || (current==='map' && dismissals.has(scene.querySelector('.map-layer')))) return;
   if (!control) {
     if (current==='map' && event.target.closest('main') === scene.parentElement &&
         !event.target.closest('.onboard-map,footer,button,a')) {
-      current='cockpit';
-      render();
+      closeNavigation();
     }
     return;
   }
@@ -284,6 +295,7 @@ document.addEventListener('click', async event => {
     case 'visit': return showActivities();
     case 'activity': return performActivity(key);
     case 'go':
+      if (current==='map' && key==='cockpit') return closeNavigation();
       if (game.open && ['store','visit'].includes(key)) return;
       current=key; break;
     case 'bag': {
