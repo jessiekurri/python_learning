@@ -2986,7 +2986,7 @@ const bellGuide=(()=>{
     kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
     orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
-    outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','服务铃装饰已解锁，去服装店看看吧！'],
+    outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
     fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
     fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
     books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
@@ -3008,7 +3008,6 @@ const bellGuide=(()=>{
     bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
   };
   const data=()=>game.bell??={seen:[],done:[],owned:[],wear:'',tips:false};
-  const unlocked=()=>steps.every(([id])=>data().done.includes(id));
   function finish(id) {
     const b=data();
     if (!b.done.includes(id)) b.done.push(id);
@@ -3026,7 +3025,7 @@ const bellGuide=(()=>{
       finish(current);
       saveGame();
     }
-    if (unlocked() && !data().seen.includes('outfit')) return learn('outfit');
+    if (current==='visit' && parked()[0]==='fashion') learn('outfit');
     if (current==='window') {
       if (!data().seen.includes('window')) return learn('window');
       if (game.queue.length) {
@@ -3044,7 +3043,7 @@ const bellGuide=(()=>{
     const daily=game.open && !data().servedToday;
     return `<section><h3>新手任务 · ${progress} / ${steps.length}</h3>
       <progress aria-label="新手任务进度" max="${steps.length}" value="${progress}"></progress>
-      ${pending.length?'<p>下一步 · '+pending[0][2]+'</p>':'<p>已完成！服务铃常驻柜台，装饰已解锁。</p>'}
+      ${pending.length?'<p>下一步 · '+pending[0][2]+'</p>':'<p>已完成！服务铃会继续陪你营业。</p>'}
       ${steps.map(([id,title,hint])=>`<div class="bell-step">${data().done.includes(id)?'✓':'○'} ${title}<small>${hint}</small></div>`).join('')}</section>
       ${daily?`<section><h3>今日首单 · 0 / 1</h3>完成一位顾客的全部料理<br>第 ${game.day} 天 ${formatTime(shift().close)} 截止 · 剩余 ${shift().close-game.time} 分钟<p>点食谱，按当前顾客的订单备餐。</p></section>`:''}`;
   }
@@ -3068,7 +3067,6 @@ const bellGuide=(()=>{
   }
   function wardrobe(shop=false) {
     const b=data();
-    if (!unlocked()) return '<p>完成新手任务后解锁服务铃装饰。</p>';
     const rows=Object.entries(ornaments).filter(([id])=>shop || b.owned.includes(id)).map(([id,[icon,name,cost]])=>{
       const own=b.owned.includes(id);
       const control=shop?button('buy-bell',own?'已拥有':'$'+cost+' · '+timing.costs.fashion+'分',id,own||game.cash<cost):
@@ -3079,7 +3077,7 @@ const bellGuide=(()=>{
     return '<section><h3>服务铃专属</h3>'+preview+(rows.join('')||'<p>去服装店购买第一件装饰吧。</p>')+'</section>';
   }
   function buy(id) {
-    if (game.open || current!=='visit' || parked()[0]!=='fashion' || !unlocked() ||
+    if (game.open || current!=='visit' || parked()[0]!=='fashion' ||
         !Object.hasOwn(ornaments,id) || data().owned.includes(id)) return;
     const [,name,price]=ornaments[id];
     if (game.cash<price) return;
@@ -3136,7 +3134,7 @@ const bellGuide=(()=>{
     const el=event.target.closest('button');
     if (el?.dataset.guide) page(el.dataset.guide);
     const id=el?.dataset.wear;
-    if (id && unlocked() && data().owned.includes(id)) {
+    if (id && data().owned.includes(id)) {
       data().wear=data().wear===id?'':id;
       page('style');
     }
