@@ -56,9 +56,29 @@ async function check() {
               trace.push(current);
             }
           }
+          // A light knock or an uneven slow drag should stop in the middle.
+          const send = async values=>{
+            for (const deltaX of values) {
+              scene.dispatchEvent(new WheelEvent('wheel',{clientX:x,clientY:y,deltaX,
+                bubbles:true,cancelable:true}));
+              await wait(10);
+            }
+          };
+          for (const [first,tail] of [
+            [[12,8,4,1],[9,1]], [[4,4,4],[4,4,4,3,2]],
+            [[9,6,3,2],[3,5,4,2,1]]
+          ]) {
+            await send(first);
+            await wait(36);
+            await send(tail);
+            trace.push(current);
+            await send([-12,-8,-3,-1]);
+            trace.push(current);
+          }
           return trace;
         },{x,y});
-        assert.deepEqual(results,Array(9).fill(['window','cockpit','window','bedroom']).flat());
+        assert.deepEqual(results,Array(9).fill(['window','cockpit','window','bedroom']).flat()
+          .concat(Array(3).fill(['window','bedroom']).flat()));
         turns+=results.length;
         assert.equal(await p.evaluate(()=>stats.turns),turns);
         await p.waitForTimeout(125);
