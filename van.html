@@ -104,8 +104,8 @@ main:has(.visit,.store) .controls [data-key=map]{background:#ffab98}
 .controls [data-key=map]{background:#ffcf70}
 #scene.visit{padding-top:68px}
 .visit big{font-size:100px;margin:25px auto}
-#scene.map{background:#70cee9;}
-.map svg{width:100%;height:100%;display:block}
+#scene.map .map-back{background:inherit}
+.map > svg{width:100%;height:100%;display:block}
 .pin,.lake,#camper{position:absolute;translate:-50% -50%}
 .lake{top:52%;left:50%;color:#225e68;letter-spacing:2px;font-size:clamp(16px,2.5vw,28px);text-shadow:0 2px #ffffff88}
 .lake small{font-size:.55em}
@@ -433,8 +433,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .evening .outside,.evening .street{background:radial-gradient(circle at 85% 24%,#fff4b8 0 14px,transparent 15px),radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
 .evening .guest{color:white}
 .evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
-.evening #scene.map{background:#203665}
-.evening .map svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
+.evening .map > svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
 .evening .lake{color:white;text-shadow:0 1px #282b59}
 .evening .pin button{box-shadow:0 3px var(--ink),0 0 16px #ffe891b3}
 @media(max-width:760px){

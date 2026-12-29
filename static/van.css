@@ -97,8 +97,8 @@ main:has(.visit,.store) .controls [data-key=map]{background:#ffab98}
 .controls [data-key=map]{background:#ffcf70}
 #scene.visit{padding-top:68px}
 .visit big{font-size:100px;margin:25px auto}
-#scene.map{background:#70cee9;}
-.map svg{width:100%;height:100%;display:block}
+#scene.map .map-back{background:inherit}
+.map > svg{width:100%;height:100%;display:block}
 .pin,.lake,#camper{position:absolute;translate:-50% -50%}
 .lake{top:52%;left:50%;color:#225e68;letter-spacing:2px;font-size:clamp(16px,2.5vw,28px);text-shadow:0 2px #ffffff88}
 .lake small{font-size:.55em}
