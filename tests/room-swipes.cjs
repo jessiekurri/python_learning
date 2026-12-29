@@ -7,7 +7,8 @@ async function check() {
   try {
     const page = await browser.newPage({viewport:{width:1100,height:800}});
     await page.goto(process.argv[2] || 'http://127.0.0.1:5050/van');
-    for (const action of ['start','new','create']) await page.click('[data-act='+action+']');
+    // Enter using the keyboard so no pointer movement is needed after load.
+    for (const action of ['start','new','create']) await page.locator('[data-act='+action+']').first().press('Enter');
     await page.waitForSelector('#night',{state:'hidden'});
     await page.evaluate(() => {
       window.swipeStats = {moves:0, turns:0};
@@ -16,6 +17,14 @@ async function check() {
         .observe(scene,{attributes:true,attributeFilter:['class']});
     });
     const box = await page.locator('#scene').boundingBox();
+    const initialMoves = await page.evaluate(() => swipeStats.moves);
+    for (const room of ['window','cockpit','bedroom']) {
+      await page.mouse.wheel(-18,0);
+      await page.waitForTimeout(350);
+      assert.equal(await page.evaluate(()=>current),room);
+    }
+    assert.equal(await page.evaluate(()=>swipeStats.moves),initialMoves);
+    await page.evaluate(()=>{ swipeStats.turns=0; });
     await page.mouse.move(box.x + box.width*.72, box.y + box.height*.79);
     const moves = await page.evaluate(() => swipeStats.moves);
     const expected = ['window','cockpit','bedroom','cockpit','window','bedroom'];
@@ -68,11 +77,21 @@ async function check() {
         }
         time += 400;
       }
+      for (const direction of [1,-1,1,-1,1,1,1,-1,-1,-1]) {
+        for (const value of [1,2,3,4,10,19,9,4,2,1,1,1,1,1,1,1,1]) {
+          const wheel = new WheelEvent('wheel', {deltaX:-direction*value, bubbles:true, cancelable:true});
+          Object.defineProperty(wheel,'timeStamp',{value:time});
+          document.elementFromPoint(550,380).dispatchEvent(wheel);
+          time += 16;
+        }
+        time += 10;
+        results.push(current);
+      }
       return results;
     });
     const cycle = ['cockpit','window','cockpit','window','cockpit','window','cockpit','window',
       'cockpit','bedroom','window','bedroom','cockpit','window'];
-    assert.deepEqual(sequences, [...cycle,...cycle,...cycle]);
+    assert.deepEqual(sequences, [...cycle,...cycle,...cycle,...cycle.slice(4)]);
   } finally {
     await browser.close();
   }

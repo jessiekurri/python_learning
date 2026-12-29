@@ -78,7 +78,7 @@ document.addEventListener('lostpointercapture', event => {
 window.addEventListener('blur', () => {
   gesture = null;
   swiped = false;
-  roomStroke = null;
+  clearRoomStroke();
 });
 document.addEventListener('click', event => {
   if (swiped && event.detail) {
@@ -91,17 +91,31 @@ document.addEventListener('click', event => {
 // With two rooms the edge stopped momentum automatically. In a loop we
 // need to distinguish a fading tail from the next push in either direction.
 let roomStroke = null;
+let roomIdle;
+function clearRoomStroke() {
+  roomStroke = null;
+  clearTimeout(roomIdle);
+}
 function trackRoomWheel(event, dx) {
   if (!dx || Math.abs(event.deltaX) < Math.abs(event.deltaY)*.8) return;
   event.preventDefault();
+  // Release independently of the next event, even with a stationary cursor.
+  clearTimeout(roomIdle);
+  roomIdle = setTimeout(clearRoomStroke,120);
   const now = event.timeStamp || performance.now();
   const gap = roomStroke ? now - roomStroke.last : Infinity;
   const speed = Math.abs(dx);
   const settled = roomStroke?.turned && (roomStroke.tail >= 2 || roomStroke.peak <= 2);
-  const nextPush = settled && ((gap >= 70 && (speed > 2 || roomStroke.peak <= 2)) ||
-    (speed >= 5 && now - roomStroke.lastPush >= 100));
+  // The next push often starts gently (1, 2, 3, 4...) before it peaks.
+  // After sustained low momentum, keep that ramp instead of losing it.
+  const ramp = settled && roomStroke.tail >= 4 && speed > 2 &&
+    now - roomStroke.lastPush >= 100;
+  const lightReverse = settled && roomStroke.peak <= 2 && dx * roomStroke.travel < 0;
+  const nextPush = ramp || lightReverse || (settled && (
+    (gap >= 70 && (speed > 2 || roomStroke.peak <= 2)) ||
+    (speed >= 5 && now - roomStroke.lastPush >= 100)));
   if (gap >= 120 || nextPush) {
-    roomStroke = {travel:0, turned:false, peak:0, tail:0, lastPush:now};
+    roomStroke = {travel:0, threshold:ramp ? 6 : 3, turned:false, peak:0, tail:0, lastPush:now};
   }
   const stroke = roomStroke;
   stroke.last = now;
@@ -115,7 +129,7 @@ function trackRoomWheel(event, dx) {
     return;
   }
   stroke.travel += dx;
-  if (Math.abs(stroke.travel) < 3) return;
+  if (Math.abs(stroke.travel) < stroke.threshold) return;
   stroke.turned = true;
   stroke.lastPush = now;
   turnView(stroke.travel);

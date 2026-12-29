@@ -106,3 +106,8 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  @keyframes screen-ready{from{opacity:0}to{opacity:1}}
  @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
 }
+
+/* Keep decorative children out of hit testing when a room is replaced. */
+:where(#scene.bedroom,#scene.window,#scene.cockpit) > :not(button){pointer-events:none}
+:where(#scene.bedroom,#scene.window,#scene.cockpit) button:enabled:not(.computer,.turn){pointer-events:auto}
+:where(#scene.bedroom,#scene.window,#scene.cockpit) button:not(.computer) > *{pointer-events:none}
