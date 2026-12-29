@@ -9,6 +9,7 @@
   function switchView(start) {
     camper.hidden = start;
     host.hidden = !start;
+    if (start) document.dispatchEvent(new Event('shopexit'));
     document.title = start ? 'Mimi’s Shop | Start' : camperTitle;
     window.scrollTo(0,0);
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

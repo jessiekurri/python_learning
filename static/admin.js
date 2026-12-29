@@ -118,7 +118,11 @@ function initAdminPanel() {
   }
   document.addEventListener('shopexit', exitAdmin);
   function restoreLayout() {
-    if (document.body.classList.contains('on-start')) return exitAdmin();
+    const onHome = inCamper && (
+      (typeof current !== 'undefined' && current === 'lobby') ||
+      document.getElementById('home-host')?.hidden === false
+    );
+    if (document.body.classList.contains('on-start') || onHome) return exitAdmin();
     panel.hidden = tab.hidden = true;
     const saved = JSON.parse(sessionStorage.getItem(layoutKey));
     if (!saved) return;

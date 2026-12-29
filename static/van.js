@@ -41,6 +41,7 @@ function render(message='') {
     if (!saveGame()) message = '存档不可用，进度仅本次有效。';
   }
   const playing = current !== 'lobby';
+  if (!playing) document.dispatchEvent(new Event('shopexit'));
   updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
