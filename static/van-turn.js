@@ -35,13 +35,15 @@ function turnView(dx) {
   render();
 }
 
+const roomPause = 200;
+let touchDirection = 0, lastTouchEnd = -Infinity;
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
   if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
-  gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
+  gesture = {blocked:event.timeStamp - lastTouchEnd < roomPause ? touchDirection : 0, id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
@@ -56,12 +58,20 @@ function trackSwipe(event) {
   gesture.moved = true;
   if (!canTurn(dx)) return;
   swiped = true;
+  if (rooms.includes(current)) {
+    gesture.direction = Math.sign(dx);
+    if (gesture.direction === gesture.blocked) return;
+  }
   turnView(dx);
 }
 document.addEventListener('pointermove', trackSwipe, true);
 function endSwipe(event) {
   if (gesture?.id !== event.pointerId) return;
   if (event.type === 'pointerup') trackSwipe(event);
+  if (gesture.direction) {
+    touchDirection = gesture.direction;
+    lastTouchEnd = event.timeStamp;
+  }
   if (gesture.moved) swiped = true;
   scene.style.translate = '';
   gesture = null;
@@ -76,29 +86,8 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Distinguish a fresh push during inertia from a single speed spike.
-let roomDirection = 0, roomPaused = false;
-let fallingSamples = 0, pushStart = null;
-let sampleGap = 16, pendingPush = false;
-function freshPush(speed, gap) {
-  const pause = Math.max(28, Math.min(65, sampleGap * 2.6));
-  sampleGap = gap;
-  // After a break, equal-speed strokes can start a new push.
-  // A fading tail alone should not move the camper again.
-  if (gap >= pause && Math.abs(speed - lastSpeed) <= lastSpeed * .15 && speed >= 3) return true;
-  if (gap >= 24 && lastSpeed <= 1.5) roomPaused = true;
-  // Momentum can fill the gap. Accept a renewed push that levels off.
-  if (pushStart !== null && speed >= lastSpeed && speed >= Math.max(5, pushStart * 2)) return true;
-  if (speed <= lastSpeed) {
-    if (speed < lastSpeed) fallingSamples++;
-    pushStart = null;
-    return false;
-  }
-  if (roomPaused && speed >= 3) return true;
-  if (fallingSamples >= 2) pushStart = lastSpeed;
-  fallingSamples = 0;
-  return false;
-}
+// Same-direction momentum extends the pause. Reversals remain immediate.
+let roomDirection = 0;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -113,23 +102,13 @@ document.addEventListener('wheel', event => {
     wheelEnd = null;
     roomDirection = 0;
     distance = 0;
-  }, 100);
+  }, current === 'store' ? 100 : roomPause);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
-  const speed = Math.abs(dx);
-  if (current === 'window' && roomDirection === Math.sign(dx)) {
-    // Confirm only the second same-direction turn with sustained movement.
-    const confirmed = pendingPush && gap < 55 && speed >= 4 && lastSpeed + speed >= 13;
-    if (!confirmed) {
-      pendingPush = freshPush(speed, gap);
-      lastSpeed = speed;
-      lastWheelTime = now;
-      return;
-    }
-  }
+  if (current === 'window' && roomDirection === Math.sign(dx)) return;
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
@@ -147,14 +126,7 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
-  if (rooms.includes(current)) {
-    pendingPush = false;
-    sampleGap = 16;
-    roomDirection = Math.sign(distance);
-    roomPaused = false;
-    fallingSamples = 0;
-    pushStart = null;
-  }
+  if (rooms.includes(current)) roomDirection = Math.sign(distance);
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
