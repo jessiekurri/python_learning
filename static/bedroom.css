@@ -12,7 +12,7 @@
 .rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
-.bed-group{position:absolute;left:3%;width:46%;bottom:20%;aspect-ratio:420/230}
+.bed-group{isolation:isolate;position:absolute;left:3%;width:46%;bottom:20%;aspect-ratio:420/230}
 .bed{inset:0;width:100%;pointer-events:none}
 .bed svg :is(path,rect),.bed span{pointer-events:visiblePainted}
 .desk{right:6%;width:32%;bottom:20%}
@@ -104,12 +104,14 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 /* A shared clock face for the bedroom, bedside view and time picker. */
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
-.nightstand button.clock-face{position:absolute;bottom:104%;left:62%;width:38%;translate:-50% -16%;transform:none;background:none}
+/* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:62%;width:38%;translate:-50% -16%;transform:none;background:none}
+.nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
 .nightstand .clock-face b{height:33%;background:#653d33}
-.nightstand button:before{content:'';position:absolute;inset:-20%}
-.clock-face,.clock-face:enabled:active{display:block;aspect-ratio:1;position:relative;padding:0;border-radius:50%;
+.nightstand button:before{content:'';position:absolute;min-width:44px;min-height:44px;left:50%;top:50%;width:140%;height:140%;translate:-50% -50%}
+.clock-face,.clock-face:enabled:active{display:block;aspect-ratio:1;padding:0;border-radius:50%;
  background:radial-gradient(circle,#fff9dd 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
  border:none;box-shadow:none}
 .alarm-case{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
@@ -122,7 +124,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
 #rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .alarm{--size:min(34vw,54svh,320px);min-height:100%;display:flex;align-items:center;justify-content:center;gap:6vw;padding:24px 14px}
-#dial{width:var(--size);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+#dial{position:relative;width:var(--size);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 #dial:active{cursor:grabbing}
 #dial:focus:not(:focus-visible){outline:none}
 #dial span{position:absolute;inset:6%;font-size:calc(var(--size)*.066);line-height:1.15;rotate:calc(var(--n)*30deg);pointer-events:none}
