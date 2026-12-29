@@ -234,7 +234,10 @@ document.addEventListener('click', async event => {
       if (game.open && ['store','visit'].includes(key)) return;
       if (key==='lobby') saveGame();
       current=key; break;
-    case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
+    case 'bag': {
+      const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');
+      return modal('我的背包', bagItems || '这里还什么都没有哦');
+    }
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置','');
     default: {
