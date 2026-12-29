@@ -1589,7 +1589,8 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     if (rest) for (const q of [...game.queue]) removeOrder(q,true);
     if (game.time===s.close) {
       game.open=false;
-      // Anyone still waiting outside never occupied a counter slot.
+      // Unfinished orders and guests waiting outside each count once.
+      for (const order of [...game.queue]) removeOrder(order,true);
       while (game.cursor<game.plan.length) recordReview(game.plan[game.cursor++],true);
     }
     if (game.open) addScheduled();
