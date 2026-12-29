@@ -37,10 +37,11 @@ const recipes = [
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
 const slots = [1, 2, 3, 4, 5];
-const saveKey = slot => 'mimi.van.' + slot;
+const entryMode = location.hash === '#normal' ? 'normal' : 'easy';
+const saveKey = slot => `mimi.van.${entryMode}.${slot}`;
 let activeSlot = 1;
 try {
-  const last = Number(localStorage.getItem('mimi.van.last'));
+  const last = Number(localStorage.getItem(saveKey('last')) ?? localStorage.getItem('mimi.van.last'));
   if (slots.includes(last)) activeSlot = last;
 } catch { /* Storage may be unavailable in private browsing. */ }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
@@ -52,8 +53,9 @@ function freshGame(mode="easy") {
 }
 function loadGame(slot = activeSlot) {
   try {
-    const saved = JSON.parse(localStorage.getItem(saveKey(slot)));
-    if (!saved) return null;
+    // Read older shared slots only in their original mode. Keep the original intact.
+    const saved = JSON.parse(localStorage.getItem(saveKey(slot)) ?? localStorage.getItem('mimi.van.' + slot));
+    if (!saved || (saved.mode ?? 'easy') !== entryMode) return null;
     saved.fuel ??= tankCapacity;
     saved.trim ??= defaultTrim();
     saved.stock = {...emptyStock(), ...saved.stock};
@@ -78,6 +80,7 @@ function loadGame(slot = activeSlot) {
   } catch { return null; }
 }
 function saveGame() {
+  if (game?.mode !== entryMode) return false;
   try {
     localStorage.setItem(saveKey(activeSlot), JSON.stringify(game));
     window.dispatchEvent(new Event('camperchange'));
