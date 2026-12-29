@@ -40,7 +40,27 @@ function clearTownApp() {
   townApp.querySelector('#camper')?.getAnimations().forEach(animation=>animation.cancel());
   townApp.replaceChildren();
 }
+// Keep the content mounted until the last frame, including the game iframe.
+const dismissals = new Map();
+function cancelDismiss(panel) {
+  dismissals.get(panel)?.cancel();
+  dismissals.delete(panel);
+}
+function dismissWindow(panel, close) {
+  if (dismissals.has(panel)) return;
+  if (!desktopMotion()) return close();
+  const animation = panel.animate(
+    [{opacity:getComputedStyle(panel).opacity,scale:'1'}, {opacity:0,scale:'.96'}],
+    {duration:190,easing:'ease-in',fill:'forwards'});
+  dismissals.set(panel,animation);
+  animation.onfinish = () => {
+    if (dismissals.get(panel) !== animation) return;
+    cancelDismiss(panel);
+    close();
+  };
+}
 function showApp(id) {
+  cancelDismiss(appWindow);
   if (id !== 'town-app') clearTownApp();
   closeWallpaperPicker();
   const games = id === 'os-games';
@@ -158,7 +178,15 @@ document.addEventListener('openadmin', () => {
   const tab = document.getElementById('admin-tab');
   if (desktop.open && panel && tab) desktop.append(panel, tab);
 }, true);
+function dismissDesktop(event) {
+  event.preventDefault();
+  dismissWindow(desktop, () => desktop.close());
+}
+desktop.querySelector('.os-bar').onsubmit = dismissDesktop;
+desktop.addEventListener('cancel', dismissDesktop);
 desktop.addEventListener('close', () => {
+  cancelDismiss(desktop);
+  cancelDismiss(appWindow);
   clearTownApp();
   closeWallpaperPicker();
   closeSearch();
@@ -201,7 +229,7 @@ search.addEventListener('keydown', event => {
     matches[activeResult].run();
   }
 });
-desktop.querySelector('#app-close').onclick = () => showApp('os-apps');
+desktop.querySelector('#app-close').onclick = () => dismissWindow(appWindow, () => showApp('os-apps'));
 for (const app of osAppCatalog) desktop.querySelector('#'+app.id).onclick = app.run;
 
 function openWallpaperPicker() {
@@ -211,12 +239,13 @@ function openWallpaperPicker() {
   revealApp(picker);
 }
 function closeWallpaperPicker() {
+  cancelDismiss(picker);
   if (picker.hidden) return;
   picker.hidden = true;
   game.wallpaper = workspace.dataset.view;
   saveGame();
 }
-desktop.querySelector('#wall-close').onclick = closeWallpaperPicker;
+desktop.querySelector('#wall-close').onclick = () => dismissWindow(picker, closeWallpaperPicker);
 for (const option of wallpaperOptions) option.onclick = () => setWallpaper(option.dataset.view);
 
 function placePicker(x,y) {
@@ -315,15 +344,20 @@ function resetAppWindow() {
   const w = workspace.clientWidth, h = workspace.clientHeight;
   const width = w < 500 ? w*.92 : w*.76;
   windowBox = {x:w>=700?w-width-w*.04:(w-width)/2,y:h*.08,w:width,h:h*.84};
+  appWindow.classList.remove('sizing');
   expandApp(false);
 }
-sizeButton.onclick = () => expandApp(!appWindow.classList.contains('expanded'));
+sizeButton.onclick = () => {
+  appWindow.classList.toggle('sizing', desktopMotion());
+  expandApp(!appWindow.classList.contains('expanded'));
+};
 new ResizeObserver(fitAppWindow).observe(workspace);
 appWindow.addEventListener('pointerdown', e => {
   if (e.button || windowDrag || appWindow.classList.contains('expanded') || e.target.closest('button')) return;
   const edge = e.target.dataset.resize;
   if (!edge && !appBar.contains(e.target)) return;
   e.preventDefault();
+  appWindow.classList.remove('sizing');
   appWindow.setPointerCapture(e.pointerId);
   windowDrag = {id:e.pointerId,x:e.clientX,y:e.clientY,edge,box:{...windowBox}};
   appWindow.classList.add('dragging');
