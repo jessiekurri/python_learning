@@ -68,8 +68,7 @@
 .evening .outside,.evening .street{background:radial-gradient(circle at 85% 24%,#fff4b8 0 14px,transparent 15px),radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
 .evening .guest{color:white}
 .evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
-.evening #scene.map{background:#203665}
-.evening .map svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
+.evening .map > svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
 .evening .lake{color:white;text-shadow:0 1px #282b59}
 .evening .pin button{box-shadow:0 3px var(--ink),0 0 16px #ffe891b3}
 @media(max-width:760px){

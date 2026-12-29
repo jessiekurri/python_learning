@@ -126,8 +126,17 @@ const assert=require('node:assert/strict');
         await click('header [data-key=cockpit]');
         await p.waitForSelector('#scene.cockpit');
       }
+      // The navigation overlay must not resize or recolor the SVGs behind it.
+      const cockpitArt=()=>p.locator('#scene .paw, #scene .windshield svg, #scene .navigator svg').evaluateAll(nodes=>
+        nodes.map(node=>{
+          const {x,y,width,height}=node.getBoundingClientRect();
+          return [x,y,width,height,getComputedStyle(node).filter];
+        }));
+      const beforeMap=await cockpitArt();
+      assert.equal(beforeMap.length,4);
       await click('.navigator');
       await p.waitForSelector('#scene.map');
+      assert.deepEqual(await cockpitArt(),beforeMap);
       assert.equal(await p.locator('#destination').innerText(),'去集市');
       assert.match(await p.locator('main:visible footer').innerText(),/点地图外关闭/);
       await click('main:visible footer');
@@ -137,6 +146,7 @@ const assert=require('node:assert/strict');
       await (mobile ? p.touchscreen.tap(edge.x+6,edge.y+80) : p.mouse.click(edge.x+6,edge.y+80));
       await p.waitForSelector('#scene.cockpit');
       assert.deepEqual(await bounds('#scene'),box);
+      assert.deepEqual(await cockpitArt(),beforeMap);
       await click('.navigator');
       assert.equal(await p.locator('#scene [data-key=store] small').innerText(),'10分 · 1L');
       assert.deepEqual(await p.locator('#scene').evaluate(mapStyle),computerMap);
