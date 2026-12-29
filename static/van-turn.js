@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => ['bedroom','window','store'].includes(current);
+const canSwipe = () => rooms.includes(current) || current==='store';
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -17,7 +17,7 @@ function switchAisle(index) {
 }
 function canTurn(dx) {
   if (current==='store') return dx<0 ? aisle<aisles.length-1 : aisle>0;
-  return current === 'bedroom' ? dx < 0 : current === 'window' && dx > 0;
+  return rooms.includes(current) && !!adjacentRoom(-Math.sign(dx));
 }
 function previewTurn(dx) {
   // The camper crossfades in place. Translating before the threshold makes
@@ -31,7 +31,7 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
-  current = dx < 0 ? 'window' : 'bedroom';
+  current = adjacentRoom(-Math.sign(dx));
   render();
 }
 
@@ -76,8 +76,9 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Same-direction inertia cannot move past the end of the two-room layout.
-// Accept a reverse swipe immediately, even while the trackpad is coasting.
+// Only the middle room can be skipped by momentum. Ignore that direction
+// until the wheel stream ends, but allow immediate travel back.
+let roomDirection = 0;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -90,10 +91,12 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
+    roomDirection = 0;
     distance = 0;
   }, 100);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
+  if (current === 'window' && roomDirection === Math.sign(dx)) return;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
@@ -114,6 +117,7 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
+  if (rooms.includes(current)) roomDirection = Math.sign(distance);
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});

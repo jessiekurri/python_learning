@@ -1,4 +1,4 @@
-#scene.bedroom,#scene.window{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+#scene.bedroom,#scene.window,#scene.cockpit{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 :is(#scene,.outgoing).bedroom{
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }
@@ -39,7 +39,7 @@
  .bed span{padding:1px 6px}
 }
 .paws{position:absolute;inset:0;pointer-events:none}
-html:has(#scene:is(.bedroom,.window)){overscroll-behavior-x:none}
+html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
 .paw{position:absolute;width:clamp(62px,10%,96px);top:calc(100% - 94px);transform-origin:50% 5.714%;filter:drop-shadow(0 3px 3px #66362133)}
 .paw.left{left:23%;transform:rotate(22deg)}
 .paw.right{right:23%;transform:rotate(-22deg)}

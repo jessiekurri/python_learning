@@ -1,0 +1,86 @@
+// Run with Playwright: node tests/room-swipes.cjs URL [webkit|chrome|touch]
+const { chromium, webkit } = require('playwright');
+const assert = require('node:assert/strict');
+
+async function check() {
+  const touch = process.argv[3] === 'touch';
+  const browser = process.argv[3] === 'webkit' ? await webkit.launch() : await chromium.launch({channel:'chrome'});
+  try {
+    for (const width of touch ? [320,375] : [768,1100]) {
+      const p = await browser.newPage({viewport:{width,height:800},hasTouch:touch,isMobile:touch});
+      const errors = [];
+      p.on('pageerror', e=>errors.push(e.message));
+      p.setDefaultTimeout(4500);
+      await p.goto(process.argv[2]);
+      const click = selector=>touch ? p.tap(selector) : p.click(selector);
+      for (const action of ['start','new','create']) await click('[data-act='+action+']');
+      await p.waitForSelector('#night',{state:'hidden'});
+      const box = await p.locator('#scene').boundingBox();
+      await p.evaluate(()=>{
+        window.stats = {turns:0,moves:0};
+        document.addEventListener('mousemove',()=>stats.moves++);
+        new MutationObserver(list=>stats.turns+=list.length)
+          .observe(scene,{attributes:true,attributeFilter:['class']});
+      });
+      const cd = touch && await p.context().newCDPSession(p);
+      const x = width*.55, y = box.y+box.height*.45;
+      if (!touch) await p.mouse.move(x,y);
+      const moves = await p.evaluate(()=>stats.moves);
+      let turns = 0, previous = 'bedroom';
+      for (let round=0;round<3;round++) {
+        for (const [dir,room] of [[-1,'bedroom'],[1,'window'],[1,'cockpit'],[1,'cockpit'],[-1,'window'],[-1,'bedroom']]) {
+          if (touch) {
+            for (const n of [0,5,22,60,20,null]) {
+              await cd.send('Input.dispatchTouchEvent',{
+                type:n===null?'touchEnd':n?'touchMove':'touchStart',
+                touchPoints:n===null?[]:[{x:x-dir*n,y,id:1}]
+              });
+            }
+          } else {
+            for (const n of [1,4,15,9,3,1]) await p.mouse.wheel(dir*n,0);
+          }
+          await p.waitForTimeout(touch?65:155);
+          if (previous!==room) turns++;
+          previous=room;
+          assert.equal(await p.evaluate(()=>current),room);
+          assert.equal(await p.evaluate(()=>stats.turns),turns);
+          assert.deepEqual(await p.locator('#scene').boundingBox(),box);
+          assert.equal(await p.locator('#scene .turn').count(),room==='window'?2:1);
+        }
+      }
+      if (!touch) {
+        assert.equal(await p.evaluate(()=>stats.moves),moves);
+        for (let i=0;i<4;i++) {
+          await p.mouse.wheel(14,0);
+          await p.waitForTimeout(45);
+          await p.mouse.wheel(-14,0);
+          await p.waitForTimeout(45);
+          assert.equal(await p.evaluate(()=>current),'bedroom');
+        }
+        assert.equal(await p.evaluate(()=>stats.turns),turns+8);
+        await p.waitForTimeout(160);
+        for (let i=0;i<35;i++) await p.mouse.wheel(9,0);
+        await p.waitForTimeout(350);
+        assert.equal(await p.evaluate(()=>current),'window');
+        await click('#scene .next');
+      } else {
+        for(let i=0;i<2;i++) {
+          for(const n of [0,35,null]) await cd.send('Input.dispatchTouchEvent',{
+            type:n===null?'touchEnd':n?'touchMove':'touchStart',
+            touchPoints:n===null?[]:[{x:x-n,y,id:1}]
+          });
+        }
+      }
+      await click('#scene .navigator');
+      await p.waitForSelector('#scene.map');
+      await click('[data-key=bedroom]');
+      await click('.computer');
+      await click('#os-map');
+      await p.waitForSelector('#scene.map');
+      assert.deepEqual(errors,[]);
+      console.log(process.argv[3],width,'passed');
+      await p.close();
+    }
+  } finally {await browser.close();}
+}
+check().catch(e=>{console.error(e);process.exitCode=1;});

@@ -8,6 +8,10 @@ const items = render => Object.entries(ingredients).map(([k,[icon,name,cost]]) =
   render(k,icon,name,cost,game.stock[k])).join('');
 const van = '<div class="truck"><b>🐱</b><span>🍦</span></div>';
 const sign = text => `<h2>${text}</h2>`;
+// Left swipes advance one room. At either end there is no further destination.
+const rooms = ['bedroom','window','cockpit'];
+const roomNames = {bedroom:'卧室',cockpit:'驾驶区',window:'营业窗口'};
+const adjacentRoom = step => rooms[rooms.indexOf(current)+step];
 const views = {
   lobby() {
     return `<div class="brand"><small>★　MIMI’S SHOP　★</small><h1>Mimi 甜品房车</h1>${van}</div>
@@ -17,18 +21,19 @@ const views = {
   },
   map: townMap,
   bedroom() { return $('#bedroom').innerHTML; },
+  cockpit: cockpitView,
   window:counter,
   store:supermarket,
   visit:destination
 };
 function toolbar() {
   if (current === 'lobby') return '';
-  const inside = current === 'window' || current === 'bedroom';
+  const inside = rooms.includes(current);
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
   return `<div class="controls"><strong>📍 ${location}</strong>
     ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','bedroom')}
-    ${current === 'map' ? '' : button('go',inside ? '🗺️ 地图' : '退出','map')}</div>`;
+    ${atShop ? button('go','退出','map') : ''}</div>`;
 }
 function render(message='') {
   if (current === 'window' && game.tutorial === 'window') {
@@ -47,10 +52,9 @@ function render(message='') {
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=0;
   if (previous !== current) {
-    const turn = (previous === 'bedroom' && current === 'window') ||
-      (previous === 'window' && current === 'bedroom');
+    const turn = rooms.includes(previous) && rooms.includes(current);
     const fading = $('.outgoing');
-    const opacity = fading ? 1 - Number(getComputedStyle(fading).opacity) : 1;
+    const opacity = fading?.classList.contains(current) ? 1 - Number(getComputedStyle(fading).opacity) : 1;
     fading?.remove();
     scene.getAnimations().forEach(animation => animation.cancel());
     if (!document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -76,11 +80,14 @@ function render(message='') {
   scene.innerHTML = views[current]();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
-  if (current === 'bedroom' || current === 'window') {
+  if (rooms.includes(current)) {
     scene.append($('#paws').content.cloneNode(true));
-    const next = current === 'bedroom';
-    scene.insertAdjacentHTML('beforeend', `<button class="turn ${next?'next':'prev'}" data-act="go"
-      data-key="${next?'window':'bedroom'}" aria-label="${next?'前往营业窗口':'回卧室'}">${next?'›':'‹'}</button>`);
+    for (const step of [-1,1]) {
+      const destination = adjacentRoom(step);
+      if (!destination) continue;
+      scene.insertAdjacentHTML('beforeend', `<button class="turn ${step>0?'next':'prev'}" data-act="go"
+        data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
+    }
   }
   if (current === 'map') {
     const [,,,x,y] = parked();
@@ -90,12 +97,12 @@ function render(message='') {
   }
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = game?.tutorial && playing ? {
-    bedroom:game.tutorial === 'window' ? '早安，Mimi！向左滑，去窗口看看吧。' : '打开地图，去超市补充食材。',
+    bedroom:game.tutorial === 'window' ? '早安，Mimi！左滑去营业窗口。' : '用电脑打开地图，去超市补充食材。',
     window:'今日准备中，快去补充食材吧。',
     map:'点一下超市，去买开张的食材。',
     store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
   }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'向左滑动，前往营业窗口',map:'点击目的地出发',window:'按到店顺序制作　·　右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'点击退出返回地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;

@@ -83,3 +83,8 @@ desktop.querySelector('#os-reviews').onclick = () => {
   showApp('opinions');
   comments.parentElement.scrollTop = 0;
 };
+desktop.querySelector('#os-map').onclick = () => {
+  desktop.close();
+  current = 'map';
+  render();
+};
