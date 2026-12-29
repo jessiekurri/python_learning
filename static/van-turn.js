@@ -76,8 +76,23 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Speed fluctuations alone never start a second same-direction turn.
+// Distinguish a fresh push during inertia from a single speed spike.
 let roomDirection = 0, roomPaused = false;
+let fallingSamples = 0, pushStart = null;
+function freshPush(speed, gap) {
+  if (gap >= 24 && lastSpeed <= 1.5) roomPaused = true;
+  if (speed <= lastSpeed) {
+    if (speed < lastSpeed) fallingSamples++;
+    pushStart = null;
+    return false;
+  }
+  if (roomPaused && speed >= 3) return true;
+  // Require a sustained slowdown followed by two increasing samples.
+  if (fallingSamples >= 2 && lastSpeed <= 5) pushStart = lastSpeed;
+  else if (pushStart !== null && speed >= Math.max(5, pushStart * 2)) return true;
+  fallingSamples = 0;
+  return false;
+}
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -100,10 +115,7 @@ document.addEventListener('wheel', event => {
   const gap=now-lastWheelTime;
   const speed = Math.abs(dx);
   if (current === 'window' && roomDirection === Math.sign(dx)) {
-    // A brief gap after a nearly stopped tail can precede a fresh push.
-    if (gap >= 24 && lastSpeed <= 1.5) roomPaused = true;
-    const restart = roomPaused && speed >= 3 && speed > lastSpeed;
-    if (!restart) {
+    if (!freshPush(speed, gap)) {
       lastSpeed = speed;
       lastWheelTime = now;
       return;
@@ -129,6 +141,8 @@ document.addEventListener('wheel', event => {
   if (rooms.includes(current)) {
     roomDirection = Math.sign(distance);
     roomPaused = false;
+    fallingSamples = 0;
+    pushStart = null;
   }
   turnView(distance);
   distance = 0;

@@ -27,6 +27,35 @@ async function check() {
       if (!touch) await p.mouse.move(x,y);
       const moves = await p.evaluate(()=>stats.moves);
       let turns = 0, previous = 'bedroom';
+      if (!touch) {
+        // Replay rapid trackpad pulses, including a second push during inertia.
+        const results = await p.evaluate(async ({x,y})=>{
+          const wait = ms=>new Promise(resolve=>setTimeout(resolve,ms));
+          const trace = [];
+          for (const gap of [8,16,32,60]) {
+            for (const dir of [1,-1]) {
+              const pulse = async values=>{
+                for (const n of values) {
+                  const event = new WheelEvent('wheel',{clientX:x,clientY:y,deltaX:n*dir,
+                    deltaY:0.5,bubbles:true,cancelable:true});
+                  scene.dispatchEvent(event);
+                  await wait(8);
+                }
+              };
+              await pulse([4,14,31,24,13,8,5,3]);
+              trace.push(current);
+              if (gap>8) await wait(gap-8);
+              await pulse([2,6,17,22,13,6,2,1]);
+              trace.push(current);
+            }
+          }
+          return trace;
+        },{x,y});
+        assert.deepEqual(results,Array(4).fill(['window','cockpit','window','bedroom']).flat());
+        turns+=16;
+        assert.equal(await p.evaluate(()=>stats.turns),turns);
+        await p.waitForTimeout(125);
+      }
       for (let round=0;round<3;round++) {
         for (const [dir,room] of [[-1,'bedroom'],[1,'window'],[1,'cockpit'],[1,'cockpit'],[-1,'window'],[-1,'bedroom']]) {
           if (touch) {
