@@ -282,6 +282,10 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) #computer-screen[open]::backdrop{animation:power-on .56s ease-in-out both}
  body:not(.still) #computer-screen[open]{animation:screen-ready .22s step-end both}
+ body:not(.still) #computer-screen.powering-off[open]::backdrop{
+  animation:power-off .19s ease-in both;
+ }
+ @keyframes power-off{from{opacity:.58}to{opacity:0}}
  @keyframes power-on{0%{opacity:0}35%,48%{opacity:1}100%{opacity:.58}}
  /* Swap the bedroom for the desktop under a fully opaque cover. */
  body:not(.still) #computer-screen[open]::after{
@@ -851,9 +855,9 @@ body.still .icebox .door{transition:none}
 #app-window:not([hidden]){display:grid;grid-template-rows:auto minmax(0,1fr)}
 #app-bar{display:flex;align-items:center;gap:7px;padding:5px 9px;background:var(--os-tint);
  border-bottom:2px solid var(--os-ink);font-size:15px;touch-action:none;cursor:move;user-select:none}
-#app-bar button,.map-close{padding:0;width:29px;height:29px;border:2px solid currentColor;
+#app-bar button{padding:0;width:29px;height:29px;border:2px solid currentColor;
  border-radius:50%;font:800 20px/1 system-ui;box-shadow:none}
-#app-close,.map-close{background:#ffb6a9}
+#app-close{background:#ffb6a9}
 #app-size{background:#b8e7bf}
 #app-title{margin-left:4px}
 .app-body{position:relative;min-height:0;overflow:hidden}
@@ -869,10 +873,10 @@ body.still .icebox .door{transition:none}
  background:repeating-linear-gradient(135deg,transparent 0 3px,var(--os-ink) 3px 5px);clip-path:polygon(100% 0,100% 100%,0 100%)}
 
 .map-back{position:absolute;inset:0;filter:brightness(.67)}
+#scene .map-dismiss{position:absolute;inset:0;background:transparent;border:0;box-shadow:none;transform:none}
 .onboard-map{position:absolute;inset:5% 4%;border:var(--line);border-radius:18px;
  overflow:hidden;background:#70cee9;box-shadow:0 5px 12px #29162155}
 .evening .onboard-map{background:#203665}
-.map-close{position:absolute;left:6px;top:6px;z-index:1}
 .onboard-map,#town-app{container-type:size}
 .map .pin{translate:-50% calc(-100% - min(4cqh,24px))}
 .map .pin button{min-width:min(21cqw,80px);font-size:clamp(11px,3.5cqh,15px);padding:2px min(1cqw,9px)}
@@ -2557,11 +2561,13 @@ document.addEventListener('openadmin', () => {
 }, true);
 function dismissDesktop(event) {
   event.preventDefault();
+  if (desktopMotion()) desktop.classList.add('powering-off');
   dismissWindow(desktop, () => desktop.close());
 }
 desktop.querySelector('.os-bar').onsubmit = dismissDesktop;
 desktop.addEventListener('cancel', dismissDesktop);
 desktop.addEventListener('close', () => {
+  desktop.classList.remove('powering-off');
   cancelDismiss(desktop);
   cancelDismiss(appWindow);
   clearTownApp();
@@ -3262,10 +3268,8 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
-    <div class="onboard-map map">
-      <button class="map-close" data-act="go" data-key="cockpit" aria-label="关闭地图">×</button>
-      ${townMap()}
-    </div>`,
+    <button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
+    <div class="onboard-map map">${townMap()}</div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -3360,7 +3364,11 @@ function render(message='') {
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
   const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
   const hint=tip && !message.includes('存档') ? tip : message;
-  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  if (current==='map' && !message) {
+    $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
+    return;
+  }
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -3448,7 +3456,15 @@ scene.addEventListener('pointerdown', event => {
 });
 document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
-  if (!control || driving) return;
+  if (driving) return;
+  if (!control) {
+    if (current==='map' && event.target.closest('main') === scene.parentElement &&
+        !event.target.closest('.onboard-map,footer,button,a')) {
+      current='cockpit';
+      render();
+    }
+    return;
+  }
   const {act: action,key} = control.dataset;
   if (exitGame.open && !['cancel-exit','confirm-exit'].includes(action)) return;
   if (bag.open && action!=='less') bag.close();

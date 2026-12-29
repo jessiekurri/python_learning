@@ -20,10 +20,8 @@ const views = {
       ${button('book','收藏图鉴')}${button('settings','设置')}</div>`;
   },
   map: () => `<div class="cockpit map-back" inert>${cockpitView()}</div>
-    <div class="onboard-map map">
-      <button class="map-close" data-act="go" data-key="cockpit" aria-label="关闭地图">×</button>
-      ${townMap()}
-    </div>`,
+    <button class="map-dismiss" data-act="go" data-key="cockpit" aria-label="关闭地图"></button>
+    <div class="onboard-map map">${townMap()}</div>`,
   bedroom() { return $('#bedroom').innerHTML; },
   cockpit: cockpitView,
   window:counter,
@@ -118,7 +116,11 @@ function render(message='') {
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
   const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
   const hint=tip && !message.includes('存档') ? tip : message;
-  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  if (current==='map' && !message) {
+    $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
+    return;
+  }
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -206,7 +208,15 @@ scene.addEventListener('pointerdown', event => {
 });
 document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
-  if (!control || driving) return;
+  if (driving) return;
+  if (!control) {
+    if (current==='map' && event.target.closest('main') === scene.parentElement &&
+        !event.target.closest('.onboard-map,footer,button,a')) {
+      current='cockpit';
+      render();
+    }
+    return;
+  }
   const {act: action,key} = control.dataset;
   if (exitGame.open && !['cancel-exit','confirm-exit'].includes(action)) return;
   if (bag.open && action!=='less') bag.close();

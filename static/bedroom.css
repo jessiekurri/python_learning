@@ -90,6 +90,10 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 @media(prefers-reduced-motion:no-preference){
  body:not(.still) #computer-screen[open]::backdrop{animation:power-on .56s ease-in-out both}
  body:not(.still) #computer-screen[open]{animation:screen-ready .22s step-end both}
+ body:not(.still) #computer-screen.powering-off[open]::backdrop{
+  animation:power-off .19s ease-in both;
+ }
+ @keyframes power-off{from{opacity:.58}to{opacity:0}}
  @keyframes power-on{0%{opacity:0}35%,48%{opacity:1}100%{opacity:.58}}
  /* Swap the bedroom for the desktop under a fully opaque cover. */
  body:not(.still) #computer-screen[open]::after{

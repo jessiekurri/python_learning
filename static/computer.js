@@ -180,11 +180,13 @@ document.addEventListener('openadmin', () => {
 }, true);
 function dismissDesktop(event) {
   event.preventDefault();
+  if (desktopMotion()) desktop.classList.add('powering-off');
   dismissWindow(desktop, () => desktop.close());
 }
 desktop.querySelector('.os-bar').onsubmit = dismissDesktop;
 desktop.addEventListener('cancel', dismissDesktop);
 desktop.addEventListener('close', () => {
+  desktop.classList.remove('powering-off');
   cancelDismiss(desktop);
   cancelDismiss(appWindow);
   clearTownApp();
