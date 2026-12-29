@@ -40,7 +40,7 @@
     <div class="clock-place">
       <div id="dial" class="clock-face" role="slider" tabindex="0" aria-label="调整目标时间">
         {% for n in range(1,13) %}<span style="--n:{{ n }}"><em>{{ n }}</em></span>{% endfor %}
-        <i></i><b></b>
+        {% include 'alarm-case.html' %}<i></i><b></b>
       </div>
     </div>
     <div class="rest-copy">
