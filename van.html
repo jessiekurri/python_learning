@@ -2009,8 +2009,8 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Track the fall and renewed push of two strokes within one wheel stream.
-let roomDirection = 0, roomPeak = 0, roomLow = Infinity;
+// Speed fluctuations alone never start a second same-direction turn.
+let roomDirection = 0, roomPaused = false;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -2033,13 +2033,14 @@ document.addEventListener('wheel', event => {
   const gap=now-lastWheelTime;
   const speed = Math.abs(dx);
   if (current === 'window' && roomDirection === Math.sign(dx)) {
-    if (speed <= roomPeak * .65) roomLow = Math.min(roomLow, speed);
-    const renewed = speed >= Math.max(roomLow + 2, roomLow * 1.6);
-    const restarted = gap >= 60 && speed >= 3 && speed >= lastSpeed;
-    roomPeak = Math.max(roomPeak, speed);
-    lastSpeed = speed;
-    lastWheelTime = now;
-    if (!renewed && !restarted) return;
+    // A brief gap after a nearly stopped tail can precede a fresh push.
+    if (gap >= 24 && lastSpeed <= 1.5) roomPaused = true;
+    const restart = roomPaused && speed >= 3 && speed > lastSpeed;
+    if (!restart) {
+      lastSpeed = speed;
+      lastWheelTime = now;
+      return;
+    }
   }
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
@@ -2060,8 +2061,7 @@ document.addEventListener('wheel', event => {
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   if (rooms.includes(current)) {
     roomDirection = Math.sign(distance);
-    roomPeak = speed;
-    roomLow = Infinity;
+    roomPaused = false;
   }
   turnView(distance);
   distance = 0;
