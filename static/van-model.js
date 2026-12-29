@@ -111,6 +111,9 @@ function matchDish(keys) {
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
+  recordReview(order,bad);
+}
+function recordReview(order,bad) {
   if (bad) game.missed++;
   game.reviews ??= [];
   game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
@@ -137,6 +140,7 @@ function serveOrder(guest) {
   game.cash+=price;
   game.served++;
   removeOrder(order);
+  if (game.open) addScheduled();
   advanceTime(minutes);
   return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }
@@ -165,10 +169,10 @@ function act(action, key) {
       if (game.made!==null) return '先放入托盘或丢弃成品。';
       if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';
       game.tray.push(key);
-      return '点击碗撤回最后一种食材';
+      return '点击碗放回最后一种食材';
     case 'undo':
       game.tray.pop();
-      return '已撤回一份食材';
+      return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
       delete game.selected;

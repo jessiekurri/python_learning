@@ -8,7 +8,7 @@
 .scenery:before,.scenery:after{content:"";position:absolute;inset:0 auto 0 0;width:21%;background:repeating-linear-gradient(90deg,#e97562 0 23%,#ff9c80 23% 50%);clip-path:polygon(0 0,100% 0,40% 64%,68% 100%,0 100%)}
 .scenery:after{left:auto;right:0;transform:scaleX(-1)}
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
-.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg)}
+.portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
 .rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
@@ -27,7 +27,7 @@
 }
 .computer svg :is(path,rect){pointer-events:visiblePainted}
 .computer span{top:40%;left:50%;color:#32234d}
-.turn{position:absolute;top:40%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
+.turn{position:absolute;top:50%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
 .turn.next{right:5px}
 .turn.prev{left:5px}
 @media(pointer:coarse),(max-width:650px){
@@ -105,7 +105,8 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
-.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:62%;width:38%;translate:-50% -16%;transform:none;background:none}
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
+.nightstand button.clock-face:enabled:hover{filter:brightness(1.045)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
@@ -119,7 +120,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .clock-face b{background:#e96a59;height:38%;width:3%;left:48.5%}
 .clock-face:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
 @media(max-width:600px){
- .nightstand button.clock-face{width:50%;left:67%}
+ .nightstand button.clock-face{width:40%;left:62%}
 }
 #rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
 #rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
@@ -130,10 +131,12 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #dial span{position:absolute;inset:6%;font-size:calc(var(--size)*.066);line-height:1.15;rotate:calc(var(--n)*30deg);pointer-events:none}
 #dial span::first-line{color:#634137}
 #dial span em{display:inline-block;font-style:normal;rotate:calc(var(--n)*-30deg)}
-.rest-copy{max-width:min(92vw,314px);font-variant-numeric:tabular-nums}
-.rest-copy h2{margin:0;font-size:clamp(22px,4vw,32px)}
+.rest-copy{width:min(92vw,314px);flex:none;font-variant-numeric:tabular-nums}
+.rest-copy h2{margin:0;font-size:clamp(18px,3.2vw,26px);white-space:nowrap}
 .rest-copy p{font-size:15px;margin:8px auto}
-.rest-copy small{display:block;margin:8px auto 20px}
+.rest-copy small{display:block;margin:6px auto;line-height:1.4}
+#rest-summary span{display:block;height:1.4em;white-space:nowrap}
+#rest-limit{color:#933327;font-size:13px}
 .rest-copy form{display:inline}
 .rest-copy button{float:none;font-size:16px;padding:8px 14px;background:#bce69d}
 .rest-copy form button{background:var(--paper);margin-left:6px}
@@ -151,8 +154,11 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .in-bed .rest-copy{position:absolute;left:77%;top:33%;width:40%;translate:-50% -50%}
 @media(max-height:420px) and (orientation:landscape){
  .in-bed .rest-copy{width:44%;left:76%;top:30%}
- .rest-copy p,.rest-copy small{margin:4px 0;font-size:13px}
+ .rest-copy p,.rest-copy small{margin:3px 0;font-size:12px}
  .rest-copy button{padding:5px 12px;font-size:14px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ .rest-copy{width:48vw}
 }
 @media(max-width:660px) and (orientation:portrait){
  .alarm{flex-direction:column;gap:9svh;--size:min(63vw,34svh)}

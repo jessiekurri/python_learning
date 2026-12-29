@@ -323,10 +323,12 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 #dial span{position:absolute;inset:6%;font-size:calc(var(--size)*.066);line-height:1.15;rotate:calc(var(--n)*30deg);pointer-events:none}
 #dial span::first-line{color:#634137}
 #dial span em{display:inline-block;font-style:normal;rotate:calc(var(--n)*-30deg)}
-.rest-copy{max-width:min(92vw,314px);font-variant-numeric:tabular-nums}
-.rest-copy h2{margin:0;font-size:clamp(22px,4vw,32px)}
+.rest-copy{width:min(92vw,314px);flex:none;font-variant-numeric:tabular-nums}
+.rest-copy h2{margin:0;font-size:clamp(18px,3.2vw,26px);white-space:nowrap}
 .rest-copy p{font-size:15px;margin:8px auto}
-.rest-copy small{display:block;margin:8px auto 20px}
+.rest-copy small{display:block;margin:6px auto;line-height:1.4}
+#rest-summary span{display:block;height:1.4em;white-space:nowrap}
+#rest-limit{color:#933327;font-size:13px}
 .rest-copy form{display:inline}
 .rest-copy button{float:none;font-size:16px;padding:8px 14px;background:#bce69d}
 .rest-copy form button{background:var(--paper);margin-left:6px}
@@ -344,8 +346,11 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .in-bed .rest-copy{position:absolute;left:77%;top:33%;width:40%;translate:-50% -50%}
 @media(max-height:420px) and (orientation:landscape){
  .in-bed .rest-copy{width:44%;left:76%;top:30%}
- .rest-copy p,.rest-copy small{margin:4px 0;font-size:13px}
+ .rest-copy p,.rest-copy small{margin:3px 0;font-size:12px}
  .rest-copy button{padding:5px 12px;font-size:14px}
+}
+@media(max-width:660px) and (orientation:landscape){
+ .rest-copy{width:48vw}
 }
 @media(max-width:660px) and (orientation:portrait){
  .alarm{flex-direction:column;gap:9svh;--size:min(63vw,34svh)}
@@ -955,7 +960,7 @@ body.still .icebox .door{transition:none}
     <div class="rest-copy">
       <h2 id="wake-title"><span></span> <output id="wake-target"></output></h2>
       <p>拨动短针调小时，长针调分钟</p>
-      <small id="rest-summary"></small>
+      <small id="rest-summary"><span id="rest-duration"></span><span id="rest-missed"></span><span id="rest-limit"></span></small>
       <button id="confirm-rest" data-act="sleep">开始休息</button>
       <form method="dialog"><button>取消</button></form>
     </div>
@@ -1447,28 +1452,49 @@ const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
 
+// Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
+function visitCount(g,day) {
+  g.visitCounts ??= {};
+  return g.visitCounts[day] ??= randomInt(...shifts[g.mode].count);
+}
+function arrivalTimes(g,day,count) {
+  g.arrivals ??= {};
+  if (!g.arrivals[day]) {
+    const s=shifts[g.mode];
+    // Keep the opening guest, then allow friends to arrive together in small groups.
+    const times=[s.open];
+    while (times.length<count) {
+      const at=randomInt(s.open,s.close-1);
+      const roll=Math.random();
+      const size=roll<.05?3:roll<.25?2:1;
+      for (let i=0;i<size && times.length<count;i++) times.push(at);
+    }
+    g.arrivals[day]=times.sort((a,b)=>a-b);
+  }
+  return g.arrivals[day];
+}
+function scheduleVisits(g) {
+  if (g.plan[0]?.at!=null) return;
+  const times=arrivalTimes(g,g.day,g.plan.length);
+  g.plan.forEach((order,i)=>{order.at=times[i];});
+  delete g.arrivals[g.day];
+}
 function planDay(g) {
   const s=shifts[g.mode];
-  const count=randomInt(...s.count);
-  const [minGap,maxGap]=timing.gap;
-  const interval=(s.close-s.open)/count;
-  const jitter=Math.floor(Math.min(interval-minGap,maxGap-interval)/2);
-  // One window per customer. A guest must leave before the fourth overlaps.
-  const times=Array.from({length:count},(_,i)=>s.open+Math.round(i*interval)+(i?randomInt(-jitter,i===count-1?0:jitter):0));
+  const count=visitCount(g,g.day);
+  delete g.visitCounts[g.day];
   const demand=emptyStock();
   const plan=[];
-  for (const [i,at] of times.entries()) {
-    const latest=Math.min(s.close,times[i+timing.capacity]??s.close)-at;
+  for (let i=0;i<count;i++) {
     const roll=Math.random();
-    let group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
-    while (group>0 && s.patience[group][0]>latest) group--;
+    const group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
     const [min,max]=s.patience[group];
-    const initial=randomInt(min*2,Math.min(max,latest)*2)/2;
+    const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
     const items=[randomInt(0,recipes.length-1)];
     if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
     for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
-    plan.push({at,guest,items,initial});
+    plan.push({guest,items,initial});
   }
   g.plan=plan;
   g.demand=demand;
@@ -1478,20 +1504,30 @@ function planDay(g) {
 }
 function restoreDay(g) {
   g.mode=Object.hasOwn(shifts,g.mode)?g.mode:'easy';
-  if (g.plan) return;
+  if (g.plan) {
+    if (g.open) scheduleVisits(g);
+    else if (g.time<shifts[g.mode].open && !g.cursor) {
+      for (const q of g.plan) delete q.at;
+    }
+    return;
+  }
   const s=shifts[g.mode];
   g.time=Math.max(s.start,Math.min(g.time,s.end-1));
   if (g.queue.length) g.time=Math.max(s.open,Math.min(g.time,s.close-1));
   planDay(g);
+  if (g.time<s.open) return;
+  scheduleVisits(g);
   // Legacy orders have already arrived. Reserve their places until their deadlines.
   const until=g.time+Math.max(0,...g.queue.map(q=>q.patience));
   while (g.plan[g.cursor]?.at<until) g.cursor++;
   g.open=g.time>=s.open && g.time<s.close;
 }
 function addScheduled() {
-  while (game.plan[game.cursor]?.at<=game.time) {
+  while (game.queue.length<timing.capacity && game.plan[game.cursor]?.at<=game.time) {
     const q=game.plan[game.cursor++];
-    game.queue.push({...q,left:[...q.items],patience:q.initial,waitSeconds:0});
+    const free=guests.map((_,i)=>i).filter(i=>!game.queue.some(order=>order.guest===i));
+    const guest=free.includes(q.guest)?q.guest:pick(free);
+    game.queue.push({...q,guest,left:[...q.items],patience:q.initial,waitSeconds:0});
   }
 }
 function expireGuests(seconds=0) {
@@ -1528,7 +1564,7 @@ function endDay(save=true) {
 // Process every skipped trading day, but persist only the final result in the caller.
 function restFor(minutes) {
   const {start,end}=shift();
-  while (minutes>0 && game.day<timing.days) {
+  while (minutes>0 && !game.finished) {
     const remaining=end-game.time;
     const elapsed=Math.min(minutes,remaining);
     advanceTime(elapsed,{rest:true,save:false});
@@ -1545,13 +1581,18 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     game.time+=.5;
     if (!rest) end=Math.min(s.end,end+expireGuests());
     if (game.time===s.open) {
+      scheduleVisits(game);
       game.open=true;
       delete game.tutorial;
       if (!rooms.includes(current)) current='cockpit';
     }
     if (rest) for (const q of [...game.queue]) removeOrder(q,true);
+    if (game.time===s.close) {
+      game.open=false;
+      // Anyone still waiting outside never occupied a counter slot.
+      while (game.cursor<game.plan.length) recordReview(game.plan[game.cursor++],true);
+    }
     if (game.open) addScheduled();
-    if (game.time===s.close) game.open=false;
   }
   if (game.time>=s.end) endDay(save);
 }
@@ -1559,6 +1600,7 @@ function realSecond() {
   if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
+    if (game.open) addScheduled();
     advanceTime(penalty);
     if (restPicker.open) previewRest(targetTime);
     render('顾客等不及离开了，已计入差评。');
@@ -1691,6 +1733,9 @@ function matchDish(keys) {
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
+  recordReview(order,bad);
+}
+function recordReview(order,bad) {
   if (bad) game.missed++;
   game.reviews ??= [];
   game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
@@ -1717,6 +1762,7 @@ function serveOrder(guest) {
   game.cash+=price;
   game.served++;
   removeOrder(order);
+  if (game.open) addScheduled();
   advanceTime(minutes);
   return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }
@@ -2963,26 +3009,53 @@ function setHands(face,time) {
   face.querySelector('b').style.rotate=time*6+'deg';
 }
 // Keep the dial continuous across midnight. Closed hours resolve to the next opening of the day.
-const lastWake=()=> (timing.days-game.day)*dayMinutes+shift().start;
+function lastWake() {
+  const lastDay=game.day>=95 ? timing.days : timing.days-1;
+  const limit=(lastDay-game.day)*dayMinutes+shift().end;
+  return game.time+Math.floor((limit-game.time-1)/timing.restStep)*timing.restStep;
+}
+function missedDuringRest(days,until) {
+  let missed=game.queue.length;
+  const {open,close}=shift();
+  for (let offset=0;offset<=days;offset++) {
+    const end=offset===days?until:close;
+    if (end<=open) continue;
+    const day=game.day+offset;
+    const count=offset?visitCount(game,day):game.plan.length;
+    const cursor=offset?0:game.cursor;
+    if (end>=close) {
+      missed+=count-cursor;
+    } else if (!offset && game.plan[0]?.at!=null) {
+      missed+=game.plan.slice(cursor).filter(q=>q.at<end).length;
+    } else {
+      missed+=arrivalTimes(game,day,count).filter(at=>at<end).length;
+    }
+  }
+  return missed;
+}
 function wakeTarget(time) {
   const {start,end}=shift();
   const days=Math.floor((time-start)/dayMinutes);
   return time-days*dayMinutes>=end ? (days+1)*dayMinutes+start : time;
 }
 function previewRest(time) {
+  if (game.time>=lastWake()) {
+    restPicker.close();
+    return modal('不能再睡了！','第 '+timing.days+' 天');
+  }
   const step=timing.restStep;
   const steps=Math.max(1,Math.round((time-game.time)/step));
   targetTime=Math.min(lastWake(),game.time+steps*step);
   const wake=wakeTarget(targetTime);
   const days=Math.floor((wake-shift().start)/dayMinutes);
-  const missed=game.queue.length+game.plan.slice(game.cursor).filter(q=>q.at<wake).length;
-  const label=(days?'第 '+(game.day+days)+' 天 ':'')+formatTime(wake);
+  const missed=missedDuringRest(days,wake-days*dayMinutes);
+  const label='第 '+(game.day+days)+' 天 '+formatTime(wake);
+  const duration=wake-game.time;
   $('#wake-target').textContent=label;
-  const warning=days>1 || (days && wake-days*dayMinutes>shift().open)
-    ? ' · 错过的订单会计入差评' : missed?' · 错过 '+missed+' 位顾客':'';
-  $('#rest-summary').textContent=(days+game.day===timing.days
-    ? '到第 99 天就不能再睡了！'
-    : '现在 '+formatTime(game.time)+' · '+(wake!==targetTime?'夜间休息，早上起床':days?'跨天休息':(wake-game.time)+' 分钟后'))+warning;
+  $('#rest-duration').textContent=Math.floor(duration/dayMinutes)+'天'+Math.floor(duration%dayMinutes/60)+'小时'+duration%60+'分钟';
+  $('#rest-missed').textContent='预计错过 '+missed+' 位顾客';
+  $('#rest-limit').textContent=targetTime===lastWake() ?
+    (game.day<95?'第 95 天起可以睡到第 99 天':'不能再睡了！'):'';
   dial.setAttribute('aria-valuemin',game.time+step);
   dial.setAttribute('aria-valuemax',lastWake());
   dial.setAttribute('aria-valuenow',targetTime);
@@ -2991,7 +3064,7 @@ function previewRest(time) {
   $('#confirm-rest').textContent=restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
 }
 function showRest(inBed) {
-  if (game.day>=timing.days) return modal('不能再睡了！','第 '+timing.days+' 天');
+  if (lastWake()<=game.time) return modal('不能再睡了！','第 '+timing.days+' 天');
   dragHand=null;
   restPicker.classList.toggle('in-bed',inBed);
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
