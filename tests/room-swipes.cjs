@@ -50,6 +50,19 @@ async function check() {
       }
       if (!touch) {
         assert.equal(await p.evaluate(()=>stats.moves),moves);
+        // Restart before the 100 ms idle timer, with the pointer parked.
+        for (let round=0;round<3;round++) {
+          for (const dir of [1,-1]) {
+            for (const n of [6,17,25,13,7,3,1]) await p.mouse.wheel(dir*n,0);
+            assert.equal(await p.evaluate(()=>current),'window');
+            await p.waitForTimeout(25);
+            for (const n of [1,5,14,8,3,1]) await p.mouse.wheel(dir*n,0);
+            assert.equal(await p.evaluate(()=>current),dir===1?'cockpit':'bedroom');
+            turns+=2;
+          }
+        }
+        assert.equal(await p.evaluate(()=>stats.moves),moves);
+        assert.equal(await p.evaluate(()=>stats.turns),turns);
         for (let i=0;i<4;i++) {
           await p.mouse.wheel(14,0);
           await p.waitForTimeout(45);
