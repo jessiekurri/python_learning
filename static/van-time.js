@@ -1,0 +1,121 @@
+const shift = () => shifts[game.mode] || shifts.easy;
+const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
+const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
+const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
+
+function planDay(g) {
+  const s=shifts[g.mode];
+  const count=randomInt(...s.count);
+  const [minGap,maxGap]=timing.gap;
+  const interval=(s.close-s.open)/count;
+  const jitter=Math.floor(Math.min(interval-minGap,maxGap-interval)/2);
+  // One window per customer. A guest must leave before the fourth overlaps.
+  const times=Array.from({length:count},(_,i)=>s.open+Math.round(i*interval)+(i?randomInt(-jitter,i===count-1?0:jitter):0));
+  const demand=emptyStock();
+  const plan=[];
+  for (const [i,at] of times.entries()) {
+    const latest=Math.min(s.close,times[i+timing.capacity]??s.close)-at;
+    const roll=Math.random();
+    let group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
+    while (group>0 && s.patience[group][0]>latest) group--;
+    const [min,max]=s.patience[group];
+    const initial=randomInt(min*2,Math.min(max,latest)*2)/2;
+    const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
+    const items=[randomInt(0,recipes.length-1)];
+    if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
+    for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
+    plan.push({at,guest,items,initial});
+  }
+  g.plan=plan;
+  g.demand=demand;
+  g.cursor=0;
+  g.missed=0;
+  g.open=false;
+}
+function restoreDay(g) {
+  g.mode=Object.hasOwn(shifts,g.mode)?g.mode:'easy';
+  if (g.plan) return;
+  const s=shifts[g.mode];
+  g.time=Math.max(s.start,Math.min(g.time,s.end-1));
+  if (g.queue.length) g.time=Math.max(s.open,Math.min(g.time,s.close-1));
+  planDay(g);
+  // Legacy orders have already arrived. Reserve their places until their deadlines.
+  const until=g.time+Math.max(0,...g.queue.map(q=>q.patience));
+  while (g.plan[g.cursor]?.at<until) g.cursor++;
+  g.open=g.time>=s.open && g.time<s.close;
+}
+function addScheduled() {
+  while (game.plan[game.cursor]?.at<=game.time) {
+    const q=game.plan[game.cursor++];
+    game.queue.push({...q,left:[...q.items],patience:q.initial,waitSeconds:0});
+  }
+}
+function expireGuests(seconds=0) {
+  let penalty=0;
+  for (const q of [...game.queue]) {
+    if (seconds) {
+      q.waitSeconds=(q.waitSeconds||0)+seconds;
+      if (q.waitSeconds<timing.patientSeconds) continue;
+      q.waitSeconds-=timing.patientSeconds;
+    }
+    q.patience-=seconds?1:.5;
+    if (q.patience<=0) {
+      removeOrder(q,true);
+      penalty+=timing.costs.miss;
+    }
+  }
+  return penalty;
+}
+function endDay() {
+  game.open=false;
+  game.basket={};
+  if (game.day>=timing.days) {
+    game.finished=true;
+    current='lobby';
+  } else {
+    game.day++;
+    game.time=shift().start;
+    current='bedroom';
+    planDay(game);
+  }
+  for (const dialog of document.querySelectorAll('dialog[open]:not(.waking)')) dialog.close();
+  saveGame();
+}
+function advanceTime(minutes,{rest=false}={}) {
+  if (game.finished || minutes<=0) return;
+  const s=shift();
+  let end=Math.min(s.end,game.time+minutes);
+  // Half-minute ticks preserve fractional patience and departure-before-arrival ordering.
+  while (game.time<end) {
+    game.time+=.5;
+    if (!rest) end=Math.min(s.end,end+expireGuests());
+    if (game.time===s.open) {
+      game.open=true;
+      delete game.tutorial;
+      if (!rooms.includes(current)) current='cockpit';
+    }
+    if (rest) for (const q of [...game.queue]) removeOrder(q,true);
+    if (game.open) addScheduled();
+    if (game.time===s.close) game.open=false;
+  }
+  if (game.time>=s.end) endDay();
+}
+function realSecond() {
+  if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  const penalty=expireGuests(1);
+  if (penalty) {
+    advanceTime(penalty);
+    render('顾客等不及离开了，已计入差评。');
+  } else if (current==='window') {
+    for (const q of game.queue) {
+      const meter=scene.querySelector(`[data-act=serve][data-key="${q.guest}"] meter`);
+      if (meter) {
+        meter.value=q.patience;
+        meter.parentElement.classList.toggle('urgent',q.patience<q.initial*timing.warning);
+      }
+    }
+  }
+  if (penalty || game.queue.some(q=>!q.waitSeconds)) saveGame();
+}
+setInterval(realSecond,1000);
+window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });

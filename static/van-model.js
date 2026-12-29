@@ -15,24 +15,24 @@ const aisles = [
 // Icon, name, price, ingredients (one entry per unit), minutes per serving.
 // Save files store recipe indices. Append new dishes without reordering.
 const recipes = [
-  ['🥤','草莓奶昔',12,['milk','berry'],3],
-  ['🍧','芒果冰沙',11,['mango','ice'],3],
-  ['🍨','牛奶冰淇淋',10,['milk','ice'],5],
-  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],5],
-  ['🍧','桃芒冰沙',14,['peach','mango','ice'],5],
-  ['🍇','葡萄冰沙',9,['grape','ice'],3],
-  ['🥤','香蕉奶昔',10,['banana','milk'],3],
-  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],5],
-  ['🧋','冰拿铁',12,['beans','milk','ice'],5],
-  ['☕','卡布奇诺',12,['beans','milk','cream'],5],
-  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],5],
-  ['🍦','香草甜筒',10,['vanilla','cream'],5],
-  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],10],
-  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],10],
-  ['🍡','三色团子',8,['mochi','matcha','sugar'],8],
-  ['🍫','巧克力棒',7,['cocoa','sugar'],5],
-  ['🥥','椰果冻',9,['coconut','jelly'],5],
-  ['🥤','草莓酸奶昔',11,['berry','yogurt'],3]
+  ['🥤','草莓奶昔',12,['milk','berry'],timing.dishes.drink],
+  ['🍧','芒果冰沙',11,['mango','ice'],timing.dishes.drink],
+  ['🍨','牛奶冰淇淋',10,['milk','ice'],timing.dishes.ice],
+  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],timing.dishes.latte],
+  ['🍧','桃芒冰沙',14,['peach','mango','ice'],timing.dishes.latte],
+  ['🍇','葡萄冰沙',9,['grape','ice'],timing.dishes.drink],
+  ['🥤','香蕉奶昔',10,['banana','milk'],timing.dishes.drink],
+  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],timing.dishes.latte],
+  ['🧋','冰拿铁',12,['beans','milk','ice'],timing.dishes.latte],
+  ['☕','卡布奇诺',12,['beans','milk','cream'],timing.dishes.latte],
+  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],timing.dishes.ice],
+  ['🍦','香草甜筒',10,['vanilla','cream'],timing.dishes.ice],
+  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],timing.dishes.cake],
+  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],timing.dishes.cake],
+  ['🍡','三色团子',8,['mochi','matcha','sugar'],timing.dishes.dessert],
+  ['🍫','巧克力棒',7,['cocoa','sugar'],timing.dishes.sweet],
+  ['🥥','椰果冻',9,['coconut','jelly'],timing.dishes.sweet],
+  ['🥤','草莓酸奶昔',11,['berry','yogurt'],timing.dishes.drink]
 ];
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
@@ -44,9 +44,11 @@ try {
   if (slots.includes(last)) activeSlot = last;
 } catch { /* Storage may be unavailable in private browsing. */ }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
-function freshGame() {
-  return {fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+function freshGame(mode="easy") {
+  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:30, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
+  planDay(g);
+  return g;
 }
 function loadGame(slot = activeSlot) {
   try {
@@ -71,6 +73,7 @@ function loadGame(slot = activeSlot) {
       order.patience ??= 18;
       order.initial ??= order.patience;
     }
+    restoreDay(saved);
     return saved;
   } catch { return null; }
 }
@@ -81,7 +84,7 @@ function saveGame() {
     return true;
   } catch { return false; }
 }
-let game = loadGame();
+
 function hintedOrder() {
   return game.queue.find(q=>q.guest===game.focus) || game.queue[0];
 }
@@ -90,6 +93,7 @@ const counts = keys => keys.reduce((result,k)=>{
   result[k]=(result[k] || 0)+1;
   return result;
 },{});
+let game = loadGame();
 function canMake(stock,keys) {
   return Object.entries(counts(keys)).every(([k,n])=>stock[k]>=n);
 }
@@ -97,36 +101,13 @@ function matchDish(keys) {
   const selected=counts(keys);
   return recipes.findIndex(([, , ,needs])=>needs.length===keys.length && canMake(selected,needs));
 }
-function arrive() {
-  if (!game.open || game.time>=1320 || game.queue.length>=3) return false;
-  const stock={...game.stock};
-  const ready=[game.made,...game.plates].filter(i=>i!==null && i>=0);
-  function reserve(i) {
-    const at=ready.indexOf(i);
-    if (at>=0) ready.splice(at,1);
-    else for (const k of recipes[i][3]) stock[k]--;
-  }
-  for (const q of game.queue) q.left.forEach(reserve);
-  const items=[];
-  do {
-    const possible=recipes.map((_,i)=>i).filter(i=>ready.includes(i)||canMake(stock,recipes[i][3]));
-    if (!possible.length) break;
-    items.push(pick(possible));
-    reserve(items.at(-1));
-  } while (items.length<2 && Math.random()<.35);
-  if (!items.length) return false;
-  const visitors=guests.map((_,i)=>i).filter(i=>!game.queue.some(q=>q.guest===i));
-  const roll=Math.random();
-  const initial=(roll<.2?9:roll<.8?12:18)+Math.floor(Math.random()*(roll<.2?4:7));
-  game.queue.push({guest:pick(visitors),items,left:[...items],initial,patience:initial});
-  return true;
-}
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
+  if (bad) game.missed++;
   game.reviews ??= [];
   game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
-  game.reviews.length=Math.min(20,game.reviews.length);
+
 }
 function serveOrder(guest) {
   const order=game.queue.find(q=>q.guest===guest);
@@ -149,45 +130,30 @@ function serveOrder(guest) {
   game.cash+=price;
   game.served++;
   removeOrder(order);
-  advanceOrderTime(minutes);
+  advanceTime(minutes);
   return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }
-function shoppingList() {
-  return recipes[0][3].filter(key => !game.stock[key]);
-}
 function act(action, key) {
-  if (game.tutorial && action==='open') return '先去超市补充食材。';
   const stock = game.stock;
-  if (action === 'sleep') {
-    if (game.day >= 99) return '已到第 99 天，本次体验结束。';
-    game.open = false;
-    for (const q of [...game.queue]) removeOrder(q,true);
-    game.day++;
-    game.time = Number(key) * 60;
-    return '早安，Mimi！新的一天开始了。';
-  }
-  if (game.time >= 1320 && ['buy','open'].includes(action)) return '打烊啦，回房车睡觉吧。';
   switch (action) {
-    case 'buy': {
-      const [,label,cost] = ingredients[key];
-      const reserve = shoppingList().filter(k=>k!==key).reduce((sum,k)=>sum+ingredients[k][2],0);
-      if (game.tutorial && game.cash-cost < reserve) return '先留点钱买开张的食材吧。';
-      if (game.cash < cost) return '余额不足。';
-      game.cash -= cost;
-      stock[key]++;
-
-      if (game.tutorial) {
-        if (shoppingList().length) return label + '已入库，继续补货吧。';
-        delete game.tutorial;
-        return '食材齐了！回房车，右滑到窗口开张吧。';
-      }
-      return label + ' × 1 已放入背包';
-    }
     case 'open':
-      game.open = true;
-      if (!game.queue.length) arrive();
-      game.nextArrival=game.time+5;
-      return game.queue.length ? '点顾客订单查看配方或交付料理' : '食材不足，去超市补货吧。';
+      if (game.time>=shift().open) return '';
+      advanceTime(shift().open-game.time);
+      return shortage()?'营业中 · 备货不足，可查看备货单':'开张啦！点击订单交付料理';
+    case 'buy':
+      game.basket ??= {};
+      game.basket[key]=(game.basket[key]||0)+1;
+      return ingredients[key][1]+'已加入购物篮，结账后入库';
+    case 'checkout': {
+      const cost=basketCost();
+      if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
+      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
+      game.cash-=cost;
+      game.basket={};
+      delete game.tutorial;
+      advanceTime(timing.costs.checkout);
+      return '食材已入库 · 支付 $'+cost;
+    }
     case 'add':
       if (game.made!==null) return '先放入托盘或丢弃成品。';
       if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';

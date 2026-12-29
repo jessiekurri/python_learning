@@ -250,12 +250,12 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
 #night.waking[open],#night.waking[open]::backdrop,
 #night.waking[open] .ceiling,#night.waking[open] .alarm{animation:none}
 #night.waking{overflow:hidden}
-.morning .alarm,:is(.morning,body:not(.evening) #night) .skylight span{visibility:hidden}
-:is(.morning,body:not(.evening) #night) .ceiling{
+.morning .alarm,body:not(.evening) #night .skylight span{visibility:hidden}
+body:not(.evening) #night .ceiling{
  background:radial-gradient(ellipse at top,#fffacbcc,transparent 75%),repeating-linear-gradient(90deg,#edc9a8 0 8%,#cda686 8% 8.5%);
  box-shadow:inset 0 0 12vw 3vw #955d4844
 }
-:is(.morning,body:not(.evening) #night) .skylight{
+body:not(.evening) #night .skylight{
  border-color:#b58561;box-shadow:0 0 0 6px #835747,inset 0 8px #5f9fb655,0 0 48px #fff9c5;
  background:radial-gradient(circle at 70% 37%,#fff4a4 0 10%,transparent 11%),
  radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
@@ -263,7 +263,7 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  radial-gradient(ellipse 18% 16% at 39% 83%,white 96%,transparent),
  linear-gradient(#7acbfa,#def8ff)
 }
-:is(.morning,body:not(.evening) #night) .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
+body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
 #night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .42s .35s both ease-in-out}
 @keyframes rise{from{opacity:1}to{opacity:0}}
 
@@ -285,6 +285,20 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  @keyframes screen-ready{from{opacity:0}to{opacity:1}}
  @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
 }
+
+.alarm{text-align:center;max-width:96vw;min-width:min(340px,95vw)}
+#dial{width:min(160px,23svh);aspect-ratio:1;position:relative;border-radius:50%;margin:8px auto;
+ background:radial-gradient(circle,#fffbde 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
+ border:6px solid #f5ae74;box-shadow:0 5px #753d3a;touch-action:none;cursor:grab}
+#dial :is(i,b){position:absolute;bottom:50%;left:48%;width:4%;height:27%;border-radius:10px;transform-origin:50% 100%;background:#513334}
+#dial b{background:#e96a59;height:40%;width:3%;left:48.5%}
+#dial:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
+#rest-range{width:84%;accent-color:#ffcb79}
+#rest-summary{display:block;margin:6px;letter-spacing:0}
+#night .alarm{padding:10px}
+#night .alarm h2{margin:0;font-size:19px}
+#night .alarm button{padding:5px 14px;margin-top:4px;font-size:15px}
+#night .alarm form{display:inline}
 
 </style>
 <style>
@@ -379,6 +393,36 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
 @media(max-width:380px){
  .hud{font-size:11px;gap:3px}
  .rack button{font-size:11px}
+}
+
+/* Fit schedule controls within the existing game frame. */
+.controls{gap:6px}
+.controls button{font-size:14px;padding:5px 10px}
+#clock{white-space:nowrap}
+.pin button{line-height:1.1}
+.pin button small{font-size:10px;letter-spacing:0}
+.market .shop-sign{margin:4px auto}
+.market [data-act=basket]{font-size:14px;padding:5px 14px;margin-top:10px;background:#fff1b0}
+.window .guest .urgent strong{background:#ffc4ba;border-color:#b02b31}
+.window .guest .urgent small{background:#fff0ea;color:#a21523;border-radius:10px}
+#bag{max-height:90svh;overflow:auto}
+#inventory [data-act=activity],#inventory [data-act=checkout]{display:block;margin:10px auto;padding:6px 12px}
+#inventory [data-act=less]{margin:4px;padding:1px 10px}
+#mode{padding:6px;font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fffaf3}
+.supplies{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.supplies div{display:flex;justify-content:space-between;gap:12px;padding:5px 9px;border-radius:8px;background:#fff0cb;font-size:14px}
+#comments form{display:flex;gap:5px;margin-top:8px}
+#comments input{min-width:0;flex:1;border:1px solid var(--os-ink);border-radius:10px;padding:6px}
+#comments button{font-size:12px;padding:4px 8px}
+@media(max-width:600px){
+ .controls{padding-inline:3px;font-size:12px;gap:4px}
+ .controls button{font-size:12px;padding:5px}
+ .pin button{padding:2px 4px}
+ .pin span{font-size:20px}
+ .supplies{grid-template-columns:1fr}
+ .market .shop-sign{font-size:15px}
+ .window .bubble{padding:5px}
+ .window .bubble button{padding:5px 7px;font-size:12px}
 }
 
 </style>
@@ -818,14 +862,11 @@ body.still .icebox .door{transition:none}
     <div class="skylight" aria-hidden="true"><span>✦　·　☾　˚　✧</span></div>
     <div class="lamp" aria-hidden="true"></div>
     <div class="alarm">
-      <h2 id="wake-title">明天几点起床？</h2>
-
-      <button data-act="sleep" data-key="6">06:00</button>
-
-      <button data-act="sleep" data-key="8">08:00</button>
-
-      <button data-act="sleep" data-key="10">10:00</button>
-
+      <h2 id="wake-title">休息到 <output id="wake-target"></output></h2>
+      <div id="dial" aria-hidden="true"><i></i><b></b></div>
+      <input id="rest-range" type="range" aria-label="休息时长">
+      <small id="rest-summary"></small>
+      <button id="confirm-rest" data-act="sleep">开始休息</button>
       <form method="dialog"><button>先不睡</button></form>
     </div>
   </div>
@@ -934,7 +975,7 @@ function pumpDesk() {
     <div class="fuel-level">当前油量　${game.fuel} / ${tankCapacity} L
       <meter min="0" max="${tankCapacity}" value="${game.fuel}"></meter>
     </div>
-    <div class="quote">$${fuelPrice.toFixed(2)} / L<br>点车上的油箱查看</div>
+    <div class="quote">$${fuelPrice.toFixed(2)} / L<br>加油 ${timing.costs.fuel} 分钟</div>
   </div>`;
 }
 
@@ -957,7 +998,7 @@ function previewFuel(pin) {
     <div class="pump-flow">⛽<progress max="1" value="0"></progress></div>
     <output></output></div>
     <div class="pump-actions"><button class="cancel-fuel">取消</button>
-    <button class="confirm-fuel" hidden>确认</button></div>`;
+    <button class="confirm-fuel" hidden>确认 · ${timing.costs.fuel} 分钟</button></div>`;
   const bar = quote.querySelector('progress');
   const output = quote.querySelector('output');
   const confirm = quote.querySelector('.confirm-fuel');
@@ -982,6 +1023,7 @@ function previewFuel(pin) {
     confirm.disabled = true;
     game.cash -= cost;
     game.fuel += litres;
+    advanceTime(timing.costs.fuel);
     render(saveGame() ? '加油完成 · 已加 '+litres+' L，支付 $'+cost : '进度仅本次有效。');
   };
   requestAnimationFrame(animate);
@@ -1291,6 +1333,148 @@ function customize(action,index) {
 
 </script>
 <script>
+// Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
+const shifts = {
+  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[30,40],patience:[[9,12],[12,18],[18,24]]},
+  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[30,40],patience:[[4.5,6],[6,9],[9,15]]},
+  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],patience:[[4.5,6],[6,9],[9,15]]}
+};
+const timing = {
+  days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
+  capacity:3, gap:[5,15], groups:[.2,.8], extraDish:.35, buffer:1.2,
+  costs:{stop:10,checkout:10,fashion:5,fuel:10,light:30,medium:60,heavy:120,
+    bank:10,books:10,social:5,story:10,charity:30,reply:5,miss:5},
+  dishes:{drink:3,latte:5,ice:5,sweet:5,dessert:8,cake:10,special:15},
+  arcade:{snake:{seconds:30,minutes:5},mole:{seconds:30,minutes:5},bird:{seconds:30,minutes:5}},
+  idleSeconds:5
+};
+
+</script>
+<script>
+const shift = () => shifts[game.mode] || shifts.easy;
+const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
+const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
+const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
+
+function planDay(g) {
+  const s=shifts[g.mode];
+  const count=randomInt(...s.count);
+  const [minGap,maxGap]=timing.gap;
+  const interval=(s.close-s.open)/count;
+  const jitter=Math.floor(Math.min(interval-minGap,maxGap-interval)/2);
+  // One window per customer. A guest must leave before the fourth overlaps.
+  const times=Array.from({length:count},(_,i)=>s.open+Math.round(i*interval)+(i?randomInt(-jitter,i===count-1?0:jitter):0));
+  const demand=emptyStock();
+  const plan=[];
+  for (const [i,at] of times.entries()) {
+    const latest=Math.min(s.close,times[i+timing.capacity]??s.close)-at;
+    const roll=Math.random();
+    let group=roll<timing.groups[0]?0:roll<timing.groups[1]?1:2;
+    while (group>0 && s.patience[group][0]>latest) group--;
+    const [min,max]=s.patience[group];
+    const initial=randomInt(min*2,Math.min(max,latest)*2)/2;
+    const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
+    const items=[randomInt(0,recipes.length-1)];
+    if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
+    for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
+    plan.push({at,guest,items,initial});
+  }
+  g.plan=plan;
+  g.demand=demand;
+  g.cursor=0;
+  g.missed=0;
+  g.open=false;
+}
+function restoreDay(g) {
+  g.mode=Object.hasOwn(shifts,g.mode)?g.mode:'easy';
+  if (g.plan) return;
+  const s=shifts[g.mode];
+  g.time=Math.max(s.start,Math.min(g.time,s.end-1));
+  if (g.queue.length) g.time=Math.max(s.open,Math.min(g.time,s.close-1));
+  planDay(g);
+  // Legacy orders have already arrived. Reserve their places until their deadlines.
+  const until=g.time+Math.max(0,...g.queue.map(q=>q.patience));
+  while (g.plan[g.cursor]?.at<until) g.cursor++;
+  g.open=g.time>=s.open && g.time<s.close;
+}
+function addScheduled() {
+  while (game.plan[game.cursor]?.at<=game.time) {
+    const q=game.plan[game.cursor++];
+    game.queue.push({...q,left:[...q.items],patience:q.initial,waitSeconds:0});
+  }
+}
+function expireGuests(seconds=0) {
+  let penalty=0;
+  for (const q of [...game.queue]) {
+    if (seconds) {
+      q.waitSeconds=(q.waitSeconds||0)+seconds;
+      if (q.waitSeconds<timing.patientSeconds) continue;
+      q.waitSeconds-=timing.patientSeconds;
+    }
+    q.patience-=seconds?1:.5;
+    if (q.patience<=0) {
+      removeOrder(q,true);
+      penalty+=timing.costs.miss;
+    }
+  }
+  return penalty;
+}
+function endDay() {
+  game.open=false;
+  game.basket={};
+  if (game.day>=timing.days) {
+    game.finished=true;
+    current='lobby';
+  } else {
+    game.day++;
+    game.time=shift().start;
+    current='bedroom';
+    planDay(game);
+  }
+  for (const dialog of document.querySelectorAll('dialog[open]:not(.waking)')) dialog.close();
+  saveGame();
+}
+function advanceTime(minutes,{rest=false}={}) {
+  if (game.finished || minutes<=0) return;
+  const s=shift();
+  let end=Math.min(s.end,game.time+minutes);
+  // Half-minute ticks preserve fractional patience and departure-before-arrival ordering.
+  while (game.time<end) {
+    game.time+=.5;
+    if (!rest) end=Math.min(s.end,end+expireGuests());
+    if (game.time===s.open) {
+      game.open=true;
+      delete game.tutorial;
+      if (!rooms.includes(current)) current='cockpit';
+    }
+    if (rest) for (const q of [...game.queue]) removeOrder(q,true);
+    if (game.open) addScheduled();
+    if (game.time===s.close) game.open=false;
+  }
+  if (game.time>=s.end) endDay();
+}
+function realSecond() {
+  if (!game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  const penalty=expireGuests(1);
+  if (penalty) {
+    advanceTime(penalty);
+    render('顾客等不及离开了，已计入差评。');
+  } else if (current==='window') {
+    for (const q of game.queue) {
+      const meter=scene.querySelector(`[data-act=serve][data-key="${q.guest}"] meter`);
+      if (meter) {
+        meter.value=q.patience;
+        meter.parentElement.classList.toggle('urgent',q.patience<q.initial*timing.warning);
+      }
+    }
+  }
+  if (penalty || game.queue.some(q=>!q.waitSeconds)) saveGame();
+}
+setInterval(realSecond,1000);
+window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
+
+</script>
+<script>
 const ingredients = {
   milk:['🥛','牛奶',3], ice:['🧊','冰块',2], cream:['🍦','奶油',3],
   cheese:['🧀','芝士',3], egg:['🥚','鸡蛋',1], yogurt:['🍶','酸奶',2],
@@ -1308,24 +1492,24 @@ const aisles = [
 // Icon, name, price, ingredients (one entry per unit), minutes per serving.
 // Save files store recipe indices. Append new dishes without reordering.
 const recipes = [
-  ['🥤','草莓奶昔',12,['milk','berry'],3],
-  ['🍧','芒果冰沙',11,['mango','ice'],3],
-  ['🍨','牛奶冰淇淋',10,['milk','ice'],5],
-  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],5],
-  ['🍧','桃芒冰沙',14,['peach','mango','ice'],5],
-  ['🍇','葡萄冰沙',9,['grape','ice'],3],
-  ['🥤','香蕉奶昔',10,['banana','milk'],3],
-  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],5],
-  ['🧋','冰拿铁',12,['beans','milk','ice'],5],
-  ['☕','卡布奇诺',12,['beans','milk','cream'],5],
-  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],5],
-  ['🍦','香草甜筒',10,['vanilla','cream'],5],
-  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],10],
-  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],10],
-  ['🍡','三色团子',8,['mochi','matcha','sugar'],8],
-  ['🍫','巧克力棒',7,['cocoa','sugar'],5],
-  ['🥥','椰果冻',9,['coconut','jelly'],5],
-  ['🥤','草莓酸奶昔',11,['berry','yogurt'],3]
+  ['🥤','草莓奶昔',12,['milk','berry'],timing.dishes.drink],
+  ['🍧','芒果冰沙',11,['mango','ice'],timing.dishes.drink],
+  ['🍨','牛奶冰淇淋',10,['milk','ice'],timing.dishes.ice],
+  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],timing.dishes.latte],
+  ['🍧','桃芒冰沙',14,['peach','mango','ice'],timing.dishes.latte],
+  ['🍇','葡萄冰沙',9,['grape','ice'],timing.dishes.drink],
+  ['🥤','香蕉奶昔',10,['banana','milk'],timing.dishes.drink],
+  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],timing.dishes.latte],
+  ['🧋','冰拿铁',12,['beans','milk','ice'],timing.dishes.latte],
+  ['☕','卡布奇诺',12,['beans','milk','cream'],timing.dishes.latte],
+  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],timing.dishes.ice],
+  ['🍦','香草甜筒',10,['vanilla','cream'],timing.dishes.ice],
+  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],timing.dishes.cake],
+  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],timing.dishes.cake],
+  ['🍡','三色团子',8,['mochi','matcha','sugar'],timing.dishes.dessert],
+  ['🍫','巧克力棒',7,['cocoa','sugar'],timing.dishes.sweet],
+  ['🥥','椰果冻',9,['coconut','jelly'],timing.dishes.sweet],
+  ['🥤','草莓酸奶昔',11,['berry','yogurt'],timing.dishes.drink]
 ];
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
@@ -1337,9 +1521,11 @@ try {
   if (slots.includes(last)) activeSlot = last;
 } catch { /* Storage may be unavailable in private browsing. */ }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
-function freshGame() {
-  return {fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+function freshGame(mode="easy") {
+  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:30, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
+  planDay(g);
+  return g;
 }
 function loadGame(slot = activeSlot) {
   try {
@@ -1364,6 +1550,7 @@ function loadGame(slot = activeSlot) {
       order.patience ??= 18;
       order.initial ??= order.patience;
     }
+    restoreDay(saved);
     return saved;
   } catch { return null; }
 }
@@ -1374,7 +1561,7 @@ function saveGame() {
     return true;
   } catch { return false; }
 }
-let game = loadGame();
+
 function hintedOrder() {
   return game.queue.find(q=>q.guest===game.focus) || game.queue[0];
 }
@@ -1383,6 +1570,7 @@ const counts = keys => keys.reduce((result,k)=>{
   result[k]=(result[k] || 0)+1;
   return result;
 },{});
+let game = loadGame();
 function canMake(stock,keys) {
   return Object.entries(counts(keys)).every(([k,n])=>stock[k]>=n);
 }
@@ -1390,36 +1578,13 @@ function matchDish(keys) {
   const selected=counts(keys);
   return recipes.findIndex(([, , ,needs])=>needs.length===keys.length && canMake(selected,needs));
 }
-function arrive() {
-  if (!game.open || game.time>=1320 || game.queue.length>=3) return false;
-  const stock={...game.stock};
-  const ready=[game.made,...game.plates].filter(i=>i!==null && i>=0);
-  function reserve(i) {
-    const at=ready.indexOf(i);
-    if (at>=0) ready.splice(at,1);
-    else for (const k of recipes[i][3]) stock[k]--;
-  }
-  for (const q of game.queue) q.left.forEach(reserve);
-  const items=[];
-  do {
-    const possible=recipes.map((_,i)=>i).filter(i=>ready.includes(i)||canMake(stock,recipes[i][3]));
-    if (!possible.length) break;
-    items.push(pick(possible));
-    reserve(items.at(-1));
-  } while (items.length<2 && Math.random()<.35);
-  if (!items.length) return false;
-  const visitors=guests.map((_,i)=>i).filter(i=>!game.queue.some(q=>q.guest===i));
-  const roll=Math.random();
-  const initial=(roll<.2?9:roll<.8?12:18)+Math.floor(Math.random()*(roll<.2?4:7));
-  game.queue.push({guest:pick(visitors),items,left:[...items],initial,patience:initial});
-  return true;
-}
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
+  if (bad) game.missed++;
   game.reviews ??= [];
   game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
-  game.reviews.length=Math.min(20,game.reviews.length);
+
 }
 function serveOrder(guest) {
   const order=game.queue.find(q=>q.guest===guest);
@@ -1442,45 +1607,30 @@ function serveOrder(guest) {
   game.cash+=price;
   game.served++;
   removeOrder(order);
-  advanceOrderTime(minutes);
+  advanceTime(minutes);
   return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }
-function shoppingList() {
-  return recipes[0][3].filter(key => !game.stock[key]);
-}
 function act(action, key) {
-  if (game.tutorial && action==='open') return '先去超市补充食材。';
   const stock = game.stock;
-  if (action === 'sleep') {
-    if (game.day >= 99) return '已到第 99 天，本次体验结束。';
-    game.open = false;
-    for (const q of [...game.queue]) removeOrder(q,true);
-    game.day++;
-    game.time = Number(key) * 60;
-    return '早安，Mimi！新的一天开始了。';
-  }
-  if (game.time >= 1320 && ['buy','open'].includes(action)) return '打烊啦，回房车睡觉吧。';
   switch (action) {
-    case 'buy': {
-      const [,label,cost] = ingredients[key];
-      const reserve = shoppingList().filter(k=>k!==key).reduce((sum,k)=>sum+ingredients[k][2],0);
-      if (game.tutorial && game.cash-cost < reserve) return '先留点钱买开张的食材吧。';
-      if (game.cash < cost) return '余额不足。';
-      game.cash -= cost;
-      stock[key]++;
-
-      if (game.tutorial) {
-        if (shoppingList().length) return label + '已入库，继续补货吧。';
-        delete game.tutorial;
-        return '食材齐了！回房车，右滑到窗口开张吧。';
-      }
-      return label + ' × 1 已放入背包';
-    }
     case 'open':
-      game.open = true;
-      if (!game.queue.length) arrive();
-      game.nextArrival=game.time+5;
-      return game.queue.length ? '点顾客订单查看配方或交付料理' : '食材不足，去超市补货吧。';
+      if (game.time>=shift().open) return '';
+      advanceTime(shift().open-game.time);
+      return shortage()?'营业中 · 备货不足，可查看备货单':'开张啦！点击订单交付料理';
+    case 'buy':
+      game.basket ??= {};
+      game.basket[key]=(game.basket[key]||0)+1;
+      return ingredients[key][1]+'已加入购物篮，结账后入库';
+    case 'checkout': {
+      const cost=basketCost();
+      if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
+      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
+      game.cash-=cost;
+      game.basket={};
+      delete game.tutorial;
+      advanceTime(timing.costs.checkout);
+      return '食材已入库 · 支付 $'+cost;
+    }
     case 'add':
       if (game.made!==null) return '先放入托盘或丢弃成品。';
       if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';
@@ -1570,10 +1720,16 @@ function townArtwork() {
   </svg>`;
 }
 
+function trip(key) {
+  const size=stops.length;
+  const forward=(stops.findIndex(s=>s[0]===key)-stops.indexOf(parked())+size)%size;
+  const direction=forward===size/2?(game.direction||1):forward<size/2?1:-1;
+  return {direction,minutes:Math.min(forward,size-forward)*timing.costs.stop};
+}
 function townMap() {
   return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
-    ${button('drive',`<span>${icon}</span>${name}`,key)}</div>`).join('')}
+    ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
 }
 
@@ -1585,12 +1741,14 @@ function placeCamper(surface) {
 }
 
 async function drive(key, surface = scene) {
+  if (game.open || driving) return;
+  const {direction,minutes}=trip(key);
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
   const marker = surface.querySelector('#camper');
   const total = path.getTotalLength();
-  // Measure segment endpoints so the van follows the shorter arc, including across the seam.
+  // Use actual segment lengths only to animate the selected station route.
   const ruler = path.cloneNode();
   let start = 0, end = 0;
   for (let i=0;i<Math.max(from,to);i++) {
@@ -1601,7 +1759,7 @@ async function drive(key, surface = scene) {
     if (i<to) end += length;
   }
   let delta = end-start;
-  if (Math.abs(delta)>total/2) delta -= Math.sign(delta)*total;
+  if (delta && Math.sign(delta)!==direction) delta+=direction*total;
   driving = true;
   if (surface === scene) $('footer').textContent = '正在前往'+stops[to][1]+'…';
   if (delta && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -1623,8 +1781,10 @@ async function drive(key, surface = scene) {
     desktop.close();
   }
   if (from !== to) game.fuel = Math.max(0, game.fuel - 1);
+  if (minutes) game.direction=direction;
   game.stop = key;
   current = key==='store'?'store':'visit';
+  advanceTime(minutes);
   render(saveGame()?'':'停车位置未保存。');
 }
 
@@ -1637,24 +1797,23 @@ function guestCard(order) {
   const price=items.reduce((sum,i)=>sum+recipes[i][2],0);
   const label=Object.entries(counts(left)).map(([i,n])=>recipes[i][0]+recipes[i][1]+(n>1?'×'+n:'')).join('<br>');
   return `<div class="guest">
-    <button data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
+    <button class="${patience<initial*timing.warning?'urgent':''}" data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
       <strong>${label}</strong><big>${face}</big>
       <small>${name} · ${items.length-left.length}/${items.length} · $${price}</small>
-      <meter min="0" max="${initial}" low="${initial*.3}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
+      <meter min="0" max="${initial}" low="${initial*timing.warning}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
     </button></div>`;
 }
 function counter() {
-  const shop = button('supplies','前往超市');
-  const prep = game.tutorial || !game.queue.length;
-  const closed = game.time >= 1320;
-  let display = '';
-  if (closed) display = '今日已打烊';
-  else if (game.tutorial) display = '今日准备中，快去补充食材吧<br>'+shop;
-  else if (game.open) {
-    const stocked = game.made!==null && game.made>=0 || game.plates.some(i=>i!==null) || recipes.some(dish=>canMake(game.stock,dish[3]));
-    display = stocked ? '营业中 · 等待顾客' : '今日准备中，快去补充食材吧<br>'+shop;
-  }
-  else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
+  const prep=!game.queue.length;
+  const s=shift();
+  let display='';
+  if (game.time<s.open) {
+    display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
+      button('supplies','去超市 · '+trip('store').minutes+'分')+' '+button('open','营业 · +'+(s.open-game.time)+'分');
+  } else if (game.open) {
+    const next=game.plan[game.cursor]?.at??s.close;
+    display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
+  } else display='今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
   return `<div class="awning"></div><div class="outside">${outside}</div>${kitchen()}`;
@@ -1667,8 +1826,9 @@ function supermarket() {
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
       const [icon,label,cost] = ingredients[key];
-      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>库存 ${game.stock[key]}　＋</small>`,key);
-    }).join('')}</div></div>`;
+      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}</small>`,key);
+    }).join('')}</div>
+    ${button('basket','🛒 结账台 · $'+basketCost()+' · '+timing.costs.checkout+' 分钟')}</div>`;
 }
 
 const storefronts = {
@@ -1691,65 +1851,74 @@ function destination() {
 function updateClock() {
   const playing = current !== 'lobby';
   const time = game?.time || 0;
-  document.body.classList.toggle('evening',playing && time >= 19*60);
+  document.body.classList.toggle('evening',playing && (time%1440 >= timing.dusk || time%1440 < timing.dawn));
   $('.hud').hidden = !playing;
-  $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
-}
-// Apply each crossed minute in order. Departures free seats before arrivals.
-function advanceOrderTime(minutes, realSecond=false) {
-  let changed=false;
-  while (minutes>0 || realSecond) {
-    if (!realSecond) {
-      minutes--;
-      game.time=Math.min(1439,game.time+1);
-      if (game.time>=1320) game.open=false;
-    }
-    for (const q of [...game.queue]) {
-      if (realSecond) {
-        q.waitSeconds=(q.waitSeconds || 0)+1;
-        if (q.waitSeconds<10) continue;
-        q.waitSeconds=0;
-      }
-      if (--q.patience>0) continue;
-      removeOrder(q,true);
-      minutes+=5;
-      changed=true;
-    }
-    if (!realSecond && game.open && game.time>=game.nextArrival) {
-      game.nextArrival=game.time+5+Math.floor(Math.random()*11);
-      if (arrive()) changed=true;
-    }
-    realSecond=false;
+  $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';
+  $('#os-time').textContent=$('#clock').textContent;
+  if (playing && !townApp.hidden) townApp.querySelectorAll('button').forEach(b=>b.disabled=game.open);
+  if (playing && $('#night').open && !$('#night').classList.contains('waking')) {
+    restRange.max=Math.ceil((shift().end-game.time)/timing.restStep);
+    previewRest();
   }
-  return changed;
 }
-function advanceMinute() {
-  if (current==='lobby' || document.hidden || !game || driving) return;
-  if (game.queue.length) {
-    const tick=game.queue.some(q=>q.waitSeconds===9);
-    const changed=advanceOrderTime(0,true);
-    if (!tick) return;
-    if (changed) render('有顾客等不及离开了。');
-    else if (current==='window') {
-      for (const q of game.queue) {
-        const meter=scene.querySelector(`[data-act=serve][data-key="${q.guest}"] meter`);
-        if (meter) meter.value=q.patience;
-      }
-    }
-    saveGame();
-    return;
-  }
-  if (document.querySelector('dialog[open]') || game.time>=1439) return;
-  const changed=advanceOrderTime(1);
-  updateClock();
-  if (changed || game.time===1320) {
-    render();
-    scene.querySelector('.guest:last-child')?.classList.add('walking');
-  }
-  if (changed || game.time%10===0 || game.time===1439) saveGame();
+
+const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
+const shortage=()=>Object.keys(game.demand).some(k=>game.stock[k]<game.demand[k]);
+function stockPlan() {
+  const s=shift();
+  const rows=Object.entries(game.demand).filter(([,n])=>n).map(([k,n])=>{
+    const amount=estimate(n);
+    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount} / ${Math.ceil(amount*timing.buffer)}</b></div>`;
+  });
+  modal('今日备货 · 约 '+estimate(game.plan.length)+' 位顾客',
+    `<p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
+    <p>库存 / 预计需求 / 建议备货（120%）</p><div class="supplies">${rows.join('')}</div>
+    <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`);
 }
-setInterval(advanceMinute,1000);
-window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
+function showBasket() {
+  const cost=basketCost();
+  const rows=Object.entries(game.basket||{}).map(([k,n])=>
+    `<div>${ingredients[k][1]} × ${n}　$${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
+  modal('购物篮 · $'+cost,(rows.join('')||'还没有选食材')+
+    '<p>'+(cost>game.cash?'余额不足':'余额 $'+game.cash)+'</p>'+
+    button('checkout','确认结账 · '+timing.costs.checkout+' 分钟','',!cost || cost>game.cash));
+}
+const activities={
+  repair:[['light','轻度维修'],['medium','中度维修'],['heavy','重度维修']],
+  bank:[['bank','借款 $100'],['repay','还款 $100']],
+  fashion:[['fashion','购买蝴蝶结 $5'],['wear','换装']],
+  books:[['books','阅读报纸']],
+  market:[['social','与松鼠聊天'],['story','听集市故事'],['charity','参加慈善义卖']]
+};
+const activityTime=key=>key==='wear'?0:timing.costs[key==='repay'?'bank':key];
+function showActivities() {
+  const key=parked()[0];
+  const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
+  modal(parked()[1],'<p>'+intro+'</p>'+activities[key].map(([action,label])=>
+    button('activity',label+' · '+activityTime(action)+' 分钟',action,
+      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' '));
+}
+function performActivity(key) {
+  if (game.open || current!=='visit') return;
+  const entry=activities[parked()[0]]?.find(([k])=>k===key);
+  if (!entry) return;
+  let note=entry[1]+'完成';
+  if (key==='bank') {game.cash+=100;game.debt=(game.debt||0)+100;}
+  if (key==='repay') {
+    if (!game.debt || game.cash<100) return;
+    game.cash-=100;game.debt-=100;
+  }
+  if (key==='fashion') {
+    if (game.ribbon || game.cash<5) return;
+    game.cash-=5;game.ribbon=true;
+  }
+  if (key==='wear') {game.wearing=!game.wearing; note=game.wearing?'戴上了蝴蝶结 🎀':'收起了蝴蝶结';}
+  if (key==='books') note='小镇日报：今天集市有慈善义卖。';
+  if (key==='social') note='🐿️ 下次记得给我留一份团子！';
+  if (key==='story') note='🐿️ 第一届集市，整条街只有一辆卖糖果的房车。';
+  advanceTime(activityTime(key));
+  render(saveGame()?note:'存档不可用');
+}
 
 </script>
 <script>
@@ -1761,9 +1930,9 @@ function orderTicket() {
   const order=hintedOrder();
   if (!order) return '';
   const lines=Object.entries(counts(order.left)).map(([i,n])=>{
-    const [,name,,needs]=recipes[i];
+    const [,name,,needs,minutes]=recipes[i];
     const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
-    return `<div><b>${name} ×${n}</b>　每份：${list}</div>`;
+    return `<div><b>${name} ×${n} · ${minutes*n}分</b> ${list}</div>`;
   });
   return `<div class="ticket">${lines.join('')}</div>`;
 }
@@ -2114,11 +2283,32 @@ function openReviews() {
   const comments = desktop.querySelector('#comments');
   comments.textContent = game.reviews?.length ? '' : '还没有点评，等顾客尝过甜品再来看看吧！';
   const notes = ['好吃到舔爪爪！','甜度刚好，下次还来！','想再打包一份！','今天的小确幸～','一口就爱上了！'];
-  for (const {guest,dish,day,bad} of game.reviews || []) {
+  for (const review of game.reviews || []) {
+    const {guest,dish,day,bad}=review;
     const card = document.createElement('article');
     const name = document.createElement('b');
     name.textContent = guests[guest].join(' ')+' · 第 '+day+' 天';
     card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+(bad?'等了好久，只好先走了。':notes[guest]));
+    const form=document.createElement('form');
+    const input=document.createElement('input');
+    input.placeholder='回复顾客';
+    input.value=review.reply||'';
+    input.required=true;
+    const send=document.createElement('button');
+    send.textContent=review.reply?'修改 · 0分':'发送 · '+timing.costs.reply+'分';
+    form.append(input,send);
+    form.onsubmit=event=>{
+      event.preventDefault();
+      const text=input.value.trim();
+      if (!text || !game.reviews.includes(review)) return;
+      const first=!review.reply;
+      review.reply=text;
+      if (first) advanceTime(timing.costs.reply);
+      send.textContent='已保存 · 修改免费';
+      saveGame();
+      render();
+    };
+    card.append(form);
     comments.append(card);
   }
   showApp('opinions');
@@ -2129,6 +2319,14 @@ function openMap() {
   townApp.innerHTML = townMap();
   placeCamper(townApp);
   showApp('town-app');
+}
+
+// Only the embedded game frame may debit play time.
+function accountPlay(source,key) {
+  if (source!==screenFrame.contentWindow || !desktop.open || screenFrame.hidden || !Object.hasOwn(timing.arcade,key)) return;
+  advanceTime(timing.arcade[key].minutes);
+  saveGame();
+  render();
 }
 
 </script>
@@ -2420,14 +2618,11 @@ function toolbar() {
   const inside = rooms.includes(current);
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
-  return `<div class="controls"><strong>📍 ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','cockpit')}</div>`;
+  return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
+    ${button('forecast','备货单')}
+    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
-  if (current === 'window' && game.tutorial === 'window') {
-    game.tutorial = 'supplies';
-    if (!saveGame()) message = '存档不可用，进度仅本次有效。';
-  }
   const playing = current !== 'lobby';
   if (!playing) document.dispatchEvent(new Event('shopexit'));
   updateClock();
@@ -2480,44 +2675,44 @@ function render(message='') {
   }
   if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
-  const guide = game?.tutorial && playing ? {
-    bedroom:game.tutorial === 'window' ? '早安，Mimi！左滑去营业窗口。' : '用电脑打开地图，去超市补充食材。',
-    window:'今日准备中，快去补充食材吧。',
-    map:'点一下超市，去买开张的食材。',
-    store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
-  }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'回房车后点击导航打开地图'})[current];
+  const guide = !playing?'':game.open?
+    '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
+    game.time<shift().open && rooms.includes(current)?'查看备货单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
+  if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
+let newMode='easy';
 function showSlots(creating) {
   const cards = slots.map(slot => {
     const saved = loadGame(slot);
     const stop = stops.find(place => place[0] === saved?.stop) || stops[0];
     const info = saved
-      ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${stop[1]}旁<br> $${Number(saved.cash)}</div>`
+      ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${shifts[saved.mode].label} · ${formatTime(saved.time)}<br> $${Number(saved.cash)}</div>`
       : '<span>＋</span><b>空存档</b>';
     const label = creating ? (saved ? '覆盖…' : '创建') : (saved ? '读取' : '暂无进度');
     return button(creating ? 'create' : 'resume',
       `<small>存档 0${slot}</small>${info}<strong>${label}</strong>`,slot,!creating && !saved);
   }).join('');
   modal(creating ? '选择新存档位置' : '存档库',
-    '<div class="save-slots">'+cards+'</div>'+button('start','返回'));
+    (creating?'<label>模式 <select id="mode">'+Object.entries(shifts).map(([k,s])=>`<option value="${k}" ${k===newMode?'selected':''}>${s.label} · ${formatTime(s.start)} 起床</option>`).join('')+'</select></label>':'')+'<div class="save-slots">'+cards+'</div>'+button('start','返回'));
 }
 
 function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
-  const selected = creating ? freshGame() : loadGame(slot);
+  const selected = creating ? freshGame(newMode) : loadGame(slot);
   if (!selected) return showSlots(false);
-  selected.nextArrival ??= selected.time+5;
+  if (selected.finished) return modal('已通关','已完成 99 天经营。');
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
   current = 'bedroom';
   if (creating) return wakeUp();
+  saveGame();
   render();
 }
 
@@ -2531,13 +2726,14 @@ document.addEventListener('click', async event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
-  if (action === 'sleep') return wakeUp(key);
+  if (action === 'sleep') return wakeUp(restMinutes());
   switch(action) {
     case 'start':
       return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+button('load','读取以往的存档')+'</div>');
-    case 'new': return showSlots(true);
+    case 'new': newMode=location.hash==='#normal'?'normal':'easy';return showSlots(true);
     case 'load': return showSlots(false);
     case 'create':
+      newMode=$('#mode').value;
       if (loadGame(Number(key))) {
         return modal('覆盖存档 '+key+'？','<p>这个位置的旧进度将被替换，无法恢复。</p>'+
           button('new','返回')+' '+button('overwrite','确认覆盖',key));
@@ -2546,7 +2742,19 @@ document.addEventListener('click', async event => {
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
+    case 'forecast': return stockPlan();
+    case 'basket': return showBasket();
+    case 'less':
+      if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
+      saveGame();render();return showBasket();
+    case 'wait':
+      if (!game.open || game.queue.length) return;
+      advanceTime((game.plan[game.cursor]?.at??shift().close)-game.time);
+      saveGame();render();
+      scene.querySelector('.guest')?.classList.add('walking');
+      return;
     case 'supplies':
+      if (game.open) return;
       if (parked()[0]==='store') { current='store'; break; }
       current='map';
       render();
@@ -2565,14 +2773,15 @@ document.addEventListener('click', async event => {
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
-    case 'rest': return $('#night').showModal();
+    case 'rest': return showRest();
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
-    case 'visit': {
-      const [key,name,,,,,,text] = parked();
-      return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
-    }
-    case 'go': if (key==='lobby') saveGame(); current = key; break;
+    case 'visit': return showActivities();
+    case 'activity': return performActivity(key);
+    case 'go':
+      if (game.open && ['store','visit'].includes(key)) return;
+      if (key==='lobby') saveGame();
+      current=key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
@@ -2599,12 +2808,44 @@ night.addEventListener('cancel', event => {
   if (night.classList.contains('waking')) event.preventDefault();
 });
 
-async function wakeUp(hour) {
+const restRange=$('#rest-range');
+const dial=$('#dial');
+function previewRest() {
+  const end=Math.min(shift().end,game.time+restMinutes());
+  const missed=game.queue.length+game.plan.slice(game.cursor).filter(q=>q.at<end).length;
+  $('#wake-target').textContent=(end>=1440?'次日 ':'')+formatTime(end);
+  $('#rest-summary').textContent='现在 '+formatTime(game.time)+' · 休息 '+(end-game.time)+' 分钟'+
+    (missed?' · 错过 '+missed+' 位顾客':'');
+  dial.querySelector('i').style.rotate=end/2+'deg';
+  dial.querySelector('b').style.rotate=end*6+'deg';
+  $('#confirm-rest').textContent=end===shift().end?'结束今天':'开始休息';
+}
+function showRest() {
+  const remaining=shift().end-game.time;
+  restRange.min=1;
+  restRange.max=Math.ceil(remaining/timing.restStep);
+  restRange.value=1;
+  previewRest();
+  night.showModal();
+}
+function restMinutes() {
+  return Math.min(shift().end-game.time,Number(restRange.value)*timing.restStep);
+}
+restRange.oninput=previewRest;
+function turnDial(event) {
+  const r=dial.getBoundingClientRect();
+  const angle=Math.atan2(event.clientX-r.left-r.width/2,r.top+r.height/2-event.clientY);
+  const minute=Math.round(angle*30/Math.PI/timing.restStep)*timing.restStep;
+  const now=game.time+restMinutes();
+  const delta=((minute-now%60+90)%60)-30;
+  restRange.value=Number(restRange.value)+Math.round(delta/timing.restStep);
+  previewRest();
+}
+dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);turnDial(e);};
+dial.onpointermove=e=>{if (dial.hasPointerCapture(e.pointerId)) turnDial(e);};
+
+async function wakeUp(minutes) {
   if (night.classList.contains('waking')) return;
-  if (hour && game.day >= 99) {
-    night.close();
-    return render(act('sleep',hour));
-  }
   const ceiling = night.querySelector('.ceiling');
   const alarm = night.querySelector('.alarm');
   const motion = !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -2614,11 +2855,12 @@ async function wakeUp(hour) {
   alarm.inert = true;
   ceiling.style.clipPath = closed;
   if (!night.open) night.showModal();
-  if (motion && hour) {
+  if (motion && minutes) {
     await ceiling.animate([{clipPath:open},{clipPath:closed}],{duration:440,easing:'ease-in'}).finished;
   }
-  const greeting = hour ? act('sleep',hour) : '';
-  render(saveGame() ? (game.tutorial ? '' : greeting) : '存档不可用，进度仅本次有效。');
+  if (minutes) advanceTime(minutes,{rest:true});
+  const greeting=minutes?'休息结束 · '+formatTime(game.time):'';
+  render(saveGame() ? greeting : '存档不可用，进度仅本次有效。');
   night.classList.add('morning');
   ceiling.style.clipPath = open;
   if (motion) {
@@ -2941,7 +3183,7 @@ body.on-start > :is(.shop-nav,header,.menu-tools,#menu,#no-results,.shop-tools,#
   </svg>
   <nav aria-label="Start menu">
     <a href="van.html">Easy Mode</a>
-    <a href="van.html">Normal Mode</a>
+    <a href="van.html#normal">Normal Mode</a>
     <a class="view-shop" href="shop.html">View Shop</a>
   </nav>
 </main></div>

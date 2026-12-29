@@ -6,9 +6,9 @@ function orderTicket() {
   const order=hintedOrder();
   if (!order) return '';
   const lines=Object.entries(counts(order.left)).map(([i,n])=>{
-    const [,name,,needs]=recipes[i];
+    const [,name,,needs,minutes]=recipes[i];
     const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
-    return `<div><b>${name} ×${n}</b>　每份：${list}</div>`;
+    return `<div><b>${name} ×${n} · ${minutes*n}分</b> ${list}</div>`;
   });
   return `<div class="ticket">${lines.join('')}</div>`;
 }

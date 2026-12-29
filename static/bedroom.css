@@ -71,12 +71,12 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
 #night.waking[open],#night.waking[open]::backdrop,
 #night.waking[open] .ceiling,#night.waking[open] .alarm{animation:none}
 #night.waking{overflow:hidden}
-.morning .alarm,:is(.morning,body:not(.evening) #night) .skylight span{visibility:hidden}
-:is(.morning,body:not(.evening) #night) .ceiling{
+.morning .alarm,body:not(.evening) #night .skylight span{visibility:hidden}
+body:not(.evening) #night .ceiling{
  background:radial-gradient(ellipse at top,#fffacbcc,transparent 75%),repeating-linear-gradient(90deg,#edc9a8 0 8%,#cda686 8% 8.5%);
  box-shadow:inset 0 0 12vw 3vw #955d4844
 }
-:is(.morning,body:not(.evening) #night) .skylight{
+body:not(.evening) #night .skylight{
  border-color:#b58561;box-shadow:0 0 0 6px #835747,inset 0 8px #5f9fb655,0 0 48px #fff9c5;
  background:radial-gradient(circle at 70% 37%,#fff4a4 0 10%,transparent 11%),
  radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
@@ -84,7 +84,7 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  radial-gradient(ellipse 18% 16% at 39% 83%,white 96%,transparent),
  linear-gradient(#7acbfa,#def8ff)
 }
-:is(.morning,body:not(.evening) #night) .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
+body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,inset 0 0 14px #dbc6ac}
 #night.waking.rising[open],#night.waking.rising[open]::backdrop{animation:rise .42s .35s both ease-in-out}
 @keyframes rise{from{opacity:1}to{opacity:0}}
 
@@ -106,3 +106,17 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
  @keyframes screen-ready{from{opacity:0}to{opacity:1}}
  @keyframes screen-light{from{opacity:1}to{opacity:0;visibility:hidden}}
 }
+
+.alarm{text-align:center;max-width:96vw;min-width:min(340px,95vw)}
+#dial{width:min(160px,23svh);aspect-ratio:1;position:relative;border-radius:50%;margin:8px auto;
+ background:radial-gradient(circle,#fffbde 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
+ border:6px solid #f5ae74;box-shadow:0 5px #753d3a;touch-action:none;cursor:grab}
+#dial :is(i,b){position:absolute;bottom:50%;left:48%;width:4%;height:27%;border-radius:10px;transform-origin:50% 100%;background:#513334}
+#dial b{background:#e96a59;height:40%;width:3%;left:48.5%}
+#dial:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
+#rest-range{width:84%;accent-color:#ffcb79}
+#rest-summary{display:block;margin:6px;letter-spacing:0}
+#night .alarm{padding:10px}
+#night .alarm h2{margin:0;font-size:19px}
+#night .alarm button{padding:5px 14px;margin-top:4px;font-size:15px}
+#night .alarm form{display:inline}

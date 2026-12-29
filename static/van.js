@@ -31,14 +31,11 @@ function toolbar() {
   const inside = rooms.includes(current);
   const atShop = !inside && current !== 'map';
   const location = parked()[1] + (atShop ? '' : '旁');
-  return `<div class="controls"><strong>📍 ${location}</strong>
-    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit') : button('go','回房车','cockpit')}</div>`;
+  return `<div class="controls"><strong>${game.wearing?'🎀':'📍'} ${location}</strong>
+    ${button('forecast','备货单')}
+    ${inside ? button('go','去'+parked()[1],parked()[0]==='store'?'store':'visit',game.open) : button('go','回房车','cockpit')}</div>`;
 }
 function render(message='') {
-  if (current === 'window' && game.tutorial === 'window') {
-    game.tutorial = 'supplies';
-    if (!saveGame()) message = '存档不可用，进度仅本次有效。';
-  }
   const playing = current !== 'lobby';
   if (!playing) document.dispatchEvent(new Event('shopexit'));
   updateClock();
@@ -91,44 +88,44 @@ function render(message='') {
   }
   if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
-  const guide = game?.tutorial && playing ? {
-    bedroom:game.tutorial === 'window' ? '早安，Mimi！左滑去营业窗口。' : '用电脑打开地图，去超市补充食材。',
-    window:'今日准备中，快去补充食材吧。',
-    map:'点一下超市，去买开张的食材。',
-    store:'买一份'+shoppingList().map(k=>ingredients[k][1]).join('和一份')+'。'
-  }[current] : '';
-  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区　·　点击购买一份',visit:'回房车后点击导航打开地图'})[current];
+  const guide = !playing?'':game.open?
+    '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
+    game.time<shift().open && rooms.includes(current)?'查看备货单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
+  if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
+  $('footer').textContent = message || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',map:'点击目的地出发',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
   $('#inventory').innerHTML = content;
   bag.showModal();
 }
+let newMode='easy';
 function showSlots(creating) {
   const cards = slots.map(slot => {
     const saved = loadGame(slot);
     const stop = stops.find(place => place[0] === saved?.stop) || stops[0];
     const info = saved
-      ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${stop[1]}旁<br> $${Number(saved.cash)}</div>`
+      ? `<span>${stop[2]}</span><b>第 ${Number(saved.day)} 天</b><div>${shifts[saved.mode].label} · ${formatTime(saved.time)}<br> $${Number(saved.cash)}</div>`
       : '<span>＋</span><b>空存档</b>';
     const label = creating ? (saved ? '覆盖…' : '创建') : (saved ? '读取' : '暂无进度');
     return button(creating ? 'create' : 'resume',
       `<small>存档 0${slot}</small>${info}<strong>${label}</strong>`,slot,!creating && !saved);
   }).join('');
   modal(creating ? '选择新存档位置' : '存档库',
-    '<div class="save-slots">'+cards+'</div>'+button('start','返回'));
+    (creating?'<label>模式 <select id="mode">'+Object.entries(shifts).map(([k,s])=>`<option value="${k}" ${k===newMode?'selected':''}>${s.label} · ${formatTime(s.start)} 起床</option>`).join('')+'</select></label>':'')+'<div class="save-slots">'+cards+'</div>'+button('start','返回'));
 }
 
 function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
-  const selected = creating ? freshGame() : loadGame(slot);
+  const selected = creating ? freshGame(newMode) : loadGame(slot);
   if (!selected) return showSlots(false);
-  selected.nextArrival ??= selected.time+5;
+  if (selected.finished) return modal('已通关','已完成 99 天经营。');
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
   current = 'bedroom';
   if (creating) return wakeUp();
+  saveGame();
   render();
 }
 
@@ -142,13 +139,14 @@ document.addEventListener('click', async event => {
   if (!control || driving) return;
   const {act: action,key} = control.dataset;
   if (bag.open) bag.close();
-  if (action === 'sleep') return wakeUp(key);
+  if (action === 'sleep') return wakeUp(restMinutes());
   switch(action) {
     case 'start':
       return modal('开始游戏', '<div class="save-options">'+button('new','创建新存档')+button('load','读取以往的存档')+'</div>');
-    case 'new': return showSlots(true);
+    case 'new': newMode=location.hash==='#normal'?'normal':'easy';return showSlots(true);
     case 'load': return showSlots(false);
     case 'create':
+      newMode=$('#mode').value;
       if (loadGame(Number(key))) {
         return modal('覆盖存档 '+key+'？','<p>这个位置的旧进度将被替换，无法恢复。</p>'+
           button('new','返回')+' '+button('overwrite','确认覆盖',key));
@@ -157,7 +155,19 @@ document.addEventListener('click', async event => {
     case 'overwrite': return openSlot(Number(key),true);
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return drive(key,control.closest('.map'));
+    case 'forecast': return stockPlan();
+    case 'basket': return showBasket();
+    case 'less':
+      if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
+      saveGame();render();return showBasket();
+    case 'wait':
+      if (!game.open || game.queue.length) return;
+      advanceTime((game.plan[game.cursor]?.at??shift().close)-game.time);
+      saveGame();render();
+      scene.querySelector('.guest')?.classList.add('walking');
+      return;
     case 'supplies':
+      if (game.open) return;
       if (parked()[0]==='store') { current='store'; break; }
       current='map';
       render();
@@ -176,14 +186,15 @@ document.addEventListener('click', async event => {
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
-    case 'rest': return $('#night').showModal();
+    case 'rest': return showRest();
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
-    case 'visit': {
-      const [key,name,,,,,,text] = parked();
-      return modal(name,key==='bank'?'可用余额 $'+game.cash:key==='fashion'?'🎀 🐱 🎀':text);
-    }
-    case 'go': if (key==='lobby') saveGame(); current = key; break;
+    case 'visit': return showActivities();
+    case 'activity': return performActivity(key);
+    case 'go':
+      if (game.open && ['store','visit'].includes(key)) return;
+      if (key==='lobby') saveGame();
+      current=key; break;
     case 'bag': return modal('我的背包',items((k,i,n,c,q)=>`<p>${i} ${n} × ${q}</p>`));
     case 'book': return modal('收藏图鉴',recipes.map(([i,n])=>`<p>${game?.found.includes(n)?i+' '+n:'🔒 尚未售出'}</p>`).join(''));
     case 'settings': return modal('设置',button('motion','场景淡入：'+(document.body.classList.contains('still')?'关':'开')));
