@@ -102,7 +102,7 @@
 .window .guest .urgent strong{background:#ffc4ba;border-color:#b02b31}
 .window .guest .urgent small{background:#fff0ea;color:#a21523;border-radius:10px}
 #bag{max-height:90svh;overflow:auto;min-height:260px}
-#bag h2{text-align:center}
+#bagTitle{text-align:center}
 #inventory [data-act=activity],#inventory [data-act=checkout]{display:block;margin:10px auto;padding:6px 12px}
 #inventory [data-act=less]{margin:4px;padding:1px 10px}
 #mode{padding:6px;font:inherit;border:2px solid var(--ink);border-radius:10px;background:#fffaf3}
