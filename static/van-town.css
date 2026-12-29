@@ -35,7 +35,7 @@
  background:linear-gradient(transparent 48%,var(--trim) 48% 51%,transparent 51%),var(--inside);padding:12px;
  border:5px solid var(--trim);border-radius:22px 22px 10px 10px;box-shadow:0 7px var(--frame),0 10px var(--trim),0 15px 15px #402f211f}
 .wide{grid-template-columns:repeat(4,minmax(0,1fr))}
-.rack button:active{transform:none}
+.rack button{padding:5px 0;font-size:16px;border:2px solid var(--trim);border-radius:10px;box-shadow:0 3px var(--trim);background:#fffaf0}
 .rack small{font-size:12px;letter-spacing:0}
 .rack big{font-size:48px;filter:drop-shadow(0 3px 2px #80513630)}
 .bay0 .rack button{background:linear-gradient(120deg,#f4fdff 35%,#fff 35% 43%,#e1faff 43%)}
