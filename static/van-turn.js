@@ -36,14 +36,18 @@ function turnView(dx) {
 }
 
 const roomPause = 200;
-let touchDirection = 0, lastTouchEnd = -Infinity;
+// Only a successful turn starts the cooldown, never a blocked or coasting sample.
+let lastRoomTurn = -Infinity;
+let lastRoomDir = 0;
+let roomStream = null;
+const roomReady = now => now - lastRoomTurn >= roomPause;
 let gesture = null;
 let swiped = false;
 document.addEventListener('pointerdown', event => {
   swiped = false;
   gesture = null;
   if ((event.pointerType === 'mouse' && current !== 'store') || event.button !== 0 || !event.isPrimary || !startsInside(event)) return;
-  gesture = {blocked:event.timeStamp - lastTouchEnd < roomPause ? touchDirection : 0, id:event.pointerId, x:event.clientX, y:event.clientY};
+  gesture = {id:event.pointerId, x:event.clientX, y:event.clientY};
   event.target.setPointerCapture(event.pointerId);
 }, true);
 function trackSwipe(event) {
@@ -59,8 +63,10 @@ function trackSwipe(event) {
   if (!canTurn(dx)) return;
   swiped = true;
   if (rooms.includes(current)) {
-    gesture.direction = Math.sign(dx);
-    if (gesture.direction === gesture.blocked) return;
+    const dir = Math.sign(dx);
+    if (dir === lastRoomDir && !roomReady(event.timeStamp)) return;
+    lastRoomDir = dir;
+    lastRoomTurn = event.timeStamp;
   }
   turnView(dx);
 }
@@ -68,10 +74,6 @@ document.addEventListener('pointermove', trackSwipe, true);
 function endSwipe(event) {
   if (gesture?.id !== event.pointerId) return;
   if (event.type === 'pointerup') trackSwipe(event);
-  if (gesture.direction) {
-    touchDirection = gesture.direction;
-    lastTouchEnd = event.timeStamp;
-  }
   if (gesture.moved) swiped = true;
   scene.style.translate = '';
   gesture = null;
@@ -86,9 +88,6 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Track deliberate movement separately from the lifetime of the wheel stream.
-let lastRoomMotion = -Infinity;
-let roomDirection = 0;
 let distance = 0;
 let wheelEnd;
 let aisleDirection=0;
@@ -101,21 +100,63 @@ document.addEventListener('wheel', event => {
   wheelEnd = setTimeout(() => {
     scene.style.translate = '';
     wheelEnd = null;
-    roomDirection = 0;
+    roomStream = null;
     distance = 0;
   }, current === 'store' ? 100 : roomPause);
   const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? scene.clientWidth : 1;
   const dx = -event.deltaX * unit;
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
-  const gap=now-lastWheelTime;
-  if (current === 'window' && roomDirection === Math.sign(dx)) {
-    // Tiny coasting deltas neither extend the pause nor start a second turn.
-    if (Math.abs(dx) < 3) return;
-    const rested = now - lastRoomMotion >= roomPause;
-    lastRoomMotion = now;
-    if (!rested) return;
+  if (rooms.includes(current)) {
+    const dir = Math.sign(dx);
+    const speed = Math.abs(dx);
+    if (roomStream && (now - roomStream.lastTime >= roomPause || dir !== roomStream.dir)) {
+      roomStream = null;
+      distance = 0;
+    }
+    if (roomStream) {
+      roomStream.lastTime = now;
+      if (!roomReady(now)) {
+        // Track the settling speed during the cooldown so a strong flick
+        // still decaying past 200ms cannot look like a fresh push.
+        roomStream.floor = roomStream.floor * 0.5 + speed * 0.5;
+        roomStream.riseCount = 0;
+        roomStream.riseTravel = 0;
+        return;
+      }
+      const floor = roomStream.floor;
+      if (speed < Math.max(6, floor * 1.6)) {
+        roomStream.floor = Math.min(floor, speed);
+        roomStream.riseCount = 0;
+        roomStream.riseTravel = 0;
+        return;
+      }
+      // Require two sustained samples clearly above the coasting floor so
+      // quantized wobble or a single spike cannot turn a second room, while
+      // gradual acceleration and firm pushes still go through.
+      roomStream.riseCount++;
+      roomStream.riseTravel += speed - floor;
+      if (roomStream.riseCount < 2 || roomStream.riseTravel < 8) return;
+      roomStream = null;
+      distance = 0;
+    }
+    if (!canTurn(dx)) {
+      distance = 0;
+      scene.style.translate = '';
+      return;
+    }
+    distance += dx;
+    // Allow immediate deliberate reversals while ignoring tiny lift recoil.
+    const threshold = dir !== lastRoomDir && !roomReady(now) ? 6 : 3;
+    if (Math.abs(distance) < threshold) return previewTurn(distance);
+    lastRoomTurn = now;
+    lastRoomDir = Math.sign(distance);
+    roomStream = {dir:lastRoomDir, floor:speed, lastTime:now, riseCount:0, riseTravel:0};
+    turnView(distance);
+    distance = 0;
+    return;
   }
+  const gap=now-lastWheelTime;
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
@@ -133,10 +174,6 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
-  if (rooms.includes(current)) {
-    roomDirection = Math.sign(distance);
-    lastRoomMotion = now;
-  }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
