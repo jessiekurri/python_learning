@@ -86,7 +86,8 @@ document.addEventListener('click', event => {
   swiped = false;
 }, true);
 
-// Same-direction momentum extends the pause. Reversals remain immediate.
+// Track deliberate movement separately from the lifetime of the wheel stream.
+let lastRoomMotion = -Infinity;
 let roomDirection = 0;
 let distance = 0;
 let wheelEnd;
@@ -108,7 +109,13 @@ document.addEventListener('wheel', event => {
   // Trackpads can start a new stroke before the previous momentum stops.
   const now=event.timeStamp;
   const gap=now-lastWheelTime;
-  if (current === 'window' && roomDirection === Math.sign(dx)) return;
+  if (current === 'window' && roomDirection === Math.sign(dx)) {
+    // Tiny coasting deltas neither extend the pause nor start a second turn.
+    if (Math.abs(dx) < 3) return;
+    const rested = now - lastRoomMotion >= roomPause;
+    lastRoomMotion = now;
+    if (!rested) return;
+  }
   const accelerating=Math.abs(dx)>Math.max(2,lastSpeed*1.4);
   if (Math.abs(dx)<lastSpeed*.8) slowing=true;
   lastSpeed=Math.abs(dx);
@@ -126,7 +133,10 @@ document.addEventListener('wheel', event => {
   distance += dx;
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
-  if (rooms.includes(current)) roomDirection = Math.sign(distance);
+  if (rooms.includes(current)) {
+    roomDirection = Math.sign(distance);
+    lastRoomMotion = now;
+  }
   turnView(distance);
   distance = 0;
 }, {passive:false,capture:true});
