@@ -296,7 +296,6 @@ html:has(#scene:is(.bedroom,.window,.cockpit)){overscroll-behavior-x:none}
 .line{display:flex;align-items:end;justify-content:center;gap:clamp(3px,2vw,22px);width:min(96%,740px)}
 .guest{flex:1;max-width:205px;font-size:15px}
 .guest strong{display:block;background:var(--paper);border:2px solid;border-radius:14px;padding:7px 1px;color:var(--ink)}
-.guest:first-child strong{background:#ffdb7c}
 .outside .guest big{font-size:clamp(50px,7vw,76px);line-height:1.1;margin-top:5px}
 .standby{padding:24px 0 34px;font-size:36px}
 .window .shelf{max-width:540px}
@@ -445,12 +444,9 @@ html:has(.workshop){overscroll-behavior-x:none}
 <style>
 .window{grid-template-rows:minmax(0,1fr) auto}
 .window .outside{padding:42px 0 3px}
-.window .guest big{font-size:clamp(40px,6vw,65px)}
-.kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:29px minmax(0,1fr) 17%;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
+.kitchen{position:relative;isolation:isolate;height:clamp(242px,30vw,299px);display:grid;grid-template-rows:40px minmax(0,1fr) 44px;min-width:0;background:linear-gradient(#fde5c8 0 52%,#ac623e 52% 54%,#df995f 54%,#ffda9e);border-bottom:7px solid #ae643f}
 .kitchen::before{content:"";position:absolute;inset:54% -18% -13%;transform:perspective(210px) rotateX(45deg);z-index:-1;background:repeating-linear-gradient(90deg,#fff1ba66 0 3px,transparent 3px 12.5%),repeating-linear-gradient(#9f583d38 0 2px,transparent 2px 35%)}
 .ticket{margin:auto;padding:1px 10px;background:#fff8db;border-radius:6px;box-shadow:0 2px #985738;font-size:14px;white-space:nowrap}
-.ticket span{margin-left:4px}
-.ticket .checked{color:#537f4e;text-decoration:line-through}
 .countertop{width:min(98%,940px);margin:3px auto 0;display:grid;grid-template-columns:22% 1fr 19%;grid-template-rows:58% 40%;gap:2% 3%;font-size:clamp(12px,1.5vw,15px);line-height:1.1}
 .kitchen .countertop button{position:relative;background:none;border:0;box-shadow:none;padding:0;color:#512f23;font:inherit;min-width:0;min-height:0}
 .countertop [data-act=add]{display:grid;grid-template-rows:1fr auto;justify-items:center;align-items:end}
@@ -498,27 +494,19 @@ html:has(.workshop){overscroll-behavior-x:none}
 .blender:before{content:"";position:absolute;right:-6%;top:19%;width:34%;height:29%;border:5px solid #43455b;border-radius:10px}
 .blender:after{content:"";position:absolute;inset:66% 0 0 -7%;background:radial-gradient(circle,#fff2a0 5px,#9a433e 6px,transparent 7px),linear-gradient(90deg,#d05b58,#ffb690,#e57160);border:3px solid #43455b;border-radius:10px 10px 6px 6px;box-shadow:inset 0 -5px #923c39}
 .crusher:enabled .blender{filter:drop-shadow(0 0 7px #fff866)}
-.plating{display:flex;justify-content:center;align-items:center;gap:10px}
-.plating span{background:radial-gradient(ellipse,#ffe9c8 49%,white 53%);min-width:100px;font-size:23px;border-radius:50%;box-shadow:0 4px #ca9f80,0 7px 4px #85472955;padding:0 9px}
-.plating button{padding:4px 14px;font-size:15px;background:#bde8ae;border:2px solid;box-shadow:0 3px #704535}
+.plating{display:flex;justify-content:center;align-items:center;gap:6px;min-width:0}
+.plating button{height:34px;padding:0 8px;line-height:1;white-space:nowrap;font-size:15px;background:#bde8ae;border:2px solid;box-shadow:0 3px #704535}
 .plating button:disabled{background:#ece0ce}
 .store .aisle-tabs :disabled{pointer-events:none}
 main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
 @media(max-width:900px){
- .window .guest big{font-size:40px}
  .window .bubble{font-size:14px}
- .ticket{font-size:12px;padding:4px 5px}
- .ticket span{margin-left:1px}
- .plating{gap:5px;font-size:12px}
- .plating span{font-size:18px;padding:0 4px;min-width:50px}
- .plating button{font-size:13px;padding:4px 8px}
- .window .paw{top:calc(100% - 31px)}
+ .window .paw{top:calc(100% - 14px)}
 }
 @media(max-width:600px){
  .countertop{grid-template-columns:25% 1fr 16%;column-gap:2%}
  .wood-rack{padding:0;border-width:3px}
  .countertop small{font-size:10px;padding:1px}
- .window .guest strong{min-height:35px}
  .window .turn{top:33%}
  .hamper b{font-size:16px}
  .hamper small{font-size:9px}
@@ -527,6 +515,31 @@ main:has(#scene.store){touch-action:pan-y pinch-zoom;user-select:none;-webkit-us
 }
 body.still .icebox .door{transition:none}
 @media(prefers-reduced-motion:reduce){.icebox .door{transition:none!important}}
+
+/* The order slip and serving rail stay inside the existing counter. */
+.recipe-strip{display:grid;place-items:center;min-width:0}
+.recipe-strip .ticket{font-size:13px;line-height:17px;max-width:99%;overflow:auto;white-space:nowrap}
+.plating [data-act=undo]{width:clamp(72px,25vw,220px);overflow:auto;font-size:18px;background:#ffefcc}
+.plates{display:flex;gap:4px;padding-left:7px;border-left:2px solid #aa6637}
+.plates button{min-width:50px;background:#fffaf1;font-size:20px;border-radius:12px}
+.plates [aria-pressed=true]{background:#fff188;outline:2px solid #fff}
+.window .guest button{width:100%;border:0;box-shadow:none;padding:0;background:transparent;color:inherit;line-height:1.15}
+.window .guest strong{display:grid;place-content:center;min-height:0;padding:3px 0;background:var(--paper);font-size:14px}
+.window .guest [aria-pressed=true] strong{background:#ffdb7c}
+.window .guest big{display:block;margin:1px auto;font-size:clamp(34px,4vw,52px)}
+.guest small,.guest meter{display:block;margin:auto}
+.guest meter{width:70%;height:10px}
+@media(max-width:900px){
+ .window .line{gap:3px;width:95%}
+ .window .guest strong{font-size:11px}
+ .window .guest small{font-size:11px;letter-spacing:0}
+ .recipe-strip .ticket{font-size:11px;padding:1px 3px}
+ .plating{gap:3px}
+ .plating button{font-size:13px;padding:0 5px}
+ .plates{padding-left:3px;gap:2px}
+ .plates button{min-width:34px;font-size:16px}
+ .plating [data-act=undo]{font-size:15px}
+}
 
 </style>
 <style>
@@ -1292,26 +1305,27 @@ const aisles = [
   ['水果区','FRESH FRUIT',['berry','mango','peach','grape','coconut','banana']],
   ['加工品','BAKING PANTRY',['sugar','mochi','beans','matcha','cocoa','biscuit','jelly','vanilla']]
 ];
-// Keep the first three indices stable for orders from older saves.
+// Icon, name, price, ingredients (one entry per unit), minutes per serving.
+// Save files store recipe indices. Append new dishes without reordering.
 const recipes = [
-  ['🥤','草莓奶昔',12,['milk','berry']],
-  ['🍧','芒果冰沙',11,['mango','ice']],
-  ['🍨','牛奶冰淇淋',10,['milk','ice']],
-  ['🥭','椰芒甘露',15,['mango','coconut','jelly']],
-  ['🍧','桃芒冰沙',14,['peach','mango','ice']],
-  ['🍇','葡萄冰沙',9,['grape','ice']],
-  ['🥤','香蕉奶昔',10,['banana','milk']],
-  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice']],
-  ['🧋','冰拿铁',12,['beans','milk','ice']],
-  ['☕','卡布奇诺',12,['beans','milk','cream']],
-  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar']],
-  ['🍦','香草甜筒',10,['vanilla','cream']],
-  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream']],
-  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit']],
-  ['🍡','三色团子',8,['mochi','matcha','sugar']],
-  ['🍫','巧克力棒',7,['cocoa','sugar']],
-  ['🥥','椰果冻',9,['coconut','jelly']],
-  ['🥤','草莓酸奶昔',11,['berry','yogurt']]
+  ['🥤','草莓奶昔',12,['milk','berry'],3],
+  ['🍧','芒果冰沙',11,['mango','ice'],3],
+  ['🍨','牛奶冰淇淋',10,['milk','ice'],5],
+  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],5],
+  ['🍧','桃芒冰沙',14,['peach','mango','ice'],5],
+  ['🍇','葡萄冰沙',9,['grape','ice'],3],
+  ['🥤','香蕉奶昔',10,['banana','milk'],3],
+  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],5],
+  ['🧋','冰拿铁',12,['beans','milk','ice'],5],
+  ['☕','卡布奇诺',12,['beans','milk','cream'],5],
+  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],5],
+  ['🍦','香草甜筒',10,['vanilla','cream'],5],
+  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],10],
+  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],10],
+  ['🍡','三色团子',8,['mochi','matcha','sugar'],8],
+  ['🍫','巧克力棒',7,['cocoa','sugar'],5],
+  ['🥥','椰果冻',9,['coconut','jelly'],5],
+  ['🥤','草莓酸奶昔',11,['berry','yogurt'],3]
 ];
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
@@ -1325,7 +1339,7 @@ try {
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame() {
   return {fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:480, cash:30, tutorial:"window", stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
-    served:0, order:'waiting', tray:[], found:[]};
+    served:0, tray:[], made:null, plates:[null,null,null], found:[]};
 }
 function loadGame(slot = activeSlot) {
   try {
@@ -1339,6 +1353,17 @@ function loadGame(slot = activeSlot) {
       saved.open = active;
       saved.queue = active ? [{guest:1,dish:saved.served % 3}] : [];
     }
+    // Old saves held one ready dish, or raw ingredients in tray.
+    saved.tray ??= [];
+    saved.plates ??= [null,null,null];
+    saved.made ??= saved.order==='ready' ? saved.queue[0]?.dish ?? null : null;
+    delete saved.order;
+    for (const order of saved.queue) {
+      order.items ??= [order.dish];
+      order.left ??= [...order.items];
+      order.patience ??= 18;
+      order.initial ??= order.patience;
+    }
     return saved;
   } catch { return null; }
 }
@@ -1350,32 +1375,86 @@ function saveGame() {
   } catch { return false; }
 }
 let game = loadGame();
-function recipe() { return recipes[game.queue[0]?.dish ?? 0]; }
+function hintedOrder() {
+  return game.queue.find(q=>q.guest===game.focus) || game.queue[0];
+}
 const pick = list => list[Math.floor(Math.random()*list.length)];
+const counts = keys => keys.reduce((result,k)=>{
+  result[k]=(result[k] || 0)+1;
+  return result;
+},{});
+function canMake(stock,keys) {
+  return Object.entries(counts(keys)).every(([k,n])=>stock[k]>=n);
+}
+function matchDish(keys) {
+  const selected=counts(keys);
+  return recipes.findIndex(([, , ,needs])=>needs.length===keys.length && canMake(selected,needs));
+}
 function arrive() {
-  if (!game.open || game.time >= 1320 || game.queue.length >= 3) return false;
-  const available = {...game.stock};
-  for (const order of game.queue) {
-    if (order === game.queue[0] && game.order === 'ready') continue;
-    for (const key of recipes[order.dish][3]) available[key]--;
+  if (!game.open || game.time>=1320 || game.queue.length>=3) return false;
+  const stock={...game.stock};
+  const ready=[game.made,...game.plates].filter(i=>i!==null && i>=0);
+  function reserve(i) {
+    const at=ready.indexOf(i);
+    if (at>=0) ready.splice(at,1);
+    else for (const k of recipes[i][3]) stock[k]--;
   }
-  const possible = recipes.map((_,i)=>i).filter(i=>recipes[i][3].every(k=>available[k]>0));
-  if (!possible.length) return false;
-  const visitors = guests.map((_,i)=>i).filter(i=>!game.queue.some(q=>q.guest===i));
-  game.queue.push({guest:pick(visitors),dish:pick(possible)});
-  if (game.queue.length === 1) game.order = 'mixing';
+  for (const q of game.queue) q.left.forEach(reserve);
+  const items=[];
+  do {
+    const possible=recipes.map((_,i)=>i).filter(i=>ready.includes(i)||canMake(stock,recipes[i][3]));
+    if (!possible.length) break;
+    items.push(pick(possible));
+    reserve(items.at(-1));
+  } while (items.length<2 && Math.random()<.35);
+  if (!items.length) return false;
+  const visitors=guests.map((_,i)=>i).filter(i=>!game.queue.some(q=>q.guest===i));
+  const roll=Math.random();
+  const initial=(roll<.2?9:roll<.8?12:18)+Math.floor(Math.random()*(roll<.2?4:7));
+  game.queue.push({guest:pick(visitors),items,left:[...items],initial,patience:initial});
   return true;
+}
+function removeOrder(order,bad=false) {
+  game.queue.splice(game.queue.indexOf(order),1);
+  if (game.focus===order.guest) delete game.focus;
+  game.reviews ??= [];
+  game.reviews.unshift({guest:order.guest,dish:order.items[0],bad,day:game.day});
+  game.reviews.length=Math.min(20,game.reviews.length);
+}
+function serveOrder(guest) {
+  const order=game.queue.find(q=>q.guest===guest);
+  if (!order) return '';
+  game.focus=guest;
+  const slot=game.plates.findIndex(i=>order.left.includes(i));
+  if (slot<0) return '料理不对';
+  const dish=game.plates[slot];
+  game.plates[slot]=null;
+  if (game.selected===slot) delete game.selected;
+  order.left.splice(order.left.indexOf(dish),1);
+  if (order.left.length) return '已送出'+recipes[dish][1]+'，还差 '+order.left.length+' 份';
+  let price=0,minutes=0;
+  for (const i of order.items) {
+    const [,name,cost,,duration]=recipes[i];
+    price+=cost;
+    minutes+=duration;
+    if (!game.found.includes(name)) game.found.push(name);
+  }
+  game.cash+=price;
+  game.served++;
+  removeOrder(order);
+  advanceOrderTime(minutes);
+  return '谢谢招待！收到 $'+price+' · 用时 '+minutes+' 分钟';
 }
 function shoppingList() {
   return recipes[0][3].filter(key => !game.stock[key]);
 }
 function act(action, key) {
-  if (game.tutorial && ['open','add','make','serve'].includes(action)) return '先去超市补充食材。';
-  const [icon,name,price,needs] = recipe();
+  if (game.tutorial && action==='open') return '先去超市补充食材。';
   const stock = game.stock;
   if (action === 'sleep') {
     if (game.day >= 99) return '已到第 99 天，本次体验结束。';
     game.open = false;
+    for (const q of [...game.queue]) removeOrder(q,true);
     game.day++;
     game.time = Number(key) * 60;
     return '早安，Mimi！新的一天开始了。';
@@ -1400,31 +1479,51 @@ function act(action, key) {
     case 'open':
       game.open = true;
       if (!game.queue.length) arrive();
-      return game.queue.length ? '开张啦！按顺序制作订单吧。' : '食材不足，去超市补货吧。';
+      game.nextArrival=game.time+5;
+      return game.queue.length ? '点顾客订单查看配方或交付料理' : '食材不足，去超市补货吧。';
     case 'add':
-      if (game.order !== 'mixing') return '先接单吧！';
-      if (!stock[key]) return '食材用完了，去超市补货吧。';
-      if (!needs.includes(key) || game.tray.includes(key)) return '这份订单不需要再加' + ingredients[key][1] + '。';
+      if (game.made!==null) return '先放入托盘或丢弃成品。';
+      if (!(stock[key] > (counts(game.tray)[key] || 0))) return '这份食材用完了。';
       game.tray.push(key);
-      return game.tray.length === needs.length ? '食材齐了，开始制作吧！' : '再加一种食材吧。';
-    case 'make':
-      if (game.order !== 'mixing' || !needs.every(k => game.tray.includes(k))) return '食材还没放齐。';
-      needs.forEach(k => stock[k]--);
-      game.tray = [];
-      game.order = 'ready';
-
-      return name + '做好了，交给顾客吧！';
-    case 'serve':
-      if (game.order !== 'ready') return;
-      game.cash += price;
-      if (!game.found.includes(name)) game.found.push(name);
-      game.served++;
-      const {guest,dish} = game.queue.shift();
-      game.reviews ??= [];
-      game.reviews.unshift({guest,dish,day:game.day});
-      game.reviews.length = Math.min(20,game.reviews.length);
-      game.order = game.queue.length ? 'mixing' : 'waiting';
-      return '谢谢招待！收到 $' + price;
+      return '点击碗撤回最后一种食材';
+    case 'undo':
+      game.tray.pop();
+      return '已撤回一份食材';
+    case 'make': {
+      if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
+      delete game.selected;
+      game.made=matchDish(game.tray);
+      for (const k of game.tray) stock[k]--;
+      game.tray=[];
+      if (game.made<0) return '制作失败，点垃圾桶丢弃';
+      return game.plates.includes(null) ? recipes[game.made][1]+'做好了！点空托盘放入' : '托盘已满，先交付或丢弃一份';
+    }
+    case 'plate': {
+      const slot=Number(key);
+      if (![0,1,2].includes(slot)) return '';
+      if (game.plates[slot]===null) {
+        if (game.selected!==undefined) {
+          game.plates[slot]=game.plates[game.selected];
+          game.plates[game.selected]=null;
+          delete game.selected;
+          return '已移动料理';
+        }
+        if (game.made===null || game.made<0) return '请先制作料理';
+        game.plates[slot]=game.made;
+        game.made=null;
+        delete game.selected;
+        return '点顾客订单交付，或选中托盘移动料理';
+      }
+      game.selected=game.selected===slot?undefined:slot;
+      return game.selected===undefined?'取消选择':recipes[game.plates[slot]][1]+' · 点空位移动，或点垃圾桶丢弃';
+    }
+    case 'trash':
+      if (game.selected!==undefined) {
+        game.plates[game.selected]=null;
+        delete game.selected;
+      } else if (game.made!==null) game.made=null;
+      else return '请选择要丢弃的料理';
+      return '已丢弃，食材不返还';
   }
 }
 
@@ -1532,11 +1631,17 @@ async function drive(key, surface = scene) {
 </script>
 <script>
 let aisle = 0;
-let nextArrival = 0;
-function guestCard({guest,dish}) {
-  const [face,name] = guests[guest];
-  const [icon,title] = recipes[dish];
-  return `<div class="guest"><strong>${icon} ${title}</strong><big>${face}</big>${name}</div>`;
+function guestCard(order) {
+  const {guest,left,items,patience,initial}=order;
+  const [face,name]=guests[guest];
+  const price=items.reduce((sum,i)=>sum+recipes[i][2],0);
+  const label=Object.entries(counts(left)).map(([i,n])=>recipes[i][0]+recipes[i][1]+(n>1?'×'+n:'')).join('<br>');
+  return `<div class="guest">
+    <button data-act="serve" data-key="${guest}" aria-pressed="${order===hintedOrder()}">
+      <strong>${label}</strong><big>${face}</big>
+      <small>${name} · ${items.length-left.length}/${items.length} · $${price}</small>
+      <meter min="0" max="${initial}" low="${initial*.3}" optimum="${initial}" value="${patience}" aria-label="剩余耐心"></meter>
+    </button></div>`;
 }
 function counter() {
   const shop = button('supplies','前往超市');
@@ -1546,7 +1651,7 @@ function counter() {
   if (closed) display = '今日已打烊';
   else if (game.tutorial) display = '今日准备中，快去补充食材吧<br>'+shop;
   else if (game.open) {
-    const stocked = recipes.some(dish=>dish[3].every(key=>game.stock[key]>0));
+    const stocked = game.made!==null && game.made>=0 || game.plates.some(i=>i!==null) || recipes.some(dish=>canMake(game.stock,dish[3]));
     display = stocked ? '营业中 · 等待顾客' : '今日准备中，快去补充食材吧<br>'+shop;
   }
   else display = '欢迎回来，Mimi！<br>'+button('open','开始营业');
@@ -1590,25 +1695,58 @@ function updateClock() {
   $('.hud').hidden = !playing;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+[Math.floor(time/60),time%60].map(n=>String(n).padStart(2,'0')).join(':') : '';
 }
-function advanceMinute() {
-  if (current==='lobby' || document.hidden || document.querySelector('dialog[open]') || game.time>=1439) return;
-  game.time++;
-  updateClock();
-  if (game.time===1320) {
-    game.open = false;
-    if (current==='window') render('打烊啦！可以完成手上的订单。');
-    saveGame();
-  }
-  if (game.open && current==='window' && !scene.querySelector('.leaving') && game.time>=nextArrival) {
-    nextArrival = game.time + 4 + Math.floor(Math.random()*5);
-    if (arrive()) {
-      if (game.queue.length===1) render();
-      else scene.querySelector('.line').insertAdjacentHTML('beforeend',guestCard(game.queue.at(-1)));
-      scene.querySelector('.guest:last-child').classList.add('walking');
-      saveGame();
+// Apply each crossed minute in order. Departures free seats before arrivals.
+function advanceOrderTime(minutes, realSecond=false) {
+  let changed=false;
+  while (minutes>0 || realSecond) {
+    if (!realSecond) {
+      minutes--;
+      game.time=Math.min(1439,game.time+1);
+      if (game.time>=1320) game.open=false;
     }
+    for (const q of [...game.queue]) {
+      if (realSecond) {
+        q.waitSeconds=(q.waitSeconds || 0)+1;
+        if (q.waitSeconds<10) continue;
+        q.waitSeconds=0;
+      }
+      if (--q.patience>0) continue;
+      removeOrder(q,true);
+      minutes+=5;
+      changed=true;
+    }
+    if (!realSecond && game.open && game.time>=game.nextArrival) {
+      game.nextArrival=game.time+5+Math.floor(Math.random()*11);
+      if (arrive()) changed=true;
+    }
+    realSecond=false;
   }
-  if (game.time%10===0 || game.time===1439) saveGame();
+  return changed;
+}
+function advanceMinute() {
+  if (current==='lobby' || document.hidden || !game || driving) return;
+  if (game.queue.length) {
+    const tick=game.queue.some(q=>q.waitSeconds===9);
+    const changed=advanceOrderTime(0,true);
+    if (!tick) return;
+    if (changed) render('有顾客等不及离开了。');
+    else if (current==='window') {
+      for (const q of game.queue) {
+        const meter=scene.querySelector(`[data-act=serve][data-key="${q.guest}"] meter`);
+        if (meter) meter.value=q.patience;
+      }
+    }
+    saveGame();
+    return;
+  }
+  if (document.querySelector('dialog[open]') || game.time>=1439) return;
+  const changed=advanceOrderTime(1);
+  updateClock();
+  if (changed || game.time===1320) {
+    render();
+    scene.querySelector('.guest:last-child')?.classList.add('walking');
+  }
+  if (changed || game.time%10===0 || game.time===1439) saveGame();
 }
 setInterval(advanceMinute,1000);
 window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
@@ -1616,22 +1754,37 @@ window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
 </script>
 <script>
 function needed(key) {
-  return game.order==='mixing' && recipe()[3].includes(key) && !game.tray.includes(key);
+  const order=hintedOrder();
+  return order && order.left.some(i=>recipes[i][3].includes(key)) && !game.tray.includes(key);
+}
+function orderTicket() {
+  const order=hintedOrder();
+  if (!order) return '';
+  const lines=Object.entries(counts(order.left)).map(([i,n])=>{
+    const [,name,,needs]=recipes[i];
+    const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+'×'+q).join(' ');
+    return `<div><b>${name} ×${n}</b>　每份：${list}</div>`;
+  });
+  return `<div class="ticket">${lines.join('')}</div>`;
+}
+function plating() {
+  const bowl=game.made===null ? game.tray.map(k=>ingredients[k][0]).join('') || '🥣' :
+    game.made<0?'💩':recipes[game.made][0];
+  const plates=game.plates.map((i,slot)=>{
+    const label='托盘 '+(slot+1)+' · '+(i===null?'空':recipes[i][1]);
+    return `<button data-act="plate" data-key="${slot}" title="${label}" aria-label="${label}"
+      aria-pressed="${game.selected===slot}">${i===null?'＋':recipes[i][0]}</button>`;
+  });
+  return `<div class="plating">
+    <button data-act="undo" aria-label="撤回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
+    ${button('make','制作','',!game.tray.length)}
+    <button data-act="trash" aria-label="丢弃料理" ${game.made===null && game.selected===undefined?'disabled':''}>🗑️</button>
+    <div class="plates">${plates.join('')}</div></div>`;
 }
 function kitchen() {
-  const [icon,name,price,needs] = recipe();
-  const active = game.queue.length>0;
-  const ready = game.order==='ready';
-  const complete = active && !ready && needs.every(k=>game.tray.includes(k));
-  const slush = active && name.endsWith('冰沙');
-  const ticket = active ? `<b>${name} · $${price}</b> ${needs.map(k=>
-    `<span class="${needed(k)?'':'checked'}">${ingredients[k][1]}</span>`).join(' ')}` : 'MIMI　✦　甜品操作台';
   const crusher = `<button class="crusher" data-act="crush"
-    ${slush && complete?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
-  const tray = !active ? '🥣' : ready ? icon : game.tray.map(k=>ingredients[k][0]).join('') || '🥣';
-  const action = !active ? '' : ready ? button('serve','递给顾客') :
-    slush ? (complete ? '<b>点碎冰机</b>' : '<b>取食材</b>') : button('make','制作','',!complete);
-  return `<div class="kitchen"><div class="ticket">${ticket}</div>
+    ${game.tray.includes('ice')?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
+  return `<div class="kitchen"><div class="recipe-strip">${orderTicket()}</div>
     <div class="countertop">
       <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
         <button class="fridge-toggle" data-act="fridge" aria-expanded="${fridgeOpen}">${fridgeOpen?'关门':'冰箱'}</button>
@@ -1642,7 +1795,7 @@ function kitchen() {
       <div class="harvest">${[0,3].map(i=>`<div class="hamper">${aisles[1][2].slice(i,i+3).map(stockObject).join('')}</div>`).join('')}</div>
       ${crusher}
     </div>
-    <div class="plating"><span>${tray}</span>${action}</div></div>`;
+    ${plating()}</div>`;
 }
 
 let fridgeOpen = false;
@@ -1659,7 +1812,7 @@ function toggleFridge(control) {
 }
 function availableStock(key) {
   // A portion on the tray is reserved until the recipe is made.
-  return Math.max(0,game.stock[key] - Number(game.tray.includes(key)));
+  return Math.max(0,game.stock[key] - game.tray.filter(k=>k===key).length);
 }
 function portion(key) {
   return `<i>${ingredients[key][0]}</i>`;
@@ -1670,7 +1823,7 @@ function stockObject(key) {
   const wanted = needed(key);
   const items = portion(key).repeat(Math.min(count,portionLimit));
   return `<button data-act="add" data-key="${key}" class="${wanted?'wanted':''}"
-    aria-label="${label}，可用 ${count}" ${wanted && count?'':'disabled'}>
+    aria-label="${label}，可用 ${count}" ${game.made===null && count?'':'disabled'}>
     <b aria-hidden="true">${items}</b><small>${label}</small>
   </button>`;
 }
@@ -1695,22 +1848,28 @@ async function crushIce(control) {
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
 
-async function deliver(control) {
-  if (game.order!=='ready') return;
-  control.disabled=true;
-  const guest=scene.querySelector('.guest');
-  const message=act('serve');
-  const saved=saveGame();
-  if (guest && animateKitchen()) {
-    guest.classList.add('leaving');
-    guest.querySelector('strong').textContent='谢谢招待！';
-    await guest.animate([
-      {opacity:1,transform:'none'},
-      {opacity:1,transform:'translate(-6px,-6px)',offset:.35},
-      {opacity:0,transform:'translate(-78px,4px)'}
-    ],{duration:640,easing:'ease-in',fill:'forwards'}).finished;
+function deliver(control) {
+  const guest=Number(control.dataset.key);
+  const order=game.queue.find(q=>q.guest===guest);
+  if (!order) return;
+  const card=control.closest('.guest');
+  const rect=card.getBoundingClientRect();
+  const waiting=new Set(game.queue);
+  const message=serveOrder(guest);
+  render(saveGame()?message:'存档不可用，进度仅本次有效。');
+  for (const q of game.queue) {
+    if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');
   }
-  if (control.isConnected && !control.closest('[inert]')) render(saved?message:'存档不可用，进度仅本次有效。');
+  if (!game.queue.includes(order) && animateKitchen()) {
+    const frame=scene.getBoundingClientRect();
+    card.inert=true;
+    card.querySelector('strong').textContent='谢谢招待！';
+    Object.assign(card.style,{position:'absolute',left:rect.left-frame.left+'px',
+      top:rect.top-frame.top+'px',width:rect.width+'px',pointerEvents:'none'});
+    scene.append(card);
+    card.animate([{opacity:1},{opacity:0,transform:'translate(-78px,4px)'}],
+      {duration:500,easing:'ease-in'}).finished.then(()=>card.remove());
+  }
 }
 
 </script>
@@ -1951,15 +2110,15 @@ new ResizeObserver(() => {
   if (!picker.hidden && picker.style.left) placePicker(picker.offsetLeft,picker.offsetTop);
 }).observe(workspace);
 function openReviews() {
-  desktop.querySelector('#business').textContent = '接待 '+game.served+' 位 · 售出 '+game.found.length+' 种 · '+(game.order==='waiting'?'暂无订单':recipe()[1]);
+  desktop.querySelector('#business').textContent = '接待 '+game.served+' 位 · 售出 '+game.found.length+' 种 · '+(game.queue.length?game.queue.length+' 单待完成':'暂无订单');
   const comments = desktop.querySelector('#comments');
   comments.textContent = game.reviews?.length ? '' : '还没有点评，等顾客尝过甜品再来看看吧！';
   const notes = ['好吃到舔爪爪！','甜度刚好，下次还来！','想再打包一份！','今天的小确幸～','一口就爱上了！'];
-  for (const {guest,dish,day} of game.reviews || []) {
+  for (const {guest,dish,day,bad} of game.reviews || []) {
     const card = document.createElement('article');
     const name = document.createElement('b');
     name.textContent = guests[guest].join(' ')+' · 第 '+day+' 天';
-    card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+notes[guest]);
+    card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+(bad?'等了好久，只好先走了。':notes[guest]));
     comments.append(card);
   }
   showApp('opinions');
@@ -2353,7 +2512,7 @@ function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
   const selected = creating ? freshGame() : loadGame(slot);
   if (!selected) return showSlots(false);
-  nextArrival = selected.time+5;
+  selected.nextArrival ??= selected.time+5;
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
@@ -2398,7 +2557,6 @@ document.addEventListener('click', async event => {
     case 'aisle': return switchAisle(Number(key));
     case 'open': {
       const message = act('open');
-      nextArrival = game.time+5;
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       scene.querySelector('.guest')?.classList.add('walking');
       return;

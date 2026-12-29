@@ -234,15 +234,15 @@ new ResizeObserver(() => {
   if (!picker.hidden && picker.style.left) placePicker(picker.offsetLeft,picker.offsetTop);
 }).observe(workspace);
 function openReviews() {
-  desktop.querySelector('#business').textContent = '接待 '+game.served+' 位 · 售出 '+game.found.length+' 种 · '+(game.order==='waiting'?'暂无订单':recipe()[1]);
+  desktop.querySelector('#business').textContent = '接待 '+game.served+' 位 · 售出 '+game.found.length+' 种 · '+(game.queue.length?game.queue.length+' 单待完成':'暂无订单');
   const comments = desktop.querySelector('#comments');
   comments.textContent = game.reviews?.length ? '' : '还没有点评，等顾客尝过甜品再来看看吧！';
   const notes = ['好吃到舔爪爪！','甜度刚好，下次还来！','想再打包一份！','今天的小确幸～','一口就爱上了！'];
-  for (const {guest,dish,day} of game.reviews || []) {
+  for (const {guest,dish,day,bad} of game.reviews || []) {
     const card = document.createElement('article');
     const name = document.createElement('b');
     name.textContent = guests[guest].join(' ')+' · 第 '+day+' 天';
-    card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+notes[guest]);
+    card.append(name,recipes[dish][0]+' '+recipes[dish][1]+'，'+(bad?'等了好久，只好先走了。':notes[guest]));
     comments.append(card);
   }
   showApp('opinions');

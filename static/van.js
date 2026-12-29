@@ -123,7 +123,7 @@ function openSlot(slot, creating) {
   if (!slots.includes(slot)) return;
   const selected = creating ? freshGame() : loadGame(slot);
   if (!selected) return showSlots(false);
-  nextArrival = selected.time+5;
+  selected.nextArrival ??= selected.time+5;
   activeSlot = slot;
   game = selected;
   try { localStorage.setItem('mimi.van.last', String(slot)); } catch { /* Optional preference. */ }
@@ -168,7 +168,6 @@ document.addEventListener('click', async event => {
     case 'aisle': return switchAisle(Number(key));
     case 'open': {
       const message = act('open');
-      nextArrival = game.time+5;
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       scene.querySelector('.guest')?.classList.add('walking');
       return;
