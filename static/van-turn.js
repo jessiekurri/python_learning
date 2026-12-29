@@ -79,11 +79,11 @@ document.addEventListener('click', event => {
 // Distinguish a fresh push during inertia from a single speed spike.
 let roomDirection = 0, roomPaused = false;
 let fallingSamples = 0, pushStart = null;
-let sampleGap = 16;
+let sampleGap = 16, pendingPush = false;
 function freshPush(speed, gap) {
   const pause = Math.max(28, Math.min(65, sampleGap * 2.6));
   sampleGap = gap;
-  // After a break, equal-speed strokes use the normal distance threshold.
+  // After a break, equal-speed strokes can start a new push.
   // A fading tail alone should not move the camper again.
   if (gap >= pause && Math.abs(speed - lastSpeed) <= lastSpeed * .15 && speed >= 3) return true;
   if (gap >= 24 && lastSpeed <= 1.5) roomPaused = true;
@@ -121,7 +121,10 @@ document.addEventListener('wheel', event => {
   const gap=now-lastWheelTime;
   const speed = Math.abs(dx);
   if (current === 'window' && roomDirection === Math.sign(dx)) {
-    if (!freshPush(speed, gap)) {
+    // Confirm only the second same-direction turn with sustained movement.
+    const confirmed = pendingPush && gap < 55 && speed >= 4 && lastSpeed + speed >= 13;
+    if (!confirmed) {
+      pendingPush = freshPush(speed, gap);
       lastSpeed = speed;
       lastWheelTime = now;
       return;
@@ -145,6 +148,7 @@ document.addEventListener('wheel', event => {
   if (Math.abs(distance) < 3) return previewTurn(distance);
   if (current==='store') { aisleDirection=Math.sign(distance); lastChange=now; slowing=false; }
   if (rooms.includes(current)) {
+    pendingPush = false;
     sampleGap = 16;
     roomDirection = Math.sign(distance);
     roomPaused = false;
