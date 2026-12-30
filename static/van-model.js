@@ -118,6 +118,29 @@ function matchDish(keys) {
   const selected=counts(keys);
   return recipes.findIndex(([, , ,needs])=>needs.length===keys.length && canMake(selected,needs));
 }
+// Ingredients that could still finish a recipe the tray has only partly filled.
+function missingIngredients(keys) {
+  const missing=new Set();
+  for (const [, , ,needs] of recipes) {
+    if (needs.length<=keys.length || !canMake(counts(needs),keys)) continue;
+    const left=[...needs];
+    for (const k of keys) left.splice(left.indexOf(k),1);
+    left.forEach(k=>missing.add(k));
+  }
+  return [...missing];
+}
+// A corner mark tells apart dishes that share an emoji, keyed by dish name.
+const dishMarks = {
+  '草莓奶昔':'🍓', '香蕉奶昔':'🍌', '草莓酸奶昔':'🍶',
+  '芒果冰沙':'🥭', '桃芒冰沙':'🍑',
+  '牛奶冰淇淋':'🥛', '咖啡冰淇淋':'🫘',
+  '提拉米苏杯':'🍫', '原味芝士蛋糕':'🧀'
+};
+function dishIcon(index) {
+  const [icon,name]=recipes[index];
+  const mark=dishMarks[name];
+  return mark ? `<span class="dish">${icon}<i class="dish-mark" aria-hidden="true">${mark}</i></span>` : icon;
+}
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
   if (game.focus===order.guest) delete game.focus;
@@ -188,6 +211,10 @@ function act(action, key) {
       return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
+      const missing=matchDish(game.tray)<0 ? missingIngredients(game.tray) : [];
+      if (missing.length) {
+        return missing.some(k=>aisles[0][2].includes(k)) ? '食材还没放齐，冰箱里还有食材' : '食材还没放齐，看看食谱';
+      }
       delete game.selected;
       game.made=matchDish(game.tray);
       for (const k of game.tray) stock[k]--;
