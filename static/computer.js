@@ -313,6 +313,7 @@ function openMap() {
   bellGuide.finish('map');
   bellGuide.learn('map');
   townApp.innerHTML = townMap();
+  addWeather(townApp);
   placeCamper(townApp);
   showApp('town-app');
 }

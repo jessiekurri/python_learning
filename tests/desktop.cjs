@@ -110,11 +110,12 @@ const assert=require('node:assert/strict');
       await click('#os-map');
       assert.ok(await p.isVisible('#town-app #camper .truck'));
       assert.equal(await p.locator('#town-app .pin').count(),8);
-      const mapStyle = el=>['.truck','.pin button','.lake'].map(selector=>{
+      const mapStyle = el=>['.truck','.pin button','.lake','.map-weather'].map(selector=>{
         const node=el.querySelector(selector), css=getComputedStyle(node);
         return [node.innerHTML.replace(/\d+ \/ 100 L.*$/,'油量').replace(/\d+分 · \d+L/,'旅行时间与油量'),css.background,css.color];
       });
       assert.equal(await p.locator('#town-app [data-key=store] small').innerText(),'0分 · 0L');
+      assert.equal(await p.locator('#town-app .sky-disc').count(),0);
       const computerMap=await p.locator('#town-app').evaluate(mapStyle);
       await click('#town-app [data-key=books]');
       await click('.confirm-trip');
@@ -150,6 +151,7 @@ const assert=require('node:assert/strict');
       assert.equal(await p.locator('#destination').innerText(),'去集市');
       assert.match(await p.locator('main:visible footer').innerText(),/点地图外关闭/);
       await click('main:visible footer');
+      assert.equal(await p.locator('.onboard-map .sky-disc').count(),0);
       await click('.onboard-map .lake');
       assert.equal(await p.evaluate(()=>current),'map');
       const edge=await p.locator('#scene').boundingBox();

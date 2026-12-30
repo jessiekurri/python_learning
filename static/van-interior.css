@@ -113,6 +113,11 @@ body.evening{--orb-color:#fff9e2;--orb-halo:#eeeaff33}
 }
 body:not([data-sky=sun]) :is(.windshield,.outside,.street,.skylight)::before,
 body:not([data-sky=sun]) .sky-disc{display:none}
+/* Both town maps use the same layer below the stops and van. */
+.map-weather{position:absolute;inset:0;pointer-events:none}
+.afternoon .map-weather{background:linear-gradient(#ffab7859,#ffcf871a)}
+.evening .map-weather{background:linear-gradient(#191e4b33,transparent)}
+.afternoon :is(#town-app,.onboard-map){background:#efb59f}
 .scenery{background:#a7e2f6;--orb-x:66%}
 .scenery svg{position:relative}
 .windshield{--orb-x:65%;--orb-y:24%}
