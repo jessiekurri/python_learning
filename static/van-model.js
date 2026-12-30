@@ -7,6 +7,16 @@ const ingredients = {
   matcha:['🍵','抹茶粉',3], cocoa:['🍫','可可粉',2], biscuit:['🍪','饼干',2],
   jelly:['🍮','椰果',2], vanilla:['🌼','香草',2]
 };
+// Prices are per package. Inventory, recipes and forecasts count servings.
+const packSizes = {
+  milk:4, ice:8, cream:4, cheese:3, yogurt:2,
+  berry:3, mango:2, grape:3, coconut:2,
+  sugar:10, mochi:3, beans:6, matcha:6, cocoa:6, biscuit:4, jelly:4, vanilla:8
+};
+function packSize(key) { return packSizes[key] ?? 1; }
+function purchaseCost(key,servings) {
+  return Math.ceil(servings/packSize(key))*ingredients[key][2];
+}
 const aisles = [
   ['冷冻柜','FROZEN & DAIRY',['milk','ice','cream','cheese','egg','yogurt']],
   ['水果区','FRESH FRUIT',['berry','mango','peach','grape','coconut','banana']],
@@ -53,14 +63,6 @@ function freshGame(mode="easy") {
   const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
-  // Fund the first shopping trip only. Round up to whole $10 amounts.
-  if (mode!=='night') {
-    const cost=Object.entries(g.demand).reduce((total,[key,n])=>{
-      const units=Math.max(n,Math.ceil(estimate(n)*timing.buffer));
-      return total+Math.max(0,units-g.stock[key])*ingredients[key][2];
-    },0);
-    g.cash=Math.max(g.cash,Math.ceil(cost/10)*10);
-  }
   return g;
 }
 function loadGame(slot = activeSlot) {
@@ -168,7 +170,7 @@ function act(action, key) {
     case 'checkout': {
       const cost=basketCost();
       if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
-      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
+      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n*packSize(k);
       game.cash-=cost;
       bellGuide.finish('shop');
       game.basket={};

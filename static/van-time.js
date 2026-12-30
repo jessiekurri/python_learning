@@ -2,7 +2,7 @@ const dayMinutes=1440;
 const shift = () => shifts[game.mode] || shifts.easy;
 const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
-const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
+const estimate = n => n ? Math.max(1,Math.round(n/5)*5) : 0;
 
 // Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
 function visitCount(g,day) {
@@ -31,11 +31,42 @@ function scheduleVisits(g) {
   g.plan.forEach((order,i)=>{order.at=times[i];});
   delete g.arrivals[g.day];
 }
+function drawOrders(count,pool,menuSize,extraChance) {
+  const menu=Array.from({length:menuSize},()=>pool.splice(randomInt(0,pool.length-1),1)[0]);
+  const demand=emptyStock();
+  const orders=Array.from({length:count},()=>{
+    const items=[pick(menu)];
+    if (Math.random()<extraChance) items.push(pick(menu));
+    for (const id of items) for (const k of recipes[id][3]) demand[k]++;
+    return items;
+  });
+  return {orders,demand};
+}
+
+function dailyOrders(count,s) {
+  const ids=recipes.map((_,i)=>i);
+  if (s===shifts.night) return drawOrders(count,ids,ids.length,s.extraDish);
+  // Keep the scheduled guest count. Every dish has equal odds before the budget check.
+  for (let attempt=0;attempt<32;attempt++) {
+    const day=drawOrders(count,ids.slice(),randomInt(4,6),s.extraDish);
+    // Even an empty pantry can cover both lists, including mixed rounding errors.
+    const cost=Object.entries(day.demand).reduce((sum,[k,n])=>
+      sum+purchaseCost(k,Math.max(n,estimate(n))),0);
+    if (cost<=s.cash) return day;
+  }
+  // Bound retries. Rounding can add at most two units per ingredient.
+  const cost=id=>recipes[id][3].reduce((sum,k)=>sum+ingredients[k][2],0);
+  for (let size=4;size>=1;size--) {
+    const pool=ids.filter(id=>cost(id)*(count+2*size)<=s.cash);
+    if (pool.length>=size) return drawOrders(count,pool,size,0);
+  }
+  throw new Error('No menu fits the daily shopping budget');
+}
 function planDay(g) {
   const s=shifts[g.mode];
   const count=visitCount(g,g.day);
   delete g.visitCounts[g.day];
-  const demand=emptyStock();
+  const {orders,demand}=dailyOrders(count,s);
   const plan=[];
   for (let i=0;i<count;i++) {
     const roll=Math.random();
@@ -43,13 +74,7 @@ function planDay(g) {
     const [min,max]=s.patience[group];
     const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
-    const items=[randomInt(0,recipes.length-1)];
-    if (Math.random()<s.extraDish) {
-      const remaining=s.maxUnits-recipes[items[0]][3].length;
-      const options=recipes.flatMap((dish,index)=>dish[3].length<=remaining?[index]:[]);
-      if (options.length) items.push(pick(options));
-    }
-    for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
+    const items=orders[i];
     plan.push({guest,items,initial});
   }
   g.plan=plan;

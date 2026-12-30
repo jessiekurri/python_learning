@@ -29,6 +29,7 @@ const assert=require('node:assert/strict');
       assert.match(await p.innerText('#bell-guide article'),/去服装店购买/);
       await tab('list');
       assert.ok(await p.locator('#bell-guide .supplies div').count()>0);
+      assert.match(await p.innerText('#bell-guide article'),/比预计需求多买/);
       await close();
       await p.evaluate(()=>{current='map';render();});
       assert.match(await p.innerText('[data-act=drive][data-key=fashion]'),/10分 · 1L/);
