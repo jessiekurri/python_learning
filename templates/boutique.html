@@ -1,0 +1,65 @@
+{# Project every corner from room coordinates. Y increases downwards.
+   Both horizontal axes vanish on y=492, at x=684 and x=14400. #}
+{% macro point(x,y,z) -%}
+  {%- set d=z/1000+x/13716 -%}
+  {{ (684+x/d)|round(2) }},{{ (492+y/d)|round(2) }}
+{%- endmacro %}
+{% macro face(color, corners) -%}
+  <polygon fill="{{color}}" points="{% for vertex in corners %}{{point(*vertex)}} {% endfor %}"/>
+{%- endmacro %}
+{% macro front(x,r,y,b,z,color) -%}
+  {{face(color,[(x,y,z),(r,y,z),(r,b,z),(x,b,z)])}}
+{%- endmacro %}
+{% macro side(x,y,b,z,f,color) -%}
+  {{face(color,[(x,y,z),(x,y,f),(x,b,f),(x,b,z)])}}
+{%- endmacro %}
+{% macro box(x,r,y,b,z,f,color,shade='#cb8664',top='#ffe1ac') %}
+  {% if x>0 %}{{side(x,y,b,z,f,shade)}}{% elif r<0 %}{{side(r,y,b,z,f,shade)}}{% endif %}
+  {% if y>0 %}{{face(top,[(x,y,z),(r,y,z),(r,y,f),(x,y,f)])}}{% endif %}
+  {{front(x,r,y,b,z,color)}}
+{% endmacro %}
+{% macro cabinet(x,r,z,f,y,rows) %}
+  {{box(x,r,y,220,z,f,'#efac84','#b7795d')}}
+  {% set inner=r if r<0 else x %}
+  {% for i in range(rows) %}
+    {% set h=(220-y)/rows %}
+    {{side(inner,y+i*h+9,y+(i+1)*h-9,z+6,f-6,'#eeb48b')}}
+  {% endfor %}
+{% endmacro %}
+<template id="boutique">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="服装店，左边是试衣间和镜子，后方是配饰墙与收银台，两侧是服装柜，前方是展示台和服务铃装饰台">
+    <g stroke="#654238" stroke-width="7" stroke-linejoin="round">
+      <rect width="1920" height="1080" fill="#fff5d9" stroke="none"/>
+      {{side(-550,-382,220,300,1120,'#ffe3bb')}}
+      {{side(824,-382,220,300,1120,'#ffe3bb')}}
+      {{front(-550,824,-382,220,1120,'#ffedcc')}}
+      {{face('#edb984',[(-550,220,1120),(824,220,1120),(824,220,300),(-550,220,300)])}}
+
+      <!-- Fitting room, mirror and accessory shelves -->
+      {{box(-476,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
+      {{front(-458,-196,-192,220,1010,'#ffb5a8')}}
+      {{front(-149,12,-165,180,1080,'#dc916a')}}
+      {{front(-137,0,-153,168,1080,'#c7e6ec')}}
+      {{box(84,645,-184,220,1010,1102,'#b7795d')}}
+      {% for i in range(4) %}
+        {{front(94,635,-174+i*101,-93+i*101,1010,'#f6bf92')}}
+      {% endfor %}
+
+      <!-- Equal 18-unit gaps between adjacent sections on each wall -->
+      {{cabinet(-535,-255,468,670,-134,3)}}
+      {{cabinet(-535,-255,290,450,-134,3)}}
+      {{cabinet(695,810,733,990,-189,3)}}
+      {{cabinet(695,810,400,715,-121,4)}}
+
+      <!-- Checkout and till -->
+      {{box(46,390,74,220,780,872,'#eda77d')}}
+      {{box(226,298,17,74,798,826,'#c9b8ea','#9281b6')}}
+
+      <!-- Bell accessories and front display -->
+      {{box(410,582,116,220,507,610,'#eea5a3','#c97e77','#ffdbca')}}
+      {{box(-178,145,100,220,440,580,'#edac78')}}
+      {{box(-145,-32,73,100,470,532,'#f7c895')}}
+      {{box(-5,112,65,100,484,546,'#f7c895')}}
+    </g>
+  </svg>
+</template>
