@@ -293,7 +293,7 @@ document.addEventListener('click', async event => {
     case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
-    case 'visit': return showActivities();
+    case 'visit': return showActivities(key);
     case 'activity': return performActivity(key);
     case 'go':
       if (current==='map' && key==='cockpit') return closeNavigation();

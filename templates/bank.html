@@ -1,0 +1,64 @@
+{# Coordinates along the two walls, measured from the far corner.
+   The axes converge at (-300,452) and (3070,452). #}
+{% macro face(color, vertices) -%}
+<polygon fill="{{color}}" points="
+{%- for u,v,h in vertices -%}
+  {% set depth=1000-u-v -%}
+  {{ ((1038000+300*u-3070*v)/depth)|round(2) }},{{ (452+1000*h/depth)|round(2) }}{{ ' ' }}
+{%- endfor %}"/>
+{%- endmacro %}
+{% macro across(a,b,v,t,f,color) %}
+  {{face(color,[(a,v,t),(b,v,t),(b,v,f),(a,v,f)])}}
+{% endmacro %}
+{% macro along(u,a,b,t,f,color) %}
+  {{face(color,[(u,a,t),(u,b,t),(u,b,f),(u,a,f)])}}
+{% endmacro %}
+{% macro plane(a,b,c,d,h,color) %}
+  {{face(color,[(a,c,h),(b,c,h),(b,d,h),(a,d,h)])}}
+{% endmacro %}
+{% macro counter(a,b) %}
+  {{across(a+4,b-4,175,106,130,'#e8d4b7')}}
+  {{along(b-4,130,175,106,130,'#c0a48d')}}
+  {{across(a,b,180,10,116,'#bcd7ed')}}
+  {{along(b,125,180,10,116,'#81a8cd')}}
+  {{across(a,b,180,10,33,'#fff0ce')}}
+  {{along(b,125,180,10,33,'#edc598')}}
+  {{across(a,b,180,10,22,'#90b4df')}}
+  {{along(b,125,180,10,22,'#7294c2')}}
+  {{plane(a,b,125,180,10,'#e5efff')}}
+{% endmacro %}
+<template id="bank-room">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="银行，左边落地窗前有三台自动取款机，立柱前是还款柜台，右边是贷款柜台">
+    <g stroke="#654238" stroke-width="7" stroke-linejoin="round">
+      <rect width="1920" height="1080" fill="#fff5d9" stroke="none"/>
+      {{across(0,590,0,-244,130,'#ffe3bb')}}
+      {{along(0,0,370,-244,130,'#bce5f3')}}
+      <g stroke-width="5">
+        {% for v in range(38,370,38) %}
+          {{along(0,v,v+4,-244,130,'#fff1ce')}}
+        {% endfor %}
+        {% for h in [-126,-6] %}
+          {{along(0,0,370,h,h+5,'#fff1ce')}}
+        {% endfor %}
+      </g>
+      <path fill="#edb984" d="M-20 649.69L1038 582L1940 669.64V1090H-20Z"/>
+      {% for u in [115,235,342] %}
+        {{plane(u,u+49,54,105,-244,'#fffdf1')}}
+      {% endfor %}
+
+      <!-- Window seat and three identical cash machines -->
+      {{along(64,294,400,44,130,'#f3ae86')}}
+      {{plane(6,64,294,400,44,'#ffdaaa')}}
+      {% for v in [142,187,232] %}
+        {{across(6,50,v+38,-112,130,'#7898c5')}}
+        {{along(50,v,v+38,-112,130,'#abc6eb')}}
+        {{along(50,v+6,v+32,-46,-4,'#e9fbff')}}
+        {{along(50,v+11,v+27,34,36,'#654238')}}
+      {% endfor %}
+      {{along(110,112,138,-244,130,'#d7ac85')}}
+      {{across(53,110,138,-244,130,'#ffdfaf')}}
+      {{counter(146,283)}}
+      {{counter(321,461)}}
+    </g>
+  </svg>
+</template>
