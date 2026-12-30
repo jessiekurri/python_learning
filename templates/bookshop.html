@@ -1,22 +1,27 @@
 <template id="bookshop">
   <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="书店，两侧和后墙是书柜，左侧是收银台和报刊架，中央是食谱架和展示台，右侧是阅读区">
     <g stroke="#654238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
-      {% set right_slope = (169-270)/(1928-1653) %}
-      {% set edges=[(-8,128,783),(236,203,716),(392,251,672),(720,256,665),(1028,260,658),(1318,265,651),(1653,270,644),(1760,270+107*right_slope,677),(1928,169,730)] %}
+      <!-- Horizon y=470. Depth converges at x=1105, width at x=15000. -->
+      {% set edges=[] %}
+      {% for x in [-8,236,392,720,1028,1318,1653,1760,1928] %}
+        {% set corner = [392, [x,1653]|min]|max %}
+        {% set scale = (15000-corner)/(15000-1028) * (x-1105)/(corner-1105) %}
+        {% set _ = edges.append((x,470-209*scale,470+188*scale,13*scale)) %}
+      {% endfor %}
       <path fill="#fff5d9" stroke="none" d="M0 0H1920V1080H0Z"/>
-      <path fill="#ffe3bb" d="M-10 -10H70L350 120V690H-10ZM1930 {{ 152+(1930-1693)*right_slope }}L1693 152V680H1930Z"/>
+      <path fill="#ffe3bb" d="M-10 -10H71L350 120V690H-10ZM1930 23.83L1693 152V680H1930Z"/>
       <path fill="#ffedcc" d="M350 120L1693 152V690H350Z"/>
       <path fill="#edb984" stroke="none" d="M-10 645H1930V1090H-10Z"/>
 
       <!-- Each shelf follows the top and bottom edges of its own wall. -->
-      {% for x,t,b in edges[:-1] %}
+      {% for x,t,b,h in edges[:-1] %}
         {% set bay=loop.index0 %}
-        {% set X,T,B=edges[bay+1] %}
+        {% set X,T,B,H=edges[bay+1] %}
         <path fill="#b77b59" d="M{{x}} {{t}}L{{X}} {{T}}V{{B}}L{{x}} {{b}}Z"/>
         {% for row in range(5) %}
-          {% set y=t+(b-t)*(row+1)//5 %}
-          {% set Y=T+(B-T)*(row+1)//5 %}
-          <path fill="#f9c88f" stroke-width="5" d="M{{x}} {{y-13}}L{{X}} {{Y-13}}V{{Y}}L{{x}} {{y}}Z"/>
+          {% set y=t+(b-t)*(row+1)/5 %}
+          {% set Y=T+(B-T)*(row+1)/5 %}
+          <path fill="#f9c88f" stroke-width="5" d="M{{x}} {{y-h}}L{{X}} {{Y-H}}V{{Y}}L{{x}} {{y}}Z"/>
         {% endfor %}
         <path stroke="#684538" stroke-width="19" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
         <path stroke="#edac78" stroke-width="9" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
@@ -51,21 +56,19 @@
       <path fill="#ffdb9e" d="M488 548L562 539L735 538L684 547Z"/>
       <path fill="none" stroke-width="5" d="M488 633L684 631L735 611M488 718L684 715L735 686"/>
 
-      <!-- Use the back bookcases' floor line, keeping the display centered. -->
-      {% set floor_slope = (edges[6][2]-edges[2][2]) / (edges[6][0]-edges[2][0]) %}
-      <g transform="translate(1064 0) matrix(1 {{ floor_slope }} 0 1 0 0) translate(-1064 0)">
-        <path fill="#e5a576" d="M742 693H1386V965H742Z"/>
-        <path fill="#ffdda4" d="M742 693L824 649H1344L1386 693Z"/>
-        <g stroke-width="6">
-          <path fill="#d29569" d="M969 620L986 602V658L969 678Z"/>
-          <path fill="#ffdda4" d="M783 620L823 602H986L969 620Z"/>
-          <path fill="#f5bc87" d="M783 620H969V678H783Z"/>
-          <path fill="#ffdda4" d="M983 620L998 602H1157L1164 620Z"/>
-          <path fill="#f5bc87" d="M983 620H1164V678H983Z"/>
-          <path fill="#d29569" d="M1168 602L1177 620V678L1168 658Z"/>
-          <path fill="#ffdda4" d="M1168 602H1323L1353 620H1177Z"/>
-          <path fill="#f5bc87" d="M1177 620H1353V678H1177Z"/>
-        </g>
+      <!-- Display and blocks share the shelf vanishing points.
+           Front, block front, block rear and far edge at depths 0, .07, .215 and .25. -->
+        <path fill="#ffdda4" d="M742.00 698.15L815.94 651.68L1330.84 645.09L1386.00 687.85Z"/>
+        <path fill="#e5a576" d="M742.00 698.15L1386.00 687.85L1386.00 953.56L742.00 976.44Z"/>
+      <g stroke-width="6">
+        <path fill="#d29569" d="M969.00 621.52L985.33 603.33L985.33 654.67L969.00 679.87Z"/>
+        <path fill="#ffdda4" d="M783.00 623.53L822.12 604.88L985.33 603.33L969.00 621.52Z"/>
+        <path fill="#f5bc87" d="M783.00 623.53L969.00 621.52L969.00 679.87L783.00 682.65Z"/>
+        <path fill="#ffdda4" d="M983.00 621.37L997.64 603.21L1157.00 601.69L1164.00 619.42Z"/>
+        <path fill="#f5bc87" d="M983.00 621.37L1164.00 619.42L1164.00 676.96L983.00 679.66Z"/>
+        <path fill="#d29569" d="M1177.00 619.28L1168.47 601.59L1168.47 652.26L1177.00 676.76Z"/>
+        <path fill="#ffdda4" d="M1177.00 619.28L1168.47 601.59L1323.94 600.11L1353.00 617.38Z"/>
+        <path fill="#f5bc87" d="M1177.00 619.28L1353.00 617.38L1353.00 674.13L1177.00 676.76Z"/>
       </g>
     </g>
   </svg>
