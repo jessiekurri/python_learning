@@ -7,7 +7,8 @@ async function check() {
   const browser = process.argv[3] === 'webkit' ? await webkit.launch() : await chromium.launch({channel:'chrome'});
   try {
     for (const width of touch ? [320,375] : [768,1100]) {
-      const p = await browser.newPage({viewport:{width,height:800},hasTouch:touch,isMobile:touch});
+      let p = await browser.newPage({viewport:{width,height:800},hasTouch:touch,isMobile:touch});
+      const page=p;
       const errors = [];
       p.on('pageerror', e=>errors.push(e.message));
       p.setDefaultTimeout(4500);
@@ -15,6 +16,7 @@ async function check() {
       const click = selector=>touch ? p.tap(selector) : p.click(selector);
       for (const action of ['start','new','create']) await click('[data-act='+action+']');
       await click('#slot-name button');
+      if (touch) p=await require('./landscape.cjs')(page);
       await p.waitForSelector('#night',{state:'hidden'});
       const box = await p.locator('#scene').boundingBox();
       await p.evaluate(()=>{
@@ -23,9 +25,9 @@ async function check() {
         new MutationObserver(list=>stats.turns+=list.length)
           .observe(scene,{attributes:true,attributeFilter:['class']});
       });
-      const cd = touch && await p.context().newCDPSession(p);
-      const x = width*.55, y = box.y+box.height*.45;
-      if (!touch) await p.mouse.move(x,y);
+      const cd = touch && await page.context().newCDPSession(page);
+      const x = touch ? 400 : width*.55, y = box.y+box.height*.45;
+      if (!touch) await page.mouse.move(x,y);
       const moves = await p.evaluate(()=>stats.moves);
       let turns = 0, previous = 'bedroom';
       if (!touch) {
@@ -155,7 +157,7 @@ async function check() {
               });
             }
           } else {
-            for (const n of [1,4,15,9,3,1]) await p.mouse.wheel(dir*n,0);
+            for (const n of [1,4,15,9,3,1]) await page.mouse.wheel(dir*n,0);
           }
           await p.waitForTimeout(240);
           if (previous!==room) turns++;
@@ -172,18 +174,18 @@ async function check() {
         for (let round=0;round<3;round++) {
           for (const dir of [1,-1]) {
             await p.waitForTimeout(220);
-            for (const n of [6,17,25,13,7,3,1]) await p.mouse.wheel(dir*n,0);
+            for (const n of [6,17,25,13,7,3,1]) await page.mouse.wheel(dir*n,0);
             assert.equal(await p.evaluate(()=>current),'window');
             // Reverse, then oscillate with uneven speed within each stroke.
             // Every leg must stay within the same pair of rooms.
             for (const sign of [-1,1,-1,1]) {
               await p.waitForTimeout(220);
-              for (const n of [8,21,6,15,3,9,4,1]) await p.mouse.wheel(sign*dir*n,0);
+              for (const n of [8,21,6,15,3,9,4,1]) await page.mouse.wheel(sign*dir*n,0);
               assert.equal(await p.evaluate(()=>current),sign===1?'window':dir===1?'bedroom':'cockpit');
               turns++;
             }
             await p.waitForTimeout(240);
-            for (const n of [1,5,14,8,3,1]) await p.mouse.wheel(dir*n,0);
+            for (const n of [1,5,14,8,3,1]) await page.mouse.wheel(dir*n,0);
             assert.equal(await p.evaluate(()=>current),dir===1?'cockpit':'bedroom');
             turns+=2;
           }
@@ -192,15 +194,15 @@ async function check() {
         assert.equal(await p.evaluate(()=>stats.turns),turns);
         await p.waitForTimeout(220);
         for (let i=0;i<4;i++) {
-          await p.mouse.wheel(14,0);
+          await page.mouse.wheel(14,0);
           await p.waitForTimeout(220);
-          await p.mouse.wheel(-14,0);
+          await page.mouse.wheel(-14,0);
           await p.waitForTimeout(220);
           assert.equal(await p.evaluate(()=>current),'bedroom');
         }
         assert.equal(await p.evaluate(()=>stats.turns),turns+8);
         await p.waitForTimeout(160);
-        for (let i=0;i<35;i++) await p.mouse.wheel(9,0);
+        for (let i=0;i<35;i++) await page.mouse.wheel(9,0);
         await p.waitForTimeout(350);
         assert.equal(await p.evaluate(()=>current),'window');
         await click('#scene .next');
@@ -227,7 +229,7 @@ async function check() {
       await click('#scene .navigator');
       await p.waitForSelector('#scene.map');
       const edge=await p.locator('#scene').boundingBox();
-      await (touch ? p.touchscreen.tap(edge.x+6,edge.y+80) : p.mouse.click(edge.x+6,edge.y+80));
+      await (touch ? page.touchscreen.tap(edge.x+6,edge.y+80) : page.mouse.click(edge.x+6,edge.y+80));
       await p.waitForSelector('#scene.cockpit');
       for (const room of ['window','bedroom']) {
         await p.locator('#scene .prev').evaluate(button=>button.click());
@@ -239,7 +241,7 @@ async function check() {
       assert.equal(await p.evaluate(()=>current),'bedroom');
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
-      await p.close();
+      await page.close();
     }
   } finally {await browser.close();}
 }

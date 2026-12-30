@@ -195,6 +195,7 @@ function openSlot(slot, creating, name='') {
   const selected = creating ? freshGame(entryMode) : loadGame(slot);
   if (!selected) return showSlots(false);
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
+  if (phoneGame.enter(slot,creating,name)) return;
   activeSlot = slot;
   if (creating) selected.name=name;
   game = selected;

@@ -5,7 +5,8 @@ const assert=require('node:assert/strict');
   const browser=process.argv[3]==='webkit'?await webkit.launch():await chromium.launch({channel:'chrome'});
   try {
     for (const width of [320,1100]) {
-      const p=await browser.newPage({viewport:{width,height:800},hasTouch:width===320,isMobile:width===320,reducedMotion:'reduce'});
+      let p=await browser.newPage({viewport:{width,height:800},hasTouch:width===320,isMobile:width===320,reducedMotion:'reduce'});
+      const page=p;
       const errors=[];
       p.on('pageerror',e=>errors.push(e.message));
       p.setDefaultTimeout(3500);
@@ -31,38 +32,50 @@ const assert=require('node:assert/strict');
       }
       await name.fill('一二三四五');
       await click('#slot-name button');
+      if (width===320) p=await require('./landscape.cjs')(page);
       await p.waitForSelector('#scene.bedroom');
       assert.equal(await p.evaluate(()=>game.mode),'easy');
       await act('exit');await act('confirm-exit');
+      if(width===320){
+        p=page;
+        await page.waitForSelector('#phone-game',{state:'detached'});
+        await page.setViewportSize({width,height:800});
+      }
       await act('start');await act('load');
       await act('rename');
       assert.equal(await name.inputValue(),'一二三四五');
       await name.fill('abcdefghijklmnopqrst');
       await click('#slot-name button');
       await act('resume');
+      if(width===320) p=await require('./landscape.cjs')(page);
       assert.equal(await p.evaluate(()=>game.name),'abcdefghijklmnopqrst');
       // The lower rim must stay under the pointer while :active is applied.
       const alarm=p.locator('.nightstand [data-act=adjust]');
       const face=await alarm.boundingBox();
       const x=face.x+face.width/2, y=face.y+face.height*.94;
-      if (width===320) await p.touchscreen.tap(x,y);
+      if (width===320) await page.touchscreen.tap(x,y);
       else {
-        await p.mouse.move(x,y);
-        await p.mouse.down();
+        await page.mouse.move(x,y);
+        await page.mouse.down();
         assert.deepEqual(await alarm.boundingBox(),face);
-        await p.mouse.up();
+        await page.mouse.up();
       }
       assert.ok(await p.isVisible('#rest-picker:not(.in-bed)'));
       const dial=await p.locator('#dial').boundingBox();
       for(const [angle,r,delta,time] of [[215,.21,30,490],[60,.36,60,500]]){
         const point=a=>[dial.x+dial.width*(.5+r*Math.sin(a*Math.PI/180)),dial.y+dial.height*(.5-r*Math.cos(a*Math.PI/180))];
-        await p.mouse.move(...point(angle));await p.mouse.down();
-        await p.mouse.move(...point(angle+delta),{steps:8});await p.mouse.up();
+        await page.mouse.move(...point(angle));await page.mouse.down();
+        await page.mouse.move(...point(angle+delta),{steps:8});await page.mouse.up();
         assert.equal(await p.evaluate(()=>targetTime),time);
       }
       await act('sleep');
       assert.equal(await p.evaluate(()=>game.time),500);
       await act('exit');await act('confirm-exit');
+      if(width===320){
+        p=page;
+        await page.waitForSelector('#phone-game',{state:'detached'});
+        await page.setViewportSize({width,height:800});
+      }
       await click('header a');
       await click('nav a[href$="#normal"]');
       await act('start');await act('new');
@@ -70,6 +83,7 @@ const assert=require('node:assert/strict');
       assert.match(await p.locator('.save-slots [data-act=create][data-key="4"]').innerText(),/覆盖/);
       assert.match(await p.locator('.save-slots [data-act=create][data-key="5"]').innerText(),/空存档/);
       await act('create');await click('#slot-name button');
+      if(width===320) p=await require('./landscape.cjs')(page);
       await p.waitForSelector('#scene.bedroom');
       const box=await p.locator('#scene').boundingBox();
       const state=()=>p.evaluate(()=>game);
@@ -227,7 +241,7 @@ const assert=require('node:assert/strict');
       assert.deepEqual(result,[true,'lobby',99]);
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
-      await p.close();
+      await page.close();
     }
   } finally {await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
