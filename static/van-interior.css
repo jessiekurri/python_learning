@@ -90,7 +90,7 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .bedroom .storage-closet{left:72.7%;width:9.2%;top:24%;height:42%;padding-bottom:6%;font-size:clamp(10px,1.5vw,16px)}
 .bedroom .storage-drawers{left:45.5%;top:52%;width:11%;height:16%}
 .nightstand .storage-bedside{inset:22% 0 0;width:100%;height:78%}
-.bedroom :is(.storage-drawers,.storage-closet,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
+.bedroom :is(.storage-drawers,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
 @media(max-width:600px){
  .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
 }

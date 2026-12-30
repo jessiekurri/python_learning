@@ -16,6 +16,13 @@ const assert=require('node:assert/strict');
    await p.evaluate(()=>{game=freshGame();game.stop='garage';current='bedroom';render()});
    const frame=await box();
    assert.deepEqual(await p.evaluate(()=>[1,25,26,51,76,99].map(d=>forecast(game,d).season.name)),['春','春','夏','秋','冬','冬']);
+   if(!mobile){
+     await p.hover('.storage-closet');
+     assert.equal(await p.locator('.closet-body').evaluate(el=>getComputedStyle(el).filter),'brightness(1.17)');
+     assert.equal(await p.locator('.storage-closet').evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(0, 0, 0, 0)');
+     assert.equal(await p.locator('.room-storage .drawers').evaluate(el=>getComputedStyle(el).filter),'none');
+     await shot('closet-hover');
+   }
    for(const act of ['closet','drawers','bedside']){
      await click('[data-act='+act+']');
      await click('#bag form button');
