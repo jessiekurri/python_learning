@@ -435,13 +435,14 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .showcase i{height:134px;border-radius:8px 8px 0 0;background:radial-gradient(circle at 80% 55%,#ffbd37 4%,transparent 5%),linear-gradient(#b4eff7 45%,#fff4d5 45%)}
 .repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
 .bank .canopy{background:#f6ebcf;border-radius:0}
-.bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
+#scene .bank-room button:first-of-type{left:48%;top:54%}
+#scene .bank-room button:last-of-type{left:75%;top:58%}
 .fuel .showcase{background:#fff4dd}
-:is(.town-fair,.bookshop,.boutique),:is(.town-fair,.bookshop,.boutique) svg{display:block;width:100%;height:100%}
+:is(.town-fair,.bookshop,.boutique,.bank-room),:is(.town-fair,.bookshop,.boutique,.bank-room) svg{display:block;width:100%;height:100%}
 .town-fair button{position:absolute;bottom:4%;left:2%;padding:6px 14px;font-size:clamp(12px,1.6vw,17px)}
-:is(.bookshop,.boutique) button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
+:is(.bookshop,.boutique,.bank-room) button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
 .boutique button{left:33%;top:79%}
-.evening :is(.town-fair,.bookshop,.boutique) svg{filter:brightness(.65) saturate(.75)}
+.evening :is(.town-fair,.bookshop,.boutique,.bank-room) svg{filter:brightness(.65) saturate(.75)}
 .street.fuel .canopy{height:50px}
 .street.fuel .showcase span{border:none;background:none}
 .evening{background:linear-gradient(#181b41,#464b79)}
@@ -1876,6 +1877,199 @@ body.still .icebox .door{transition:none}
     </g>
   </svg>
 </template>
+
+
+
+
+
+
+<template id="bank-room">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="银行，左边落地窗前有三台自动取款机，立柱前是还款柜台，右边是贷款柜台">
+    <g stroke="#654238" stroke-width="7" stroke-linejoin="round">
+      <rect width="1920" height="1080" fill="#fff5d9" stroke="none"/>
+      
+  <polygon fill="#ffe3bb" points="1038.0,208.0 2963.41,-143.12 2963.41,769.07 1038.0,582.0 "/>
+
+      
+  <polygon fill="#bce5f3" points="1038.0,208.0 -155.4,64.7 -155.4,658.35 1038.0,582.0 "/>
+
+      <g stroke-width="5">
+        
+          
+  <polygon fill="#fff1ce" points="957.73,198.36 948.91,197.3 948.91,587.7 957.73,587.14 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="870.87,187.93 861.3,186.78 861.3,593.3 870.87,592.69 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="776.55,176.6 766.15,175.36 766.15,599.39 776.55,598.73 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="673.77,164.26 662.42,162.9 662.42,606.03 673.77,605.3 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="561.36,150.77 548.91,149.27 548.91,613.29 561.36,612.49 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="437.88,135.94 424.17,134.29 424.17,621.27 437.88,620.39 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="301.61,119.57 286.44,117.75 286.44,630.08 301.61,629.11 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="150.46,101.43 133.58,99.4 133.58,639.86 150.46,638.78 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="-18.15,81.18 -37.03,78.91 -37.03,650.78 -18.15,649.57 "/>
+
+        
+        
+          
+  <polygon fill="#fff1ce" points="1038.0,326.0 -155.4,252.0 -155.4,259.94 1038.0,331.0 "/>
+
+        
+          
+  <polygon fill="#fff1ce" points="1038.0,446.0 -155.4,442.48 -155.4,450.41 1038.0,451.0 "/>
+
+        
+      </g>
+      <path fill="#edb984" d="M-20 649.69L1038 582L1940 669.64V1090H-20Z"/>
+      
+        
+  <polygon fill="#fffdf1" points="1091.12,158.38 1178.29,139.98 1046.31,118.21 961.73,139.18 "/>
+
+      
+        
+  <polygon fill="#fffdf1" points="1325.91,108.82 1446.25,83.42 1310.72,52.65 1191.14,82.3 "/>
+
+      
+        
+  <polygon fill="#fffdf1" points="1613.94,48.03 1782.92,12.36 1652.68,-32.13 1479.66,10.77 "/>
+
+      
+
+      <!-- Window seat and three identical cash machines -->
+      
+  <polygon fill="#f3ae86" points="240.84,520.54 -318.66,534.09 -318.66,694.54 240.84,654.49 "/>
+
+      
+  <polygon fill="#ffdaaa" points="196.03,514.86 240.84,520.54 -318.66,534.09 -316.84,526.07 "/>
+
+      
+        
+  <polygon fill="#7898c5" points="598.53,314.41 649.87,306.55 649.87,620.83 598.53,611.71 "/>
+
+        
+  <polygon fill="#abc6eb" points="763.69,313.39 649.87,306.55 649.87,620.83 763.69,612.89 "/>
+
+        
+  <polygon fill="#e9fbff" points="746.43,394.64 668.58,392.72 668.58,446.85 746.43,447.01 "/>
+
+        
+  <polygon fill="#654238" points="731.86,494.66 683.96,495.53 683.96,498.09 731.86,497.17 "/>
+
+      
+        
+  <polygon fill="#7898c5" points="453.9,306.36 499.66,297.52 499.66,631.31 453.9,621.05 "/>
+
+        
+  <polygon fill="#abc6eb" points="627.67,305.21 499.66,297.52 499.66,631.31 627.67,622.38 "/>
+
+        
+  <polygon fill="#e9fbff" points="608.31,391.23 520.75,389.07 520.75,446.53 608.31,446.72 "/>
+
+        
+  <polygon fill="#654238" points="591.94,497.21 538.07,498.2 538.07,500.91 591.94,499.87 "/>
+
+      
+        
+  <polygon fill="#7898c5" points="291.3,297.3 329.56,287.29 329.56,643.18 291.3,631.56 "/>
+
+        
+  <polygon fill="#abc6eb" points="474.6,296.01 329.56,287.29 329.56,643.18 474.6,633.06 "/>
+
+        
+  <polygon fill="#e9fbff" points="452.72,387.39 353.53,384.94 353.53,446.17 452.72,446.38 "/>
+
+        
+  <polygon fill="#654238" points="434.21,500.09 373.18,501.2 373.18,504.1 434.21,502.92 "/>
+
+      
+      
+  <polygon fill="#d7ac85" points="934.65,138.38 860.82,127.53 860.82,624.87 934.65,619.1 "/>
+
+      
+  <polygon fill="#ffdfaf" points="779.04,150.39 860.82,127.53 860.82,624.87 779.04,612.69 "/>
+
+      
+  
+  <polygon fill="#e8d4b7" points="808.52,609.04 1070.42,646.14 1070.42,690.1 808.52,644.59 "/>
+
+  
+  <polygon fill="#c0a48d" points="1222.67,631.36 1070.42,646.14 1070.42,690.1 1222.67,671.97 "/>
+
+  
+  <polygon fill="#bcd7ed" points="785.16,466.84 1062.01,470.62 1062.01,668.01 785.16,624.11 "/>
+
+  
+  <polygon fill="#81a8cd" points="1248.56,468.89 1062.01,470.62 1062.01,668.01 1248.56,647.95 "/>
+
+  
+  <polygon fill="#fff0ce" points="785.16,466.84 1062.01,470.62 1062.01,513.45 785.16,500.96 "/>
+
+  
+  <polygon fill="#edc598" points="1248.56,468.89 1062.01,470.62 1062.01,513.45 1248.56,507.74 "/>
+
+  
+  <polygon fill="#90b4df" points="785.16,466.84 1062.01,470.62 1062.01,492.97 785.16,484.64 "/>
+
+  
+  <polygon fill="#7294c2" points="1248.56,468.89 1062.01,470.62 1062.01,492.97 1248.56,489.16 "/>
+
+  
+  <polygon fill="#e5efff" points="957.54,465.72 1248.56,468.89 1062.01,470.62 785.16,466.84 "/>
+
+
+      
+  
+  <polygon fill="#e8d4b7" points="1196.5,664.0 1733.29,740.04 1733.29,805.26 1196.5,712.0 "/>
+
+  
+  <polygon fill="#c0a48d" points="1878.93,708.66 1733.29,740.04 1733.29,805.26 1878.93,766.77 "/>
+
+  
+  <polygon fill="#bcd7ed" points="1165.73,472.04 1737.33,479.86 1737.33,775.12 1165.73,684.46 "/>
+
+  
+  <polygon fill="#81a8cd" points="1914.37,476.15 1737.33,479.86 1737.33,775.12 1914.37,732.19 "/>
+
+  
+  <polygon fill="#fff0ce" points="1165.73,472.04 1737.33,479.86 1737.33,543.92 1165.73,518.13 "/>
+
+  
+  <polygon fill="#edc598" points="1914.37,476.15 1737.33,479.86 1737.33,543.92 1914.37,531.71 "/>
+
+  
+  <polygon fill="#90b4df" points="1165.73,472.04 1737.33,479.86 1737.33,513.28 1165.73,496.09 "/>
+
+  
+  <polygon fill="#7294c2" points="1914.37,476.15 1737.33,479.86 1737.33,513.28 1914.37,505.14 "/>
+
+  
+  <polygon fill="#e5efff" points="1354.78,470.05 1914.37,476.15 1737.33,479.86 1165.73,472.04 "/>
+
+
+    </g>
+  </svg>
+</template>
 <template id="paws">
   <div class="paws" aria-hidden="true">
     
@@ -2988,21 +3182,14 @@ function supermarket() {
     ${button('basket',basketLabel())}</div>`;
 }
 
-const storefronts = {
-  bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db']
-};
 function destination() {
-  const [key,name,,,,,label] = parked();
+  const [key,,,,,,label] = parked();
   if(['garage','repair','fuel'].includes(key)) return workshop(key);
   if(key==='fashion') return `<div class="boutique">${$('#boutique').innerHTML}${button('visit',label)}</div>`;
   if(key==='books') return `<div class="bookshop">${$('#bookshop').innerHTML}${button('visit',label)}</div>`;
   if(key==='market') return `<div class="town-fair">${$('#town-fair').innerHTML}${button('visit',label)}</div>`;
-  const [english,a,b,c,d,color] = storefronts[key];
-  return `<div class="street ${key}" style="--paint:${color}">
-    <div class="facade"><h2>${name}<small>${english}</small></h2>
-    <div class="canopy"></div>
-    <div class="showcase"><span>${a} ${b}</span><i></i><span>${c} ${d}</span></div>
-    </div>${button('visit',label)}</div>`;
+  if(key==='bank') return `<div class="bank-room">${$('#bank-room').innerHTML}
+    ${button('visit','还款','repay')}${button('visit','贷款','bank')}</div>`;
 }
 
 function updateClock() {
@@ -3056,10 +3243,10 @@ const activities={
   market:[['social','与松鼠聊天'],['story','听集市故事'],['charity','参加慈善义卖']]
 };
 const activityTime=key=>key==='wear'?0:timing.costs[key==='repay'?'bank':key];
-function showActivities() {
+function showActivities(service) {
   const key=parked()[0];
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
-  modal(parked()[1],'<p>'+intro+'</p>'+activities[key].map(([action,label])=>
+  modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
     button('activity',label+' · '+activityTime(action)+' 分钟',action,
       action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
@@ -4480,7 +4667,7 @@ document.addEventListener('click', async event => {
     case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
     case 'tank': return previewFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
-    case 'visit': return showActivities();
+    case 'visit': return showActivities(key);
     case 'activity': return performActivity(key);
     case 'go':
       if (current==='map' && key==='cockpit') return closeNavigation();

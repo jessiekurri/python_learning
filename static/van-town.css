@@ -51,13 +51,14 @@
 .showcase i{height:134px;border-radius:8px 8px 0 0;background:radial-gradient(circle at 80% 55%,#ffbd37 4%,transparent 5%),linear-gradient(#b4eff7 45%,#fff4d5 45%)}
 .repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
 .bank .canopy{background:#f6ebcf;border-radius:0}
-.bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
+#scene .bank-room button:first-of-type{left:48%;top:54%}
+#scene .bank-room button:last-of-type{left:75%;top:58%}
 .fuel .showcase{background:#fff4dd}
-:is(.town-fair,.bookshop,.boutique),:is(.town-fair,.bookshop,.boutique) svg{display:block;width:100%;height:100%}
+:is(.town-fair,.bookshop,.boutique,.bank-room),:is(.town-fair,.bookshop,.boutique,.bank-room) svg{display:block;width:100%;height:100%}
 .town-fair button{position:absolute;bottom:4%;left:2%;padding:6px 14px;font-size:clamp(12px,1.6vw,17px)}
-:is(.bookshop,.boutique) button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
+:is(.bookshop,.boutique,.bank-room) button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
 .boutique button{left:33%;top:79%}
-.evening :is(.town-fair,.bookshop,.boutique) svg{filter:brightness(.65) saturate(.75)}
+.evening :is(.town-fair,.bookshop,.boutique,.bank-room) svg{filter:brightness(.65) saturate(.75)}
 .street.fuel .canopy{height:50px}
 .street.fuel .showcase span{border:none;background:none}
 .evening{background:linear-gradient(#181b41,#464b79)}

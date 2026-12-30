@@ -40,21 +40,14 @@ function supermarket() {
     ${button('basket',basketLabel())}</div>`;
 }
 
-const storefronts = {
-  bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db']
-};
 function destination() {
-  const [key,name,,,,,label] = parked();
+  const [key,,,,,,label] = parked();
   if(['garage','repair','fuel'].includes(key)) return workshop(key);
   if(key==='fashion') return `<div class="boutique">${$('#boutique').innerHTML}${button('visit',label)}</div>`;
   if(key==='books') return `<div class="bookshop">${$('#bookshop').innerHTML}${button('visit',label)}</div>`;
   if(key==='market') return `<div class="town-fair">${$('#town-fair').innerHTML}${button('visit',label)}</div>`;
-  const [english,a,b,c,d,color] = storefronts[key];
-  return `<div class="street ${key}" style="--paint:${color}">
-    <div class="facade"><h2>${name}<small>${english}</small></h2>
-    <div class="canopy"></div>
-    <div class="showcase"><span>${a} ${b}</span><i></i><span>${c} ${d}</span></div>
-    </div>${button('visit',label)}</div>`;
+  if(key==='bank') return `<div class="bank-room">${$('#bank-room').innerHTML}
+    ${button('visit','还款','repay')}${button('visit','贷款','bank')}</div>`;
 }
 
 function updateClock() {
@@ -108,10 +101,10 @@ const activities={
   market:[['social','与松鼠聊天'],['story','听集市故事'],['charity','参加慈善义卖']]
 };
 const activityTime=key=>key==='wear'?0:timing.costs[key==='repay'?'bank':key];
-function showActivities() {
+function showActivities(service) {
   const key=parked()[0];
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
-  modal(parked()[1],'<p>'+intro+'</p>'+activities[key].map(([action,label])=>
+  modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
     button('activity',label+' · '+activityTime(action)+' 分钟',action,
       action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
