@@ -2578,7 +2578,7 @@ const shifts = {
 };
 const fuelRules = {
   capacity:100, legacyCapacity:30, perStop:1, price:1.50, low:.20, critical:.10,
-  rescueCost:50, rescueMinutes:60, rescueLevel:.50
+  rescueCost:50, rescueMinutes:60, rescueLitres:20
 };
 const timing = {
   days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
@@ -2630,12 +2630,12 @@ async function rescueVan(){
   if(!stranded() || driving) return;
   driving=true;
   if(desktop.open) desktop.close();
-  const {rescueCost,rescueMinutes,rescueLevel}=fuelRules;
+  const {rescueCost,rescueMinutes,rescueLitres}=fuelRules;
   const owed=Math.max(0,rescueCost-game.cash);
   game.cash=Math.max(0,game.cash-rescueCost);
   if(owed) game.debt=(game.debt||0)+owed;
   game.stop='fuel';
-  game.fuel=Math.round(tankCapacity*rescueLevel);
+  game.fuel=Math.min(tankCapacity,rescueLitres);
   current='cockpit';
   advanceTime(rescueMinutes);
   if(!game.finished) current='cockpit';
@@ -4679,7 +4679,7 @@ const bellGuide=(()=>{
     orders:['经营','接待与交付','点铃查食谱。点订单切换目标，可直接交付刚做好的餐品或托盘里的餐品。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
     outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
-    lowFuel:['出行','低油量与救援','油量不足时优先前往加油站。若无法抵达，救援会收取 $'+fuelRules.rescueCost+'，耗时 '+fuelRules.rescueMinutes+' 分钟，送至加油站并补到 '+fuelRules.rescueLevel*100+'%。余额不足的部分记为银行欠款。','油量不足，请及时加油。'],
+    lowFuel:['出行','低油量与救援','油量不足时优先前往加油站。若无法抵达，救援会收取 $'+fuelRules.rescueCost+'，耗时 '+fuelRules.rescueMinutes+' 分钟，送至加油站并补到 '+fuelRules.rescueLitres+' L。余额不足的部分记为银行欠款。','油量不足，请及时加油。'],
     fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
     fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
     books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
