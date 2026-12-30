@@ -138,15 +138,23 @@ const assert=require('node:assert/strict');
       assert.ok(checks.every(Boolean));
       await p.evaluate(()=>{
         game=freshGame(); game.open=true; game.time=600;
-        game.plan=[{guest:0,at:600,items:[1],initial:18}]; game.cursor=1;
-        game.queue=[{...game.plan[0],left:[1],patience:18}];
+        game.plan=[600,600,780].map((at,guest)=>({guest,at,items:[1],initial:18}));
+        game.cursor=2;
+        game.queue=game.plan.slice(0,2).map(q=>({...q,left:[1],patience:18}));
         game.made=1; game.plates=[0,null,null]; current='window'; render();
       });
       await click('serve',0);
+      assert.deepEqual(await p.evaluate(()=>[game.time===600+recipes[1][4],game.cursor,game.queue[0].guest]),[true,2,1]);
+      await p.evaluate(()=>{game.made=1;});
+      await click('serve',1);
+      assert.deepEqual(await p.evaluate(()=>[game.time,game.queue[0].guest,game.queue[0].patience,
+        loadGame().time,document.querySelector('main').inert]),[780,2,18,780,false]);
+      await p.evaluate(()=>{game.made=1;});
+      await click('serve',2);
       await p.waitForFunction(()=>!document.querySelector('main').inert);
       assert.deepEqual(await p.evaluate(()=>[game.cash,game.time,game.open,game.made,
         game.plates,document.body.classList.contains('afternoon'),loadGame().time]),
-        [206,960,false,null,[0,null,null],true,960]);
+        [218,960,false,null,[0,null,null],true,960]);
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
       await p.close();

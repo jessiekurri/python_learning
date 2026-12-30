@@ -259,7 +259,8 @@ const assert=require('node:assert/strict');
         advanceTime(195);
         check(game.queue[0].patience===3,'crossed arrival');
         advanceTime(3);
-        check(game.time===623 && game.missed===1,'penalty');
+        check(game.time===650 && game.missed===1 && game.queue.length===1 &&
+          game.queue[0].patience===8,'skip empty counter after timeout');
         game.day=99;advanceTime(1000,{rest:true});
         return [game.finished,current,game.day];
       });
