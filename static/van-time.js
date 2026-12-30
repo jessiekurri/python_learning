@@ -200,9 +200,16 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     }
     if (game.open) addScheduled();
   }
-  if (!rest && game.open && game.plan.length && !game.queue.length && game.cursor>=game.plan.length) {
-    game.time=s.close;
-    game.open=false;
+  // Skip only the idle gap after a departure, never another guest's wait.
+  if (!rest && game.open && game.cursor>0 && !game.queue.length) {
+    const next=game.plan[game.cursor];
+    if (next) {
+      game.time=Math.max(game.time,next.at);
+      addScheduled();
+    } else {
+      game.time=s.close;
+      game.open=false;
+    }
   }
   if (game.time>=s.end) endDay(save);
 }
