@@ -27,6 +27,13 @@ def export(destination):
             html = html.replace(f'"static/{name}"', f'"static/{name}?v={version}"')
         (destination / filename).write_text(html, encoding="utf-8")
 
+    # The camper embeds its economy and save loader in the HTML itself.
+    version = sha256((destination / "van.html").read_bytes()).hexdigest()[:12]
+    start = destination / "index.html"
+    start.write_text(start.read_text(encoding="utf-8").replace(
+        'href="van.html', f'href="van.html?v={version}'
+    ), encoding="utf-8")
+
     shutil.copytree(static, destination / "static", ignore=shutil.ignore_patterns(".*"))
     (destination / ".nojekyll").touch()
     for page in destination.glob("*.html"):
