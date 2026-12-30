@@ -1667,18 +1667,20 @@ body.still .icebox .door{transition:none}
       <path fill="#ffdb9e" d="M488 548L562 539L735 538L684 547Z"/>
       <path fill="none" stroke-width="5" d="M488 633L684 631L735 611M488 718L684 715L735 686"/>
 
-      <!-- Display table and three solid plinths -->
-      <path fill="#e5a576" d="M742 698L1386 688V953L742 976Z"/>
-      <path fill="#ffdda4" d="M742 698L824 652L1344 645L1386 688Z"/>
-      <g stroke-width="6">
-        <path fill="#d29569" d="M969 621L986 603V658L969 679Z"/>
-        <path fill="#ffdda4" d="M783 623L823 604L986 603L969 621Z"/>
-        <path fill="#f5bc87" d="M783 623L969 621V679L783 682Z"/>
-        <path fill="#ffdda4" d="M983 621L998 602L1157 601L1164 619Z"/>
-        <path fill="#f5bc87" d="M983 621L1164 619V676L983 679Z"/>
-        <path fill="#d29569" d="M1168 601L1177 618V676L1168 655Z"/>
-        <path fill="#ffdda4" d="M1168 601L1323 599L1353 617L1177 618Z"/>
-        <path fill="#f5bc87" d="M1177 618L1353 617V674L1177 676Z"/>
+      <!-- Match the ceiling slope (350,120) to (1693,152) around the cabinet center. -->
+      <g transform="translate(1064 0) matrix(1 0.023827252419955324 0 1 0 0) translate(-1064 0)">
+        <path fill="#e5a576" d="M742 693H1386V965H742Z"/>
+        <path fill="#ffdda4" d="M742 693L824 649H1344L1386 693Z"/>
+        <g stroke-width="6">
+          <path fill="#d29569" d="M969 620L986 602V658L969 678Z"/>
+          <path fill="#ffdda4" d="M783 620L823 602H986L969 620Z"/>
+          <path fill="#f5bc87" d="M783 620H969V678H783Z"/>
+          <path fill="#ffdda4" d="M983 620L998 602H1157L1164 620Z"/>
+          <path fill="#f5bc87" d="M983 620H1164V678H983Z"/>
+          <path fill="#d29569" d="M1168 602L1177 620V678L1168 658Z"/>
+          <path fill="#ffdda4" d="M1168 602H1323L1353 620H1177Z"/>
+          <path fill="#f5bc87" d="M1177 620H1353V678H1177Z"/>
+        </g>
       </g>
     </g>
   </svg>
