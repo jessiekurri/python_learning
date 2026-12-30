@@ -47,7 +47,7 @@ function trip(key,origin=game.stop) {
   return {direction,fuel:distance*fuelRules.perStop,minutes:distance*timing.costs.stop};
 }
 function townMap() {
-  return `${townArtwork()}<div class="lake">晴风小镇<br><small class="map-fuel">⛽ ${game.fuel} / ${tankCapacity} L${fuelMeter()}</small></div>
+  return `${townArtwork()}<div class="lake">晴风小镇</div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;

@@ -642,8 +642,6 @@ html:has(.workshop){overscroll-behavior-x:none}
  .hose path:last-child{animation:flow .55s linear infinite}
  @keyframes flow{to{stroke-dashoffset:-36}}
 }
-.map .map-fuel{display:block;white-space:nowrap;font-size:clamp(10px,2.7cqw,15px);letter-spacing:0}
-.map-fuel meter{display:block;width:100%;height:9px;margin-top:2px}
 .fuel-meter{--bar:#47bf86;appearance:none;background:#48394b;border:none;border-radius:12px;overflow:hidden}
 .fuel-meter[data-level=low]{--bar:#ffcd38}
 .fuel-meter[data-level=critical]{--bar:#ff524d}
@@ -992,12 +990,14 @@ body.still .icebox .door{transition:none}
 </style>
 <style>
 .cockpit{background:#624240;isolation:isolate}
-.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:linear-gradient(#87d4ff,#fff6ca);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
+.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
 .windshield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:100%}
-.evening .windshield{background:radial-gradient(circle at 73% 23%,#fff3cc 0 17px,transparent 18px),linear-gradient(#20284f,#936d97)}
-.evening .windshield svg{filter:brightness(.53) hue-rotate(28deg)}
-.evening .windshield svg>circle{display:none}
-.rearview{position:absolute;top:7%;left:50%;translate:-50%;width:clamp(106px,21%,200px);height:17%;border-radius:15px;border:6px solid #433848;background:linear-gradient(117deg,transparent 28%,#fff6 29% 39%,transparent 40% 45%,#fff6 46% 50%,transparent 51%),linear-gradient(#a7d7e5 60%,#78a793 60%)}
+.evening .windshield{background:radial-gradient(circle at 73% 23%,#fff4b8 0 17px,transparent 18px),linear-gradient(#151b42,#4d5079 70%)}
+.evening .windshield svg>path:first-of-type{fill:#2c3754}
+.evening .windshield svg>path:nth-of-type(2){fill:#344c53}
+.evening .windshield svg>:is(g,path:nth-of-type(n+3)){filter:brightness(.53) hue-rotate(28deg)}
+.evening .rearview{--sky-top:#252b61;--field:#344c53}
+.rearview{position:absolute;top:7%;left:50%;translate:-50%;width:clamp(106px,21%,200px);height:17%;border-radius:15px;border:6px solid #433848;background:linear-gradient(117deg,transparent 28%,#fff6 29% 39%,transparent 40% 45%,#fff6 46% 50%,transparent 51%),linear-gradient(var(--sky-top) 60%,var(--field,#78a793) 60%)}
 .rearview:before{content:"";position:absolute;bottom:100%;left:45%;width:10%;height:150%;background:#433848}
 .parking-sign{position:absolute;bottom:13%;right:12%;background:#fff5d7;border:3px solid #754b38;box-shadow:0 4px #a66c48;border-radius:10px;padding:5px 12px;font-size:clamp(13px,2vw,21px)}
 .parking-sign:after{content:"";position:absolute;left:45%;top:100%;width:10%;height:23px;background:#754b38}
@@ -1102,11 +1102,23 @@ body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield
 body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
 body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
 body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
-body:not([data-sky=sun]) :is(.windshield,.scenery) svg>circle{visibility:hidden}
-body:not(.evening):not([data-sky=sun]) :is(.windshield,#night .skylight){background:linear-gradient(var(--cloud),#ecf1ef)}
-body:not(.evening):not([data-sky=sun]) .outside{background:linear-gradient(var(--cloud),#e3e8eb 70%,var(--field,#aecb93) 70%)}
-body:not(.evening)[data-sky=sun] .outside{background:linear-gradient(#b7e6ff,#fff9cf 70%,var(--field,#b5da85) 70%)}
-body.afternoon[data-sky=sun] .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,var(--field,#b6bd77) 70%)}
+body:not([data-sky=sun]) .scenery svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
+body{
+ --sky-top:var(--cloud,#b7e6ff);
+ --sky-bottom:#e3e8eb;
+ --sun-disc:linear-gradient(transparent,transparent)
+}
+body[data-sky=sun]{--sky-bottom:#fff9cf}
+body[data-sky=sun]:not(.afternoon) .windshield{--sun-disc:radial-gradient(circle at 65% 24%,#fff2a4 0 clamp(18px,3.2vw,34px),transparent calc(clamp(18px,3.2vw,34px) + 1px))}
+body.afternoon{--sky-bottom:#efc7b2}
+body.afternoon[data-sky=sun] .windshield{--sun-disc:radial-gradient(circle at 60% 41%,#fff7bc 0 25px,transparent 26px)}
+body.afternoon[data-sky=sun]{
+ --sky-top:#ffbb92;
+ --sky-bottom:#ffe5ac;
+ --sun-disc:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px)
+}
+body:not(.evening) .outside{background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
 body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .outside,.skylight,.town-fair{position:relative}
 .precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
@@ -3716,7 +3728,7 @@ function trip(key,origin=game.stop) {
   return {direction,fuel:distance*fuelRules.perStop,minutes:distance*timing.costs.stop};
 }
 function townMap() {
-  return `${townArtwork()}<div class="lake">晴风小镇<br><small class="map-fuel">⛽ ${game.fuel} / ${tankCapacity} L${fuelMeter()}</small></div>
+  return `${townArtwork()}<div class="lake">晴风小镇</div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
@@ -4753,7 +4765,6 @@ function cockpitView() {
   const [,name,icon] = parked();
   return `<div class="windshield" aria-hidden="true">
     <svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMax slice">
-      <circle cx="535" cy="100" r="34" fill="#fff5bc"/>
       <path d="M0 173Q180 72 388 170T800 124V280H0" fill="#84bd93"/>
       <path d="M0 130Q150 224 385 155T800 160V280H0" fill="#b5d979"/>
       <path d="M98 280Q235 219 371 203T460 153H500Q613 201 480 228T419 280" fill="#ffdf9f" stroke="#fff4cc" stroke-width="7"/>

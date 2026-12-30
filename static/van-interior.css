@@ -19,11 +19,23 @@ body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield
 body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
 body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
 body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
-body:not([data-sky=sun]) :is(.windshield,.scenery) svg>circle{visibility:hidden}
-body:not(.evening):not([data-sky=sun]) :is(.windshield,#night .skylight){background:linear-gradient(var(--cloud),#ecf1ef)}
-body:not(.evening):not([data-sky=sun]) .outside{background:linear-gradient(var(--cloud),#e3e8eb 70%,var(--field,#aecb93) 70%)}
-body:not(.evening)[data-sky=sun] .outside{background:linear-gradient(#b7e6ff,#fff9cf 70%,var(--field,#b5da85) 70%)}
-body.afternoon[data-sky=sun] .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,var(--field,#b6bd77) 70%)}
+body:not([data-sky=sun]) .scenery svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
+body{
+ --sky-top:var(--cloud,#b7e6ff);
+ --sky-bottom:#e3e8eb;
+ --sun-disc:linear-gradient(transparent,transparent)
+}
+body[data-sky=sun]{--sky-bottom:#fff9cf}
+body[data-sky=sun]:not(.afternoon) .windshield{--sun-disc:radial-gradient(circle at 65% 24%,#fff2a4 0 clamp(18px,3.2vw,34px),transparent calc(clamp(18px,3.2vw,34px) + 1px))}
+body.afternoon{--sky-bottom:#efc7b2}
+body.afternoon[data-sky=sun] .windshield{--sun-disc:radial-gradient(circle at 60% 41%,#fff7bc 0 25px,transparent 26px)}
+body.afternoon[data-sky=sun]{
+ --sky-top:#ffbb92;
+ --sky-bottom:#ffe5ac;
+ --sun-disc:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px)
+}
+body:not(.evening) .outside{background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
 body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .outside,.skylight,.town-fair{position:relative}
 .precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
