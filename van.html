@@ -195,24 +195,27 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 
 /* In-scene objects share feedback without moving their hit areas or shadows.
    The boutique glass is drawn behind the display, separate from its button. */
-#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
   filter:brightness(var(--object-light,1)) var(--object-shadow,);
   transform:none;
   box-shadow:none;
   -webkit-tap-highlight-color:transparent;
 }
 @media(prefers-reduced-motion:no-preference){
-  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
     transition:filter .12s ease-out;
   }
 }
 @media(hover:hover){
   #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:hover,
+  #scene.bedroom:has(.storage-closet:hover) .closet-body,
   #scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
 }
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):focus-visible,
+#scene.bedroom:has(.storage-closet:focus-visible) .closet-body,
 #scene .boutique:has(.room-mirror:focus-visible) .mirror-glass{--object-light:1.17}
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:active,
+#scene.bedroom:has(.storage-closet:active) .closet-body,
 #scene .boutique:has(.room-mirror:active) .mirror-glass{--object-light:.88}
 
 </style>
@@ -1170,7 +1173,7 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .bedroom .storage-closet{left:72.7%;width:9.2%;top:24%;height:42%;padding-bottom:6%;font-size:clamp(10px,1.5vw,16px)}
 .bedroom .storage-drawers{left:45.5%;top:52%;width:11%;height:16%}
 .nightstand .storage-bedside{inset:22% 0 0;width:100%;height:78%}
-.bedroom :is(.storage-drawers,.storage-closet,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
+.bedroom :is(.storage-drawers,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
 @media(max-width:600px){
  .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
 }
@@ -1208,12 +1211,13 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
   <svg class="room-storage" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
     <path class="floor-shade" d="M707 349L724 367H824L819 349ZM883 399L960 445L975 437L953 413Z"/>
     <g stroke="#653d33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
-      <!-- Tall cupboard and freestanding mirror -->
-      <path fill="#bc7955" d="M709 125L728 109V357L709 348Z"/>
-      <rect x="727" y="107" width="92" height="250" rx="9" fill="#f2b985"/>
-      <rect x="721" y="104" width="104" height="15" rx="6" fill="#ffc58c"/>
-      <path d="M773 120V354" fill="none"/>
-      <g fill="#ffe18d"><circle cx="760" cy="235" r="6"/><circle cx="786" cy="235" r="6"/></g>
+      <g class="closet-body">
+        <path fill="#bc7955" d="M709 125L728 109V357L709 348Z"/>
+        <rect x="727" y="107" width="92" height="250" rx="9" fill="#f2b985"/>
+        <rect x="721" y="104" width="104" height="15" rx="6" fill="#ffc58c"/>
+        <path d="M773 120V354" fill="none"/>
+        <g fill="#ffe18d"><circle cx="760" cy="235" r="6"/><circle cx="786" cy="235" r="6"/></g>
+      </g>
       <g class="drawers">
       <rect class="floor-shade" x="454" y="350" width="116" height="15" rx="6"/>
       <rect x="457" y="277" width="111" height="80" rx="6" fill="#f2b985"/>
