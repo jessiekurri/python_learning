@@ -119,6 +119,13 @@ const assert=require('node:assert/strict');
       await click('#town-app [data-key=books]');
       await p.waitForSelector('#scene.visit');
       assert.equal(await p.evaluate(()=>game.stop),'books');
+      assert.deepEqual(await bounds('#scene'),box);
+      const read=await bounds('.bookshop [data-act=visit]');
+      assert.ok(read.x>=box.x && read.y>=box.y && read.x+read.width<=box.x+box.width && read.y+read.height<=box.y+box.height);
+      const afterReading=await p.evaluate(()=>game.time+timing.costs.books);
+      await click('.bookshop [data-act=visit]');
+      await click('[data-act=activity][data-key=books]');
+      assert.equal(await p.evaluate(()=>game.time),afterReading);
       await click('header [data-key=cockpit]');
       for(const key of await p.evaluate(()=>stops.map(s=>s[0]))) {
         await p.evaluate(k=>{game.stop=k;render();},key);

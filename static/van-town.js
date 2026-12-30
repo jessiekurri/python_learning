@@ -42,12 +42,12 @@ function supermarket() {
 
 const storefronts = {
   fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
-  books:['PAPER & TALES','📚','📖','📚','🪴','#92be93'],
   bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db']
 };
 function destination() {
   const [key,name,,,,,label] = parked();
   if(['garage','repair','fuel'].includes(key)) return workshop(key);
+  if(key==='books') return `<div class="bookshop">${$('#bookshop').innerHTML}${button('visit',label)}</div>`;
   if(key==='market') return `<div class="town-fair">${$('#town-fair').innerHTML}${button('visit',label)}</div>`;
   const [english,a,b,c,d,color] = storefronts[key];
   return `<div class="street ${key}" style="--paint:${color}">
