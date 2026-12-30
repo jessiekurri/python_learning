@@ -122,6 +122,10 @@ function render(message='') {
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
   const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
   const hint=tip && !message.includes('存档') ? tip : message;
+  if (playing && lowFuel() && !message && ['map','cockpit','visit','store'].includes(current)) {
+    $('footer').textContent=fuelReminder()+(current==='map'?' · 点地图外关闭':'');
+    return;
+  }
   if (current==='map' && !message) {
     $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
     return;
@@ -204,6 +208,7 @@ function openSlot(slot, creating, name='') {
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
   current = 'bedroom';
   if (creating) return wakeUp();
+  if (stranded()) return rescueVan();
   saveGame();
   render();
 }
@@ -254,7 +259,7 @@ document.addEventListener('click', async event => {
     case 'create': return nameSlot(Number(key),true,true);
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key,control.closest('#town-app') || scene);
+    case 'drive': return requestTrip(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'restock': return addToBasket();
@@ -268,7 +273,7 @@ document.addEventListener('click', async event => {
       if (parked()[0]==='store') { current='store'; break; }
       current='map';
       render();
-      return drive('store');
+      return requestTrip('store');
     case 'make':
       if (needsMoreIngredients()) return;
       return renderMadeDish();
@@ -288,7 +293,7 @@ document.addEventListener('click', async event => {
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
     case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
-    case 'tank': return previewFuel(control);
+    case 'tank': return chooseFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': return showActivities(key);
     case 'activity': return performActivity(key);

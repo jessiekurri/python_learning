@@ -60,7 +60,7 @@ function lastSlot() {
 }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
-  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  const g={mode,tankCapacity,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
   return g;
@@ -70,7 +70,9 @@ function loadGame(slot = activeSlot) {
     // Read older shared slots only in their original mode. Keep the original intact.
     const saved = JSON.parse(localStorage.getItem(saveKey(slot)) ?? localStorage.getItem('mimi.van.' + slot));
     if (!saved || (saved.mode ?? 'easy') !== entryMode) return null;
-    saved.fuel ??= tankCapacity;
+    const prior=saved.tankCapacity || fuelRules.legacyCapacity;
+    saved.fuel=Math.max(0,Math.min(tankCapacity,Math.round((saved.fuel??prior)*tankCapacity/prior)));
+    saved.tankCapacity=tankCapacity;
     saved.trim ??= defaultTrim();
     saved.stock = {...emptyStock(), ...saved.stock};
     if (!saved.queue) {

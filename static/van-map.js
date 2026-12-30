@@ -39,14 +39,15 @@ function townArtwork() {
   </svg>`;
 }
 
-function trip(key) {
+function trip(key,origin=game.stop) {
   const size=stops.length;
-  const forward=(stops.findIndex(s=>s[0]===key)-stops.indexOf(parked())+size)%size;
+  const forward=(stops.findIndex(s=>s[0]===key)-stops.findIndex(s=>s[0]===origin)+size)%size;
   const direction=forward===size/2?(game.direction||1):forward<size/2?1:-1;
-  return {direction,fuel:forward?1:0,minutes:Math.min(forward,size-forward)*timing.costs.stop};
+  const distance=Math.min(forward,size-forward);
+  return {direction,fuel:distance*fuelRules.perStop,minutes:distance*timing.costs.stop};
 }
 function townMap() {
-  return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
+  return `${townArtwork()}<div class="lake">晴风小镇<br><small class="map-fuel">⛽ ${game.fuel} / ${tankCapacity} L${fuelMeter()}</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
@@ -55,6 +56,7 @@ function townMap() {
 function placeCamper(surface) {
   const [,,,x,y] = parked();
   Object.assign(surface.querySelector('#camper').style,position(x,y));
+  surface.querySelector('#camper').style.transform='scaleX('+(-(game.direction||1))+')';
   const [roof,body,base]=game.trim.panels.map(paintColor);
   surface.querySelector('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
 }
@@ -62,6 +64,7 @@ function placeCamper(surface) {
 async function drive(key, surface = scene) {
   if (game.open || driving) return;
   const {direction,minutes,fuel}=trip(key);
+  if (fuel>game.fuel) return;
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
@@ -87,6 +90,10 @@ async function drive(key, surface = scene) {
       return position(x,y);
     });
     try {
+      if (direction!==(game.direction||1)) {
+        await marker.animate([{transform:'scaleX('+direction+')'},{transform:'scaleX('+(-direction)+')'}],
+          {duration:300,easing:'ease-in-out',fill:'forwards'}).finished;
+      }
       await marker.animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
     } catch (error) {
       driving = false;
@@ -107,5 +114,6 @@ async function drive(key, surface = scene) {
   game.stop = key;
   current = key==='store'?'store':'visit';
   advanceTime(minutes);
+  if (!game.finished && stranded()) return rescueVan();
   render(saveGame()?'':'停车位置未保存。');
 }

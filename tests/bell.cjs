@@ -34,6 +34,7 @@ const assert=require('node:assert/strict');
       await p.evaluate(()=>{current='map';render();});
       assert.match(await p.innerText('[data-act=drive][data-key=fashion]'),/10分 · 1L/);
       await click('[data-act=drive][data-key=fashion]');
+      await click('.confirm-trip');
       await p.waitForSelector('#scene.visit');
       await act('visit');
       const [cash,t]=await p.evaluate(()=>[game.cash,game.time]);
@@ -50,6 +51,7 @@ const assert=require('node:assert/strict');
 
       await p.evaluate(()=>{current='map';render();});
       await click('[data-act=drive][data-key=store]');
+      await click('.confirm-trip');
       await p.waitForSelector('#scene.store');
       await click('[data-act=buy][data-key=milk]');await act('basket');await act('checkout');
       await p.evaluate(()=>{
