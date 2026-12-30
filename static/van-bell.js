@@ -30,7 +30,10 @@ const bellGuide=(()=>{
     ['serve','交付订单','点顾客交付成品，完成一整单']
   ];
   const ornaments={
-    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
+    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:[`<svg aria-hidden="true" width="1.2em" height="1em" viewBox="0 0 36 30">
+      <path fill="#ffd128" stroke="#df9418" stroke-linejoin="round" d="M4 22 1 3 11 13 18 1 25 13 35 3 32 22ZM4 25H32V29H4Z"/>
+      <path fill="#d82438" d="m8 17 2-3 2 3-2 3zm7 0 3-4 3 4-3 4zm9 0 2-3 2 3-2 3z"/>
+    </svg>`,'蜂蜜皇冠',9]
   };
   const data=()=>game.bell??={seen:[],done:[],owned:[],wear:'',tips:false};
   function finish(id) {

@@ -2567,11 +2567,28 @@ function portraitMesh(cat,wear) {
       for(const s of [-1,1]) oval(.18*s,1.17,0,.216,.096,.12,0x80ce76);
     }
     if(wear==='crown'){
-      lathe([[.78,.38],[1.04,.435],[1.04,0]],0xffb330);
-      for(let i=0;i<6;i++){
-        const x=.37*Math.sin(i*tau/6),z=.37*Math.cos(i*tau/6);
-        lathe([[1,.18,.18,x,z],[1.32,0,0,x,z]],0xffc840);
-        oval(x,1.31,z,.054,.054,.054,0xff7863);
+      // A folded gold rim with a low back so only three points show from the front.
+      lathe([[.77,.135],[.77,.425],[.86,.425],[.875,.405],[.89,.425],[1.04,.435],[1.04,0]],0xffc327,40);
+      function rim(i,inside){
+        const t=i*tau/40;
+        const peak=i<=5||i>=35 ? .44 : i>=15&&i<=25 ? .04 : .31;
+        const h=Math.abs(i%10-5)/5*peak;
+        const r=.435+h*.42-(inside ? .034 : 0);
+        return [r*Math.sin(t),1.04+h,r*Math.cos(t)];
+      }
+      function strip(a,b,c,d,color){
+        faces.push([a,b,c,color],[a,c,d,color]);
+      }
+      for(let i=0;i<40;i++){
+        const a=rim(i,false),b=rim(i+1,false),c=rim(i+1,true),d=rim(i,true);
+        const base=j=>[.425*Math.sin(j*tau/40),.89,.425*Math.cos(j*tau/40)];
+        strip(base(i),base(i+1),b,a,0xffd32c);
+        strip(base(i+1),base(i),d,c,0xe99b1c);
+        strip(a,b,c,d,0xffe577);
+      }
+      for(const side of [-1,0,1]){
+        const angle=side*.69;
+        oval(.433*Math.sin(angle),.987,.433*Math.cos(angle),.051,.064,.051,0xe02939,12);
       }
     }
   }
@@ -5056,7 +5073,10 @@ const bellGuide=(()=>{
     ['serve','交付订单','点顾客交付成品，完成一整单']
   ];
   const ornaments={
-    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
+    bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:[`<svg aria-hidden="true" width="1.2em" height="1em" viewBox="0 0 36 30">
+      <path fill="#ffd128" stroke="#df9418" stroke-linejoin="round" d="M4 22 1 3 11 13 18 1 25 13 35 3 32 22ZM4 25H32V29H4Z"/>
+      <path fill="#d82438" d="m8 17 2-3 2 3-2 3zm7 0 3-4 3 4-3 4zm9 0 2-3 2 3-2 3z"/>
+    </svg>`,'蜂蜜皇冠',9]
   };
   const data=()=>game.bell??={seen:[],done:[],owned:[],wear:'',tips:false};
   function finish(id) {
