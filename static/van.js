@@ -308,6 +308,7 @@ document.addEventListener('click', async event => {
     default: {
       const target = action === 'add' ? control.querySelector('b').getBoundingClientRect() : null;
       const message = act(action,key);
+      if (action==='make') openFridgeForTray();
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       if (target) {
         reachIngredient(target);

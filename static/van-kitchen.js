@@ -14,11 +14,11 @@ function orderTicket() {
 }
 function plating() {
   const bowl=game.made===null ? game.tray.map(k=>ingredients[k][0]).join('') || '🥣' :
-    game.made<0?'💩':recipes[game.made][0];
+    game.made<0?'💩':dishIcon(game.made);
   const plates=game.plates.map((i,slot)=>{
     const label='托盘 '+(slot+1)+' · '+(i===null?'空':recipes[i][1]);
     return `<button data-act="plate" data-key="${slot}" title="${label}" aria-label="${label}"
-      aria-pressed="${game.selected===slot}">${i===null?'＋':recipes[i][0]}</button>`;
+      aria-pressed="${game.selected===slot}">${i===null?'＋':dishIcon(i)}</button>`;
   });
   return `<div class="plating">
     <button data-act="undo" aria-label="放回最后一份食材" ${game.tray.length?'':'disabled'}>${bowl}</button>
@@ -62,6 +62,10 @@ function toggleFridge(control) {
   toggle.textContent = fridgeOpen ? '关门' : '冰箱';
   toggle.setAttribute('aria-expanded',fridgeOpen);
 }
+// Show the cold shelves when an unfinished recipe still needs something inside.
+function openFridgeForTray() {
+  if (game.made===null && game.tray.length && missingIngredients(game.tray).some(k=>aisles[0][2].includes(k))) fridgeOpen=true;
+}
 function availableStock(key) {
   // A portion on the tray is reserved until the recipe is made.
   return Math.max(0,game.stock[key] - game.tray.filter(k=>k===key).length);
@@ -97,6 +101,7 @@ async function crushIce(control) {
   }
   if (!control.isConnected || control.closest('[inert]')) return;
   const message=act('make');
+  openFridgeForTray();
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
 

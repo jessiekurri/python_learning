@@ -79,6 +79,8 @@ body.still .icebox .door{transition:none}
 .plates{display:flex;gap:4px;padding-left:7px;border-left:2px solid #aa6637}
 .plates button{min-width:50px;background:#fffaf1;font-size:20px;border-radius:12px}
 .plates [aria-pressed=true]{background:#fff188;outline:2px solid #fff}
+.dish{position:relative;display:inline-block}
+.dish-mark{position:absolute;right:-.45em;bottom:-.3em;font-size:.55em;font-style:normal;line-height:1;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 0 1px #fff)}
 .window .guest button{width:100%;border:0;box-shadow:none;padding:0;background:transparent;color:inherit;line-height:1.15}
 .window .guest strong{display:grid;place-content:center;min-height:0;padding:3px 0;background:var(--paper);font-size:14px}
 .window .guest [aria-pressed=true] strong{background:#ffdb7c}

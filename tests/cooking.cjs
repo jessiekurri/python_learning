@@ -36,12 +36,28 @@ const assert=require('node:assert/strict');
       assert.equal((await state()).made,-1);
       await click('trash');
       assert.equal((await state()).stock.mango,6);
-      await click('fridge');
+      // An unfinished recipe keeps its ingredients and opens the closed fridge.
+      await click('add','mango');await click('make');
+      let unfinished=await state();
+      assert.equal(unfinished.made,null);
+      assert.deepEqual(unfinished.tray,['mango']);
+      assert.equal(unfinished.stock.mango,6);
+      assert.equal(await p.locator('#scene .icebox.open').count(),1);
+      assert.match(await p.locator('footer').innerText(),/冰箱/);
+      await click('undo');
+      await click('add','coconut');await click('make');
+      unfinished=await state();
+      assert.deepEqual([unfinished.made,unfinished.tray,unfinished.stock.coconut],[null,['coconut'],8]);
+      assert.doesNotMatch(await p.locator('footer').innerText(),/冰箱/);
+      await click('undo');
       await p.waitForTimeout(450);
       await click('add','ice');await click('add','mango');await click('make');
       assert.equal((await state()).made,1);
       await click('plate',0);await click('plate',0);await click('plate',2);
       assert.deepEqual((await state()).plates,[null,null,1]);
+      // Dishes sharing an emoji still look different on the trays.
+      assert.ok(await p.evaluate(()=>new Set(recipes.map((_,i)=>dishIcon(i))).size===recipes.length));
+      assert.equal(await p.locator('#scene .plates [data-key="2"] .dish-mark').innerText(),'🥭');
       await p.evaluate(()=>{
         game.open=true;game.time=600;game.plan=[];
         game.plates=[0,0,1];game.made=3;
