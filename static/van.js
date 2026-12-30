@@ -99,7 +99,7 @@ function render(message='') {
   scene.innerHTML = views[current]();
   if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
-  if (current==='window') paintBell(scene);
+  if (current==='window' || current==='store') paintBell(scene);
   const tip=bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
@@ -124,7 +124,7 @@ function render(message='') {
     $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
     return;
   }
-  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点服务铃按清单备货',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -255,11 +255,8 @@ document.addEventListener('click', async event => {
     case 'drive': return drive(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
-    case 'buy':
-      $('footer').textContent=act('buy',key);
-      refreshMarket(key);
-      saveGame();
-      return;
+    case 'restock': return addToBasket();
+    case 'buy': return addToBasket(key);
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];

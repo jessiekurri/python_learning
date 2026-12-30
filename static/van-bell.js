@@ -6,7 +6,7 @@ const bellGuide=(()=>{
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
     window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
     map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
-    store:['出行','采购食材','滑动切换货架。点食材加入购物篮，在结账台支付后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动逛货架，选好后去结账台。'],
+    store:['出行','采购食材','滑动切换货架。点食材逐包加购，或点超市服务铃按购买清单补齐各区预计缺货。结账后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
     kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
     orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
@@ -114,6 +114,9 @@ const bellGuide=(()=>{
     return `<span class="bell-model" aria-hidden="true"><canvas width="240" height="190"></canvas>
       <i></i><i></i><b>${ornaments[data().wear]?.[0]||''}</b></span>`;
   }
+  function marketBell() {
+    return `<button class="call-bell" data-act="restock" aria-label="服务铃，按购买清单一键备货">${model()}<strong>一键备货</strong></button>`;
+  }
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
   }
@@ -175,7 +178,7 @@ const bellGuide=(()=>{
     }
     scene.querySelector('.icebox').classList.toggle('wanted',aisles[0][2].some(needed));
   });
-  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,open,paused:()=>panel.open};
+  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,marketBell,open,paused:()=>panel.open};
 })();
 
 // Revolve the bell profile and project its rings with a fixed, slightly elevated camera.

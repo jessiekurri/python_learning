@@ -145,3 +145,18 @@
 .basket-list div{display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-bottom:1px dashed #daae7f}
 .basket-list+p{margin:8px 0 0}
 #inventory .basket-list [data-act=less]{line-height:1.5}
+
+.market-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
+.market-actions [data-act=basket]{margin:0}
+.market-actions .call-bell .bell-model{width:50px}
+.market-actions strong{white-space:nowrap;color:var(--ink)}
+.flying-ingredient{position:absolute;translate:-50% -50%;z-index:5;pointer-events:none;font:30px/1 system-ui;filter:drop-shadow(0 3px 2px #64341040)}
+.supplies div{align-items:center;gap:4px}
+.supplies small{letter-spacing:0;font-size:12px;margin-top:3px}
+.supplies b{white-space:nowrap}
+@media(max-width:600px),(max-height:540px){
+ .market-actions{gap:6px}
+ .market-actions .call-bell .bell-model{width:38px}
+ .market-actions strong{font-size:12px}
+ .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
+}
