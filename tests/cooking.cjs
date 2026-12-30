@@ -16,6 +16,10 @@ const assert=require('node:assert/strict');
         game.tutorial=null;
         current='bedroom';render();
       });
+      assert.deepEqual(await p.evaluate(()=>recipes.map(d=>d[2])),
+        [7,6,4,8,7,5,6,6,5,5,5,4,8,7,3,3,5,7]);
+      assert.deepEqual(await p.evaluate(()=>['peach','banana','mango','egg'].map(k=>
+        [ingredients[k][2],packSize(k)])),[[3,3],[2,4],[4,3],[3,6]]);
       const box=await p.locator('#scene').boundingBox();
       await p.evaluate(()=>{
         for(const k in game.stock) game.stock[k]=8;
@@ -62,7 +66,7 @@ const assert=require('node:assert/strict');
       assert.deepEqual(await p.evaluate(()=>loadGame().queue[1].left),[1]);
       await click('serve',1);
       const done=await state();
-      assert.equal(done.cash,before.cash+23);
+      assert.equal(done.cash,before.cash+13);
       assert.equal(done.time,before.time+6);
       assert.equal(done.served,1);
       assert.equal(done.queue.length,2);
