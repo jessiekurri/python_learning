@@ -42,7 +42,7 @@ function addWeather(root){
   const {sky}=forecast(game);
   const snow=sky==='snow';
   if(!snow && sky!=='rain' && sky!=='storm') return;
-  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.onboard-map')){
+  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.map-weather')){
     if(pane.querySelector('.precipitation')) continue;
     const layer=document.createElement('div');
     layer.className='precipitation';

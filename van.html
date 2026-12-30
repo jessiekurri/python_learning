@@ -1192,6 +1192,11 @@ body.evening{--orb-color:#fff9e2;--orb-halo:#eeeaff33}
 }
 body:not([data-sky=sun]) :is(.windshield,.outside,.street,.skylight)::before,
 body:not([data-sky=sun]) .sky-disc{display:none}
+/* Both town maps use the same layer below the stops and van. */
+.map-weather{position:absolute;inset:0;pointer-events:none}
+.afternoon .map-weather{background:linear-gradient(#ffab7859,#ffcf871a)}
+.evening .map-weather{background:linear-gradient(#191e4b33,transparent)}
+.afternoon :is(#town-app,.onboard-map){background:#efb59f}
 .scenery{background:#a7e2f6;--orb-x:66%}
 .scenery svg{position:relative}
 .windshield{--orb-x:65%;--orb-y:24%}
@@ -3740,7 +3745,8 @@ function trip(key,origin=game.stop) {
   return {direction,fuel:distance*fuelRules.perStop,minutes:distance*timing.costs.stop};
 }
 function townMap() {
-  return `${townArtwork()}<div class="lake">晴风小镇</div>
+  return `${townArtwork()}<div class="map-weather" aria-hidden="true"></div>
+  <div class="lake">晴风小镇</div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
@@ -4483,6 +4489,7 @@ function openMap() {
   bellGuide.finish('map');
   bellGuide.learn('map');
   townApp.innerHTML = townMap();
+  addWeather(townApp);
   placeCamper(townApp);
   showApp('town-app');
 }
@@ -4857,7 +4864,7 @@ function addWeather(root){
   const {sky}=forecast(game);
   const snow=sky==='snow';
   if(!snow && sky!=='rain' && sky!=='storm') return;
-  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.onboard-map')){
+  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.map-weather')){
     if(pane.querySelector('.precipitation')) continue;
     const layer=document.createElement('div');
     layer.className='precipitation';
