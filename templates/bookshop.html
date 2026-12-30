@@ -1,13 +1,14 @@
 <template id="bookshop">
   <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="书店，两侧和后墙是书柜，左侧是收银台和报刊架，中央是食谱架和展示台，右侧是阅读区">
     <g stroke="#654238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
+      {% set right_slope = (169-270)/(1928-1653) %}
+      {% set edges=[(-8,128,783),(236,203,716),(392,251,672),(720,256,665),(1028,260,658),(1318,265,651),(1653,270,644),(1760,270+107*right_slope,677),(1928,169,730)] %}
       <path fill="#fff5d9" stroke="none" d="M0 0H1920V1080H0Z"/>
-      <path fill="#ffe3bb" d="M-10 -10H70L350 120V690H-10ZM1930 22L1693 152V680H1930Z"/>
+      <path fill="#ffe3bb" d="M-10 -10H70L350 120V690H-10ZM1930 {{ 152+(1930-1693)*right_slope }}L1693 152V680H1930Z"/>
       <path fill="#ffedcc" d="M350 120L1693 152V690H350Z"/>
       <path fill="#edb984" stroke="none" d="M-10 645H1930V1090H-10Z"/>
 
       <!-- Each shelf follows the top and bottom edges of its own wall. -->
-      {% set edges=[(-8,128,783),(236,203,716),(392,251,672),(720,256,665),(1028,260,658),(1318,265,651),(1653,270,644),(1760,230,677),(1928,169,730)] %}
       {% for x,t,b in edges[:-1] %}
         {% set bay=loop.index0 %}
         {% set X,T,B=edges[bay+1] %}
