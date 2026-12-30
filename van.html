@@ -436,10 +436,12 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .books .showcase span,.repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
 .bank .canopy{background:#f6ebcf;border-radius:0}
 .bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
-.street.fair .showcase,.fuel .showcase{background:#fff4dd}
-.street.fair{gap:24px}
-.street.fuel .canopy,.street.fair .canopy{height:50px}
-.street.fuel .showcase span,.street.fair .showcase span{border:none;background:none}
+.fuel .showcase{background:#fff4dd}
+.town-fair,.town-fair svg{display:block;width:100%;height:100%}
+.town-fair button{position:absolute;bottom:4%;left:2%;padding:6px 14px;font-size:clamp(12px,1.6vw,17px)}
+.evening .town-fair svg{filter:brightness(.65) saturate(.75)}
+.street.fuel .canopy{height:50px}
+.street.fuel .showcase span{border:none;background:none}
 .evening{background:linear-gradient(#181b41,#464b79)}
 .scenery .stars{display:none}
 .evening .scenery .stars{display:inline}
@@ -1094,6 +1096,423 @@ body.still .icebox .door{transition:none}
       <rect x="497" y="404" width="309" height="36" rx="6" fill="#edab76"/>
       <path fill="#ffc58c" d="M493 399L516 371Q519 368 527 368H767Q775 368 778 371L811 399V414Q811 420 803 420H501Q493 420 493 414Z"/>
       <path d="M494 402H810" fill="none"/>
+    </g>
+  </svg>
+</template>
+<template id="town-fair">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="集市中央通道，两侧是整齐排列的摊位">
+    <!-- Coordinates relative to the vanishing point. Each bay is the same
+         width in world space. Project its two ends at their own depths. -->
+    <g transform="translate(960 502)" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-960" y="-502" width="1920" height="1080" fill="#fff6e2"/>
+      <g stroke="#e3cdb0" stroke-width="3">
+
+        <path d="M0 0L-1260 -502M0 0L-2310 578"/>
+
+        <path d="M0 0L-1050 -502M0 0L-1925 578"/>
+
+        <path d="M0 0L-840 -502M0 0L-1540 578"/>
+
+        <path d="M0 0L-630 -502M0 0L-1155 578"/>
+
+        <path d="M0 0L-420 -502M0 0L-770 578"/>
+
+        <path d="M0 0L-210 -502M0 0L-385 578"/>
+
+        <path d="M0 0L0 -502M0 0L0 578"/>
+
+        <path d="M0 0L210 -502M0 0L385 578"/>
+
+        <path d="M0 0L420 -502M0 0L770 578"/>
+
+        <path d="M0 0L630 -502M0 0L1155 578"/>
+
+        <path d="M0 0L840 -502M0 0L1540 578"/>
+
+        <path d="M0 0L1050 -502M0 0L1925 578"/>
+
+        <path d="M0 0L1260 -502M0 0L2310 578"/>
+
+
+
+        <path d="M-960 -500.0H960M-960 550.0H960"/>
+
+
+        <path d="M-960 -384.6153846153846H960M-960 423.0769230769231H960"/>
+
+
+        <path d="M-960 -312.5H960M-960 343.75H960"/>
+
+
+        <path d="M-960 -263.15789473684214H960M-960 289.47368421052636H960"/>
+
+
+        <path d="M-960 -227.27272727272725H960M-960 250.0H960"/>
+
+
+        <path d="M-960 -200.0H960M-960 220.00000000000003H960"/>
+
+
+        <path d="M-960 -178.57142857142858H960M-960 196.42857142857144H960"/>
+
+
+        <path d="M-960 -161.29032258064515H960M-960 177.4193548387097H960"/>
+
+
+        <path d="M-960 -147.05882352941177H960M-960 161.76470588235296H960"/>
+
+
+        <path d="M-960 -135.13513513513516H960M-960 148.64864864864867H960"/>
+
+
+        <path d="M-960 -125.0H960M-960 137.5H960"/>
+
+
+        <path d="M-960 -116.27906976744187H960M-960 127.90697674418607H960"/>
+
+
+        <path d="M-960 -108.69565217391305H960M-960 119.56521739130436H960"/>
+
+
+        <path d="M-960 -102.0408163265306H960M-960 112.24489795918367H960"/>
+
+
+        <path d="M-960 -96.15384615384615H960M-960 105.76923076923077H960"/>
+
+
+        <path d="M-960 -90.9090909090909H960M-960 100.0H960"/>
+
+
+        <path d="M-960 -86.20689655172414H960M-960 94.82758620689657H960"/>
+
+      </g>
+      <rect x="-960" y="-92" width="1920" height="138" fill="#fffaf0" stroke="#a7795b" stroke-width="5"/>
+      <defs>
+        <g id="fair-row" stroke="#684638" stroke-width="6">
+          <path fill="#ffebcb" d="M-960 -502L-67 -42V46L-960 520Z"/>
+
+
+
+
+          <g transform="scale(0.11363636363636363)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-436.25531914893617 -245.27659574468086H-1160.8510638297873Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-436.25531914893617 -329.531914893617V-245.27659574468086L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-469.95744680851067 161.0212765957447H-1151.4893617021278Z"/>
+            <path fill="#d89969" d="M-502 172L-469.95744680851067 161.0212765957447V368.8510638297872L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-469.95744680851067 161.0212765957447V177.87234042553192L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.12195121951219513)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-434.22727272727263 -244.1363636363636H-1155.4545454545453Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-434.22727272727263 -327.99999999999994V-244.1363636363636L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-467.7727272727272 160.27272727272725H-1146.1363636363635Z"/>
+            <path fill="#d89969" d="M-502 172L-467.7727272727272 160.27272727272725V367.13636363636357L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-467.7727272727272 160.27272727272725V177.0454545454545L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.13157894736842105)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-431.90243902439033 -242.82926829268297H-1149.268292682927Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-431.90243902439033 -326.24390243902445V-242.82926829268297L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-465.2682926829269 159.41463414634148H-1140.0000000000002Z"/>
+            <path fill="#d89969" d="M-502 172L-465.2682926829269 159.41463414634148V365.17073170731715L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-465.2682926829269 159.41463414634148V176.09756097560978L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.14285714285714285)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-429.2105263157895 -241.3157894736842H-1142.1052631578948Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-429.2105263157895 -324.2105263157895V-241.3157894736842L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-462.36842105263156 158.42105263157893H-1132.8947368421052Z"/>
+            <path fill="#d89969" d="M-502 172L-462.36842105263156 158.42105263157893V362.89473684210526L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-462.36842105263156 158.42105263157893V175.0L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.15625)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-426.0571428571428 -239.54285714285714H-1133.7142857142858Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-426.0571428571428 -321.8285714285714V-239.54285714285714L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-458.97142857142853 157.25714285714284H-1124.5714285714284Z"/>
+            <path fill="#d89969" d="M-502 172L-458.97142857142853 157.25714285714284V360.2285714285714L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-458.97142857142853 157.25714285714284V173.71428571428572L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.1724137931034483)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-422.31249999999994 -237.43749999999997H-1123.7499999999998Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-422.31249999999994 -318.99999999999994V-237.43749999999997L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-454.93749999999994 155.87499999999997H-1114.6874999999998Z"/>
+            <path fill="#d89969" d="M-502 172L-454.93749999999994 155.87499999999997V357.06249999999994L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-454.93749999999994 155.87499999999997V172.18749999999997L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.1923076923076923)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-417.79310344827593 -234.89655172413796H-1111.7241379310346Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-417.79310344827593 -315.58620689655174V-234.89655172413796L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-450.06896551724145 154.20689655172416H-1102.7586206896553Z"/>
+            <path fill="#d89969" d="M-502 172L-450.06896551724145 154.20689655172416V353.2413793103449L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-450.06896551724145 154.20689655172416V170.34482758620692L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.2173913043478261)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-412.23076923076917 -231.76923076923075H-1096.9230769230767Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-412.23076923076917 -311.38461538461536V-231.76923076923075L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-444.076923076923 152.15384615384613H-1088.0769230769229Z"/>
+            <path fill="#d89969" d="M-502 172L-444.076923076923 152.15384615384613V348.5384615384615L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-444.076923076923 152.15384615384613V168.07692307692304L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.25)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-405.21739130434787 -227.82608695652175H-1078.2608695652175Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-405.21739130434787 -306.0869565217392V-227.82608695652175L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-436.5217391304348 149.56521739130437H-1069.5652173913045Z"/>
+            <path fill="#d89969" d="M-502 172L-436.5217391304348 149.56521739130437V342.60869565217394L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-436.5217391304348 149.56521739130437V165.21739130434784L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.29411764705882354)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-396.09999999999997 -222.7H-1054.0Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-396.09999999999997 -299.2V-222.7L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-426.7 146.2H-1045.5Z"/>
+            <path fill="#d89969" d="M-502 172L-426.7 146.2V334.9L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-426.7 146.2V161.5L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.35714285714285715)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-383.7647058823529 -215.76470588235293H-1021.1764705882352Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-383.7647058823529 -289.88235294117646V-215.76470588235293L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-413.4117647058823 141.6470588235294H-1012.9411764705882Z"/>
+            <path fill="#d89969" d="M-502 172L-413.4117647058823 141.6470588235294V324.4705882352941L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-413.4117647058823 141.6470588235294V156.47058823529412L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.45454545454545453)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-366.14285714285717 -205.8571428571429H-974.2857142857144Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-366.14285714285717 -276.5714285714286V-205.8571428571429L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-394.4285714285715 135.14285714285717H-966.4285714285716Z"/>
+            <path fill="#d89969" d="M-502 172L-394.4285714285715 135.14285714285717V309.5714285714286L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-394.4285714285715 135.14285714285717V149.2857142857143L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(0.625)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-338.90909090909093 -190.54545454545456H-901.8181818181819Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-338.90909090909093 -256.0V-190.54545454545456L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-365.0909090909091 125.0909090909091H-894.5454545454546Z"/>
+            <path fill="#d89969" d="M-502 172L-365.0909090909091 125.0909090909091V286.54545454545456L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-365.0909090909091 125.0909090909091V138.1818181818182L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(1.0)" stroke-width="6">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-291.25 -163.75H-775.0Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-291.25 -220.0V-163.75L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-313.75 107.5H-768.75Z"/>
+            <path fill="#d89969" d="M-502 172L-313.75 107.5V246.25L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-313.75 107.5V118.75L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+
+
+
+          <g transform="scale(2.5)" stroke-width="3">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L-186.4 -104.80000000000001H-496.0Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L-186.4 -140.8V-104.80000000000001L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L-200.8 68.8H-492.0Z"/>
+            <path fill="#d89969" d="M-502 172L-200.8 68.8V157.60000000000002L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L-200.8 68.8V76.0L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+
+        </g>
+      </defs>
+      <use href="#fair-row"/>
+      <use href="#fair-row" transform="scale(-1 1)"/>
+      <g text-anchor="middle" dominant-baseline="central" fill="#59382e" stroke="#fff3dc" stroke-width="7" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="700">
+
+
+
+
+        <text x="-407.875" y="230" font-size="36">水果摊</text>
+
+
+        <text x="-275.9659090909091" y="158" font-size="29">甜品摊</text>
+
+
+        <text x="-215.73376623376623" y="114" font-size="25">花摊</text>
+
+
+        <text x="-173.46638655462186" y="76" font-size="22">书摊</text>
+
+
+
+
+
+        <text x="407.875" y="230" font-size="36">手作摊</text>
+
+
+        <text x="275.9659090909091" y="158" font-size="29">饰品摊</text>
+
+
+        <text x="215.73376623376623" y="114" font-size="25">玩具摊</text>
+
+
+        <text x="173.46638655462186" y="76" font-size="22">茶摊</text>
+
+
+      </g>
     </g>
   </svg>
 </template>
@@ -2212,14 +2631,14 @@ function supermarket() {
 const storefronts = {
   fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
   books:['PAPER & TALES','📚','📖','📚','🪴','#92be93'],
-  bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db'],
-  market:['TOWN FAIR','🌽','🍎','🌻','🧺','#f18a82']
+  bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db']
 };
 function destination() {
   const [key,name,,,,,label] = parked();
   if(['garage','repair','fuel'].includes(key)) return workshop(key);
+  if(key==='market') return `<div class="town-fair">${$('#town-fair').innerHTML}${button('visit',label)}</div>`;
   const [english,a,b,c,d,color] = storefronts[key];
-  return `<div class="street ${key==="market"?"fair":key}" style="--paint:${color}">
+  return `<div class="street ${key}" style="--paint:${color}">
     <div class="facade"><h2>${name}<small>${english}</small></h2>
     <div class="canopy"></div>
     <div class="showcase"><span>${a} ${b}</span><i></i><span>${c} ${d}</span></div>
