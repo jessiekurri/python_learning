@@ -193,6 +193,28 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 .phone-game body > main{visibility:hidden}
 #phone-game{position:fixed;left:50%;top:50%;width:1080px;height:680px;border:0;z-index:10}
 
+/* In-scene objects share feedback without moving their hit areas or shadows.
+   The boutique glass is drawn behind the display, separate from its button. */
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+  filter:brightness(var(--object-light,1)) var(--object-shadow,);
+  transform:none;
+  box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(prefers-reduced-motion:no-preference){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+    transition:filter .12s ease-out;
+  }
+}
+@media(hover:hover){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:hover,
+  #scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
+}
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):focus-visible,
+#scene .boutique:has(.room-mirror:focus-visible) .mirror-glass{--object-light:1.17}
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:active,
+#scene .boutique:has(.room-mirror:active) .mirror-glass{--object-light:.88}
+
 </style>
 <style>
 #scene.bedroom,#scene.window,#scene.cockpit{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
@@ -327,8 +349,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand:before{content:"";position:absolute;left:50%;top:56%;translate:-50% -50%;width:16%;aspect-ratio:1;border:clamp(2px,.35vw,4px) solid #653d33;border-radius:50%;background:#ffe18d}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
-.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:50%;width:53%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
-.nightstand button.clock-face:enabled:hover{filter:brightness(1.045)}
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:50%;width:53%;translate:-50% -12%;transform:none;background:none;--object-shadow:drop-shadow(0 6px #83523835)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
@@ -1014,16 +1035,12 @@ body.still .icebox .door{transition:none}
 .bedroom .room-mirror,.boutique .room-mirror{
  position:absolute;translate:none;padding:0;border:0;box-shadow:none;background:none;
  color:#432f43;cursor:pointer;-webkit-tap-highlight-color:transparent;
- font-size:clamp(11px,1.7vw,19px);transition:filter .15s,scale .15s;
+ font-size:clamp(11px,1.7vw,19px);
 }
 .bedroom .room-mirror{left:88%;top:13.5%;width:9.2%;height:70%}
 .boutique .room-mirror{left:28.35%;top:31%;width:8%;height:25%}
 .room-mirror svg{position:absolute;inset:0;width:100%;height:100%}
-.boutique:has(.room-mirror:is(:hover,:focus-visible)) .mirror-glass{filter:brightness(1.09)}
-.boutique:has(.room-mirror:active) .mirror-glass{filter:brightness(.96)}
 .room-mirror span{position:relative}
-.room-mirror:enabled:hover,.room-mirror:focus-visible{filter:brightness(1.09) drop-shadow(0 2px 4px #fff6c9)}
-.room-mirror:enabled:active{box-shadow:none;transform:none;scale:.97}
 #mirror-view{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
 #mirror-view::backdrop{background:transparent}
 #mirror-view.revealed::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}

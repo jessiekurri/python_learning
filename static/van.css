@@ -185,3 +185,25 @@ body > main[hidden]{display:none}
 html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;overscroll-behavior:none}
 .phone-game body > main{visibility:hidden}
 #phone-game{position:fixed;left:50%;top:50%;width:1080px;height:680px;border:0;z-index:10}
+
+/* In-scene objects share feedback without moving their hit areas or shadows.
+   The boutique glass is drawn behind the display, separate from its button. */
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+  filter:brightness(var(--object-light,1)) var(--object-shadow,);
+  transform:none;
+  box-shadow:none;
+  -webkit-tap-highlight-color:transparent;
+}
+@media(prefers-reduced-motion:no-preference){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass){
+    transition:filter .12s ease-out;
+  }
+}
+@media(hover:hover){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:hover,
+  #scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
+}
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):focus-visible,
+#scene .boutique:has(.room-mirror:focus-visible) .mirror-glass{--object-light:1.17}
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:active,
+#scene .boutique:has(.room-mirror:active) .mirror-glass{--object-light:.88}
