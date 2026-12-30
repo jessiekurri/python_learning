@@ -19,9 +19,6 @@ function counter() {
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
       button('supplies','去超市')+' '+button('open','营业');
-  } else if (game.open) {
-    const next=game.plan[game.cursor]?.at??s.close;
-    display=button('wait', (game.plan[game.cursor]?'等下一位':'等到打烊')+' · '+(next-game.time)+' 分钟');
   } else display='今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;

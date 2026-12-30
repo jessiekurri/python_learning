@@ -56,6 +56,8 @@ function toolbar() {
 function render(message='') {
   const playing = current !== 'lobby';
   if (!playing) document.dispatchEvent(new Event('shopexit'));
+  // A restored save or a rest can leave the counter between arrivals.
+  if (current==='window' && fillEmptyCounter()) saveGame();
   updateClock();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
@@ -261,12 +263,6 @@ document.addEventListener('click', async event => {
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
       saveGame();refreshMarket(key);return showBasket();
-    case 'wait':
-      if (!game.open || game.queue.length) return;
-      advanceTime((game.plan[game.cursor]?.at??shift().close)-game.time);
-      saveGame();render();
-      scene.querySelector('.guest')?.classList.add('walking');
-      return;
     case 'supplies':
       if (game.open) return;
       if (parked()[0]==='store') { current='store'; break; }
