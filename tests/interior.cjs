@@ -27,6 +27,19 @@ const assert=require('node:assert/strict');
      await click('[data-act='+act+']');
      await click('#bag form button');
    }
+   await p.evaluate(()=>{current='cockpit';render()});
+   const skies=[];
+   for(const phase of ['day','sunset','night']){
+     skies.push(await p.evaluate(phase=>{
+       game.time={day:420,sunset:timing.dusk-1,night:timing.dusk}[phase];
+       updateClock();
+       return getComputedStyle(scene.querySelector('.windshield')).backgroundImage;
+     },phase));
+     assert.deepEqual(await box(),frame);
+     await shot(phase);
+   }
+   assert.equal(new Set(skies).size,3);
+   await p.evaluate(()=>{game.time=420;current='bedroom';render()});
    await click('#forecast');
    assert.equal(await p.locator('.forecast-days b').count(),3);
    await click('#bag form button');

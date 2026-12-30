@@ -47,9 +47,12 @@ const assert=require('node:assert/strict');
       assert.ok(await p.isDisabled('.start-fuel'));
       await click('#bag form button');
       assert.deepEqual(await p.evaluate(()=>{
-        current='map';game.stop='garage';game.cash=1;
-        return [20,19,10,9,1].map(n=>{game.fuel=n;render();return scene.querySelector('.lake meter').dataset.level});
+        current='cockpit';game.stop='garage';game.cash=1;
+        return [20,19,10,9,1].map(n=>{game.fuel=n;render();return scene.querySelector('.fuel-dial meter').dataset.level});
       }),['normal','low','low','critical','critical']);
+      await click('.navigator');
+      assert.equal(await p.textContent('#scene .lake'),'晴风小镇');
+      assert.equal(await p.locator('#scene .lake meter').count(),0);
       await tripTo('store');
       assert.match(await p.innerText('#bag'),/请先去加油站/);
       await click('#bag form button');

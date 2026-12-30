@@ -2,7 +2,6 @@ function cockpitView() {
   const [,name,icon] = parked();
   return `<div class="windshield" aria-hidden="true">
     <svg viewBox="0 0 800 280" preserveAspectRatio="xMidYMax slice">
-      <circle cx="535" cy="100" r="34" fill="#fff5bc"/>
       <path d="M0 173Q180 72 388 170T800 124V280H0" fill="#84bd93"/>
       <path d="M0 130Q150 224 385 155T800 160V280H0" fill="#b5d979"/>
       <path d="M98 280Q235 219 371 203T460 153H500Q613 201 480 228T419 280" fill="#ffdf9f" stroke="#fff4cc" stroke-width="7"/>

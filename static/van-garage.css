@@ -54,8 +54,6 @@ html:has(.workshop){overscroll-behavior-x:none}
  .hose path:last-child{animation:flow .55s linear infinite}
  @keyframes flow{to{stroke-dashoffset:-36}}
 }
-.map .map-fuel{display:block;white-space:nowrap;font-size:clamp(10px,2.7cqw,15px);letter-spacing:0}
-.map-fuel meter{display:block;width:100%;height:9px;margin-top:2px}
 .fuel-meter{--bar:#47bf86;appearance:none;background:#48394b;border:none;border-radius:12px;overflow:hidden}
 .fuel-meter[data-level=low]{--bar:#ffcd38}
 .fuel-meter[data-level=critical]{--bar:#ff524d}
