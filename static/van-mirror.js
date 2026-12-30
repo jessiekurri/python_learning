@@ -82,9 +82,8 @@ function portraitMesh(cat,wear) {
 function turntable(canvas,cat,wear){
   const faces=portraitMesh(cat,wear), ctx=canvas.getContext('2d');
   const size=canvas.width, image=ctx.createImageData(size,size), depth=new Float32Array(size*size);
-  let yaw=-.19, pitch=.12, frame=0, pointer;
+  let yaw=-.19, pitch=.12, pointer;
   function draw(){
-    frame=0;
     const a=Math.sin(yaw), b=Math.cos(yaw), c=Math.sin(pitch), d=Math.cos(pitch), k=size*.308;
     function project([x,y,z]){
       const r=z*b-x*a;
@@ -134,11 +133,11 @@ function turntable(canvas,cat,wear){
     }
     ctx.putImageData(image,0,0);
   }
-  function move(dx,dy){
-    yaw+=dx;
-    pitch=Math.min(.58,Math.max(-.31,pitch+dy));
-    if(!frame) frame=requestAnimationFrame(draw);
-  }
+  const rotate=modelControls(canvas,canvas,yaw,pitch,(angle,elevation)=>{
+    yaw=angle;
+    pitch=elevation;
+    draw();
+  });
   canvas.onpointerdown=e=>{
     if(!e.isPrimary || e.button!==0) return;
     canvas.setPointerCapture(e.pointerId);
@@ -146,19 +145,10 @@ function turntable(canvas,cat,wear){
   };
   canvas.onpointermove=e=>{
     if(pointer?.pointerId!==e.pointerId) return;
-    move((e.clientX-pointer.clientX)*5/canvas.clientWidth,(e.clientY-pointer.clientY)*2/canvas.clientHeight);
+    rotate(e.clientX-pointer.clientX,e.clientY-pointer.clientY);
     pointer=e;
   };
   canvas.onlostpointercapture=()=>pointer=null;
-  canvas.onwheel=e=>{
-    if(e.ctrlKey) return;
-    e.preventDefault();
-    move(e.deltaX*.009,e.deltaY*.005);
-  };
-  canvas.onkeydown=e=>{
-    const dir={ArrowRight:[.2,0],ArrowLeft:[-.2,0],ArrowUp:[0,-.1],ArrowDown:[0,.1]}[e.key];
-    if(dir){e.preventDefault();move(...dir);}
-  };
   draw();
 }
 

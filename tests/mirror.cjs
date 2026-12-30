@@ -34,6 +34,27 @@ const assert=require('node:assert/strict');
       }
       await p.evaluate(()=>{game=freshGame();game.stop='fashion';current='bedroom';render()});
       const frame=await box();
+      // Record actual rendered changes, independent of each model's starting pose.
+      await p.evaluate(()=>{
+        const bind=modelControls;
+        modelControls=(canvas,surface,yaw,pitch,draw)=>bind(canvas,surface,yaw,pitch,(a,b)=>{
+          canvas.delta=[a-yaw,b-pitch];
+          draw(a,b);
+        });
+        game.stop='repair'; current='visit'; render();
+      });
+      async function wheel(selector){
+        const canvas=p.locator(selector);
+        await canvas.evaluate(c=>c.dispatchEvent(new WheelEvent('wheel',{
+          deltaX:40,deltaY:15,bubbles:true,cancelable:true
+        })));
+        await p.waitForTimeout(550);
+        return canvas.evaluate(c=>c.delta.map(v=>Number(v.toFixed(5))));
+      }
+      const reference=await wheel('.studio canvas');
+      assert.ok(reference[0]<0 && reference[1]>0);
+      await p.evaluate(()=>{game.stop='fashion'});
+
       for(const room of ['bedroom','visit']){
         await p.evaluate(r=>{current=r;game.wearing=r==='visit';render()},room);
         assert.deepEqual(await box(),frame);
@@ -41,6 +62,7 @@ const assert=require('node:assert/strict');
         await wait();
         await p.waitForSelector('#mirror-view.revealed');
         if(process.env.PREVIEW && !mobile) await p.screenshot({path:'/tmp/'+room+'.png'});
+        assert.deepEqual(await wheel('#mirror-view canvas'),reference);
         await rotate('#mirror-view canvas');
         await click('#mirror-view button');
         await wait();
@@ -51,6 +73,7 @@ const assert=require('node:assert/strict');
       await click('[data-guide=style]');
       await click('[data-wear=crown]');
       if(process.env.PREVIEW && !mobile) await p.screenshot({path:'/tmp/crown.png'});
+      assert.deepEqual(await wheel('.bell-fit canvas'),reference);
       await rotate('.bell-fit canvas');
       assert.deepEqual(errors,[]);
       console.log(width,'passed');

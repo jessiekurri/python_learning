@@ -209,11 +209,9 @@ function drawCamper(canvas) {
 const studioResize = new ResizeObserver(entries=>{
   for (const {target} of entries) if(target.isConnected) drawCamper(target);
 });
-function mountCamper(canvas) {
-  studioResize.observe(canvas);
-  const studio = canvas.parentElement;
-  const touches = new Map();
-  let rotating = false;
+// Use the shared game frame as the reference, even in a small preview.
+function modelControls(canvas,surface,angle,elevation,draw) {
+  canvas.stopRotation?.();
   // Follow a drag around a fixed pivot, without changing the model scale.
   let yawTarget=angle, pitchTarget=elevation;
   let frame=0, previousTime=0;
@@ -232,13 +230,39 @@ function mountCamper(canvas) {
       elevation=pitchTarget;
       previousTime=0;
     }
-    drawCamper(canvas);
+    draw(angle,elevation);
   }
   function rotate(dx,dy) {
-    yawTarget+=dx*2*Math.PI/Math.min(canvas.clientWidth,800);
-    pitchTarget=Math.max(.055,Math.min(.575,pitchTarget-dy*.9/canvas.clientHeight));
+    yawTarget+=dx*2*Math.PI/Math.min(scene.clientWidth,800);
+    pitchTarget=Math.max(.055,Math.min(.575,pitchTarget-dy*.9/(scene.clientHeight*.75)));
     if (!frame) frame=requestAnimationFrame(follow);
   }
+  surface.onwheel = event => {
+    if (event.ctrlKey) return;
+    event.preventDefault();
+    const unit = event.deltaMode === 1 ? 16 : 1;
+    rotate(-event.deltaX*unit,-event.deltaY*unit);
+  };
+  canvas.onkeydown = event => {
+    const step={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];
+    if (!step) return;
+    event.preventDefault();
+    rotate(...step);
+  };
+  canvas.stopRotation=()=>cancelAnimationFrame(frame);
+  return rotate;
+}
+
+function mountCamper(canvas) {
+  studioResize.observe(canvas);
+  const studio = canvas.parentElement;
+  const touches = new Map();
+  let rotating = false;
+  const rotate=modelControls(canvas,studio,angle,elevation,(yaw,pitch)=>{
+    angle=yaw;
+    elevation=pitch;
+    drawCamper(canvas);
+  });
   studio.onpointerdown = event => {
     if (event.pointerType !== 'touch') return;
     touches.set(event.pointerId,{x:event.clientX,y:event.clientY,travel:0});
@@ -260,18 +284,6 @@ function mountCamper(canvas) {
   studio.addEventListener('click',event=>{
     if (rotating && event.detail && event.pointerType !== 'mouse') event.stopPropagation();
   }, true);
-  studio.addEventListener('wheel',event => {
-    if (event.ctrlKey) return;
-    event.preventDefault();
-    const unit = event.deltaMode === 1 ? 16 : 1;
-    rotate(-event.deltaX*unit,-event.deltaY*unit);
-  },{passive:false});
-  canvas.onkeydown = event => {
-    const step={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[event.key];
-    if (!step) return;
-    event.preventDefault();
-    rotate(...step);
-  };
   drawCamper(canvas);
 }
 function customize(action,index) {
