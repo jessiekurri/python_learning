@@ -1,4 +1,12 @@
 <template id="bedroom">
+  <svg class="room-shell" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="#b77452" stroke-width="5" stroke-linejoin="round">
+      <path fill="#fff1d6" d="M0 0H1000L797 58H230Z"/>
+      <path fill="#b77452" opacity=".08" stroke="none" d="M0 0L230 58V350L0 440ZM1000 0L797 58V350L1000 440Z"/>
+      <path fill="none" opacity=".5" d="M230 350V58M797 350V58"/>
+      <path fill="#b77452" d="M-5 430L230 342H797L1005 430V443L797 355H230L-5 443Z"/>
+    </g>
+  </svg>
   <div class="scenery" aria-hidden="true">
     <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice">
       <rect width="360" height="160" fill="#a7e2f6"/>
@@ -17,6 +25,25 @@
   <div class="garland" aria-hidden="true">✦　●　★　●　✦　●　★　●　✦</div>
   <div class="portrait" aria-hidden="true">🌷</div>
   <div class="rug" aria-hidden="true"></div>
+  <svg class="room-storage" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="#653d33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
+      <!-- Tall cupboard and freestanding mirror -->
+      <path fill="#bc7955" d="M709 125L728 109V357L709 348Z"/>
+      <rect x="727" y="107" width="92" height="250" rx="9" fill="#f2b985"/>
+      <rect x="721" y="104" width="104" height="15" rx="6" fill="#ffc58c"/>
+      <path d="M773 120V354" fill="none"/>
+      <g fill="#ffe18d"><circle cx="760" cy="235" r="6"/><circle cx="786" cy="235" r="6"/></g>
+      <path fill="#ce8961" d="M888 108L956 75Q969 69 969 84V425Q969 439 956 432L888 402Q881 399 881 388V122Q881 111 888 108Z"/>
+      <path fill="#bde4ee" d="M894 120L955 91V416L894 392Z"/>
+      <path fill="#fff" opacity=".58" stroke="none" d="M897 215L952 155V185L897 244ZM897 263L952 204V216L897 275Z"/>
+      <g class="drawers">
+      <rect x="457" y="277" width="111" height="80" rx="6" fill="#f2b985"/>
+      <path d="M457 305H568M457 331H568"/>
+      <path d="M505 293H520M505 318H520M505 344H520"/>
+      <rect x="452" y="269" width="121" height="13" rx="5" fill="#ffc58c"/>
+      </g>
+    </g>
+  </svg>
   <div class="bed-group">
     <div class="nightstand">
       <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">
@@ -30,16 +57,23 @@
       </button>
     </div>
     <button class="furniture bed" data-act="rest">
-      <svg viewBox="0 0 420 230" aria-hidden="true">
+      <svg viewBox="0 0 360 220" preserveAspectRatio="none" aria-hidden="true">
         <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
-          <path fill="#bc7955" d="M19 161H48V222H19ZM365 161H394V222H365Z"/>
-          <rect x="8" y="16" width="108" height="176" rx="19" fill="#ce8562"/>
-          <rect x="27" y="102" width="379" height="96" rx="16" fill="#f3b382"/>
-          <rect x="27" y="89" width="373" height="76" rx="20" fill="#fffae8"/>
-          <rect x="34" y="50" width="131" height="53" rx="21" fill="#fff9ed" transform="rotate(8 100 75)"/>
-          <path fill="#f59692" d="M135 76H374Q402 76 402 104V172H135Z"/>
-          <path stroke="#ffd9bc" stroke-width="16" d="M191 81V169M364 81V169"/>
-          <rect x="118" y="73" width="47" height="105" rx="9" fill="#ffe0ce"/>
+          <rect x="162" y="6" width="193" height="111" rx="15" fill="#ce8562"/>
+          <path fill="#ce8961" d="M9 96H268L355 56V115L267 173H9Z"/>
+          <rect x="8" y="105" width="260" height="68" rx="9" fill="#f3b382"/>
+          <path fill="#fff9ed" d="M8 88Q8 82 25 78L164 43H344Q355 43 355 57V87L269 138H8Z"/>
+          <path fill="#f59692" d="M8 91Q8 84 21 81L112 58H331L269 91V147H8Z"/>
+          <path fill="none" stroke="#ffd9bc" stroke-width="15" d="M46 144V87L139 62M228 144V87L289 62"/>
+          <path fill="#ffe0ce" d="M114 54L159 43H348L331 60H114Z"/>
+          <!-- Soft cat bed -->
+          <path fill="#f59891" d="M141 38V56C141 83 315 83 315 56V38Z"/>
+          <ellipse cx="228" cy="38" rx="87" ry="22" fill="#ffceae"/>
+          <ellipse cx="228" cy="40" rx="64" ry="12" fill="#fff8e6"/>
+          <!-- Steps at the foot of the bed -->
+          <path fill="#ce8961" d="M200 217H6V193L52 174V153L90 137H270V174Z"/>
+          <path fill="#ffc58c" d="M52 153L90 137H270L237 153ZM6 193L52 174H237L200 193Z"/>
+          <path fill="#ecad7c" d="M52 153H237V174H52ZM6 193H200V217H6Z"/>
         </g>
       </svg>
       <span>睡觉</span>
@@ -67,4 +101,17 @@
       <span>电脑</span>
     </button>
   </div>
+  <svg class="room-front" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+    <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
+      <g class="stool">
+      <path fill="#ce8961" d="M650 340H661V375H650ZM704 340H715V375H704Z"/>
+      <rect x="642" y="313" width="81" height="33" rx="9" fill="#ce8961"/>
+      <rect x="639" y="310" width="87" height="19" rx="9" fill="#b4d9a3"/>
+      </g>
+      <path fill="#ce8961" d="M504 407H530V475H504ZM775 407H801V475H775Z"/>
+      <rect x="497" y="404" width="309" height="36" rx="6" fill="#edab76"/>
+      <path fill="#ffc58c" d="M493 399L516 371Q519 368 527 368H767Q775 368 778 371L811 399V414Q811 420 803 420H501Q493 420 493 414Z"/>
+      <path d="M494 402H810" fill="none"/>
+    </g>
+  </svg>
 </template>

@@ -2,22 +2,24 @@
 :is(#scene,.outgoing).bedroom{
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }
-.bedroom:before{content:"";position:absolute;inset:65% 0 0;border-top:12px solid #b77452;background:repeating-linear-gradient(#e8ac78 0 28px,#ce895b 28px 31px)}
-.scenery{position:absolute;top:13%;left:29%;width:42%;height:36%;border:6px solid #92583c;border-radius:28px;box-shadow:0 0 0 6px #fff7df,0 11px #c48157;overflow:hidden}
+.bedroom:before{content:"";position:absolute;inset:67% 0 0;clip-path:polygon(0 52%,23% 0,80% 0,100% 52%,100% 100%,0 100%);background:repeating-linear-gradient(#e8ac78 0 28px,#ce895b 28px 31px)}
+.scenery{position:absolute;top:20%;left:26%;width:30%;height:24%;border:6px solid #92583c;border-radius:28px;box-shadow:0 0 0 6px #fff7df,0 11px #c48157;overflow:hidden}
 .scenery svg{width:100%;height:100%}
 .scenery:before,.scenery:after{content:"";position:absolute;inset:0 auto 0 0;width:21%;background:repeating-linear-gradient(90deg,#e97562 0 23%,#ff9c80 23% 50%);clip-path:polygon(0 0,100% 0,40% 64%,68% 100%,0 100%)}
 .scenery:after{left:auto;right:0;transform:scaleX(-1)}
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
 .portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
-.rug{position:absolute;bottom:4%;left:25%;width:50%;height:18%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
+.rug{position:absolute;bottom:-8%;left:31%;width:62%;height:31%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
 .furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
 .furniture svg{display:block;width:100%}
-.bed-group{isolation:isolate;position:absolute;left:3%;width:46%;bottom:20%;aspect-ratio:420/230}
-.bed{inset:0;width:100%;pointer-events:none}
+.bed-group{isolation:isolate;position:absolute;left:4%;width:35%;bottom:10%;height:41%}
+.room-shell,.room-storage,.room-front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.bed{inset:0;width:100%;height:100%;pointer-events:none}
+.bed svg{height:100%}
 .bed svg :is(path,rect),.bed span{pointer-events:visiblePainted}
-.desk{right:6%;width:32%;bottom:20%}
+.desk{left:56%;width:16%;bottom:31%}
 .furniture span{position:absolute;translate:-50% -50%;white-space:nowrap;font-size:clamp(14px,2vw,20px)}
-.bed span{top:53%;left:65%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
+.bed span{top:51%;left:41%;border:2px solid var(--ink);border-radius:20px;background:#fff5d6;padding:3px 12px}
 /* The desk SVG uses a 300 × 280 viewBox. Only painted computer parts accept taps. */
 .computer,.computer:enabled:active{
  transform:none;-webkit-tap-highlight-color:transparent;
@@ -34,10 +36,21 @@
  .turn:not(:focus-visible){opacity:0;pointer-events:none}
 }
 @media(max-width:600px){
- .scenery{left:24%;width:52%;height:29%}
+ .scenery{left:21%;width:42%;height:22%;border-width:4px;border-radius:14px}
  .portrait{left:3%;top:20%}
- .bed-group{left:1%;width:54%;bottom:26%}
- .desk{right:1%;width:36%;bottom:26%}
+ .bed-group{left:1%;width:38%;bottom:14%;height:35%}
+ .bedroom :is(.room-shell,.room-storage,.room-front,.bed svg,.desk>svg) :is(path,rect,ellipse,circle){stroke-width:2px;vector-effect:non-scaling-stroke}
+ .bedroom .bed svg [stroke-width="15"]{stroke-width:4px}
+ .bedroom .paw{top:90%;width:16%}
+ .bedroom .computer span{font-size:10px}
+ .room-storage{width:100%;left:0}
+ .room-storage .drawers{transform:translate(13.5%,19%) scale(.74,.72)}
+ .room-front .stool{transform:translate(10%,25%) scale(.82,.66)}
+ .bedroom .room-storage circle{transform-box:fill-box;transform-origin:center;transform:scaleY(.48)}
+ .bedroom .desk{left:56%;width:20%;bottom:33%}
+ .bedroom .computer,.bedroom .computer:enabled:active{width:78%;left:-8%;top:-8%}
+ .bedroom .room-front{top:7%;height:90%}
+ .bedroom .nightstand{width:24%;top:12%;height:36%}
  .bed span{padding:1px 6px}
 }
 .paws{position:absolute;inset:0;pointer-events:none}
@@ -101,10 +114,11 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 }
 
 /* A shared clock face for the bedroom, bedside view and time picker. */
-.nightstand{position:absolute;left:22%;top:22%;width:38%;height:45%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
+.nightstand{position:absolute;left:98%;top:17%;width:21%;height:31%;border:clamp(2px,.45vw,5px) solid #653d33;border-radius:9px;background:#cf8760}
+.nightstand:before{content:"";position:absolute;left:50%;top:56%;translate:-50% -50%;width:16%;aspect-ratio:1;border:clamp(2px,.35vw,4px) solid #653d33;border-radius:50%;background:#ffe18d}
 .nightstand:after{content:'';position:absolute;inset:-4% -5% auto;height:20%;border:inherit;border-radius:8px;background:#ffc58c}
 /* Keep the cabinet behind the bed, but give the alarm one uninterrupted hit area. */
-.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:57%;width:28%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
+.nightstand button.clock-face{z-index:1;position:absolute;bottom:104%;left:50%;width:53%;translate:-50% -12%;transform:none;background:none;filter:drop-shadow(0 6px #83523835)}
 .nightstand button.clock-face:enabled:hover{filter:brightness(1.045)}
 .nightstand button.clock-face>*{pointer-events:none}
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
@@ -119,7 +133,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .clock-face b{background:#e96a59;height:38%;width:3%;left:48.5%}
 .clock-face:after{content:'';position:absolute;inset:45%;background:#6b3935;border-radius:50%}
 @media(max-width:600px){
- .nightstand button.clock-face{width:40%;left:62%}
+ .nightstand button.clock-face{width:90%;min-width:24px}
 }
 #rest-picker{width:100%;height:100%;max-width:none;max-height:none;border:none;border-radius:0;background:transparent;padding:0;color:var(--ink)}
 #rest-picker::backdrop{background:#fff2d9b8;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
