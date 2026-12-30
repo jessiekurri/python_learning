@@ -318,8 +318,7 @@ body:not(.evening) #night .ceiling{
 }
 body:not(.evening) #night .skylight{
  border-color:#b58561;box-shadow:0 0 0 6px #835747,inset 0 8px #5f9fb655,0 0 48px #fff9c5;
- background:radial-gradient(circle at 70% 37%,#fff4a4 0 10%,transparent 11%),
- radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
+ background:radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
  radial-gradient(ellipse 13% 26% at 27% 73%,white 96%,transparent),
  radial-gradient(ellipse 18% 16% at 39% 83%,white 96%,transparent),
  linear-gradient(#7acbfa,#def8ff)
@@ -484,13 +483,12 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .evening{background:linear-gradient(#181b41,#464b79)}
 .scenery .stars{display:none}
 .evening .scenery .stars{display:inline}
-.evening .scenery svg rect{fill:#252b61}
-.evening .scenery svg>path:nth-child(3){fill:#454778}
-.evening .scenery svg>path:nth-child(4){fill:#2c3754}
-.evening .scenery svg>path:nth-child(5){fill:#344c53}
-.evening .scenery svg{background:#222849}
+.evening .scenery{background:#252b61}
+.evening .scenery svg>path:nth-of-type(1){fill:#454778}
+.evening .scenery svg>path:nth-of-type(2){fill:#2c3754}
+.evening .scenery svg>path:nth-of-type(3){fill:#344c53}
 .evening .garland{color:#ffbf48;text-shadow:0 0 8px orange}
-.evening .outside,.evening .street{background:radial-gradient(circle at 85% 24%,#fff4b8 0 14px,transparent 15px),radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
+.evening .outside,.evening .street{background:radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
 .evening .guest{color:white}
 .evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
 .evening .map > svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}
@@ -580,9 +578,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
  .market-actions strong{font-size:12px}
  .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
 }
-.afternoon .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,#b6bd77 70%)}
-.afternoon .scenery svg rect{fill:#ffc193}
-.afternoon .scenery svg circle:first-of-type{transform:translate(25px,45px)}
+.afternoon .scenery{background:#ffc193}
 
 </style>
 <style>
@@ -840,20 +836,20 @@ body.still .icebox .door{transition:none}
 #workspace:is([data-view=grid],[data-view=mint],[data-view=sky],[data-view=berry],[data-view=lemon]){background-size:48px 48px}
 [data-view=day]{
  --sky:#74cfff,#bcecff 40%,#fff4d6 65%;
- --orb:circle closest-side at 78% 23%,#fff69e 40%,#fff9bd66 41% 51%;
+ --orb:circle closest-side at 78% 23%,#fff69e 39%,#fff9bd66 40% 51%,transparent 52%;
  --sand:#ffe3ac;--foam:#f5ffff;--near:#3ba9cd;--mid:#54cadd;--far:#84e1e4}
 [data-view=sea]{
  --sky:#b5a4ea,#ffac9c 40%,#ffdb97 65%;
- --orb:circle closest-side at 68% 61%,#fff5ad 34%,#ffefab55 35% 44%;
+ --orb:circle closest-side at 68% 61%,#fff5ad 23%,#ffefab55 24% 30%,transparent 31%;
  --sand:#ffcf99;--foam:#fff5c8;--near:#58a7c8;--mid:#70c2d3;--far:#90dcde}
 [data-view=stars]{
  --sky:#191e4b,#534d9d 40%,#bf95d5 65%;
- --orb:circle closest-side at 37% 32%,#fff9e2 27%,#eeeaff33 28% 38%;
+ --orb:circle closest-side at 37% 32%,#fff9e2 28%,#eeeaff33 29% 37%,transparent 38%;
  --sand:#63577f;--foam:#cccef9;--near:#24355f;--mid:#324d81;--far:#526caa}
 :is([data-view=day],[data-view=sea],[data-view=stars]){
  --view:radial-gradient(ellipse 73% 35% at 5% 118%,var(--sand) 99%,transparent 100%),
  linear-gradient(transparent 64%,var(--foam) 64% 65%,var(--far) 65% 72%,var(--mid) 72% 82%,var(--near) 82%),
- radial-gradient(var(--orb),transparent 52%),linear-gradient(var(--sky))}
+ radial-gradient(var(--orb)),linear-gradient(var(--sky))}
 #workspace:is([data-view=day],[data-view=sea],[data-view=stars])::after{content:"";position:absolute;z-index:-1;top:42%;right:8%;width:clamp(65px,14%,155px);aspect-ratio:2.6;background:radial-gradient(ellipse 25% 50% at 54% 52%,white 98%,transparent),radial-gradient(ellipse 18% 34% at 29% 66%,white 98%,transparent),radial-gradient(ellipse 21% 31% at 78% 69%,white 98%,transparent);opacity:.78}
 #workspace[data-view=stars]::after{opacity:.22}
 #os-apps{position:absolute;inset:8% auto auto 5%;display:flex;gap:clamp(14px,3vw,44px)}
@@ -869,7 +865,7 @@ body.still .icebox .door{transition:none}
  #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
  #workspace section{padding:12px}
  #os-apps{flex-direction:column;top:5%}
- #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 23%,#eeeaff33 24% 32%}
+ #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 28%,#eeeaff33 29% 37%,transparent 38%}
 }
 #workspace,#computer-screen iframe{grid-area:2/1;min-width:0}
 #computer-screen iframe{position:relative;z-index:2}
@@ -990,9 +986,9 @@ body.still .icebox .door{transition:none}
 </style>
 <style>
 .cockpit{background:#624240;isolation:isolate}
-.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
+.windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bottom) 70%);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
 .windshield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:100%}
-.evening .windshield{background:radial-gradient(circle at 73% 23%,#fff4b8 0 17px,transparent 18px),linear-gradient(#151b42,#4d5079 70%)}
+.evening .windshield{background:linear-gradient(#151b42,#4d5079 70%)}
 .evening .windshield svg>path:first-of-type{fill:#2c3754}
 .evening .windshield svg>path:nth-of-type(2){fill:#344c53}
 .evening .windshield svg>:is(g,path:nth-of-type(n+3)){filter:brightness(.53) hue-rotate(28deg)}
@@ -1098,27 +1094,22 @@ body[data-sky="cloud"]{--cloud:#becfdb;--mist:#8da0b22b}
 body[data-sky="rain"]{--cloud:#89abc2;--mist:#57689933}
 body[data-sky="storm"]{--cloud:#677d9e;--mist:#35426865}
 body[data-sky="snow"]{--cloud:#c3dce8;--mist:#f5ffff42}
-body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
-body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
+body:not(.evening) .scenery svg>path:nth-of-type(2),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
+body:not(.evening) .scenery svg>path:nth-of-type(3),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
 body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
-body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
-body:not([data-sky=sun]) .scenery svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) .scenery{background:var(--cloud)}
 body:not(.evening):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
 body{
  --sky-top:var(--cloud,#b7e6ff);
  --sky-bottom:#e3e8eb;
- --sun-disc:linear-gradient(transparent,transparent)
 }
 body[data-sky=sun]{--sky-bottom:#fff9cf}
-body[data-sky=sun]:not(.afternoon) .windshield{--sun-disc:radial-gradient(circle at 65% 24%,#fff2a4 0 clamp(18px,3.2vw,34px),transparent calc(clamp(18px,3.2vw,34px) + 1px))}
 body.afternoon{--sky-bottom:#efc7b2}
-body.afternoon[data-sky=sun] .windshield{--sun-disc:radial-gradient(circle at 60% 41%,#fff7bc 0 25px,transparent 26px)}
 body.afternoon[data-sky=sun]{
  --sky-top:#ffbb92;
  --sky-bottom:#ffe5ac;
- --sun-disc:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px)
 }
-body:not(.evening) .outside{background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
+body:not(.evening) .outside{background:linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
 body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .outside,.skylight,.town-fair{position:relative}
 .precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
@@ -1190,6 +1181,29 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
  .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
 }
 
+/* Each pane sizes the disc against its own height. The outer quarter is the halo. */
+body{--orb-color:#fff69e;--orb-halo:#fff9bd66}
+body.afternoon{--orb-color:#fff5ad;--orb-halo:#ffefab55}
+body.evening{--orb-color:#fff9e2;--orb-halo:#eeeaff33}
+:is(.windshield,.outside,.street,.skylight)::before,.scenery .sky-disc{
+ content:"";position:absolute;pointer-events:none;height:24%;aspect-ratio:1;
+ left:var(--orb-x,70%);top:var(--orb-y,30%);translate:-50% -50%;
+ background:radial-gradient(circle closest-side,var(--orb-color) 74%,var(--orb-halo) 76% 98%,transparent);
+}
+body:not([data-sky=sun]) :is(.windshield,.outside,.street,.skylight)::before,
+body:not([data-sky=sun]) .sky-disc{display:none}
+.scenery{background:#a7e2f6;--orb-x:66%}
+.scenery svg{position:relative}
+.windshield{--orb-x:65%;--orb-y:24%}
+.outside{--orb-x:83%;--orb-y:39%}
+.skylight{--orb-y:37%}
+.afternoon .windshield{--orb-x:60%;--orb-y:41%}
+.afternoon .outside,.afternoon .street{--orb-y:51%}
+.afternoon .scenery{--orb-x:69%;--orb-y:49%}
+.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(#ffbb92,#ffe5ac)}
+.evening .windshield{--orb-x:73%;--orb-y:23%}
+.evening .skylight{--orb-x:50%;--orb-y:50%}
+
 </style>
 </head>
 <body data-camper>
@@ -1203,14 +1217,12 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
     </g>
   </svg>
   <div class="scenery" aria-hidden="true">
+    <i class="sky-disc"></i>
     <svg viewBox="0 0 360 160" preserveAspectRatio="xMidYMid slice">
-      <rect width="360" height="160" fill="#a7e2f6"/>
-      <circle cx="248" cy="51" r="28" fill="#fff2a4"/>
       <path fill="#fffef4" d="M37 60a13 13 0 0 1 13-15a23 23 0 0 1 45-2q29-5 33 17Zm220 19q3-16 20-13a17 17 0 0 1 34 0q15 0 17 13Z"/>
       <path fill="#82c6a1" d="M0 90Q75 48 192 122Q270 82 360 88V160H0"/>
       <path fill="#c4e48e" d="M0 147Q130 115 190 127Q300 66 360 104V160H0"/>
       <g class="stars" fill="#fff9d1">
-        <circle cx="259" cy="42" r="24" fill="#252b61"/>
         <path d="M112 26l2 6 6 2-6 2-2 6-2-6-6-2 6-2ZM211 66l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/>
         <circle cx="147" cy="63" r="2"/><circle cx="204" cy="29" r="2"/><circle cx="284" cy="80" r="2"/>
       </g>
@@ -2350,7 +2362,7 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 </template>
 <dialog id="night" aria-label="天窗">
   <div class="ceiling">
-    <div class="skylight" aria-hidden="true"><span>✦　·　☾　˚　✧</span></div>
+    <div class="skylight" aria-hidden="true"><span>✦　·　　　˚　✧</span></div>
     <div class="lamp" aria-hidden="true"></div>
   </div>
 </dialog>

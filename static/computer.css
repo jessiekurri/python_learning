@@ -17,20 +17,20 @@
 #workspace:is([data-view=grid],[data-view=mint],[data-view=sky],[data-view=berry],[data-view=lemon]){background-size:48px 48px}
 [data-view=day]{
  --sky:#74cfff,#bcecff 40%,#fff4d6 65%;
- --orb:circle closest-side at 78% 23%,#fff69e 40%,#fff9bd66 41% 51%;
+ --orb:circle closest-side at 78% 23%,#fff69e 39%,#fff9bd66 40% 51%,transparent 52%;
  --sand:#ffe3ac;--foam:#f5ffff;--near:#3ba9cd;--mid:#54cadd;--far:#84e1e4}
 [data-view=sea]{
  --sky:#b5a4ea,#ffac9c 40%,#ffdb97 65%;
- --orb:circle closest-side at 68% 61%,#fff5ad 34%,#ffefab55 35% 44%;
+ --orb:circle closest-side at 68% 61%,#fff5ad 23%,#ffefab55 24% 30%,transparent 31%;
  --sand:#ffcf99;--foam:#fff5c8;--near:#58a7c8;--mid:#70c2d3;--far:#90dcde}
 [data-view=stars]{
  --sky:#191e4b,#534d9d 40%,#bf95d5 65%;
- --orb:circle closest-side at 37% 32%,#fff9e2 27%,#eeeaff33 28% 38%;
+ --orb:circle closest-side at 37% 32%,#fff9e2 28%,#eeeaff33 29% 37%,transparent 38%;
  --sand:#63577f;--foam:#cccef9;--near:#24355f;--mid:#324d81;--far:#526caa}
 :is([data-view=day],[data-view=sea],[data-view=stars]){
  --view:radial-gradient(ellipse 73% 35% at 5% 118%,var(--sand) 99%,transparent 100%),
  linear-gradient(transparent 64%,var(--foam) 64% 65%,var(--far) 65% 72%,var(--mid) 72% 82%,var(--near) 82%),
- radial-gradient(var(--orb),transparent 52%),linear-gradient(var(--sky))}
+ radial-gradient(var(--orb)),linear-gradient(var(--sky))}
 #workspace:is([data-view=day],[data-view=sea],[data-view=stars])::after{content:"";position:absolute;z-index:-1;top:42%;right:8%;width:clamp(65px,14%,155px);aspect-ratio:2.6;background:radial-gradient(ellipse 25% 50% at 54% 52%,white 98%,transparent),radial-gradient(ellipse 18% 34% at 29% 66%,white 98%,transparent),radial-gradient(ellipse 21% 31% at 78% 69%,white 98%,transparent);opacity:.78}
 #workspace[data-view=stars]::after{opacity:.22}
 #os-apps{position:absolute;inset:8% auto auto 5%;display:flex;gap:clamp(14px,3vw,44px)}
@@ -46,7 +46,7 @@
  #computer-screen .os-bar button{padding:2px 6px;min-width:31px}
  #workspace section{padding:12px}
  #os-apps{flex-direction:column;top:5%}
- #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 23%,#eeeaff33 24% 32%}
+ #workspace[data-view=stars]{--orb:circle closest-side at 60% 32%,#fff9e2 28%,#eeeaff33 29% 37%,transparent 38%}
 }
 #workspace,#computer-screen iframe{grid-area:2/1;min-width:0}
 #computer-screen iframe{position:relative;z-index:2}

@@ -15,27 +15,22 @@ body[data-sky="cloud"]{--cloud:#becfdb;--mist:#8da0b22b}
 body[data-sky="rain"]{--cloud:#89abc2;--mist:#57689933}
 body[data-sky="storm"]{--cloud:#677d9e;--mist:#35426865}
 body[data-sky="snow"]{--cloud:#c3dce8;--mist:#f5ffff42}
-body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
-body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
+body:not(.evening) .scenery svg>path:nth-of-type(2),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
+body:not(.evening) .scenery svg>path:nth-of-type(3),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
 body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
-body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
-body:not([data-sky=sun]) .scenery svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) .scenery{background:var(--cloud)}
 body:not(.evening):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
 body{
  --sky-top:var(--cloud,#b7e6ff);
  --sky-bottom:#e3e8eb;
- --sun-disc:linear-gradient(transparent,transparent)
 }
 body[data-sky=sun]{--sky-bottom:#fff9cf}
-body[data-sky=sun]:not(.afternoon) .windshield{--sun-disc:radial-gradient(circle at 65% 24%,#fff2a4 0 clamp(18px,3.2vw,34px),transparent calc(clamp(18px,3.2vw,34px) + 1px))}
 body.afternoon{--sky-bottom:#efc7b2}
-body.afternoon[data-sky=sun] .windshield{--sun-disc:radial-gradient(circle at 60% 41%,#fff7bc 0 25px,transparent 26px)}
 body.afternoon[data-sky=sun]{
  --sky-top:#ffbb92;
  --sky-bottom:#ffe5ac;
- --sun-disc:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px)
 }
-body:not(.evening) .outside{background:var(--sun-disc),linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
+body:not(.evening) .outside{background:linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
 body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .outside,.skylight,.town-fair{position:relative}
 .precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
@@ -106,3 +101,26 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 @media(max-width:600px){
  .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
 }
+
+/* Each pane sizes the disc against its own height. The outer quarter is the halo. */
+body{--orb-color:#fff69e;--orb-halo:#fff9bd66}
+body.afternoon{--orb-color:#fff5ad;--orb-halo:#ffefab55}
+body.evening{--orb-color:#fff9e2;--orb-halo:#eeeaff33}
+:is(.windshield,.outside,.street,.skylight)::before,.scenery .sky-disc{
+ content:"";position:absolute;pointer-events:none;height:24%;aspect-ratio:1;
+ left:var(--orb-x,70%);top:var(--orb-y,30%);translate:-50% -50%;
+ background:radial-gradient(circle closest-side,var(--orb-color) 74%,var(--orb-halo) 76% 98%,transparent);
+}
+body:not([data-sky=sun]) :is(.windshield,.outside,.street,.skylight)::before,
+body:not([data-sky=sun]) .sky-disc{display:none}
+.scenery{background:#a7e2f6;--orb-x:66%}
+.scenery svg{position:relative}
+.windshield{--orb-x:65%;--orb-y:24%}
+.outside{--orb-x:83%;--orb-y:39%}
+.skylight{--orb-y:37%}
+.afternoon .windshield{--orb-x:60%;--orb-y:41%}
+.afternoon .outside,.afternoon .street{--orb-y:51%}
+.afternoon .scenery{--orb-x:69%;--orb-y:49%}
+.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(#ffbb92,#ffe5ac)}
+.evening .windshield{--orb-x:73%;--orb-y:23%}
+.evening .skylight{--orb-x:50%;--orb-y:50%}
