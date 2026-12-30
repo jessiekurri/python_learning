@@ -36,6 +36,15 @@ const assert=require('node:assert/strict');
       await click('[data-act=basket]');
       await click('[data-act=checkout]');
       assert.deepEqual(await p.evaluate(()=>[game.cash,game.time,game.stock.milk,game.stock.peach,game.stock.beans]),[189,430,5,6,6]);
+      await p.evaluate(()=>{
+        game.demand={...emptyStock(),peach:7,banana:3};
+        game.stock=emptyStock(); game.stock.peach=2;
+        game.basket={peach:1}; render();
+      });
+      assert.equal(await p.evaluate(()=>suggestedPacks('peach')),0);
+      await click('[data-act=restock]');
+      await click('[data-act=restock]');
+      assert.deepEqual(await p.evaluate(()=>game.basket),{peach:2,banana:2});
       console.log(width,'restock passed');
     }
   }finally{await b.close()}

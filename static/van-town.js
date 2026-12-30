@@ -63,9 +63,9 @@ function updateClock() {
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
 const shortage=()=>Object.keys(game.demand).some(k=>game.stock[k]<game.demand[k]);
-// The bell sees only the rounded forecast. Basket quantities are packs.
-function suggestedPacks(key) {
-  const missing=estimate(game.demand[key])-game.stock[key];
+// Keep the list approximate. The bell covers underestimates and keeps any forecast buffer.
+function suggestedPacks(key, minimum=0) {
+  const missing=Math.max(minimum,estimate(game.demand[key]))-game.stock[key];
   return Math.max(0,Math.ceil(missing/packSize(key))-(game.basket?.[key]||0));
 }
 function stockPlan() {
@@ -107,7 +107,7 @@ function addToBasket(key) {
   const keys=key?[key]:Object.keys(game.demand);
   let total=0,icons=0;
   for (const k of keys) {
-    const packs=key?1:suggestedPacks(k);
+    const packs=key?1:suggestedPacks(k,game.demand[k]);
     if (!packs) continue;
     for (let i=0;i<packs;i++) act('buy',k);
     total+=packs;
@@ -115,7 +115,7 @@ function addToBasket(key) {
     flyToCheckout(k,icons++);
   }
   if (!total) {
-    $('footer').textContent='已按预计需求备齐，无需重复加购。';
+    $('footer').textContent='已按今日需求备齐，无需重复加购。';
     return;
   }
   $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
