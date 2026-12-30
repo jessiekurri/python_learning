@@ -2881,7 +2881,7 @@ window.addEventListener('pagehide',()=>{ if(current!=='lobby') saveGame(); });
 <script>
 const ingredients = {
   milk:['🥛','牛奶',3], ice:['🧊','冰块',2], cream:['🍦','奶油',3],
-  cheese:['🧀','芝士',3], egg:['🥚','鸡蛋',1], yogurt:['🍶','酸奶',2],
+  cheese:['🧀','芝士',3], egg:['🥚','鸡蛋',3], yogurt:['🍶','酸奶',2],
   berry:['🍓','草莓',4], mango:['🥭','芒果',4], peach:['🍑','桃子',3],
   grape:['🍇','葡萄',3], coconut:['🥥','椰子',3], banana:['🍌','香蕉',2],
   sugar:['🍬','糖',1], mochi:['🍡','大福',2], beans:['🫘','咖啡豆',2],
@@ -2890,8 +2890,8 @@ const ingredients = {
 };
 // Prices are per package. Inventory, recipes and forecasts count servings.
 const packSizes = {
-  milk:4, ice:8, cream:4, cheese:3, yogurt:2,
-  berry:3, mango:2, grape:3, coconut:2,
+  milk:4, ice:8, cream:4, cheese:3, egg:6, yogurt:2,
+  berry:3, mango:3, peach:3, grape:3, coconut:2, banana:4,
   sugar:10, mochi:3, beans:6, matcha:6, cocoa:6, biscuit:4, jelly:4, vanilla:8
 };
 function packSize(key) { return packSizes[key] ?? 1; }
@@ -2906,24 +2906,24 @@ const aisles = [
 // Icon, name, price, ingredients (one entry per unit), minutes per serving.
 // Save files store recipe indices. Append new dishes without reordering.
 const recipes = [
-  ['🥤','草莓奶昔',12,['milk','berry'],timing.dishes.drink],
-  ['🍧','芒果冰沙',11,['mango','ice'],timing.dishes.drink],
-  ['🍨','牛奶冰淇淋',10,['milk','ice'],timing.dishes.ice],
-  ['🥭','椰芒甘露',15,['mango','coconut','jelly'],timing.dishes.latte],
-  ['🍧','桃芒冰沙',14,['peach','mango','ice'],timing.dishes.latte],
-  ['🍇','葡萄冰沙',9,['grape','ice'],timing.dishes.drink],
-  ['🥤','香蕉奶昔',10,['banana','milk'],timing.dishes.drink],
-  ['🍵','冰抹茶拿铁',13,['matcha','milk','ice'],timing.dishes.latte],
-  ['🧋','冰拿铁',12,['beans','milk','ice'],timing.dishes.latte],
-  ['☕','卡布奇诺',12,['beans','milk','cream'],timing.dishes.latte],
-  ['🍨','咖啡冰淇淋',11,['beans','cream','sugar'],timing.dishes.ice],
-  ['🍦','香草甜筒',10,['vanilla','cream'],timing.dishes.ice],
-  ['🍰','提拉米苏杯',14,['beans','biscuit','cocoa','cream'],timing.dishes.cake],
-  ['🍰','原味芝士蛋糕',13,['cheese','egg','biscuit'],timing.dishes.cake],
-  ['🍡','三色团子',8,['mochi','matcha','sugar'],timing.dishes.dessert],
-  ['🍫','巧克力棒',7,['cocoa','sugar'],timing.dishes.sweet],
-  ['🥥','椰果冻',9,['coconut','jelly'],timing.dishes.sweet],
-  ['🥤','草莓酸奶昔',11,['berry','yogurt'],timing.dishes.drink]
+  ['🥤','草莓奶昔',7,['milk','berry'],timing.dishes.drink],
+  ['🍧','芒果冰沙',6,['mango','ice'],timing.dishes.drink],
+  ['🍨','牛奶冰淇淋',4,['milk','ice'],timing.dishes.ice],
+  ['🥭','椰芒甘露',8,['mango','coconut','jelly'],timing.dishes.latte],
+  ['🍧','桃芒冰沙',7,['peach','mango','ice'],timing.dishes.latte],
+  ['🍇','葡萄冰沙',5,['grape','ice'],timing.dishes.drink],
+  ['🥤','香蕉奶昔',6,['banana','milk'],timing.dishes.drink],
+  ['🍵','冰抹茶拿铁',6,['matcha','milk','ice'],timing.dishes.latte],
+  ['🧋','冰拿铁',5,['beans','milk','ice'],timing.dishes.latte],
+  ['☕','卡布奇诺',5,['beans','milk','cream'],timing.dishes.latte],
+  ['🍨','咖啡冰淇淋',5,['beans','cream','sugar'],timing.dishes.ice],
+  ['🍦','香草甜筒',4,['vanilla','cream'],timing.dishes.ice],
+  ['🍰','提拉米苏杯',8,['beans','biscuit','cocoa','cream'],timing.dishes.cake],
+  ['🍰','原味芝士蛋糕',7,['cheese','egg','biscuit'],timing.dishes.cake],
+  ['🍡','三色团子',3,['mochi','matcha','sugar'],timing.dishes.dessert],
+  ['🍫','巧克力棒',3,['cocoa','sugar'],timing.dishes.sweet],
+  ['🥥','椰果冻',5,['coconut','jelly'],timing.dishes.sweet],
+  ['🥤','草莓酸奶昔',7,['berry','yogurt'],timing.dishes.drink]
 ];
 const guests = [['🐶','豆豆'],['🐰','小桃'],['🦊','枫枫'],['🐨','灰灰'],['🐻','栗子']];
 // Slot 1 keeps the original save key so existing players retain their progress.
