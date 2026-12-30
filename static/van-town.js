@@ -37,7 +37,7 @@ function supermarket() {
       const [icon,label,cost] = ingredients[key];
       return button('buy',`<big>${icon}</big><b>${label} $${cost} · ${packSize(key)}份</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
-    ${button('basket',basketLabel())}</div>`;
+    <div class="market-actions">${bellGuide.marketBell()}${button('basket',basketLabel())}</div></div>`;
 }
 
 function destination() {
@@ -62,15 +62,64 @@ function updateClock() {
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
 const shortage=()=>Object.keys(game.demand).some(k=>game.stock[k]<game.demand[k]);
+// The bell sees only the rounded forecast. Basket quantities are packs.
+function suggestedPacks(key) {
+  const missing=estimate(game.demand[key])-game.stock[key];
+  return Math.max(0,Math.ceil(missing/packSize(key))-(game.basket?.[key]||0));
+}
 function stockPlan() {
   const s=shift();
   const rows=Object.entries(game.demand).filter(([,n])=>n).map(([k,n])=>{
     const amount=estimate(n);
-    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
+    const packs=suggestedPacks(k);
+    return `<div><span>${ingredients[k][0]} ${ingredients[k][1]}<small>库存 ${game.stock[k]} · 约需 ${amount} 份</small></span>
+      <b>${packs?'约点 '+packs+' 次':'已备足'}</b></div>`;
   });
   return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
+    <p>每点一次买一包，建议次数已扣除库存和购物篮</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
+}
+function flyToCheckout(key,index) {
+  if (document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const source=scene.querySelector(`[data-act=buy][data-key="${key}"] big`) ||
+    scene.querySelector('.call-bell .bell-model');
+  const target=scene.querySelector('[data-act=basket]');
+  const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+  const frame=scene.getBoundingClientRect();
+  const x=from.left+from.width/2, y=from.top+from.height/2;
+  const dx=to.left+to.width/2-x, dy=to.top+to.height/2-y;
+  const icon=document.createElement('span');
+  icon.className='flying-ingredient';
+  icon.setAttribute('aria-hidden','true');
+  icon.textContent=ingredients[key][0];
+  icon.style.left=x-frame.left+'px';
+  icon.style.top=y-frame.top+'px';
+  scene.append(icon);
+  const arc=icon.animate([
+    {transform:'scale(.7)',opacity:0},
+    {transform:`translate(${dx*.32}px,${dy*.25-45-index%3*9}px) scale(1.15)`,opacity:1,offset:.32},
+    {transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.9}
+  ],{duration:540,delay:index*55,easing:'ease-in',fill:'backwards'});
+  arc.onfinish=arc.oncancel=()=>icon.remove();
+}
+function addToBasket(key) {
+  const keys=key?[key]:Object.keys(game.demand);
+  let total=0,icons=0;
+  for (const k of keys) {
+    const packs=key?1:suggestedPacks(k);
+    if (!packs) continue;
+    for (let i=0;i<packs;i++) act('buy',k);
+    total+=packs;
+    refreshMarket(k);
+    flyToCheckout(k,icons++);
+  }
+  if (!total) {
+    $('footer').textContent='已按预计需求备齐，无需重复加购。';
+    return;
+  }
+  $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
+    `已按清单加入 ${total} 包 · 请到结账台确认`;
+  saveGame();
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;

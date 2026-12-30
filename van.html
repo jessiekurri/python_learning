@@ -539,6 +539,21 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .basket-list+p{margin:8px 0 0}
 #inventory .basket-list [data-act=less]{line-height:1.5}
 
+.market-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
+.market-actions [data-act=basket]{margin:0}
+.market-actions .call-bell .bell-model{width:50px}
+.market-actions strong{white-space:nowrap;color:var(--ink)}
+.flying-ingredient{position:absolute;translate:-50% -50%;z-index:5;pointer-events:none;font:30px/1 system-ui;filter:drop-shadow(0 3px 2px #64341040)}
+.supplies div{align-items:center;gap:4px}
+.supplies small{letter-spacing:0;font-size:12px;margin-top:3px}
+.supplies b{white-space:nowrap}
+@media(max-width:600px),(max-height:540px){
+ .market-actions{gap:6px}
+ .market-actions .call-bell .bell-model{width:38px}
+ .market-actions strong{font-size:12px}
+ .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
+}
+
 </style>
 <style>
 .workshop{height:100%;display:grid;grid-template-rows:minmax(0,1fr) auto;background:#f9e5c4;--wall:#abc7cf}
@@ -3282,7 +3297,7 @@ function supermarket() {
       const [icon,label,cost] = ingredients[key];
       return button('buy',`<big>${icon}</big><b>${label} $${cost} · ${packSize(key)}份</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
-    ${button('basket',basketLabel())}</div>`;
+    <div class="market-actions">${bellGuide.marketBell()}${button('basket',basketLabel())}</div></div>`;
 }
 
 function destination() {
@@ -3307,15 +3322,64 @@ function updateClock() {
 
 const basketCost=()=>Object.entries(game.basket||{}).reduce((sum,[k,n])=>sum+n*ingredients[k][2],0);
 const shortage=()=>Object.keys(game.demand).some(k=>game.stock[k]<game.demand[k]);
+// The bell sees only the rounded forecast. Basket quantities are packs.
+function suggestedPacks(key) {
+  const missing=estimate(game.demand[key])-game.stock[key];
+  return Math.max(0,Math.ceil(missing/packSize(key))-(game.basket?.[key]||0));
+}
 function stockPlan() {
   const s=shift();
   const rows=Object.entries(game.demand).filter(([,n])=>n).map(([k,n])=>{
     const amount=estimate(n);
-    return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
+    const packs=suggestedPacks(k);
+    return `<div><span>${ingredients[k][0]} ${ingredients[k][1]}<small>库存 ${game.stock[k]} · 约需 ${amount} 份</small></span>
+      <b>${packs?'约点 '+packs+' 次':'已备足'}</b></div>`;
   });
   return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
+    <p>每点一次买一包，建议次数已扣除库存和购物篮</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
+}
+function flyToCheckout(key,index) {
+  if (document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const source=scene.querySelector(`[data-act=buy][data-key="${key}"] big`) ||
+    scene.querySelector('.call-bell .bell-model');
+  const target=scene.querySelector('[data-act=basket]');
+  const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
+  const frame=scene.getBoundingClientRect();
+  const x=from.left+from.width/2, y=from.top+from.height/2;
+  const dx=to.left+to.width/2-x, dy=to.top+to.height/2-y;
+  const icon=document.createElement('span');
+  icon.className='flying-ingredient';
+  icon.setAttribute('aria-hidden','true');
+  icon.textContent=ingredients[key][0];
+  icon.style.left=x-frame.left+'px';
+  icon.style.top=y-frame.top+'px';
+  scene.append(icon);
+  const arc=icon.animate([
+    {transform:'scale(.7)',opacity:0},
+    {transform:`translate(${dx*.32}px,${dy*.25-45-index%3*9}px) scale(1.15)`,opacity:1,offset:.32},
+    {transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.9}
+  ],{duration:540,delay:index*55,easing:'ease-in',fill:'backwards'});
+  arc.onfinish=arc.oncancel=()=>icon.remove();
+}
+function addToBasket(key) {
+  const keys=key?[key]:Object.keys(game.demand);
+  let total=0,icons=0;
+  for (const k of keys) {
+    const packs=key?1:suggestedPacks(k);
+    if (!packs) continue;
+    for (let i=0;i<packs;i++) act('buy',k);
+    total+=packs;
+    refreshMarket(k);
+    flyToCheckout(k,icons++);
+  }
+  if (!total) {
+    $('footer').textContent='已按预计需求备齐，无需重复加购。';
+    return;
+  }
+  $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
+    `已按清单加入 ${total} 包 · 请到结账台确认`;
+  saveGame();
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
@@ -4164,7 +4228,7 @@ const bellGuide=(()=>{
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
     window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
     map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
-    store:['出行','采购食材','滑动切换货架。点食材加入购物篮，在结账台支付后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动逛货架，选好后去结账台。'],
+    store:['出行','采购食材','滑动切换货架。点食材逐包加购，或点超市服务铃按购买清单补齐各区预计缺货。结账后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
     kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
     orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
@@ -4272,6 +4336,9 @@ const bellGuide=(()=>{
     return `<span class="bell-model" aria-hidden="true"><canvas width="240" height="190"></canvas>
       <i></i><i></i><b>${ornaments[data().wear]?.[0]||''}</b></span>`;
   }
+  function marketBell() {
+    return `<button class="call-bell" data-act="restock" aria-label="服务铃，按购买清单一键备货">${model()}<strong>一键备货</strong></button>`;
+  }
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
   }
@@ -4333,7 +4400,7 @@ const bellGuide=(()=>{
     }
     scene.querySelector('.icebox').classList.toggle('wanted',aisles[0][2].some(needed));
   });
-  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,open,paused:()=>panel.open};
+  return {data,finish,learn,notice,chatter,wardrobe,buy,counterBell,marketBell,open,paused:()=>panel.open};
 })();
 
 // Revolve the bell profile and project its rings with a fixed, slightly elevated camera.
@@ -4576,7 +4643,7 @@ function render(message='') {
   scene.innerHTML = views[current]();
   if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
-  if (current==='window') paintBell(scene);
+  if (current==='window' || current==='store') paintBell(scene);
   const tip=bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
@@ -4601,7 +4668,7 @@ function render(message='') {
     $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
     return;
   }
-  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点选加入购物篮',visit:'回房车后点击导航打开地图'})[current];
+  $('footer').textContent = hint || chat || guide || ({lobby:'',bedroom:'左滑去营业窗口',cockpit:'右滑回营业窗口 · 点击导航打开地图',window:'左滑去驾驶区 · 右滑回卧室',store:'左右滑动换区 · 点服务铃按清单备货',visit:'回房车后点击导航打开地图'})[current];
 }
 function modal(title, content) {
   $('#bagTitle').textContent = title;
@@ -4732,11 +4799,8 @@ document.addEventListener('click', async event => {
     case 'drive': return drive(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
-    case 'buy':
-      $('footer').textContent=act('buy',key);
-      refreshMarket(key);
-      saveGame();
-      return;
+    case 'restock': return addToBasket();
+    case 'buy': return addToBasket(key);
     case 'basket': return showBasket();
     case 'less':
       if (game.basket?.[key] && !--game.basket[key]) delete game.basket[key];
