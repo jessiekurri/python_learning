@@ -28,10 +28,9 @@ function plating() {
 }
 function recipeStrip() {
   const order=hintedOrder();
-  const help=game.open?'点铃查看食谱':'点铃查看购买清单';
   const dish=game.tray.length?matchDish(game.tray):-1;
-  const time=dish>=0?'制作 '+recipes[dish][4]+' 分钟 · 交付时结算':help;
-  const detail=bellGuide.data().tips && order?orderTicket():`<span class="bell-prompt">${time}</span>`;
+  const time=dish>=0?`<span class="bell-prompt">制作 ${recipes[dish][4]} 分钟 · 交付时结算</span>`:'';
+  const detail=bellGuide.data().tips && order?orderTicket():time;
   return bellGuide.counterBell()+detail;
 }
 function kitchen() {
