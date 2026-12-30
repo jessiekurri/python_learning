@@ -437,10 +437,11 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .bank .canopy{background:#f6ebcf;border-radius:0}
 .bank .showcase{background:repeating-linear-gradient(90deg,#fff4de 0 4%,transparent 4% 12%)}
 .fuel .showcase{background:#fff4dd}
-:is(.town-fair,.bookshop),:is(.town-fair,.bookshop) svg{display:block;width:100%;height:100%}
+:is(.town-fair,.bookshop,.boutique),:is(.town-fair,.bookshop,.boutique) svg{display:block;width:100%;height:100%}
 .town-fair button{position:absolute;bottom:4%;left:2%;padding:6px 14px;font-size:clamp(12px,1.6vw,17px)}
-.bookshop button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
-.evening :is(.town-fair,.bookshop) svg{filter:brightness(.65) saturate(.75)}
+:is(.bookshop,.boutique) button{position:absolute;left:55%;top:77%;translate:-50% -50%;white-space:nowrap;font-size:clamp(12px,1.7vw,18px)}
+.boutique button{left:33%;top:79%}
+.evening :is(.town-fair,.bookshop,.boutique) svg{filter:brightness(.65) saturate(.75)}
 .street.fuel .canopy{height:50px}
 .street.fuel .showcase span{border:none;background:none}
 .evening{background:linear-gradient(#181b41,#464b79)}
@@ -1722,6 +1723,159 @@ body.still .icebox .door{transition:none}
     </g>
   </svg>
 </template>
+
+
+
+
+
+
+
+<template id="boutique">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="服装店，左边是试衣间和镜子，后方是配饰墙与收银台，两侧是服装柜，前方是展示台和服务铃装饰台">
+    <g stroke="#654238" stroke-width="7" stroke-linejoin="round">
+      <rect width="1920" height="1080" fill="#fff5d9" stroke="none"/>
+      <polygon fill="#ffe3bb" points="-1432.19,-977.79 174.69,138.26 174.69,695.72 -1432.19,1338.48 "/>
+      <polygon fill="#ffe3bb" points="2972.41,-568.89 1382.26,168.29 1382.26,678.43 2972.41,1102.98 "/>
+      <polygon fill="#ffedcc" points="174.69,138.26 1382.26,168.29 1382.26,678.43 174.69,695.72 "/>
+      <polygon fill="#edb984" points="174.69,695.72 1382.26,678.43 2972.41,1102.98 -1432.19,1338.48 "/>
+
+      <!-- Fitting room, mirror and accessory shelves -->
+      
+  <polygon fill="#c57970" points="505.47,281.37 520.55,299.17 520.55,694.02 505.47,712.66 "/>
+  
+  <polygon fill="#ee9995" points="195.94,276.68 505.47,281.37 505.47,712.66 195.94,717.57 "/>
+
+      <polygon fill="#ffb5a8" points="215.03,295.4 487.16,299.17 487.16,712.95 215.03,717.27 "/>
+      <polygon fill="#dc916a" points="544.64,337.67 695.1,339.35 695.1,658.53 544.64,660.36 "/>
+      <polygon fill="#c7e6ec" points="555.96,349.01 684.0,350.33 684.0,647.56 555.96,649.01 "/>
+      
+  <polygon fill="#cb8664" points="766.67,310.92 759.8,325.95 759.8,690.53 766.67,708.51 "/>
+  
+  <polygon fill="#b7795d" points="766.67,310.92 1294.2,317.93 1294.2,700.13 766.67,708.51 "/>
+
+      
+        <polygon fill="#f6bf92" points="776.44,320.88 1285.16,327.27 1285.16,403.96 776.44,400.54 "/>
+      
+        <polygon fill="#f6bf92" points="776.44,420.21 1285.16,422.89 1285.16,499.57 776.44,499.87 "/>
+      
+        <polygon fill="#f6bf92" points="776.44,519.54 1285.16,518.51 1285.16,595.19 776.44,599.19 "/>
+      
+        <polygon fill="#f6bf92" points="776.44,618.86 1285.16,614.12 1285.16,690.81 776.44,698.52 "/>
+      
+
+      <!-- Equal 18-unit gaps between adjacent sections on each wall -->
+      
+  
+  <polygon fill="#b7795d" points="116.59,193.83 292.54,286.29 292.54,829.73 116.59,981.53 "/>
+  
+  <polygon fill="#efac84" points="-563.1,179.64 116.59,193.83 116.59,981.53 -563.1,1004.83 "/>
+
+  
+  
+    
+    <polygon fill="#eeb48b" points="124.06,217.52 288.9,298.32 288.9,453.26 124.06,437.1 "/>
+  
+    
+    <polygon fill="#eeb48b" points="124.06,476.63 288.9,481.15 288.9,636.09 124.06,696.21 "/>
+  
+    
+    <polygon fill="#eeb48b" points="124.06,735.74 288.9,663.98 288.9,818.92 124.06,955.32 "/>
+  
+
+      
+  
+  <polygon fill="#b7795d" points="-255.54,-1.72 92.91,181.39 92.91,1001.96 -255.54,1302.59 "/>
+  
+  <polygon fill="#efac84" points="-1447.52,-41.88 -255.54,-1.72 -255.54,1302.59 -1447.52,1368.51 "/>
+
+  
+  
+    
+    <polygon fill="#eeb48b" points="-235.22,41.4 84.58,198.16 84.58,433.23 -235.22,401.88 "/>
+  
+    
+    <polygon fill="#eeb48b" points="-235.22,466.77 84.58,475.55 84.58,710.61 -235.22,827.25 "/>
+  
+    
+    <polygon fill="#eeb48b" points="-235.22,892.13 84.58,752.93 84.58,987.99 -235.22,1252.61 "/>
+  
+
+      
+  
+  <polygon fill="#b7795d" points="1570.85,250.83 1351.84,310.39 1351.84,703.4 1570.85,772.73 "/>
+  
+  <polygon fill="#efac84" points="1570.85,250.83 1706.66,253.38 1706.66,769.76 1570.85,772.73 "/>
+
+  
+  
+    
+    <polygon fill="#eeb48b" points="1564.11,264.06 1355.71,318.03 1355.71,432.4 1564.11,413.91 "/>
+  
+    
+    <polygon fill="#eeb48b" points="1564.11,436.7 1355.71,449.8 1355.71,564.16 1564.11,586.55 "/>
+  
+    
+    <polygon fill="#eeb48b" points="1564.11,609.35 1355.71,581.56 1355.71,695.93 1564.11,759.2 "/>
+  
+
+      
+  
+  <polygon fill="#b7795d" points="2226.15,223.51 1591.7,333.97 1591.7,779.33 2226.15,980.16 "/>
+  
+  <polygon fill="#efac84" points="2226.15,223.51 2448.49,228.42 2448.49,971.25 2226.15,980.16 "/>
+
+  
+  
+    
+    <polygon fill="#eeb48b" points="2205.88,246.75 1598.87,344.57 1598.87,433.09 2205.88,394.01 "/>
+  
+    
+    <polygon fill="#eeb48b" points="2205.88,433.42 1598.87,456.79 1598.87,545.31 2205.88,580.69 "/>
+  
+    
+    <polygon fill="#eeb48b" points="2205.88,620.1 1598.87,569.01 1598.87,657.53 2205.88,767.36 "/>
+  
+    
+    <polygon fill="#eeb48b" points="2205.88,806.78 1598.87,681.23 1598.87,769.75 2205.88,954.04 "/>
+  
+
+
+      <!-- Checkout and till -->
+      
+  <polygon fill="#cb8664" points="742.72,586.47 736.55,576.54 736.55,743.33 742.72,772.84 "/>
+  <polygon fill="#ffe1ac" points="742.72,586.47 1166.41,583.53 1117.12,574.18 736.55,576.54 "/>
+  <polygon fill="#eda77d" points="742.72,586.47 1166.41,583.53 1166.41,764.13 742.72,772.84 "/>
+
+      
+  <polygon fill="#9281b6" points="961.48,512.87 952.26,512.18 952.26,579.84 961.48,582.86 "/>
+  <polygon fill="#ffe1ac" points="961.48,512.87 1047.54,512.74 1035.53,512.05 952.26,512.18 "/>
+  <polygon fill="#c9b8ea" points="961.48,512.87 1047.54,512.74 1047.54,582.27 961.48,582.86 "/>
+
+
+      <!-- Bell accessories and front display -->
+      
+  <polygon fill="#c97e77" points="1447.65,708.06 1324.73,673.28 1324.73,835.81 1447.65,901.77 "/>
+  <polygon fill="#ffdbca" points="1447.65,708.06 1743.28,703.13 1576.05,669.8 1324.73,673.28 "/>
+  <polygon fill="#eea5a3" points="1447.65,708.06 1743.28,703.13 1743.28,892.41 1447.65,901.77 "/>
+
+      
+  
+  <polygon fill="#ffe1ac" points="267.16,726.18 1005.81,713.94 929.52,661.33 370.08,668.36 "/>
+  <polygon fill="#edac78" points="267.16,726.18 1005.81,713.94 1005.81,980.27 267.16,1007.2 "/>
+
+      
+  <polygon fill="#cb8664" points="615.58,648.09 623.58,629.82 623.58,680.8 615.58,705.83 "/>
+  <polygon fill="#ffe1ac" points="368.39,650.89 615.58,648.09 623.58,629.82 405.92,632.0 "/>
+  <polygon fill="#f7c895" points="368.39,650.89 615.58,648.09 615.58,705.83 368.39,709.66 "/>
+
+      
+  
+  <polygon fill="#ffe1ac" points="673.66,626.4 911.57,624.07 886.11,609.29 674.84,611.13 "/>
+  <polygon fill="#f7c895" points="673.66,626.4 911.57,624.07 911.57,695.18 673.66,698.77 "/>
+
+    </g>
+  </svg>
+</template>
 <template id="paws">
   <div class="paws" aria-hidden="true">
     
@@ -2835,12 +2989,12 @@ function supermarket() {
 }
 
 const storefronts = {
-  fashion:['MIMI · BOUTIQUE','👒','👗','🧥','👛','#f2b2bb'],
   bank:['MIMI BANK','🏛️','💰','🪙','🏧','#a7b9db']
 };
 function destination() {
   const [key,name,,,,,label] = parked();
   if(['garage','repair','fuel'].includes(key)) return workshop(key);
+  if(key==='fashion') return `<div class="boutique">${$('#boutique').innerHTML}${button('visit',label)}</div>`;
   if(key==='books') return `<div class="bookshop">${$('#bookshop').innerHTML}${button('visit',label)}</div>`;
   if(key==='market') return `<div class="town-fair">${$('#town-fair').innerHTML}${button('visit',label)}</div>`;
   const [english,a,b,c,d,color] = storefronts[key];
