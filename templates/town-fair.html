@@ -1,0 +1,55 @@
+<template id="town-fair">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="集市中央通道，两侧是整齐排列的摊位">
+    <!-- Coordinates relative to the vanishing point. Each bay is the same
+         width in world space. Project its two ends at their own depths. -->
+    <g transform="translate(960 502)" stroke-linejoin="round" stroke-linecap="round">
+      <rect x="-960" y="-502" width="1920" height="1080" fill="#fff6e2"/>
+      <g stroke="#e3cdb0" stroke-width="3">
+        {% for i in range(-6,7) %}
+        <path d="M0 0L{{ i*210 }} -502M0 0L{{ i*385 }} 578"/>
+        {% endfor %}
+        {% for i in range(17) %}
+        {% set y = 500/(1+i*0.3) %}
+        <path d="M-960 -{{ y }}H960M-960 {{ y*1.1 }}H960"/>
+        {% endfor %}
+      </g>
+      <rect x="-960" y="-92" width="1920" height="138" fill="#fffaf0" stroke="#a7795b" stroke-width="5"/>
+      <defs>
+        <g id="fair-row" stroke="#684638" stroke-width="6">
+          <path fill="#ffebcb" d="M-960 -502L-67 -42V46L-960 520Z"/>
+          {% for i in range(13,-2,-1) %}
+          {% set near = 1/(1+i*0.6) %}
+          {% set far = 1/(1+(i+1)*0.6) %}
+          {% set r = far/near %}
+          <g transform="scale({{ near }})" stroke-width="{{ 3 if i < 0 else 6 }}">
+            <!-- Rear and front supports, overhead canopy and fascia. -->
+            <path fill="#c58c62" d="M-830 -212H-810V214H-830Z"/>
+            <path fill="#95bdad" d="M-1240 -262H-466L{{ -466*r }} {{ -262*r }}H{{ -1240*r }}Z"/>
+            <path fill="#f6bf89" d="M-554 -262H-532V394H-554Z"/>
+            <path fill="#b6dbc6" d="M-1240 -900L-466 -352V-262H-1240Z"/>
+            <path fill="#d5ead4" d="M-466 -352L{{ -466*r }} {{ -352*r }}V{{ -262*r }}L-466 -262Z"/>
+            <!-- Low display trays share the counter's perspective. -->
+            <path fill="#ffe2ac" d="M-1230 172H-502L{{ -502*r }} {{ 172*r }}H{{ -1230*r }}Z"/>
+            <path fill="#d89969" d="M-502 172L{{ -502*r }} {{ 172*r }}V{{ 394*r }}L-502 394Z"/>
+            <path fill="#ffcf97" d="M-502 172L{{ -502*r }} {{ 172*r }}V{{ 190*r }}L-502 190Z"/>
+            <path fill="#fff5d9" d="M-877 110H-670L-538 88H-700Z"/>
+            <path fill="#f6be85" d="M-877 110H-670V159H-877Z"/>
+            <path fill="#e9a875" d="M-670 110L-538 88V128L-670 159Z"/>
+          </g>
+          {% endfor %}
+        </g>
+      </defs>
+      <use href="#fair-row"/>
+      <use href="#fair-row" transform="scale(-1 1)"/>
+      <g text-anchor="middle" dominant-baseline="central" fill="#59382e" stroke="#fff3dc" stroke-width="7" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="700">
+        {% for names in [('水果摊','甜品摊','花摊','书摊'),('手作摊','饰品摊','玩具摊','茶摊')] %}
+        {% set sign = -1 if loop.first else 1 %}
+        {% for name in names %}
+        {% set depth = (1/(1+loop.index0*0.6)+1/(1+loop.index*0.6))/2 %}
+        <text x="{{ sign*(502*depth+[0,5,12,10][loop.index0]) }}" y="{{ [230,158,114,76][loop.index0] }}" font-size="{{ [36,29,25,22][loop.index0] }}">{{ name }}</text>
+        {% endfor %}
+        {% endfor %}
+      </g>
+    </g>
+  </svg>
+</template>
