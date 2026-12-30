@@ -227,6 +227,12 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
  background:none;border:none;box-shadow:none;
  pointer-events:none;
 }
+/* Only the monitor casts onto the wall. Keep the stand and desk clear. */
+.computer::before{
+ content:"";position:absolute;inset:5% -5% 13% 5%;border-radius:8%;
+ background:#75442c38;filter:blur(4px);pointer-events:none;
+}
+.computer svg{position:relative}
 .computer svg :is(path,rect){pointer-events:visiblePainted}
 .computer span{top:40%;left:50%;color:#32234d}
 .turn{position:absolute;top:50%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
@@ -2650,13 +2656,13 @@ function customize(action,index) {
 <script>
 // Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
 const shifts = {
-  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[30,40],patience:[[9,12],[12,18],[18,24]]},
-  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[30,40],patience:[[4.5,6],[6,9],[9,15]]},
-  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],patience:[[4.5,6],[6,9],[9,15]]}
+  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[10,20],cash:160,extraDish:.10,maxUnits:4,patience:[[9,12],[12,18],[18,24]]},
+  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[20,30],cash:240,extraDish:.20,maxUnits:5,patience:[[4.5,6],[6,9],[9,15]]},
+  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,maxUnits:Infinity,patience:[[4.5,6],[6,9],[9,15]]}
 };
 const timing = {
   days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
-  capacity:3, gap:[5,15], groups:[.2,.8], extraDish:.35, buffer:1.2,
+  capacity:3, gap:[5,15], groups:[.2,.8], buffer:1.2,
   costs:{stop:10,checkout:10,fashion:5,fuel:10,light:30,medium:60,heavy:120,
     bank:10,books:10,social:5,story:10,charity:30,reply:5,miss:5},
   dishes:{drink:3,latte:5,ice:5,sweet:5,dessert:8,cake:10,special:15},
@@ -2712,7 +2718,11 @@ function planDay(g) {
     const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
     const items=[randomInt(0,recipes.length-1)];
-    if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
+    if (Math.random()<s.extraDish) {
+      const remaining=s.maxUnits-recipes[items[0]][3].length;
+      const options=recipes.flatMap((dish,index)=>dish[3].length<=remaining?[index]:[]);
+      if (options.length) items.push(pick(options));
+    }
     for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
     plan.push({guest,items,initial});
   }
@@ -2894,9 +2904,17 @@ function lastSlot() {
 }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
-  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:30, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
+  // Fund the first shopping trip only. Round up to whole $10 amounts.
+  if (mode!=='night') {
+    const cost=Object.entries(g.demand).reduce((total,[key,n])=>{
+      const units=Math.max(n,Math.ceil(estimate(n)*timing.buffer));
+      return total+Math.max(0,units-g.stock[key])*ingredients[key][2];
+    },0);
+    g.cash=Math.max(g.cash,Math.ceil(cost/10)*10);
+  }
   return g;
 }
 function loadGame(slot = activeSlot) {

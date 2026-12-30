@@ -44,7 +44,11 @@ function planDay(g) {
     const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
     const items=[randomInt(0,recipes.length-1)];
-    if (Math.random()<timing.extraDish) items.push(randomInt(0,recipes.length-1));
+    if (Math.random()<s.extraDish) {
+      const remaining=s.maxUnits-recipes[items[0]][3].length;
+      const options=recipes.flatMap((dish,index)=>dish[3].length<=remaining?[index]:[]);
+      if (options.length) items.push(pick(options));
+    }
     for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
     plan.push({guest,items,initial});
   }
