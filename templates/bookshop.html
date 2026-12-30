@@ -1,5 +1,5 @@
 <template id="bookshop">
-  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="书店，两侧和后墙是书柜，左侧是收银台和报刊架，中央摆放食谱和新书，右侧是阅读区">
+  <svg viewBox="0 0 1920 1080" preserveAspectRatio="none" role="img" aria-label="书店，两侧和后墙是书柜，左侧是收银台和报刊架，中央是食谱架和展示台，右侧是阅读区">
     <g stroke="#654238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
       <path fill="#fff5d9" stroke="none" d="M0 0H1920V1080H0Z"/>
       <path fill="#ffe3bb" d="M-10 -10H70L350 120V690H-10ZM1930 22L1693 152V680H1930Z"/>
@@ -8,85 +8,61 @@
 
       <!-- Each shelf follows the top and bottom edges of its own wall. -->
       {% set edges=[(-8,128,783),(236,203,716),(392,251,672),(720,256,665),(1028,260,658),(1318,265,651),(1653,270,644),(1760,230,677),(1928,169,730)] %}
-      {% set colors=['#b2cdb2','#e89b84','#ffdb90','#95bfc0','#f8dcb5','#c2adca'] %}
       {% for x,t,b in edges[:-1] %}
         {% set bay=loop.index0 %}
         {% set X,T,B=edges[bay+1] %}
-        {% set count=4 if bay in [0,1,6,7] else 8 %}
         <path fill="#b77b59" d="M{{x}} {{t}}L{{X}} {{T}}V{{B}}L{{x}} {{b}}Z"/>
         {% for row in range(5) %}
           {% set y=t+(b-t)*(row+1)//5 %}
           {% set Y=T+(B-T)*(row+1)//5 %}
-          {% for k in range(count) %}
-            {% set i=(k+0.22)/count %}
-            {% set j=(k+1)/count if k<count-1 else (k+0.8)/count %}
-            {% set h=[0.65,0.77,0.61,0.7,0.72][(k+row+bay)%5] %}
-            {% set l=(x+(X-x)*i)|round|int %}
-            {% set r=(x+(X-x)*j)|round|int %}
-            {% set a=(y+(Y-y)*i)|round|int %}
-            {% set z=(y+(Y-y)*j)|round|int %}
-            <path stroke-width="4" fill="{{colors[(k+row*2+bay)%6]}}" d="M{{l}} {{a}}L{{r}} {{z}}V{{z-(((b-t)*(1-j)+(B-T)*j)*h/5)|int}}L{{l}} {{a-(((b-t)*(1-i)+(B-T)*i)*h/5)|int}}Z"/>
-          {% endfor %}
           <path fill="#f9c88f" stroke-width="5" d="M{{x}} {{y-13}}L{{X}} {{Y-13}}V{{Y}}L{{x}} {{y}}Z"/>
         {% endfor %}
         <path stroke="#684538" stroke-width="19" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
         <path stroke="#edac78" stroke-width="9" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
       {% endfor %}
 
-      <!-- Reading bench and two low stools -->
-      <path fill="#8fb693" d="M1316 565L1687 560L1774 576V720L1348 735L1316 714Z"/>
-      <path fill="#b8d8a5" d="M1348 579L1774 576V731L1348 739Z"/>
-      <path fill="#d6e9b7" d="M1348 579L1316 565L1687 560L1774 576Z"/>
-      <path fill="#d6e9b7" d="M1348 658L1774 652L1812 673L1381 680Z"/>
-      <path fill="#9cc398" d="M1381 680L1812 673V732L1381 741Z"/>
-      {% for x,y in [(1330,663),(1644,657)] %}
-      <g transform="translate({{x}} {{y}})">
-        <path fill="#d78e69" d="M0 0L118 -2L168 15V102L47 106L0 82Z"/>
-        <path fill="#f6b181" d="M47 16L168 15V102L47 106Z"/>
-        <path fill="#ffcf98" d="M0 0L118 -2L168 15L47 16Z"/>
-      </g>
-      {% endfor %}
+      <!-- Reading table and two stools -->
+      <path fill="#c58a62" d="M1316 565L1348 579V738L1316 709Z"/>
+      <path fill="#edac78" d="M1348 579L1774 576V731L1348 738Z"/>
+      <path fill="#ffdb9e" d="M1316 565L1687 562L1774 576L1348 579Z"/>
+      <path fill="#f6b181" d="M1365 678L1497 676V767L1365 770Z"/>
+      <path fill="#ffcf98" d="M1334 661L1465 659L1497 676L1365 678Z"/>
+      <path fill="#d78e69" d="M1644 657L1690 673V763L1644 740Z"/>
+      <path fill="#f6b181" d="M1690 673L1812 671V760L1690 763Z"/>
+      <path fill="#ffcf98" d="M1644 657L1757 655L1812 671L1690 673Z"/>
 
-      <!-- Register and counter -->
-      <path fill="#d28d64" d="M-8 621L474 560V781L22 1005H-8Z"/>
-      <path fill="#ffce94" d="M-8 621L268 558H488L30 622H-8Z"/>
-      <path fill="#f2b37e" d="M-8 622H30L488 558V578L30 649H-8Z"/>
-      <path fill="#9281b6" d="M70 470H257V580L142 595H70Z"/>
-      <path fill="#c9b8ea" d="M142 470H257V580L142 595Z"/>
-      <path fill="#fffbea" d="M161 490H238V552L161 560Z"/>
+      <!-- Counter: near end, long side, rim and worktop -->
+      <path fill="#f6b181" d="M-8 649H21V1005L-8 1006Z"/>
+      <path fill="#d28d64" d="M21 649L474 575V781L21 1005Z"/>
+      <path fill="#ffc88c" d="M-8 622L30 621V649H-8Z"/>
+      <path fill="#e3a06c" d="M30 621L488 557V573L30 649Z"/>
+      <path fill="#ffdda4" d="M-8 587L268 558L488 557L30 621L-8 622Z"/>
+      <path fill="#c9b8ea" d="M69 470H143V595L69 596Z"/>
+      <path fill="#9281b6" d="M143 470H257V580L143 595Z"/>
 
-      <!-- Recipe display and newspaper rack -->
-      <path fill="#d29569" d="M691 505L1010 500V662L691 680Z"/>
-      {% for c in ['#f2a499','#bcd49e','#ffdf9e'] %}
-      <g transform="translate({{711+loop.index0*97}} 518)">
-        <rect width="83" height="109" rx="6" fill="{{c}}" stroke-width="5"/>
-        <path fill="#fff9d8" stroke-width="4" d="M23 49Q6 26 30 25Q43 5 54 25Q78 25 60 49V65H23Z"/>
-      </g>
-      {% endfor %}
-      <path fill="#ffcb92" d="M691 589L1005 586V614L691 618Z"/>
-      <path fill="#c58a62" d="M488 548L562 539L735 538V761L684 797L488 804Z"/>
-      <path fill="#ffdb9e" d="M488 548L684 547L735 538L562 539Z"/>
-      {% for y in [548,632,716] %}
-      <g transform="translate(488 {{y}})">
-        <path fill="#fff6dc" stroke-width="5" d="M12 5L183 3V80H12Z"/>
-        <path fill="#a0c9c1" stroke-width="4" d="M27 20H85V58H27Z"/>
-        <path stroke-width="5" d="M105 22H167M105 36H156M105 50H163"/>
-        <path fill="#ffc78b" d="M0 62L196 58V81L0 86Z"/>
-      </g>
-      {% endfor %}
+      <!-- Empty recipe and newspaper racks -->
+      <path fill="#edac78" d="M691 504L1000 503V675L691 678Z"/>
+      <path fill="#ffdb9e" d="M691 504L734 500H1010L1000 503Z"/>
+      <path fill="#c58a62" d="M1000 503L1010 500V655L1000 675Z"/>
+      <path fill="none" stroke-width="5" d="M691 591L1000 588L1010 576"/>
+      <path fill="#ffcb92" d="M488 548L684 547V797L488 804Z"/>
+      <path fill="#c58a62" d="M684 547L735 538V761L684 797Z"/>
+      <path fill="#ffdb9e" d="M488 548L562 539L735 538L684 547Z"/>
+      <path fill="none" stroke-width="5" d="M488 633L684 631L735 611M488 718L684 715L735 686"/>
 
-      <!-- Three stacks on the foreground table -->
+      <!-- Display table and three solid plinths -->
       <path fill="#e5a576" d="M742 698L1386 688V953L742 976Z"/>
-      <path fill="#ffc894" d="M732 695L824 641L1320 635L1395 685V718L732 732Z"/>
-      <path fill="#ffdda4" d="M732 695L824 641L1320 635L1395 685Z"/>
-      {% for x,y,dx,c in [(783,623,41,'#ee9581'),(983,621,6,'#a4cebf'),(1177,618,-10,'#b7a4d8')] %}
-      <g transform="translate({{x}} {{y}})" stroke-width="6">
-        <path fill="{{c}}" d="M0 0L{{dx}} -20H{{dx+177}}L185 -2V55L0 58Z"/>
-        <path fill="#fff4cd" d="M0 0L185 -2V55L0 58Z"/>
-        <path stroke="{{c}}" stroke-width="10" d="M6 6L179 4M6 50L179 48"/>
-        <path d="M4 28L181 26" stroke-width="5"/>
+      <path fill="#ffdda4" d="M742 698L824 652L1344 645L1386 688Z"/>
+      <g stroke-width="6">
+        <path fill="#d29569" d="M969 621L986 603V658L969 679Z"/>
+        <path fill="#ffdda4" d="M783 623L823 604L986 603L969 621Z"/>
+        <path fill="#f5bc87" d="M783 623L969 621V679L783 682Z"/>
+        <path fill="#ffdda4" d="M983 621L998 602L1157 601L1164 619Z"/>
+        <path fill="#f5bc87" d="M983 621L1164 619V676L983 679Z"/>
+        <path fill="#d29569" d="M1168 601L1177 618V676L1168 655Z"/>
+        <path fill="#ffdda4" d="M1168 601L1323 599L1353 617L1177 618Z"/>
+        <path fill="#f5bc87" d="M1177 618L1353 617V674L1177 676Z"/>
       </g>
-      {% endfor %}
     </g>
   </svg>
 </template>
