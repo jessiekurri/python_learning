@@ -59,6 +59,7 @@ function render(message='') {
   // A restored save or a rest can leave the counter between arrivals.
   if (current==='window' && fillEmptyCounter()) saveGame();
   updateClock();
+  if(playing) weatherView();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
@@ -100,6 +101,10 @@ function render(message='') {
   studioResize.disconnect();
   scene.innerHTML = views[current]();
   if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
+  if(playing){
+    decorateRoom(scene,current==='map'?'cockpit':current);
+    addWeather(scene);
+  }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
   const tip=bellGuide.notice();
@@ -287,6 +292,9 @@ document.addEventListener('click', async event => {
       scene.querySelector('.guest')?.classList.add('walking');
       return;
     }
+    case 'closet': case 'drawers': case 'bedside': return roomStorage(action);
+    case 'weather': return showForecast();
+    case 'interior-shop': return interiorShop();
     case 'mirror': return switchMirror(true);
     case 'computer':
       if (event.detail && computerContact !== control) return;

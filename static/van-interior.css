@@ -1,0 +1,96 @@
+/* Weather lives on the glass, below curtains and interactive objects. */
+#forecast{padding:1px 4px;background:#fff2b0;font-size:.9em;border:0;box-shadow:none;border-radius:9px;white-space:nowrap}
+.forecast-days{display:flex;justify-content:center;gap:6px}
+.forecast-days div{background:#ffe7bb;border-radius:14px;display:grid;gap:4px;flex:1;padding:10px 1px}
+.forecast-days b{font-size:29px}
+@media(max-width:480px){
+ main header:has(#forecast){padding-inline:3px;gap:3px}
+ main header #forecast{padding:0 1px}
+ main header:has(#forecast) button{padding-inline:4px}
+}
+body[data-season="夏"]{--grass:#68bb78;--field:#a6db6f}
+body[data-season="秋"]{--grass:#ca8552;--field:#efbf67}
+body[data-season="冬"]{--grass:#a2bdcd;--field:#e5f4fc}
+body[data-sky="cloud"]{--cloud:#becfdb;--mist:#8da0b22b}
+body[data-sky="rain"]{--cloud:#89abc2;--mist:#57689933}
+body[data-sky="storm"]{--cloud:#677d9e;--mist:#35426865}
+body[data-sky="snow"]{--cloud:#c3dce8;--mist:#f5ffff42}
+body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
+body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
+body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
+body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
+body:not([data-sky=sun]) :is(.windshield,.scenery) svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) :is(.windshield,#night .skylight){background:linear-gradient(var(--cloud),#ecf1ef)}
+body:not(.evening):not([data-sky=sun]) .outside{background:linear-gradient(var(--cloud),#e3e8eb 70%,var(--field,#aecb93) 70%)}
+body:not(.evening)[data-sky=sun] .outside{background:linear-gradient(#b7e6ff,#fff9cf 70%,var(--field,#b5da85) 70%)}
+body.afternoon[data-sky=sun] .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,var(--field,#b6bd77) 70%)}
+body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
+.outside,.skylight,.town-fair{position:relative}
+.precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
+.precipitation i{position:absolute;top:var(--start);width:2px;height:15px;border-radius:6px;background:#fff9;transform:rotate(12deg)}
+[data-sky=snow] .precipitation i{width:5px;height:5px;background:white;box-shadow:0 0 4px white}
+:is(.outside,.windshield,.scenery) .precipitation{z-index:0}
+.scenery:before,.scenery:after,.rearview,.parking-sign,.window .awning{z-index:1}
+.outside :is(.bubble,.line){position:relative;z-index:1}
+.town-fair .precipitation{clip-path:polygon(29% 0,71% 0,53% 38%,47% 38%)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .precipitation i{animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+ body:not(.still)[data-sky=snow] .precipitation i{animation-name:flurry}
+}
+@keyframes fall{from{transform:translate(10px,-105cqh) rotate(12deg)}to{transform:translate(-25px,105cqh) rotate(12deg)}}
+@keyframes flurry{from{transform:translate(-12px,-105cqh)}50%{transform:translate(13px,0)}to{transform:translate(-7px,105cqh)}}
+
+/* Materials are shared by matching surfaces across the three perspectives. */
+[data-custom-wall] :is(.garland,.recipe-strip){background:var(--decor-wall)}
+[data-custom-wall].bedroom#scene,[data-custom-wall].outgoing.bedroom,[data-custom-wall] .preview-content.bedroom,
+#rest-picker.in-bed[style*="--decor-wall"]{
+ background:repeating-linear-gradient(90deg,#ffffff40 0 36px,transparent 36px 72px),var(--decor-wall)
+}
+[data-custom-wall] .kitchen{background:linear-gradient(var(--decor-wall) 52%,#ac623e 52% 54%,var(--decor-floor,#df995f) 54%,#ffda9e)}
+[data-custom-wall] .windshield{border-color:var(--decor-wall)}
+[data-custom-floor].bedroom:before,[data-custom-floor] .preview-content.bedroom:before{background:repeating-linear-gradient(transparent 0 28px,#58383230 28px 31px),var(--decor-floor)}
+[data-custom-floor] .kitchen{background:linear-gradient(var(--decor-wall,#fde5c8) 52%,#583832 52% 54%,transparent 54%,#fff4),var(--decor-floor)}
+[data-custom-floor] .dashboard{background:linear-gradient(#fff5,transparent 20%,#fff3 21% 70%,#56333466 71% 74%,#56333433 75%),var(--decor-floor)}
+[data-custom-cloth] .scenery:before,[data-custom-cloth] .scenery:after,[data-custom-cloth] .awning{
+ background:repeating-linear-gradient(90deg,var(--decor-cloth) 0 25%,color-mix(in srgb,var(--decor-cloth),white 50%) 25% 50%)
+}
+[data-custom-cloth] .awning{background-size:25% 100%}
+[data-custom-cloth] .steering i{background:var(--decor-cloth)}
+[data-custom-bed] .bed path[fill="#f59692"]{fill:var(--decor-bed)}
+[data-custom-bed] .bed path[fill="#ffe0ce"]{fill:color-mix(in srgb,var(--decor-bed),white 60%)}
+[data-custom-rug] .rug{background:var(--decor-rug);border-color:color-mix(in srgb,var(--decor-rug),#653d33 28%)}
+.decor-shop{font-size:14px}
+#bag:has(.decor-shop){width:min(620px,95vw);padding:16px}
+.decor-shop h3{text-align:left;font-size:15px;margin:12px 0 6px}
+.goods-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#inventory .goods-grid button{display:grid;place-items:center;font-size:14px;background:#fffdf5;padding:6px 0;gap:2px;border-width:2px;border-radius:14px}
+#inventory .goods-grid button:disabled{background:#eee2d5}
+.fabric{display:inline-block;width:28px;height:22px;border:2px solid var(--ink);border-radius:6px;vertical-align:middle}
+.decor-bill{position:sticky;bottom:-16px;padding:10px 0;background:var(--paper);margin-top:9px}
+.decor-bill button{padding:4px 12px}
+.decor-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:3px auto 10px}
+.decor-tabs button{font-size:13px;padding:4px 8px;border-width:2px;border-radius:10px}
+.decor-tabs button[aria-pressed=true],.bench [data-act=interior-shop]{background:#bce69d}
+.decor-tabs .fabric{margin-right:4px;width:20px;height:18px}
+.decor-editor{text-align:center}
+.decor-editor small{color:#814d39}
+.preview-space{position:relative;margin-bottom:10px}
+.room-preview{position:absolute;top:0;left:50%;transform-origin:top left;overflow:hidden;border-radius:20px;outline:4px solid var(--ink);text-align:center}
+.preview-content{position:absolute;inset:0;overflow:hidden}
+.placed-decor{position:absolute;translate:-50% -50%;font-size:clamp(22px,4vw,43px);line-height:1;z-index:1;pointer-events:none;filter:drop-shadow(1px 4px 1px #58383245)}
+.room-preview .placed-decor{pointer-events:auto;touch-action:none;cursor:grab;user-select:none}
+.room-preview .placed-decor:active{cursor:grabbing}
+.decor-seat{width:9%;height:8%;background:#df9072;border:5px solid var(--ink);border-radius:20px;box-shadow:inset 0 12px #ffcf95}
+.decor-shelf{border-bottom:10px solid #bd754b;border-radius:4px;width:14%;text-align:center;background:linear-gradient(transparent 85%,#ffda9e 85%)}
+@media(max-width:600px){
+ .goods-grid{grid-template-columns:repeat(2,1fr)}
+ .bench .part-row button{padding-inline:4px}
+ #bell-guide nav button{font-size:11px}
+}
+.bedroom .storage-closet{left:72.7%;width:9.2%;top:24%;height:42%;padding-bottom:6%;font-size:clamp(10px,1.5vw,16px)}
+.bedroom .storage-drawers{left:45.5%;top:52%;width:11%;height:16%}
+.nightstand .storage-bedside{inset:22% 0 0;width:100%;height:78%}
+.bedroom :is(.storage-drawers,.storage-closet,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
+@media(max-width:600px){
+ .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
+}

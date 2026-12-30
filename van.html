@@ -218,7 +218,7 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 </style>
 <style>
 #scene.bedroom,#scene.window,#scene.cockpit{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
-:is(#scene,.outgoing).bedroom{
+:is(#scene,.outgoing,.preview-content).bedroom{
   background:repeating-linear-gradient(90deg,#ffe4be 0 36px,#ffedcd 36px 72px);
 }
 .bedroom:before{content:"";position:absolute;inset:67% 0 0;clip-path:polygon(0 52%,23% 0,80% 0,100% 52%,100% 100%,0 100%);background:repeating-linear-gradient(#e8ac78 0 28px,#ce895b 28px 31px)}
@@ -354,7 +354,7 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
 .nightstand svg{position:absolute;inset:0;width:100%;overflow:visible}
 .nightstand .clock-face :is(i,b){width:8%;left:46%;height:23%}
 .nightstand .clock-face b{height:33%;background:#653d33}
-.nightstand button:before{content:'';position:absolute;min-width:44px;min-height:44px;left:50%;top:50%;width:140%;height:140%;translate:-50% -50%}
+.nightstand .clock-face:before{content:'';position:absolute;min-width:44px;min-height:44px;left:50%;top:50%;width:140%;height:140%;translate:-50% -50%}
 .clock-face,.clock-face:enabled:active{display:block;aspect-ratio:1;padding:0;border-radius:50%;
  background:radial-gradient(circle,#fff9dd 61%,transparent 62%),repeating-conic-gradient(#684843 0 2deg,#fff5ca 2deg 30deg);
  border:none;box-shadow:none}
@@ -1077,6 +1077,105 @@ body.still .icebox .door{transition:none}
 .bell-fit small,#mirror-view small{font-size:14px;color:#653d33}
 
 </style>
+<style>
+/* Weather lives on the glass, below curtains and interactive objects. */
+#forecast{padding:1px 4px;background:#fff2b0;font-size:.9em;border:0;box-shadow:none;border-radius:9px;white-space:nowrap}
+.forecast-days{display:flex;justify-content:center;gap:6px}
+.forecast-days div{background:#ffe7bb;border-radius:14px;display:grid;gap:4px;flex:1;padding:10px 1px}
+.forecast-days b{font-size:29px}
+@media(max-width:480px){
+ main header:has(#forecast){padding-inline:3px;gap:3px}
+ main header #forecast{padding:0 1px}
+ main header:has(#forecast) button{padding-inline:4px}
+}
+body[data-season="夏"]{--grass:#68bb78;--field:#a6db6f}
+body[data-season="秋"]{--grass:#ca8552;--field:#efbf67}
+body[data-season="冬"]{--grass:#a2bdcd;--field:#e5f4fc}
+body[data-sky="cloud"]{--cloud:#becfdb;--mist:#8da0b22b}
+body[data-sky="rain"]{--cloud:#89abc2;--mist:#57689933}
+body[data-sky="storm"]{--cloud:#677d9e;--mist:#35426865}
+body[data-sky="snow"]{--cloud:#c3dce8;--mist:#f5ffff42}
+body:not(.evening) .scenery svg>path:nth-child(4),body:not(.evening) .windshield svg>path:first-of-type{fill:var(--grass,#82c6a1)}
+body:not(.evening) .scenery svg>path:nth-child(5),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
+body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
+body:not(.evening):not([data-sky=sun]) .scenery svg rect{fill:var(--cloud)}
+body:not([data-sky=sun]) :is(.windshield,.scenery) svg>circle{visibility:hidden}
+body:not(.evening):not([data-sky=sun]) :is(.windshield,#night .skylight){background:linear-gradient(var(--cloud),#ecf1ef)}
+body:not(.evening):not([data-sky=sun]) .outside{background:linear-gradient(var(--cloud),#e3e8eb 70%,var(--field,#aecb93) 70%)}
+body:not(.evening)[data-sky=sun] .outside{background:linear-gradient(#b7e6ff,#fff9cf 70%,var(--field,#b5da85) 70%)}
+body.afternoon[data-sky=sun] .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,var(--field,#b6bd77) 70%)}
+body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
+.outside,.skylight,.town-fair{position:relative}
+.precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
+.precipitation i{position:absolute;top:var(--start);width:2px;height:15px;border-radius:6px;background:#fff9;transform:rotate(12deg)}
+[data-sky=snow] .precipitation i{width:5px;height:5px;background:white;box-shadow:0 0 4px white}
+:is(.outside,.windshield,.scenery) .precipitation{z-index:0}
+.scenery:before,.scenery:after,.rearview,.parking-sign,.window .awning{z-index:1}
+.outside :is(.bubble,.line){position:relative;z-index:1}
+.town-fair .precipitation{clip-path:polygon(29% 0,71% 0,53% 38%,47% 38%)}
+@media(prefers-reduced-motion:no-preference){
+ body:not(.still) .precipitation i{animation-name:fall;animation-timing-function:linear;animation-iteration-count:infinite}
+ body:not(.still)[data-sky=snow] .precipitation i{animation-name:flurry}
+}
+@keyframes fall{from{transform:translate(10px,-105cqh) rotate(12deg)}to{transform:translate(-25px,105cqh) rotate(12deg)}}
+@keyframes flurry{from{transform:translate(-12px,-105cqh)}50%{transform:translate(13px,0)}to{transform:translate(-7px,105cqh)}}
+
+/* Materials are shared by matching surfaces across the three perspectives. */
+[data-custom-wall] :is(.garland,.recipe-strip){background:var(--decor-wall)}
+[data-custom-wall].bedroom#scene,[data-custom-wall].outgoing.bedroom,[data-custom-wall] .preview-content.bedroom,
+#rest-picker.in-bed[style*="--decor-wall"]{
+ background:repeating-linear-gradient(90deg,#ffffff40 0 36px,transparent 36px 72px),var(--decor-wall)
+}
+[data-custom-wall] .kitchen{background:linear-gradient(var(--decor-wall) 52%,#ac623e 52% 54%,var(--decor-floor,#df995f) 54%,#ffda9e)}
+[data-custom-wall] .windshield{border-color:var(--decor-wall)}
+[data-custom-floor].bedroom:before,[data-custom-floor] .preview-content.bedroom:before{background:repeating-linear-gradient(transparent 0 28px,#58383230 28px 31px),var(--decor-floor)}
+[data-custom-floor] .kitchen{background:linear-gradient(var(--decor-wall,#fde5c8) 52%,#583832 52% 54%,transparent 54%,#fff4),var(--decor-floor)}
+[data-custom-floor] .dashboard{background:linear-gradient(#fff5,transparent 20%,#fff3 21% 70%,#56333466 71% 74%,#56333433 75%),var(--decor-floor)}
+[data-custom-cloth] .scenery:before,[data-custom-cloth] .scenery:after,[data-custom-cloth] .awning{
+ background:repeating-linear-gradient(90deg,var(--decor-cloth) 0 25%,color-mix(in srgb,var(--decor-cloth),white 50%) 25% 50%)
+}
+[data-custom-cloth] .awning{background-size:25% 100%}
+[data-custom-cloth] .steering i{background:var(--decor-cloth)}
+[data-custom-bed] .bed path[fill="#f59692"]{fill:var(--decor-bed)}
+[data-custom-bed] .bed path[fill="#ffe0ce"]{fill:color-mix(in srgb,var(--decor-bed),white 60%)}
+[data-custom-rug] .rug{background:var(--decor-rug);border-color:color-mix(in srgb,var(--decor-rug),#653d33 28%)}
+.decor-shop{font-size:14px}
+#bag:has(.decor-shop){width:min(620px,95vw);padding:16px}
+.decor-shop h3{text-align:left;font-size:15px;margin:12px 0 6px}
+.goods-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+#inventory .goods-grid button{display:grid;place-items:center;font-size:14px;background:#fffdf5;padding:6px 0;gap:2px;border-width:2px;border-radius:14px}
+#inventory .goods-grid button:disabled{background:#eee2d5}
+.fabric{display:inline-block;width:28px;height:22px;border:2px solid var(--ink);border-radius:6px;vertical-align:middle}
+.decor-bill{position:sticky;bottom:-16px;padding:10px 0;background:var(--paper);margin-top:9px}
+.decor-bill button{padding:4px 12px}
+.decor-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:3px auto 10px}
+.decor-tabs button{font-size:13px;padding:4px 8px;border-width:2px;border-radius:10px}
+.decor-tabs button[aria-pressed=true],.bench [data-act=interior-shop]{background:#bce69d}
+.decor-tabs .fabric{margin-right:4px;width:20px;height:18px}
+.decor-editor{text-align:center}
+.decor-editor small{color:#814d39}
+.preview-space{position:relative;margin-bottom:10px}
+.room-preview{position:absolute;top:0;left:50%;transform-origin:top left;overflow:hidden;border-radius:20px;outline:4px solid var(--ink);text-align:center}
+.preview-content{position:absolute;inset:0;overflow:hidden}
+.placed-decor{position:absolute;translate:-50% -50%;font-size:clamp(22px,4vw,43px);line-height:1;z-index:1;pointer-events:none;filter:drop-shadow(1px 4px 1px #58383245)}
+.room-preview .placed-decor{pointer-events:auto;touch-action:none;cursor:grab;user-select:none}
+.room-preview .placed-decor:active{cursor:grabbing}
+.decor-seat{width:9%;height:8%;background:#df9072;border:5px solid var(--ink);border-radius:20px;box-shadow:inset 0 12px #ffcf95}
+.decor-shelf{border-bottom:10px solid #bd754b;border-radius:4px;width:14%;text-align:center;background:linear-gradient(transparent 85%,#ffda9e 85%)}
+@media(max-width:600px){
+ .goods-grid{grid-template-columns:repeat(2,1fr)}
+ .bench .part-row button{padding-inline:4px}
+ #bell-guide nav button{font-size:11px}
+}
+.bedroom .storage-closet{left:72.7%;width:9.2%;top:24%;height:42%;padding-bottom:6%;font-size:clamp(10px,1.5vw,16px)}
+.bedroom .storage-drawers{left:45.5%;top:52%;width:11%;height:16%}
+.nightstand .storage-bedside{inset:22% 0 0;width:100%;height:78%}
+.bedroom :is(.storage-drawers,.storage-closet,.storage-bedside):is(:hover,:focus-visible){background:#ffffff32}
+@media(max-width:600px){
+ .bedroom .storage-drawers{left:47%;top:56%;width:9%;height:12%}
+}
+
+</style>
 </head>
 <body data-camper>
 <template id="bedroom">
@@ -1124,8 +1223,11 @@ body.still .icebox .door{transition:none}
       </g>
     </g>
   </svg>
+  <button class="furniture storage-closet" data-act="closet">衣柜</button>
+  <button class="furniture storage-drawers" data-act="drawers" aria-label="抽屉柜，查看内饰"></button>
   <div class="bed-group">
     <div class="nightstand">
+      <button class="furniture storage-bedside" data-act="bedside" aria-label="床头柜，查看猫窝"></button>
       <button class="clock-face" data-act="adjust" aria-label="时钟，调整时间">
         <svg viewBox="0 0 100 100" aria-hidden="true" stroke="#653d33" stroke-width="8" stroke-linejoin="round">
           <path fill="#ffcd79" d="M26 86 16 108H26L39 93M74 86 84 108H74L61 93"/>
@@ -1147,10 +1249,11 @@ body.still .icebox .door{transition:none}
           <path fill="#f59692" d="M8 91Q8 84 21 81L112 58H331L269 91V147H8Z"/>
           <path fill="none" stroke="#ffd9bc" stroke-width="15" d="M46 144V87L139 62M228 144V87L289 62"/>
           <path fill="#ffe0ce" d="M114 54L159 43H348L331 60H114Z"/>
-          <!-- Soft cat bed -->
+          <g class="cat-nest">
           <path fill="#f59891" d="M141 38V56C141 83 315 83 315 56V38Z"/>
           <ellipse cx="228" cy="38" rx="87" ry="22" fill="#ffceae"/>
           <ellipse cx="228" cy="40" rx="64" ry="12" fill="#fff8e6"/>
+          </g>
           <!-- Steps at the foot of the bed -->
           <path fill="#ce8961" d="M200 217H6V193L52 174V153L90 137H270V174Z"/>
           <path fill="#ffc58c" d="M52 153L90 137H270L237 153ZM6 193L52 174H237L200 193Z"/>
@@ -2263,7 +2366,7 @@ body.still .icebox .door{transition:none}
   </div>
 </dialog>
 <main>
-  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
+  <header><a href="index.html" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><button id="forecast" data-act="weather"></button><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
@@ -2786,7 +2889,7 @@ function workshop(key) {
       ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
     ${fuel ? pumpDesk() : custom ? `<div class="bench">
-      <div class="part-row">${choices('part',trimParts,selectedPart)}</div>
+      <div class="part-row"><button data-act="interior-shop">内饰</button>${choices('part',trimParts,selectedPart)}</div>
       <div class="cans">${paints.map(([name,color],i)=>
         `<button style="--paint:${color}" data-act="paint" data-key="${i}" aria-pressed="${trim.panels[selectedPart]===i}"><i></i>${name}</button>`).join('')}</div>
       <div class="tire-row">轮胎 ${choices('tire',tireNames,trim.tire)}</div>
@@ -4666,6 +4769,257 @@ function cockpitView() {
 
 </script>
 <script>
+// A save owns its forecast. Looking ahead never rerolls the next morning.
+const seasons=[
+  {name:'春',icon:'🌷',sky:['sun','sun','cloud','rain','rain','storm']},
+  {name:'夏',icon:'🌻',sky:['sun','sun','sun','cloud','rain','storm']},
+  {name:'秋',icon:'🍁',sky:['sun','sun','cloud','cloud','rain','storm']},
+  {name:'冬',icon:'⛄',sky:['sun','cloud','cloud','snow','snow','snow']}
+];
+const skyTypes={
+  sun:['☀️','晴天'],cloud:['☁️','多云'],rain:['🌧️','雨天'],storm:['⛈️','雷雨'],snow:['❄️','下雪']
+};
+function forecast(g,day=g.day){
+  const season=seasons[Math.min(3,Math.floor((day-1)/25))];
+  g.forecast??={};
+  const sky=g.forecast[day]??=(day===1?'sun':pick(season.sky));
+  const [icon,label]=skyTypes[sky];
+  return {season,sky,icon,label};
+}
+function weatherView(){
+  const newSky=!game.forecast?.[game.day];
+  const {season,sky,icon,label}=forecast(game);
+  if(newSky) saveGame();
+  document.body.dataset.sky=sky;
+  document.body.dataset.season=season.name;
+  $('#forecast').textContent=season.name+' '+(sky==='sun' && document.body.classList.contains('evening')?'🌙':icon);
+  document.querySelector('#night .precipitation')?.remove();
+  addWeather($('#night'));
+  $('#forecast').ariaLabel=season.name+'季 · '+label+' · 查看天气预报';
+}
+function showForecast(){
+  const days=[];
+  for(let day=game.day;day<=Math.min(game.day+2,timing.days);day++){
+    const {season,icon,label}=forecast(game,day);
+    days.push(`<div><small>${season.name} · 第 ${day} 天</small><b>${icon}</b>${label}</div>`);
+  }
+
+  modal('小镇天气',`<div class="forecast-days">${days.join('')}</div>
+    <p>天气仅影响景色，照常营业。</p>
+    <small>第 1 天入春，26 天入夏，51 天入秋，76 天入冬。</small>`);
+  saveGame();
+}
+function addWeather(root){
+  const {sky}=forecast(game);
+  const snow=sky==='snow';
+  if(!snow && sky!=='rain' && sky!=='storm') return;
+  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.onboard-map')){
+    if(pane.querySelector('.precipitation')) continue;
+    const layer=document.createElement('div');
+    layer.className='precipitation';
+    layer.ariaHidden='true';
+    for(let i=0;i<(sky==='storm'?50:29);i++){
+      const drop=document.createElement('i');
+      drop.style.cssText=`left:${(i*37+7)%101}%;--start:${(i*73)%100}%;animation-delay:-${i*.31}s;animation-duration:${(snow?3.6:.85)*(1+i%7/9)}s`;
+      layer.append(drop);
+    }
+    pane.append(layer);
+  }
+}
+
+</script>
+<script>
+// Shared materials follow the van. Bedding and loose items belong to one view.
+const finishes={
+  original:['原装','#ffedcd','#e8ac78','#ff9c80'],
+  mint:['薄荷花园','#dff3df','#9bc4ad','#55af99',32],
+  lilac:['丁香暮色','#ede4fa','#b097bd','#9880ce',32],
+  berry:['草莓牛奶','#ffdfdf','#dc9883','#e56483',32],
+  ocean:['海盐蓝','#deeffc','#89acbf','#518ac6',32]
+};
+const furnishings={
+  moon:['月亮猫窝','🌙',16],peach:['蜜桃猫窝','🍑',16],
+  flowers:['小雏菊','🌼',6],bear:['小熊','🧸',9],cactus:['仙人掌','🌵',7],
+  lamp:['小夜灯','🏮',8],shelf:['收藏架','🪴',14],seat:['软凳','🪑',12]
+};
+const materialNames={wall:'墙纸',floor:'木饰面',cloth:'窗帘',bed:'床单',rug:'地毯'};
+const interior=()=>game.interior??={owned:[],materials:{},items:{},nest:''};
+function sample(id){
+  if(furnishings[id]) return furnishings[id][1];
+  const [,wall,wood,cloth]=finishes[id];
+  return `<i class="fabric" style="background:linear-gradient(125deg,${wall} 35%,${wood} 35% 67%,${cloth} 67%)"></i>`;
+}
+function interiorShop(){
+  const home=interior();
+  function goods(list){
+    return Object.entries(list).filter(([id])=>id!=='original').map(([id,item])=>{
+      const owned=home.owned.includes(id),cost=item.at(-1);
+      return `<button data-decor-buy="${id}" ${owned||game.cash<cost?'disabled':''}>${sample(id)}<b>${item[0]}</b>
+        <small>${owned?'已拥有':'$'+cost}</small></button>`;
+    }).join('');
+  }
+  modal('房车内饰',`<div class="decor-shop">
+    <div>余额 $${game.cash} · 购买后到柜台服务铃「房车布置」使用</div>
+    <h3>配色套装 · 含墙纸、木饰面、布艺</h3><div class="goods-grid">${goods(finishes)}</div>
+    <h3>猫窝与摆件</h3><div class="goods-grid">${goods(furnishings)}</div>
+    <div class="decor-bill" role="status">选择商品查看价格</div></div>`);
+  const shop=bag.querySelector('.decor-shop');
+  const bill=shop.querySelector('.decor-bill');
+  shop.onclick=e=>{
+    const id=e.target.closest('[data-decor-buy]')?.dataset.decorBuy;
+    if(!id) return;
+    const item=finishes[id]||furnishings[id],cost=item.at(-1);
+    bill.innerHTML=`${item[0]} · $${cost} <button>确认购买</button>`;
+    bill.querySelector('button').onclick=()=>{
+      if(!shop.isConnected || !bag.open || current!=='visit' || game.stop!=='garage' ||
+         game.open || home.owned.includes(id) || game.cash<cost) return;
+      game.cash-=cost;
+      home.owned.push(id);
+      $('#money').textContent='$'+game.cash;
+      const scroll=bag.scrollTop;
+      interiorShop();
+      bag.scrollTop=scroll;
+      bag.querySelector('.decor-bill').textContent=saveGame()?'已购入'+item[0]+' · 余额 $'+game.cash:'进度仅本次有效';
+    };
+  };
+}
+function decorateRoom(root,room){
+  if(!rooms.includes(room)) return;
+  const home=interior();
+  for(const [i,key] of Object.keys(materialNames).entries()){
+    const id=home.materials[key],palette=finishes[id];
+    const value=palette?.[[1,2,3,3,2][i]];
+    if(value) root.style.setProperty('--decor-'+key,value);
+    else root.style.removeProperty('--decor-'+key);
+    root.toggleAttribute('data-custom-'+key,!!value);
+  }
+  if(root===scene){
+    $('#rest-picker').style.setProperty('--decor-wall',root.style.getPropertyValue('--decor-wall'));
+  }
+  const nest=root.querySelector('.cat-nest');
+  if(nest && home.nest){
+    const moon=home.nest==='moon';
+    nest.innerHTML=`<path fill="${moon?'#9b91cb':'#ffa599'}" d="M140 40Q142 -4 168 11Q228 -9 288 11Q314 -4 316 40V57C316 86 140 86 140 57Z"/>
+      <ellipse cx="228" cy="44" rx="70" ry="16" fill="#fff6dc"/>
+      <path fill="${moon?'#ffe798':'#82be83'}" d="${moon?'M216 5Q205 31 240 28Q211 51 202 26Q198 12 216 5Z':'M228 17Q200 22 199 2Q217 -1 228 17Q239 -1 257 2Q256 22 228 17Z'}"/>`;
+  }
+  root.querySelectorAll('.placed-decor').forEach(el=>el.remove());
+  const holder=root.querySelector('.map-back')||root;
+  for(const [id,pos] of Object.entries(home.items)){
+    if(pos.room!==room || !furnishings[id]) continue;
+    const el=document.createElement('div');
+    el.className='placed-decor decor-'+id;
+    el.dataset.piece=id;
+    el.style.left=pos.x+'%';el.style.top=pos.y+'%';
+    el.textContent=id==='seat'?'':furnishings[id][1];
+    holder.append(el);
+  }
+}
+function editInterior(editor){
+  const home=interior();
+  let room='bedroom',category='set';
+  const owned=Object.keys(finishes).filter(id=>id==='original'||home.owned.includes(id));
+  const option=(key,id,text,selected)=>`<button data-${key}="${id}" aria-pressed="${selected}">${text}</button>`;
+  function draw(){
+    const cats={set:'整套',...materialNames,nest:'猫窝',piece:'摆件'};
+    if(room!=='bedroom'){delete cats.bed;delete cats.rug;delete cats.nest;}
+    const list=category==='piece'||category==='nest'?
+      (category==='nest'?['original']:[]).concat(home.owned.filter(id=>furnishings[id] &&
+        (['moon','peach'].includes(id)===(category==='nest')))):owned;
+    const selected=id=>category==='piece'?home.items[id]?.room===room:
+      category==='nest'?(home.nest||'original')===id:category==='set'?
+      Object.keys(materialNames).every(k=>(home.materials[k]||'original')===id):(home.materials[category]||'original')===id;
+    editor.innerHTML=`<div class="decor-tabs">${rooms.map(r=>option('room',r,roomNames[r],room===r)).join('')}</div>
+      <div class="preview-space"><div class="room-preview"></div></div>
+      <div class="decor-tabs">${Object.entries(cats).map(([k,v])=>option('category',k,v,k===category)).join('')}</div>
+      <div class="decor-tabs">${list.map(id=>option('apply',id,sample(id)+(finishes[id]||furnishings[id])[0],selected(id))).join('')}</div>
+      <small role="status">${!home.owned.length||!list.length?'去改装店购买内饰，再回这里布置。':category==='piece'?'点摆件放入或收回，拖动摆件调整位置。':'整套、墙纸、木饰面和窗帘同步三处 · 自动保存'}</small>`;
+    const preview=editor.querySelector('.room-preview');
+    preview.innerHTML='<div class="preview-content '+room+'" inert>'+views[room]()+'</div>';
+    if(room==='bedroom') setHands(preview.querySelector('.clock-face'),game.time);
+    if(room==='window') paintBell(preview);
+    decorateRoom(preview,room);
+    addWeather(preview);
+    fit();
+  }
+  function fit(){
+    const preview=editor.querySelector('.room-preview');
+    const w=scene.clientWidth,h=scene.clientHeight;
+    const scale=Math.min(editor.clientWidth/w,Math.min(220,innerHeight*.3)/h);
+    preview.parentElement.style.height=h*scale+'px';
+    Object.assign(preview.style,{width:w+'px',height:h+'px',transform:'scale('+scale+') translateX(-50%)'});
+  }
+  function save(){
+    decorateRoom(scene,'window');
+    if(!saveGame()) editor.querySelector('[role=status]').textContent='进度仅本次有效';
+  }
+  editor.onclick=e=>{
+    const btn=e.target.closest('button');
+    if(!btn) return;
+    const {room:r,category:c,apply:id}=btn.dataset;
+    if(r){room=r;category='set';}
+    else if(c) category=c;
+    else if(id){
+      if(id!=='original'&&!home.owned.includes(id)) return;
+      const value=id==='original'?'':id;
+      if(category==='piece'){
+        if(home.items[id]?.room===room) delete home.items[id];
+        else {
+          const y=room==='bedroom'?72:room==='window'?12:51;
+          const targets=room==='bedroom'?[58,70,46,82,34,22]:[50,62,38,74,26,86];
+          const x=targets.find(x=>!Object.values(home.items).some(p=>
+            p.room===room && Math.abs(p.x-x)<9 && Math.abs(p.y-y)<12));
+          home.items[id]={room,x:x??targets[0],y};
+        }
+      }else if(category==='nest') home.nest=value;
+      else if(category==='set') for(const k of Object.keys(materialNames)) home.materials[k]=value;
+      else home.materials[category]=value;
+    }
+    draw();
+    if(id) save();
+  };
+  let drag;
+  editor.onpointerdown=e=>{
+    const el=e.target.closest('.placed-decor');
+    if(!el || !e.isPrimary) return;
+    el.setPointerCapture(e.pointerId);
+    drag={el,box:el.parentElement.getBoundingClientRect(),pos:home.items[el.dataset.piece]};
+  };
+  editor.onpointermove=e=>{
+    if(!drag || !e.isPrimary) return;
+    const {el,box,pos}=drag;
+    pos.x=Math.min(93,Math.max(7,(e.clientX-box.left)*100/box.width));
+    pos.y=Math.min(90,Math.max(10,(e.clientY-box.top)*100/box.height));
+    el.style.left=pos.x+'%';el.style.top=pos.y+'%';
+  };
+  editor.onlostpointercapture=()=>{if(drag){drag=null;save();}};
+  draw();
+  const resize=new ResizeObserver(()=>{if(editor.isConnected) fit();else resize.disconnect();});
+  resize.observe(editor);
+}
+
+function roomStorage(action){
+  if(action==='closet'){
+    modal('衣柜',game.ribbon?'<button id="toggle-ribbon">🎀 '+(game.wearing?'收起':'戴上')+'蝴蝶结</button>':'去服装店看看有没有喜欢的配饰吧。');
+    if(game.ribbon) $('#toggle-ribbon').onclick=()=>{
+      game.wearing=!game.wearing;
+      if(saveGame()) roomStorage(action);
+      else modal('衣柜','进度仅本次有效');
+    };
+    return;
+  }
+  const home=interior(),bedside=action==='bedside';
+  const lines=home.owned.filter(id=>['moon','peach'].includes(id)===bedside).map(id=>{
+    const location=roomNames[home.items[id]?.room] ||
+      (id===home.nest||Object.values(home.materials).includes(id)?'使用中':'已收纳');
+    return '<p>'+(finishes[id]||furnishings[id])[0]+' · '+location+'</p>';
+  });
+  modal(bedside?'床头柜 · 猫窝':'抽屉柜 · 内饰',(lines.join('')||'<p>还没有收藏，去改装店看看吧。</p>')+
+    '<small>点营业柜台的服务铃，选择「房车布置」进行更换。</small>');
+}
+
+</script>
+<script>
 // All progress belongs to the active camper save. The dialog itself is transient.
 const bellGuide=(()=>{
   const panel=document.querySelector('#bell-guide');
@@ -4791,7 +5145,7 @@ const bellGuide=(()=>{
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
   }
-  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰'};
+  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰',interior:'房车布置'};
   function page(id) {
     if (id==='toggle') {
       data().tips=!data().tips;
@@ -4801,7 +5155,7 @@ const bellGuide=(()=>{
       learn('kitchen');
       if (game.queue.length) { learn('orders'); learn('patience'); }
     }
-    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe};
+    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe,interior:()=>'<div class="decor-editor"></div>'};
     panel.querySelector('nav').innerHTML=Object.entries(tabs).map(([key,name])=>
       `<button data-guide="${key}" aria-pressed="${id===key}">${name}</button>`).join('');
     const content=panel.querySelector('article');
@@ -4809,6 +5163,7 @@ const bellGuide=(()=>{
     content.scrollTop=0;
     panel.querySelector('.bell-preview').innerHTML=model();
     paintBell(panel);
+    if(id==='interior') editInterior(content.querySelector('.decor-editor'));
     if(id==='style') turntable(content.querySelector('.turntable'),false,data().wear);
     saveGame();
   }
@@ -4841,6 +5196,7 @@ const bellGuide=(()=>{
     suspended.forEach(a=>{if (a.playState==='paused') a.play();});
     suspended=[];
     if (current!=='window') return;
+    decorateRoom(scene,'window');
     const strip=scene.querySelector('.recipe-strip');
     strip.innerHTML=recipeStrip();
     paintBell(strip);
@@ -5052,6 +5408,7 @@ function render(message='') {
   // A restored save or a rest can leave the counter between arrivals.
   if (current==='window' && fillEmptyCounter()) saveGame();
   updateClock();
+  if(playing) weatherView();
   $('#money').textContent = playing ? '$'+game.cash : '';
   $('[data-act=bag]').hidden = !playing;
   $('header a').hidden = playing;
@@ -5093,6 +5450,10 @@ function render(message='') {
   studioResize.disconnect();
   scene.innerHTML = views[current]();
   if (openingMap) scene.querySelector('.map-back').replaceChildren(...cockpitItems);
+  if(playing){
+    decorateRoom(scene,current==='map'?'cockpit':current);
+    addWeather(scene);
+  }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
   const tip=bellGuide.notice();
@@ -5280,6 +5641,9 @@ document.addEventListener('click', async event => {
       scene.querySelector('.guest')?.classList.add('walking');
       return;
     }
+    case 'closet': case 'drawers': case 'bedside': return roomStorage(action);
+    case 'weather': return showForecast();
+    case 'interior-shop': return interiorShop();
     case 'mirror': return switchMirror(true);
     case 'computer':
       if (event.detail && computerContact !== control) return;
