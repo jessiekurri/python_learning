@@ -2656,8 +2656,8 @@ function customize(action,index) {
 <script>
 // Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
 const shifts = {
-  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[10,20],cash:200,extraDish:.10,patience:[[9,12],[12,18],[18,24]]},
-  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
+  easy:   {label:'简单',start:420,open:600,close:960,end:1380,firstDay:[3,5],count:[10,20],cash:200,extraDish:.10,patience:[[9,12],[12,18],[18,24]]},
+  normal: {label:'普通',start:420,open:600,close:960,end:1380,firstDay:[5,10],count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
   night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,patience:[[4.5,6],[6,9],[9,15]]}
 };
 const timing = {
@@ -2681,7 +2681,9 @@ const estimate = n => n ? Math.max(1,Math.round(n/5)*5) : 0;
 // Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
 function visitCount(g,day) {
   g.visitCounts ??= {};
-  return g.visitCounts[day] ??= randomInt(...shifts[g.mode].count);
+  const s=shifts[g.mode];
+  const range=day===1 && s.firstDay ? s.firstDay : s.count;
+  return g.visitCounts[day] ??= randomInt(...range);
 }
 function arrivalTimes(g,day,count) {
   g.arrivals ??= {};

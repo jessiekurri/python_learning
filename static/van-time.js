@@ -7,7 +7,9 @@ const estimate = n => n ? Math.max(1,Math.round(n/5)*5) : 0;
 // Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
 function visitCount(g,day) {
   g.visitCounts ??= {};
-  return g.visitCounts[day] ??= randomInt(...shifts[g.mode].count);
+  const s=shifts[g.mode];
+  const range=day===1 && s.firstDay ? s.firstDay : s.count;
+  return g.visitCounts[day] ??= randomInt(...range);
 }
 function arrivalTimes(g,day,count) {
   g.arrivals ??= {};
