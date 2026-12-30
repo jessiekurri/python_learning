@@ -1104,89 +1104,15 @@ body.still .icebox .door{transition:none}
     <!-- Coordinates relative to the vanishing point. Each bay is the same
          width in world space. Project its two ends at their own depths. -->
     <g transform="translate(960 502)" stroke-linejoin="round" stroke-linecap="round">
-      <rect x="-960" y="-502" width="1920" height="1080" fill="#fff6e2"/>
-      <g stroke="#e3cdb0" stroke-width="3">
-
-        <path d="M0 0L-1260 -502M0 0L-2310 578"/>
-
-        <path d="M0 0L-1050 -502M0 0L-1925 578"/>
-
-        <path d="M0 0L-840 -502M0 0L-1540 578"/>
-
-        <path d="M0 0L-630 -502M0 0L-1155 578"/>
-
-        <path d="M0 0L-420 -502M0 0L-770 578"/>
-
-        <path d="M0 0L-210 -502M0 0L-385 578"/>
-
-        <path d="M0 0L0 -502M0 0L0 578"/>
-
-        <path d="M0 0L210 -502M0 0L385 578"/>
-
-        <path d="M0 0L420 -502M0 0L770 578"/>
-
-        <path d="M0 0L630 -502M0 0L1155 578"/>
-
-        <path d="M0 0L840 -502M0 0L1540 578"/>
-
-        <path d="M0 0L1050 -502M0 0L1925 578"/>
-
-        <path d="M0 0L1260 -502M0 0L2310 578"/>
-
-
-
-        <path d="M-960 -500.0H960M-960 550.0H960"/>
-
-
-        <path d="M-960 -384.6153846153846H960M-960 423.0769230769231H960"/>
-
-
-        <path d="M-960 -312.5H960M-960 343.75H960"/>
-
-
-        <path d="M-960 -263.15789473684214H960M-960 289.47368421052636H960"/>
-
-
-        <path d="M-960 -227.27272727272725H960M-960 250.0H960"/>
-
-
-        <path d="M-960 -200.0H960M-960 220.00000000000003H960"/>
-
-
-        <path d="M-960 -178.57142857142858H960M-960 196.42857142857144H960"/>
-
-
-        <path d="M-960 -161.29032258064515H960M-960 177.4193548387097H960"/>
-
-
-        <path d="M-960 -147.05882352941177H960M-960 161.76470588235296H960"/>
-
-
-        <path d="M-960 -135.13513513513516H960M-960 148.64864864864867H960"/>
-
-
-        <path d="M-960 -125.0H960M-960 137.5H960"/>
-
-
-        <path d="M-960 -116.27906976744187H960M-960 127.90697674418607H960"/>
-
-
-        <path d="M-960 -108.69565217391305H960M-960 119.56521739130436H960"/>
-
-
-        <path d="M-960 -102.0408163265306H960M-960 112.24489795918367H960"/>
-
-
-        <path d="M-960 -96.15384615384615H960M-960 105.76923076923077H960"/>
-
-
-        <path d="M-960 -90.9090909090909H960M-960 100.0H960"/>
-
-
-        <path d="M-960 -86.20689655172414H960M-960 94.82758620689657H960"/>
-
-      </g>
-      <rect x="-960" y="-92" width="1920" height="138" fill="#fffaf0" stroke="#a7795b" stroke-width="5"/>
+      <!-- The roof light and the shaded edges of the aisle narrow toward the same point. -->
+      <rect x="-960" y="-502" width="1920" height="1080" fill="#ffebcb"/>
+      <path fill="#cae8ec" d="M-402 -502H402L48 -60H-48Z"/>
+      <path fill="#ffe0b2" d="M-960 46H960V578H-960Z"/>
+      <path fill="#fff0d1" d="M-49 46H49L616 578H-616Z"/>
+      <path fill="#ffebcb" d="M-135 -60H135V46H-135Z"/>
+      <path fill="#ace1f3" stroke="#bc8660" stroke-width="5" d="M-46 46V1A46 46 0 0 1 46 1V46Z"/>
+      <path fill="#87c5a1" d="M-43 10Q-15 3 43 40V46H-43Z"/>
+      <path fill="#b9dc8d" d="M-43 43Q7 12 43 16V46H-43Z"/>
       <defs>
         <g id="fair-row" stroke="#684638" stroke-width="6">
           <path fill="#ffebcb" d="M-960 -502L-67 -42V46L-960 520Z"/>
@@ -1480,39 +1406,6 @@ body.still .icebox .door{transition:none}
       </defs>
       <use href="#fair-row"/>
       <use href="#fair-row" transform="scale(-1 1)"/>
-      <g text-anchor="middle" dominant-baseline="central" fill="#59382e" stroke="#fff3dc" stroke-width="7" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="700">
-
-
-
-
-        <text x="-407.875" y="230" font-size="36">水果摊</text>
-
-
-        <text x="-275.9659090909091" y="158" font-size="29">甜品摊</text>
-
-
-        <text x="-215.73376623376623" y="114" font-size="25">花摊</text>
-
-
-        <text x="-173.46638655462186" y="76" font-size="22">书摊</text>
-
-
-
-
-
-        <text x="407.875" y="230" font-size="36">手作摊</text>
-
-
-        <text x="275.9659090909091" y="158" font-size="29">饰品摊</text>
-
-
-        <text x="215.73376623376623" y="114" font-size="25">玩具摊</text>
-
-
-        <text x="173.46638655462186" y="76" font-size="22">茶摊</text>
-
-
-      </g>
     </g>
   </svg>
 </template>
