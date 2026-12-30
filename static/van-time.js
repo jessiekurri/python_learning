@@ -200,18 +200,20 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     }
     if (game.open) addScheduled();
   }
-  // Skip only the idle gap after a departure, never another guest's wait.
-  if (!rest && game.open && game.cursor>0 && !game.queue.length) {
-    const next=game.plan[game.cursor];
-    if (next) {
-      game.time=Math.max(game.time,next.at);
-      addScheduled();
-    } else {
-      game.time=s.close;
-      game.open=false;
-    }
-  }
+  if (!rest && game.cursor>0) fillEmptyCounter();
   if (game.time>=s.end) endDay(save);
+}
+function fillEmptyCounter() {
+  if (!game.open || game.queue.length) return false;
+  const next=game.plan[game.cursor];
+  if (next) {
+    game.time=Math.max(game.time,next.at);
+    addScheduled();
+  } else {
+    game.time=shift().close;
+    game.open=false;
+  }
+  return true;
 }
 function realSecond() {
   if (exitGame.open || bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;

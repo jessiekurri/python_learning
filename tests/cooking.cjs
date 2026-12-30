@@ -155,6 +155,12 @@ const assert=require('node:assert/strict');
       assert.deepEqual(await p.evaluate(()=>[game.cash,game.time,game.open,game.made,
         game.plates,document.body.classList.contains('afternoon'),loadGame().time]),
         [218,960,false,null,[0,null,null],true,960]);
+      await p.evaluate(()=>{
+        game.time=660;game.open=true;game.cursor=2;
+        game.queue=[];current='window';render();
+      });
+      assert.equal(await p.locator('[data-act=wait]').count(),0);
+      assert.deepEqual(await p.evaluate(()=>[game.time,game.queue.length,loadGame().time]),[780,1,780]);
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
       await p.close();
