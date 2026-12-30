@@ -89,7 +89,15 @@ function fadePortion(key) {
     {duration:310,delay:110,fill:'forwards'}).finished.then(()=>departing.remove());
 }
 const animateKitchen = () => !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function needsMoreIngredients() {
+  if (game.tray.length!==1 || game.made!==null) return false;
+  $('footer').textContent=act('make');
+  const make=scene.querySelector('[data-act=make]');
+  if (animateKitchen()) make.animate([0,-4,4,-3,3,0].map(x=>({translate:x+'px 0'})),{duration:300});
+  return true;
+}
 async function crushIce(control) {
+  if (needsMoreIngredients()) return;
   control.disabled=true;
   if (animateKitchen()) {
     await control.querySelector('.blender').animate([
@@ -97,6 +105,9 @@ async function crushIce(control) {
     ],{duration:115,iterations:5}).finished;
   }
   if (!control.isConnected || control.closest('[inert]')) return;
+  renderMadeDish();
+}
+function renderMadeDish() {
   const message=act('make');
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
@@ -109,10 +120,12 @@ function deliver(control) {
   const rect=card.getBoundingClientRect();
   const waiting=new Set(game.queue);
   let message;
-  if (game.plates.every(i=>i===null) && bellGuide.data().tips) {
+  const wasOpen=game.open;
+  if (game.made===null && game.plates.every(i=>i===null) && bellGuide.data().tips) {
     game.focus=guest;
     message=guests[guest][1]+'的食谱已显示';
   } else message=serveOrder(guest);
+  if (wasOpen && !game.open) return closingTransition(message,card);
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
   for (const q of game.queue) {
     if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');
@@ -126,5 +139,31 @@ function deliver(control) {
     scene.append(card);
     card.animate([{opacity:1},{opacity:0,transform:'translate(-78px,4px)'}],
       {duration:500,easing:'ease-in'}).finished.then(()=>card.remove());
+  }
+}
+
+// Save the settled order before fading, so leaving mid-transition is safe.
+async function closingTransition(message,guest=scene.querySelector('.guest')) {
+  let shade;
+  const saved=saveGame();
+  const main=scene.closest('main');
+  const motion=animateKitchen();
+  main.inert=true;
+  try {
+    if (motion) {
+      if (guest) await guest.animate([{opacity:1},{opacity:0,transform:'translateX(-55px)'}],
+        {duration:350,fill:'forwards'}).finished;
+      shade=main.animate([{filter:'brightness(1)'},{filter:'brightness(0)'}],
+        {duration:380,fill:'forwards',id:'closing'});
+      await shade.finished;
+    }
+    render(saved?message+' · 今日营业结束':'存档不可用，进度仅本次有效。');
+    if (motion) {
+      shade.cancel();
+      await main.animate([{filter:'brightness(0)'},{filter:'brightness(1)'}],
+        {delay:180,duration:480,fill:'backwards'}).finished;
+    }
+  } finally {
+    main.inert=false;
   }
 }

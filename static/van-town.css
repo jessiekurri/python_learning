@@ -160,3 +160,6 @@
  .market-actions strong{font-size:12px}
  .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
 }
+.afternoon .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,#b6bd77 70%)}
+.afternoon .scenery svg rect{fill:#ffc193}
+.afternoon .scenery svg circle:first-of-type{transform:translate(25px,45px)}

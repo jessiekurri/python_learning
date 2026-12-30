@@ -53,6 +53,7 @@ function destination() {
 function updateClock() {
   const playing = current !== 'lobby';
   const time = game?.time || 0;
+  document.body.classList.toggle('afternoon',playing && time>=shift().close && time<timing.dusk);
   document.body.classList.toggle('evening',playing && (time%1440 >= timing.dusk || time%1440 < timing.dawn));
   $('.hud').hidden = !playing;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';

@@ -553,6 +553,9 @@ body:not(.evening) #night .lamp{background:#fff6df;box-shadow:0 0 0 5px #976b56,
  .market-actions strong{font-size:12px}
  .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
 }
+.afternoon .outside{background:radial-gradient(circle at 83% 48%,#fff7bc 0 25px,transparent 26px),linear-gradient(#ffbb92,#ffe5ac 70%,#b6bd77 70%)}
+.afternoon .scenery svg rect{fill:#ffc193}
+.afternoon .scenery svg circle:first-of-type{transform:translate(25px,45px)}
 
 </style>
 <style>
@@ -2889,6 +2892,10 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     }
     if (game.open) addScheduled();
   }
+  if (!rest && game.open && game.plan.length && !game.queue.length && game.cursor>=game.plan.length) {
+    game.time=s.close;
+    game.open=false;
+  }
   if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
@@ -2896,7 +2903,9 @@ function realSecond() {
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();
+    const wasOpen=game.open;
     advanceTime(penalty);
+    if (wasOpen && !game.open && current==='window') return closingTransition('顾客等不及离开了，已计入差评。');
     if (restPicker.open) previewRest(targetTime);
     render('顾客等不及离开了，已计入差评。');
   } else if (current==='window') {
@@ -3051,10 +3060,15 @@ function serveOrder(guest) {
   if (!order) return '';
   game.focus=guest;
   const slot=game.plates.findIndex(i=>order.left.includes(i));
-  if (slot<0) return '料理不对';
-  const dish=game.plates[slot];
-  game.plates[slot]=null;
-  if (game.selected===slot) delete game.selected;
+  let dish=game.made;
+  if (dish!==null && dish>=0 && order.left.includes(dish)) {
+    game.made=null;
+  } else {
+    if (slot<0) return '料理不对';
+    dish=game.plates[slot];
+    game.plates[slot]=null;
+    if (game.selected===slot) delete game.selected;
+  }
   order.left.splice(order.left.indexOf(dish),1);
   if (order.left.length) return '已送出'+recipes[dish][1]+'，还差 '+order.left.length+' 份';
   let price=0,minutes=0;
@@ -3105,13 +3119,14 @@ function act(action, key) {
       return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
+      if (game.tray.length===1) return '再放点什么吧？';
       delete game.selected;
       game.made=matchDish(game.tray);
       for (const k of game.tray) stock[k]--;
       game.tray=[];
       if (game.made<0) return '制作失败，点垃圾桶丢弃';
       bellGuide.finish('make');
-      return game.plates.includes(null) ? recipes[game.made][1]+'做好了！点空托盘放入' : '托盘已满，先交付或丢弃一份';
+      return recipes[game.made][1]+'做好了！点订单交付，或放入空托盘暂存';
     }
     case 'plate': {
       const slot=Number(key);
@@ -3313,6 +3328,7 @@ function destination() {
 function updateClock() {
   const playing = current !== 'lobby';
   const time = game?.time || 0;
+  document.body.classList.toggle('afternoon',playing && time>=shift().close && time<timing.dusk);
   document.body.classList.toggle('evening',playing && (time%1440 >= timing.dusk || time%1440 < timing.dawn));
   $('.hud').hidden = !playing;
   $('#clock').textContent = playing ? '第 '+game.day+' 天　'+formatTime(time) : '';
@@ -3532,7 +3548,15 @@ function fadePortion(key) {
     {duration:310,delay:110,fill:'forwards'}).finished.then(()=>departing.remove());
 }
 const animateKitchen = () => !document.body.classList.contains('still') && !matchMedia('(prefers-reduced-motion: reduce)').matches;
+function needsMoreIngredients() {
+  if (game.tray.length!==1 || game.made!==null) return false;
+  $('footer').textContent=act('make');
+  const make=scene.querySelector('[data-act=make]');
+  if (animateKitchen()) make.animate([0,-4,4,-3,3,0].map(x=>({translate:x+'px 0'})),{duration:300});
+  return true;
+}
 async function crushIce(control) {
+  if (needsMoreIngredients()) return;
   control.disabled=true;
   if (animateKitchen()) {
     await control.querySelector('.blender').animate([
@@ -3540,6 +3564,9 @@ async function crushIce(control) {
     ],{duration:115,iterations:5}).finished;
   }
   if (!control.isConnected || control.closest('[inert]')) return;
+  renderMadeDish();
+}
+function renderMadeDish() {
   const message=act('make');
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
@@ -3552,10 +3579,12 @@ function deliver(control) {
   const rect=card.getBoundingClientRect();
   const waiting=new Set(game.queue);
   let message;
-  if (game.plates.every(i=>i===null) && bellGuide.data().tips) {
+  const wasOpen=game.open;
+  if (game.made===null && game.plates.every(i=>i===null) && bellGuide.data().tips) {
     game.focus=guest;
     message=guests[guest][1]+'的食谱已显示';
   } else message=serveOrder(guest);
+  if (wasOpen && !game.open) return closingTransition(message,card);
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
   for (const q of game.queue) {
     if (!waiting.has(q)) scene.querySelector(`[data-act=serve][data-key="${q.guest}"]`).closest('.guest').classList.add('walking');
@@ -3569,6 +3598,32 @@ function deliver(control) {
     scene.append(card);
     card.animate([{opacity:1},{opacity:0,transform:'translate(-78px,4px)'}],
       {duration:500,easing:'ease-in'}).finished.then(()=>card.remove());
+  }
+}
+
+// Save the settled order before fading, so leaving mid-transition is safe.
+async function closingTransition(message,guest=scene.querySelector('.guest')) {
+  let shade;
+  const saved=saveGame();
+  const main=scene.closest('main');
+  const motion=animateKitchen();
+  main.inert=true;
+  try {
+    if (motion) {
+      if (guest) await guest.animate([{opacity:1},{opacity:0,transform:'translateX(-55px)'}],
+        {duration:350,fill:'forwards'}).finished;
+      shade=main.animate([{filter:'brightness(1)'},{filter:'brightness(0)'}],
+        {duration:380,fill:'forwards',id:'closing'});
+      await shade.finished;
+    }
+    render(saved?message+' · 今日营业结束':'存档不可用，进度仅本次有效。');
+    if (motion) {
+      shade.cancel();
+      await main.animate([{filter:'brightness(0)'},{filter:'brightness(1)'}],
+        {delay:180,duration:480,fill:'backwards'}).finished;
+    }
+  } finally {
+    main.inert=false;
   }
 }
 
@@ -4225,12 +4280,12 @@ const bellGuide=(()=>{
   const panel=document.querySelector('#bell-guide');
   const lessons={
     room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
-    clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
+    clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。闹钟只能调到当天，上床最晚睡到次日。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
     window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
     map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
     store:['出行','采购食材','滑动切换货架。点食材逐包加购，或点超市服务铃按购买清单补齐各区预计缺货。结账后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
-    kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。点制作或碎冰机，再点空托盘装盘。','按食谱选料，制作后点空托盘。'],
-    orders:['经营','接待与交付','点铃查食谱。点订单切换目标，有匹配的托盘时直接交付。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
+    kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。至少放两份食材，再点制作或碎冰机。点订单直接交付，空托盘可暂存成品。','做好后点订单交付，或点空托盘暂存。'],
+    orders:['经营','接待与交付','点铃查食谱。点订单切换目标，可直接交付刚做好的餐品或托盘里的餐品。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
     outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
     fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
@@ -4248,7 +4303,7 @@ const bellGuide=(()=>{
     ['drive','移动房车','在地图选择另一个地点'],
     ['shop','购买食材','超市选好食材后完成一次结账'],
     ['make','制作甜品','按食谱搭配，成功制作一份料理'],
-    ['serve','交付订单','将成品放入托盘，点顾客完成一整单']
+    ['serve','交付订单','点顾客交付成品，完成一整单']
   ];
   const ornaments={
     bow:['🎀','樱桃结',5], leaf:['🌱','小嫩芽',6], crown:['👑','蜂蜜皇冠',9]
@@ -4306,7 +4361,7 @@ const bellGuide=(()=>{
   function cookbook() {
     const q=hintedOrder();
     return (q?`<section><h3>${guests[q.guest].join(' ')} 的订单</h3>${orderTicket()}
-      <p>点柜台订单切换食谱。托盘里有对应餐品时会直接交付，整单完成后结算制作时间。</p>
+      <p>点柜台订单切换食谱。刚做好的餐品和托盘里的餐品都能直接交付，整单完成后结算制作时间。</p>
       <button data-guide="toggle">${data().tips?'收起柜台食谱':'显示柜台食谱'}</button></section>`:'')+
       '<section><h3>全部食谱 · 每份制作时间</h3>'+recipes.map(([icon,name,,needs,time])=>
         `<div class="bell-step">${icon} ${name} · ${time} 分钟<small>${needs.map(k=>ingredients[k][1]).join(' ＋ ')}</small></div>`).join('')+'</section>';
@@ -4817,6 +4872,9 @@ document.addEventListener('click', async event => {
       current='map';
       render();
       return drive('store');
+    case 'make':
+      if (needsMoreIngredients()) return;
+      return renderMadeDish();
     case 'fridge': return toggleFridge(control);
     case 'serve': return deliver(control);
     case 'crush': return crushIce(control);
@@ -4877,8 +4935,8 @@ function setHands(face,time) {
 }
 // Keep the dial continuous across midnight. Closed hours resolve to the next opening of the day.
 function lastWake() {
-  const lastDay=game.day>=95 ? timing.days : timing.days-1;
-  const limit=(lastDay-game.day)*dayMinutes+shift().end;
+  const overnight=restPicker.classList.contains('in-bed') && game.day<timing.days;
+  const limit=shift().end+(overnight?dayMinutes:0);
   return game.time+Math.floor((limit-game.time-1)/timing.restStep)*timing.restStep;
 }
 function missedDuringRest(days,until) {
@@ -4908,7 +4966,7 @@ function wakeTarget(time) {
 function previewRest(time) {
   if (game.time>=lastWake()) {
     restPicker.close();
-    return modal('不能再睡了！','第 '+timing.days+' 天');
+    return restLimitNotice();
   }
   const step=timing.restStep;
   const steps=Math.max(1,Math.round((time-game.time)/step));
@@ -4922,7 +4980,7 @@ function previewRest(time) {
   $('#rest-duration').textContent=Math.floor(duration/dayMinutes)+'天'+Math.floor(duration%dayMinutes/60)+'小时'+duration%60+'分钟';
   $('#rest-missed').textContent='预计错过 '+missed+' 位顾客';
   $('#rest-limit').textContent=targetTime===lastWake() ?
-    (game.day<95?'第 95 天起可以睡到第 99 天':'不能再睡了！'):'';
+    (game.day===timing.days?'不能再睡了！':restPicker.classList.contains('in-bed')?'最晚睡到明天':'只能调整当天时间'):'';
   dial.setAttribute('aria-valuemin',game.time+step);
   dial.setAttribute('aria-valuemax',lastWake());
   dial.setAttribute('aria-valuenow',targetTime);
@@ -4930,10 +4988,14 @@ function previewRest(time) {
   setHands(dial,targetTime);
   $('#confirm-rest').textContent=restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
 }
+function restLimitNotice() {
+  if (game.day>=timing.days) return modal('不能再睡了！','第 '+timing.days+' 天');
+  return modal('今天不能再调了','想休息到明天，请点击床上的睡觉。');
+}
 function showRest(inBed) {
-  if (lastWake()<=game.time) return modal('不能再睡了！','第 '+timing.days+' 天');
-  dragHand=null;
   restPicker.classList.toggle('in-bed',inBed);
+  if (lastWake()<=game.time) return restLimitNotice();
+  dragHand=null;
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
   previewRest(game.time+timing.restStep);
   restPicker.showModal();
@@ -5008,7 +5070,7 @@ async function wakeUp(minutes) {
 </script>
 <script>
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => rooms.includes(current) || current==='store';
+const canSwipe = () => !scene.closest('main').inert && (rooms.includes(current) || current==='store');
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();

@@ -273,6 +273,9 @@ document.addEventListener('click', async event => {
       current='map';
       render();
       return drive('store');
+    case 'make':
+      if (needsMoreIngredients()) return;
+      return renderMadeDish();
     case 'fridge': return toggleFridge(control);
     case 'serve': return deliver(control);
     case 'crush': return crushIce(control);

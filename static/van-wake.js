@@ -12,8 +12,8 @@ function setHands(face,time) {
 }
 // Keep the dial continuous across midnight. Closed hours resolve to the next opening of the day.
 function lastWake() {
-  const lastDay=game.day>=95 ? timing.days : timing.days-1;
-  const limit=(lastDay-game.day)*dayMinutes+shift().end;
+  const overnight=restPicker.classList.contains('in-bed') && game.day<timing.days;
+  const limit=shift().end+(overnight?dayMinutes:0);
   return game.time+Math.floor((limit-game.time-1)/timing.restStep)*timing.restStep;
 }
 function missedDuringRest(days,until) {
@@ -43,7 +43,7 @@ function wakeTarget(time) {
 function previewRest(time) {
   if (game.time>=lastWake()) {
     restPicker.close();
-    return modal('不能再睡了！','第 '+timing.days+' 天');
+    return restLimitNotice();
   }
   const step=timing.restStep;
   const steps=Math.max(1,Math.round((time-game.time)/step));
@@ -57,7 +57,7 @@ function previewRest(time) {
   $('#rest-duration').textContent=Math.floor(duration/dayMinutes)+'天'+Math.floor(duration%dayMinutes/60)+'小时'+duration%60+'分钟';
   $('#rest-missed').textContent='预计错过 '+missed+' 位顾客';
   $('#rest-limit').textContent=targetTime===lastWake() ?
-    (game.day<95?'第 95 天起可以睡到第 99 天':'不能再睡了！'):'';
+    (game.day===timing.days?'不能再睡了！':restPicker.classList.contains('in-bed')?'最晚睡到明天':'只能调整当天时间'):'';
   dial.setAttribute('aria-valuemin',game.time+step);
   dial.setAttribute('aria-valuemax',lastWake());
   dial.setAttribute('aria-valuenow',targetTime);
@@ -65,10 +65,14 @@ function previewRest(time) {
   setHands(dial,targetTime);
   $('#confirm-rest').textContent=restPicker.classList.contains('in-bed')?'开始休息':'确认调整';
 }
+function restLimitNotice() {
+  if (game.day>=timing.days) return modal('不能再睡了！','第 '+timing.days+' 天');
+  return modal('今天不能再调了','想休息到明天，请点击床上的睡觉。');
+}
 function showRest(inBed) {
-  if (lastWake()<=game.time) return modal('不能再睡了！','第 '+timing.days+' 天');
-  dragHand=null;
   restPicker.classList.toggle('in-bed',inBed);
+  if (lastWake()<=game.time) return restLimitNotice();
+  dragHand=null;
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
   previewRest(game.time+timing.restStep);
   restPicker.showModal();
