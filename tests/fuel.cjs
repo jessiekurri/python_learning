@@ -59,7 +59,7 @@ const assert=require('node:assert/strict');
       await click('.confirm-trip');
       await p.waitForSelector('#rescue[open]');
       await p.waitForSelector('#rescue',{state:'hidden'});
-      assert.deepEqual(await state(),['fuel',50,540,0]);
+      assert.deepEqual(await state(),['fuel',20,540,0]);
       assert.deepEqual(await p.evaluate(()=>[current,loadGame().debt,game.bell.seen.includes('lowFuel')]),['cockpit',49,true]);
       await p.evaluate(()=>{game.stop='bank';current='visit';game.cash=49;performActivity('repay')});
       assert.deepEqual(await p.evaluate(()=>[game.cash,game.debt]),[0,0]);

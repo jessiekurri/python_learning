@@ -36,12 +36,12 @@ async function rescueVan(){
   if(!stranded() || driving) return;
   driving=true;
   if(desktop.open) desktop.close();
-  const {rescueCost,rescueMinutes,rescueLevel}=fuelRules;
+  const {rescueCost,rescueMinutes,rescueLitres}=fuelRules;
   const owed=Math.max(0,rescueCost-game.cash);
   game.cash=Math.max(0,game.cash-rescueCost);
   if(owed) game.debt=(game.debt||0)+owed;
   game.stop='fuel';
-  game.fuel=Math.round(tankCapacity*rescueLevel);
+  game.fuel=Math.min(tankCapacity,rescueLitres);
   current='cockpit';
   advanceTime(rescueMinutes);
   if(!game.finished) current='cockpit';

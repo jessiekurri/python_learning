@@ -6,7 +6,7 @@ const shifts = {
 };
 const fuelRules = {
   capacity:100, legacyCapacity:30, perStop:1, price:1.50, low:.20, critical:.10,
-  rescueCost:50, rescueMinutes:60, rescueLevel:.50
+  rescueCost:50, rescueMinutes:60, rescueLitres:20
 };
 const timing = {
   days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
