@@ -187,9 +187,16 @@ const assert=require('node:assert/strict');
         for(const [mode,s] of Object.entries(shifts)) {
           for(let i=0;i<200;i++){
             const g=freshGame(mode);
-            check(g.plan.length>=s.count[0]&&g.plan.length<=s.count[1],'count');
+            const [low,high]=mode==='easy'?[3,5]:mode==='normal'?[5,10]:s.count;
+            check(g.plan.length>=low && g.plan.length<=high,'opening day');
+            if (i%2) {
+              const preview=visitCount(g,2);
+              g.day=2;
+              planDay(g);
+              check(g.plan.length===preview && preview>=s.count[0] && preview<=s.count[1],'second day');
+            }
             if (mode!=='night') {
-              const [min,max]=mode==='easy'?[10,20]:[20,30];
+              const [min,max]=g.day===1?[low,high]:mode==='easy'?[10,20]:[20,30];
               check(g.cash===200,'fixed starting funds');
               check(g.plan.length>=min && g.plan.length<=max,'customer range');
               check(g.plan.every(q=>q.items.length>=1 && q.items.length<=2),'order size');
