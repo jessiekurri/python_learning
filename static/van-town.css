@@ -51,7 +51,7 @@
 .showcase i{height:134px;border-radius:8px 8px 0 0;background:radial-gradient(circle at 80% 55%,#ffbd37 4%,transparent 5%),linear-gradient(#b4eff7 45%,#fff4d5 45%)}
 .repair .showcase span,.garage .showcase span{background:linear-gradient(#fff4dc 70%,#946747 70% 78%,#ebc48e 78%)}
 .bank .canopy{background:#f6ebcf;border-radius:0}
-#scene .bank-room button:first-of-type{left:48%;top:54%}
+#scene .bank-room button:first-of-type{left:49%;top:53%}
 #scene .bank-room button:last-of-type{left:75%;top:58%}
 .fuel .showcase{background:#fff4dd}
 :is(.town-fair,.bookshop,.boutique,.bank-room),:is(.town-fair,.bookshop,.boutique,.bank-room) svg{display:block;width:100%;height:100%}
