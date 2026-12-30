@@ -123,7 +123,7 @@ const bellGuide=(()=>{
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
   }
-  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰'};
+  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰',interior:'房车布置'};
   function page(id) {
     if (id==='toggle') {
       data().tips=!data().tips;
@@ -133,7 +133,7 @@ const bellGuide=(()=>{
       learn('kitchen');
       if (game.queue.length) { learn('orders'); learn('patience'); }
     }
-    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe};
+    const views={tasks,lessons:tutorials,list:stockPlan,recipes:cookbook,style:wardrobe,interior:()=>'<div class="decor-editor"></div>'};
     panel.querySelector('nav').innerHTML=Object.entries(tabs).map(([key,name])=>
       `<button data-guide="${key}" aria-pressed="${id===key}">${name}</button>`).join('');
     const content=panel.querySelector('article');
@@ -141,6 +141,7 @@ const bellGuide=(()=>{
     content.scrollTop=0;
     panel.querySelector('.bell-preview').innerHTML=model();
     paintBell(panel);
+    if(id==='interior') editInterior(content.querySelector('.decor-editor'));
     if(id==='style') turntable(content.querySelector('.turntable'),false,data().wear);
     saveGame();
   }
@@ -173,6 +174,7 @@ const bellGuide=(()=>{
     suspended.forEach(a=>{if (a.playState==='paused') a.play();});
     suspended=[];
     if (current!=='window') return;
+    decorateRoom(scene,'window');
     const strip=scene.querySelector('.recipe-strip');
     strip.innerHTML=recipeStrip();
     paintBell(strip);

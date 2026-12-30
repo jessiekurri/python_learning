@@ -14,6 +14,7 @@
 <link rel="stylesheet" href="/static/cockpit.css">
 <link rel="stylesheet" href="/static/admin.css">
 <link rel="stylesheet" href="/static/van-mirror.css">
+<link rel="stylesheet" href="/static/van-interior.css">
 </head>
 <body data-camper>
 {% include 'bedroom.html' %}
@@ -59,7 +60,7 @@
   </div>
 </dialog>
 <main>
-  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
+  <header><a href="/" aria-label="返回开始界面">‹ 首页</a><button id="destination" data-act="go" hidden></button><div class="hud"><span id="clock"></span><button id="forecast" data-act="weather"></button><span id="money"></span></div><button data-act="bag">🎒 背包</button></header>
   <section id="scene"></section>
   <footer role="status"></footer>
 
@@ -106,6 +107,8 @@
 <script src="/static/admin.js"></script>
 <script>initAdminPanel();</script>
 <script src="/static/cockpit.js"></script>
+<script src="/static/van-seasons.js"></script>
+<script src="/static/van-interior.js"></script>
 <script src="/static/van-bell.js"></script>
 <script src="/static/van-landscape.js"></script>
 <script src="/static/van.js"></script>

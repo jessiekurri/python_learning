@@ -24,7 +24,7 @@ function workshop(key) {
       ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
     ${fuel ? pumpDesk() : custom ? `<div class="bench">
-      <div class="part-row">${choices('part',trimParts,selectedPart)}</div>
+      <div class="part-row"><button data-act="interior-shop">内饰</button>${choices('part',trimParts,selectedPart)}</div>
       <div class="cans">${paints.map(([name,color],i)=>
         `<button style="--paint:${color}" data-act="paint" data-key="${i}" aria-pressed="${trim.panels[selectedPart]===i}"><i></i>${name}</button>`).join('')}</div>
       <div class="tire-row">轮胎 ${choices('tire',tireNames,trim.tire)}</div>

@@ -1,0 +1,67 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'});
+ try {
+  for(const width of [1068,320]){
+   const mobile=width===320;
+   const p=await browser.newPage({viewport:{width,height:740},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
+   p.setDefaultTimeout(3500);
+   const errors=[];
+   p.on('pageerror',e=>{errors.push(e.message);console.log(e.message)});
+   await p.goto(process.argv[2]);
+   const click=s=>mobile?p.tap(s):p.click(s);
+   const box=()=>p.locator('#scene').boundingBox();
+   const shot=async name=>{if(process.env.PREVIEW)await p.screenshot({path:'/tmp/'+name+width+'.png'})};
+   await p.evaluate(()=>{game=freshGame();game.stop='garage';current='bedroom';render()});
+   const frame=await box();
+   assert.deepEqual(await p.evaluate(()=>[1,25,26,51,76,99].map(d=>forecast(game,d).season.name)),['春','春','夏','秋','冬','冬']);
+   for(const act of ['closet','drawers','bedside']){
+     await click('[data-act='+act+']');
+     await click('#bag form button');
+   }
+   await click('#forecast');
+   assert.equal(await p.locator('.forecast-days b').count(),3);
+   await click('#bag form button');
+   await p.evaluate(()=>{current='visit';render()});
+   await click('[data-act=interior-shop]');
+   await shot('shop');
+   for(const id of ['mint','moon','bear']){
+     await click('[data-decor-buy='+id+']');await click('.decor-bill button');
+     assert.equal(await p.isDisabled('[data-decor-buy='+id+']'),true);
+   }
+   await click('#bag form button');
+   await p.evaluate(()=>{game.forecast[1]='rain';current='window';render()});
+   await click('[data-act=bell]');await click('[data-guide=interior]');
+   await click('[data-apply=mint]');
+   await click('[data-category=nest]');await click('[data-apply=moon]');
+   await click('[data-category=piece]');await click('[data-apply=bear]');
+   await shot('interior');
+   const view=await p.locator('.room-preview').boundingBox();
+   assert.ok(Math.abs(view.x+view.width/2-width/2)<6);
+   const bear=p.locator('.room-preview .decor-bear');
+   const pos=await bear.boundingBox();
+   await p.mouse.move(pos.x+pos.width/2,pos.y+pos.height/2);
+   await p.mouse.down();await p.mouse.move(pos.x+35,pos.y-15,{steps:5});await p.mouse.up();
+   assert.ok(await p.evaluate(()=>game.interior.items.bear.x>58));
+   for(const room of ['cockpit','window','bedroom']){
+     await click('[data-room='+room+']');
+     assert.ok(await p.isVisible('.preview-content.'+room));
+   }
+   await click('#bell-guide form button');
+   await p.waitForTimeout(100);
+   assert.deepEqual(await p.evaluate(()=>{game=loadGame();return [game.cash,game.time,game.interior.nest,game.forecast[1],game.interior.items.bear.x>58]}),[143,420,'moon','rain',true]);
+   for(const room of ['bedroom','window','cockpit']){
+     await p.evaluate(r=>{current=r;render()},room);
+     assert.deepEqual(await box(),frame);
+     assert.equal(await p.locator('#scene .precipitation').count(),1);
+     assert.equal(await p.locator('#scene').evaluate(e=>e.style.getPropertyValue('--decor-wall')),'#dff3df');
+     await shot(room);
+   }
+   assert.deepEqual(await p.evaluate(()=>{game.day=76;game.forecast[76]='snow';game.time=1170;render();return [document.body.dataset.sky,document.body.classList.contains('evening'),document.querySelectorAll('#night .precipitation').length]}),['snow',true,1]);
+   assert.deepEqual(errors,[]);
+   console.log(width,'interior passed');
+   await p.close();
+  }
+ }finally{await browser.close()}
+})();
