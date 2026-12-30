@@ -200,6 +200,10 @@ function advanceTime(minutes,{rest=false,save=true}={}) {
     }
     if (game.open) addScheduled();
   }
+  if (!rest && game.open && game.plan.length && !game.queue.length && game.cursor>=game.plan.length) {
+    game.time=s.close;
+    game.open=false;
+  }
   if (game.time>=s.end) endDay(save);
 }
 function realSecond() {
@@ -207,7 +211,9 @@ function realSecond() {
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();
+    const wasOpen=game.open;
     advanceTime(penalty);
+    if (wasOpen && !game.open && current==='window') return closingTransition('顾客等不及离开了，已计入差评。');
     if (restPicker.open) previewRest(targetTime);
     render('顾客等不及离开了，已计入差评。');
   } else if (current==='window') {

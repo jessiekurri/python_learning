@@ -30,7 +30,12 @@ const assert=require('node:assert/strict');
         return mobile?p.tap(sel):p.click(sel);
       };
       const state=()=>p.evaluate(()=>game);
-      await click('add','mango');await click('add','mango');
+      await click('add','mango');
+      await click('make');
+      assert.equal(await p.innerText('footer'),'再放点什么吧？');
+      assert.deepEqual((await state()).tray,['mango']);
+      assert.equal((await state()).made,null);
+      await click('add','mango');
       assert.equal((await state()).stock.mango,8);
       await click('make');
       assert.equal((await state()).made,-1);
@@ -131,6 +136,17 @@ const assert=require('node:assert/strict');
         return results;
       });
       assert.ok(checks.every(Boolean));
+      await p.evaluate(()=>{
+        game=freshGame(); game.open=true; game.time=600;
+        game.plan=[{guest:0,at:600,items:[1],initial:18}]; game.cursor=1;
+        game.queue=[{...game.plan[0],left:[1],patience:18}];
+        game.made=1; game.plates=[0,null,null]; current='window'; render();
+      });
+      await click('serve',0);
+      await p.waitForFunction(()=>!document.querySelector('main').inert);
+      assert.deepEqual(await p.evaluate(()=>[game.cash,game.time,game.open,game.made,
+        game.plates,document.body.classList.contains('afternoon'),loadGame().time]),
+        [206,960,false,null,[0,null,null],true,960]);
       assert.deepEqual(errors,[]);
       console.log(process.argv[3],width,'passed');
       await p.close();

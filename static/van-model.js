@@ -134,10 +134,15 @@ function serveOrder(guest) {
   if (!order) return '';
   game.focus=guest;
   const slot=game.plates.findIndex(i=>order.left.includes(i));
-  if (slot<0) return '料理不对';
-  const dish=game.plates[slot];
-  game.plates[slot]=null;
-  if (game.selected===slot) delete game.selected;
+  let dish=game.made;
+  if (dish!==null && dish>=0 && order.left.includes(dish)) {
+    game.made=null;
+  } else {
+    if (slot<0) return '料理不对';
+    dish=game.plates[slot];
+    game.plates[slot]=null;
+    if (game.selected===slot) delete game.selected;
+  }
   order.left.splice(order.left.indexOf(dish),1);
   if (order.left.length) return '已送出'+recipes[dish][1]+'，还差 '+order.left.length+' 份';
   let price=0,minutes=0;
@@ -188,13 +193,14 @@ function act(action, key) {
       return '已放回一份食材';
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
+      if (game.tray.length===1) return '再放点什么吧？';
       delete game.selected;
       game.made=matchDish(game.tray);
       for (const k of game.tray) stock[k]--;
       game.tray=[];
       if (game.made<0) return '制作失败，点垃圾桶丢弃';
       bellGuide.finish('make');
-      return game.plates.includes(null) ? recipes[game.made][1]+'做好了！点空托盘放入' : '托盘已满，先交付或丢弃一份';
+      return recipes[game.made][1]+'做好了！点订单交付，或放入空托盘暂存';
     }
     case 'plate': {
       const slot=Number(key);
