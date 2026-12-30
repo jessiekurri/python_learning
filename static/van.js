@@ -116,7 +116,8 @@ function render(message='') {
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
     '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
-    game.time<shift().open && rooms.includes(current)?'点柜台服务铃查看购买清单 · '+formatTime(shift().open)+' 自动营业，届时返回车内':'';
+    game.time<shift().open && rooms.includes(current)?formatTime(shift().open)+' 自动营业，届时返回车内':'';
+
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
   const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
   const hint=tip && !message.includes('存档') ? tip : message;
