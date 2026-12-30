@@ -20,7 +20,7 @@ function cockpitView() {
   <div class="dashboard">
     <div class="fuel-dial">
       <span>⛽ 油量</span>
-      <meter min="0" max="${tankCapacity}" low="6" optimum="${tankCapacity}" value="${game.fuel}"></meter>
+      ${fuelMeter()}
       <strong>${game.fuel} / ${tankCapacity} L</strong>
     </div>
     <div class="steering" aria-hidden="true"><i>🐾</i></div>

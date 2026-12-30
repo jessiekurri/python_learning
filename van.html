@@ -639,6 +639,26 @@ html:has(.workshop){overscroll-behavior-x:none}
  .hose path:last-child{animation:flow .55s linear infinite}
  @keyframes flow{to{stroke-dashoffset:-36}}
 }
+.map .map-fuel{display:block;white-space:nowrap;font-size:clamp(10px,2.7cqw,15px);letter-spacing:0}
+.map-fuel meter{display:block;width:100%;height:9px;margin-top:2px}
+.fuel-meter{--bar:#47bf86;appearance:none;background:#48394b;border:none;border-radius:12px;overflow:hidden}
+.fuel-meter[data-level=low]{--bar:#ffcd38}
+.fuel-meter[data-level=critical]{--bar:#ff524d}
+.fuel-meter::-webkit-meter-bar{background:#48394b;border:none;height:100%}
+.fuel-meter::-webkit-meter-optimum-value{background:var(--bar)}
+.fuel-meter::-moz-meter-bar{background:var(--bar)}
+.fuel-warning{color:#a33727;font-size:15px}
+.trip-actions,.fuel-picker>div{display:flex;justify-content:center;gap:8px}
+#inventory .cancel-trip{background:var(--paper)}
+.fuel-picker{font-size:15px}
+.fuel-picker input{width:5em;text-align:center;font:inherit;color:inherit;padding:6px;border:2px solid var(--ink);border-radius:10px}
+.fuel-picker output{display:block;margin:14px 0}
+.fuel-picker>div button{padding:7px 10px;margin-top:10px}
+#inventory .start-fuel:disabled{opacity:.55}
+#rescue{inset:0;width:100%;height:100%;max-width:none;max-height:none;background:#08070c;color:white;border:0;border-radius:0}
+#rescue[open]{display:grid;align-content:center;gap:18px}
+#rescue small{color:#ffdf99}
+#rescue::backdrop{background:transparent}
 
 </style>
 <style>
@@ -2548,27 +2568,142 @@ mirrorView.oncancel=e=>{e.preventDefault();switchMirror(false);};
 mirrorView.querySelector('button').onclick=()=>switchMirror(false);
 
 </script>
+<dialog id="rescue" aria-label="道路救援"></dialog>
 <script>
-const tankCapacity = 30;
-const fuelPrice = 1;
+// Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
+const shifts = {
+  easy:   {label:'简单',start:420,open:600,close:960,end:1380,firstDay:[3,5],count:[10,20],cash:200,extraDish:.10,patience:[[9,12],[12,18],[18,24]]},
+  normal: {label:'普通',start:420,open:600,close:960,end:1380,firstDay:[5,10],count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
+  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,patience:[[4.5,6],[6,9],[9,15]]}
+};
+const fuelRules = {
+  capacity:100, legacyCapacity:30, perStop:1, price:1.50, low:.20, critical:.10,
+  rescueCost:50, rescueMinutes:60, rescueLevel:.50
+};
+const timing = {
+  days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
+  capacity:3, gap:[5,15], groups:[.2,.8], buffer:1.2,
+  costs:{stop:10,checkout:10,fashion:5,fuel:10,light:30,medium:60,heavy:120,
+    bank:10,books:10,social:5,story:10,charity:30,reply:5,miss:5},
+  dishes:{drink:3,latte:5,ice:5,sweet:5,dessert:8,cake:10,special:15},
+  arcade:{snake:{seconds:30,minutes:5},mole:{seconds:30,minutes:5},bird:{seconds:30,minutes:5}},
+  idleSeconds:5
+};
+
+</script>
+<script>
+const {capacity:tankCapacity,price:fuelPrice}=fuelRules;
+const lowFuel=()=>game.fuel<tankCapacity*fuelRules.low;
+const stranded=()=>game.fuel<trip('fuel').fuel;
+const fuelReminder=()=> '🛎️ '+(game.fuel<tankCapacity*fuelRules.critical?'油量严重不足':'油量偏低')+
+  (game.stop==='fuel'?'，请在这里加油':'，请优先前往加油站');
+function fuelMeter(){
+  const level=game.fuel<tankCapacity*fuelRules.critical?'critical':lowFuel()?'low':'normal';
+  return `<meter class="fuel-meter" data-level="${level}" aria-label="油量" min="0" max="${tankCapacity}" value="${game.fuel}"></meter>`;
+}
+function requestTrip(key,surface=scene){
+  if(driving || game.open) return;
+  if(stranded()) return rescueVan();
+  const {fuel,minutes}=trip(key);
+  if(!minutes) return drive(key,surface);
+  const remaining=game.fuel-fuel;
+  const risk=remaining<trip('fuel',key).fuel;
+  const name=stops.find(s=>s[0]===key)[1];
+  const station=trip('fuel').fuel;
+  const summary=`<p>${minutes} 分钟 · 消耗 ${fuel} L</p>`;
+  if(remaining<0){
+    bellGuide.learn('lowFuel');
+    return modal('油量不足',summary+`<p>当前 ${game.fuel} L，无法前往${name}。</p>
+      <p>🛎️ ${station?'请先去加油站，还需 '+station+' L。':'已在加油站旁，请先加油。'}</p>`);
+  }
+  const warning=risk?`<p class="fuel-warning">到达后无法开到加油站，将自动救援至加油站，另收 $${fuelRules.rescueCost}，耗时 ${fuelRules.rescueMinutes} 分钟。余额不足的部分计入欠款。</p>`:
+    remaining<tankCapacity*fuelRules.low && key!=='fuel'?'<p class="fuel-warning">🛎️ 抵达后油量偏低，建议先去加油站。</p>':'';
+  modal('前往'+name,summary+`<p>油量 ${game.fuel} L → 预计剩余 ${remaining} L</p>`+warning+
+    '<div class="trip-actions"><button class="cancel-trip">取消</button><button class="confirm-trip">确认出发</button></div>');
+  bag.querySelector('.cancel-trip').onclick=()=>bag.close();
+  bag.querySelector('.confirm-trip').onclick=()=>{
+    bag.close();
+    if(surface===scene || desktop.open) drive(key,surface);
+  };
+}
+async function rescueVan(){
+  if(!stranded() || driving) return;
+  driving=true;
+  if(desktop.open) desktop.close();
+  const {rescueCost,rescueMinutes,rescueLevel}=fuelRules;
+  const owed=Math.max(0,rescueCost-game.cash);
+  game.cash=Math.max(0,game.cash-rescueCost);
+  if(owed) game.debt=(game.debt||0)+owed;
+  game.stop='fuel';
+  game.fuel=Math.round(tankCapacity*rescueLevel);
+  current='cockpit';
+  advanceTime(rescueMinutes);
+  if(!game.finished) current='cockpit';
+  bellGuide.learn('lowFuel');
+  const saved=saveGame();
+  const overlay=$('#rescue');
+  overlay.innerHTML=`你的房车没油了，只好呼叫了道路救援服务
+    <small>救援费 $${rescueCost}${owed?'（欠款 $'+owed+'）':''} · ${rescueMinutes} 分钟 · 已恢复至 ${game.fuel} L</small>`;
+  overlay.oncancel=e=>e.preventDefault();
+  overlay.showModal();
+  const motion=!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.body.classList.contains('still');
+  try {
+    if(motion) await overlay.animate([{opacity:0},{opacity:1}],300).finished;
+    render(saved?'已送至加油站旁 · 救援费 $'+rescueCost+' · '+rescueMinutes+' 分钟':'进度仅本次有效。');
+    await new Promise(resolve=>setTimeout(resolve,1800));
+    if(motion) await overlay.animate([{opacity:1},{opacity:0}],350).finished;
+  } finally {
+    overlay.close();
+    driving=false;
+  }
+}
+function chooseFuel(pin){
+  const room=tankCapacity-game.fuel;
+  if(!room || game.cash<fuelPrice){
+    scene.querySelector('.quote').textContent=room?'余额不足，至少需要 $'+fuelPrice.toFixed(2)+' 才能加 1 L。':'目前油箱已满。';
+    return;
+  }
+  modal('补充燃油',`<div class="fuel-picker">
+    <p>当前 ${game.fuel} / ${tankCapacity} L · 最多加 ${room} L</p>
+    <p>$${fuelPrice.toFixed(2)} / L · ${timing.costs.fuel} 分钟 · 余额 $${game.cash}</p>
+    <label>加油量 <input type="number" inputmode="numeric" min="1" step="1" max="${room}" placeholder="升数"> L</label>
+    <div><button value="10">+10 L</button><button value="20">+20 L</button><button value="full">加满</button></div>
+    <output aria-live="polite"></output><button class="start-fuel">开始加油</button></div>`);
+  const picker=bag.querySelector('.fuel-picker');
+  const input=picker.querySelector('input'),start=picker.querySelector('.start-fuel');
+  function update(){
+    const n=input.valueAsNumber;
+    const valid=Number.isInteger(n) && n>0 && n<=room;
+    start.disabled=!valid || n*fuelPrice>game.cash;
+    picker.querySelector('output').textContent=valid?
+      `预计 ${game.fuel+n} L · $${(n*fuelPrice).toFixed(2)}${start.disabled?' · 余额不足':''}`:
+      '请输入 1–'+room+' 的整数';
+  }
+  input.oninput=update;
+  for(const b of picker.querySelectorAll('button[value]')) b.onclick=()=>{
+    input.value=b.value==='full'?room:Math.min(room,Math.max(0,Math.floor(input.valueAsNumber||0))+Number(b.value));
+    update();
+  };
+  start.onclick=()=>{
+    update();
+    if(start.disabled || !pin.isConnected) return;
+    bag.close();
+    previewFuel(pin,input.valueAsNumber);
+  };
+  update();
+}
 
 function pumpDesk() {
   return `<div class="pump-desk">
     <div class="fuel-level">当前油量　${game.fuel} / ${tankCapacity} L
-      <meter min="0" max="${tankCapacity}" value="${game.fuel}"></meter>
+      ${fuelMeter()}
     </div>
     <div class="quote">$${fuelPrice.toFixed(2)} / L<br>加油 ${timing.costs.fuel} 分钟</div>
   </div>`;
 }
 
-function previewFuel(pin) {
+function previewFuel(pin,litres) {
   const quote = scene.querySelector('.quote');
-  const remaining = tankCapacity - game.fuel;
-  const litres = Math.min(remaining, Math.floor(game.cash / fuelPrice));
-  if (!remaining || !litres) {
-    quote.textContent = remaining ? '余额不足，无法加油。' : '目前油箱已满。';
-    return;
-  }
   pin.disabled = true;
   const studio = pin.parentElement;
   studio.insertAdjacentHTML('beforeend', `<svg class="hose" aria-hidden="true">
@@ -2596,6 +2731,7 @@ function previewFuel(pin) {
     if (fraction < 1) return requestAnimationFrame(animate);
     hose.remove();
     confirm.hidden = false;
+    output.textContent+=' · 加至 '+(game.fuel+litres)+' L';
     $('footer').textContent = '确认后才会扣款并更新油量';
   }
   quote.querySelector('.cancel-fuel').onclick = () => render('已取消，油量和余额不变。');
@@ -2927,24 +3063,6 @@ function customize(action,index) {
 
 </script>
 <script>
-// Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
-const shifts = {
-  easy:   {label:'简单',start:420,open:600,close:960,end:1380,firstDay:[3,5],count:[10,20],cash:200,extraDish:.10,patience:[[9,12],[12,18],[18,24]]},
-  normal: {label:'普通',start:420,open:600,close:960,end:1380,firstDay:[5,10],count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
-  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,patience:[[4.5,6],[6,9],[9,15]]}
-};
-const timing = {
-  days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
-  capacity:3, gap:[5,15], groups:[.2,.8], buffer:1.2,
-  costs:{stop:10,checkout:10,fashion:5,fuel:10,light:30,medium:60,heavy:120,
-    bank:10,books:10,social:5,story:10,charity:30,reply:5,miss:5},
-  dishes:{drink:3,latte:5,ice:5,sweet:5,dessert:8,cake:10,special:15},
-  arcade:{snake:{seconds:30,minutes:5},mole:{seconds:30,minutes:5},bird:{seconds:30,minutes:5}},
-  idleSeconds:5
-};
-
-</script>
-<script>
 const dayMinutes=1440;
 const shift = () => shifts[game.mode] || shifts.easy;
 const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
@@ -3250,7 +3368,7 @@ function lastSlot() {
 }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
-  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  const g={mode,tankCapacity,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
   return g;
@@ -3260,7 +3378,9 @@ function loadGame(slot = activeSlot) {
     // Read older shared slots only in their original mode. Keep the original intact.
     const saved = JSON.parse(localStorage.getItem(saveKey(slot)) ?? localStorage.getItem('mimi.van.' + slot));
     if (!saved || (saved.mode ?? 'easy') !== entryMode) return null;
-    saved.fuel ??= tankCapacity;
+    const prior=saved.tankCapacity || fuelRules.legacyCapacity;
+    saved.fuel=Math.max(0,Math.min(tankCapacity,Math.round((saved.fuel??prior)*tankCapacity/prior)));
+    saved.tankCapacity=tankCapacity;
     saved.trim ??= defaultTrim();
     saved.stock = {...emptyStock(), ...saved.stock};
     if (!saved.queue) {
@@ -3464,14 +3584,15 @@ function townArtwork() {
   </svg>`;
 }
 
-function trip(key) {
+function trip(key,origin=game.stop) {
   const size=stops.length;
-  const forward=(stops.findIndex(s=>s[0]===key)-stops.indexOf(parked())+size)%size;
+  const forward=(stops.findIndex(s=>s[0]===key)-stops.findIndex(s=>s[0]===origin)+size)%size;
   const direction=forward===size/2?(game.direction||1):forward<size/2?1:-1;
-  return {direction,fuel:forward?1:0,minutes:Math.min(forward,size-forward)*timing.costs.stop};
+  const distance=Math.min(forward,size-forward);
+  return {direction,fuel:distance*fuelRules.perStop,minutes:distance*timing.costs.stop};
 }
 function townMap() {
-  return `${townArtwork()}<div class="lake">晴风小镇<br><small>✦ MIMI ✦</small></div>
+  return `${townArtwork()}<div class="lake">晴风小镇<br><small class="map-fuel">⛽ ${game.fuel} / ${tankCapacity} L${fuelMeter()}</small></div>
   ${stops.map(([key,name,icon,x,y])=>`<div class="pin" style="left:${x/9}%;top:${y/5.4}%">
     ${button('drive',`<span>${icon}</span>${name}<small>${trip(key).minutes}分 · ${trip(key).fuel}L</small>`,key,game.open)}</div>`).join('')}
   <div id="camper" aria-hidden="true">${van}</div>`;
@@ -3480,6 +3601,7 @@ function townMap() {
 function placeCamper(surface) {
   const [,,,x,y] = parked();
   Object.assign(surface.querySelector('#camper').style,position(x,y));
+  surface.querySelector('#camper').style.transform='scaleX('+(-(game.direction||1))+')';
   const [roof,body,base]=game.trim.panels.map(paintColor);
   surface.querySelector('#camper .truck').style.background = `linear-gradient(${roof} 18%,${body} 18% 55%,${base} 55%)`;
 }
@@ -3487,6 +3609,7 @@ function placeCamper(surface) {
 async function drive(key, surface = scene) {
   if (game.open || driving) return;
   const {direction,minutes,fuel}=trip(key);
+  if (fuel>game.fuel) return;
   const from = stops.indexOf(parked());
   const to = stops.findIndex(s=>s[0]===key);
   const path = surface.querySelector('#route');
@@ -3512,6 +3635,10 @@ async function drive(key, surface = scene) {
       return position(x,y);
     });
     try {
+      if (direction!==(game.direction||1)) {
+        await marker.animate([{transform:'scaleX('+direction+')'},{transform:'scaleX('+(-direction)+')'}],
+          {duration:300,easing:'ease-in-out',fill:'forwards'}).finished;
+      }
       await marker.animate(frames,{duration:520+Math.abs(delta),easing:'ease-in-out',fill:'forwards'}).finished;
     } catch (error) {
       driving = false;
@@ -3532,6 +3659,7 @@ async function drive(key, surface = scene) {
   game.stop = key;
   current = key==='store'?'store':'visit';
   advanceTime(minutes);
+  if (!game.finished && stranded()) return rescueVan();
   render(saveGame()?'':'停车位置未保存。');
 }
 
@@ -3691,8 +3819,8 @@ function showActivities(service) {
   const key=parked()[0];
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
-    button('activity',label+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
+    button('activity',(action==='repay' && game.debt?'还款 $'+Math.min(100,game.debt):label)+' · '+activityTime(action)+' 分钟',action,
+      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;
@@ -3701,8 +3829,10 @@ function performActivity(key) {
   let note=entry[1]+'完成';
   if (key==='bank') {game.cash+=100;game.debt=(game.debt||0)+100;}
   if (key==='repay') {
-    if (!game.debt || game.cash<100) return;
-    game.cash-=100;game.debt-=100;
+    if (!game.debt || game.cash<Math.min(100,game.debt)) return;
+    const payment=Math.min(100,game.debt);
+    game.cash-=payment;game.debt-=payment;
+    note='已还款 $'+payment;
   }
   if (key==='fashion') {
     if (game.ribbon || game.cash<5) return;
@@ -4517,7 +4647,7 @@ function cockpitView() {
   <div class="dashboard">
     <div class="fuel-dial">
       <span>⛽ 油量</span>
-      <meter min="0" max="${tankCapacity}" low="6" optimum="${tankCapacity}" value="${game.fuel}"></meter>
+      ${fuelMeter()}
       <strong>${game.fuel} / ${tankCapacity} L</strong>
     </div>
     <div class="steering" aria-hidden="true"><i>🐾</i></div>
@@ -4543,12 +4673,13 @@ const bellGuide=(()=>{
     room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。闹钟只能调到当天，上床最晚睡到次日。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
     window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
-    map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，换地点消耗 1 L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
+    map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，每站消耗 '+fuelRules.perStop+' L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
     store:['出行','采购食材','滑动切换货架。点食材逐包加购，或点超市服务铃按购买清单补齐各区预计缺货。结账后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
     kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。至少放两份食材，再点制作或碎冰机。点订单直接交付，空托盘可暂存成品。','做好后点订单交付，或点空托盘暂存。'],
     orders:['经营','接待与交付','点铃查食谱。点订单切换目标，可直接交付刚做好的餐品或托盘里的餐品。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
     outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
+    lowFuel:['出行','低油量与救援','油量不足时优先前往加油站。若无法抵达，救援会收取 $'+fuelRules.rescueCost+'，耗时 '+fuelRules.rescueMinutes+' 分钟，送至加油站并补到 '+fuelRules.rescueLevel*100+'%。余额不足的部分记为银行欠款。','油量不足，请及时加油。'],
     fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
     fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
     books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
@@ -4583,6 +4714,8 @@ const bellGuide=(()=>{
   }
   function notice() {
     if (current==='lobby') return '';
+    const firstWarning=lowFuel() && learn('lowFuel');
+    if (firstWarning) return firstWarning;
     if ((current==='window' || current==='map') && !data().done.includes(current)) {
       finish(current);
       saveGame();
@@ -4982,6 +5115,10 @@ function render(message='') {
   if (game?.finished && !playing) message='第 '+timing.days+' 天结束 · 共服务 '+game.served+' 位顾客';
   const chat=current==='window' && !message && !tip ? bellGuide.chatter() : '';
   const hint=tip && !message.includes('存档') ? tip : message;
+  if (playing && lowFuel() && !message && ['map','cockpit','visit','store'].includes(current)) {
+    $('footer').textContent=fuelReminder()+(current==='map'?' · 点地图外关闭':'');
+    return;
+  }
   if (current==='map' && !message) {
     $('footer').textContent = (game.open?'营业中不能开车':'点击目的地出发')+' · 点地图外关闭';
     return;
@@ -5064,6 +5201,7 @@ function openSlot(slot, creating, name='') {
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
   current = 'bedroom';
   if (creating) return wakeUp();
+  if (stranded()) return rescueVan();
   saveGame();
   render();
 }
@@ -5114,7 +5252,7 @@ document.addEventListener('click', async event => {
     case 'create': return nameSlot(Number(key),true,true);
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
-    case 'drive': return drive(key,control.closest('#town-app') || scene);
+    case 'drive': return requestTrip(key,control.closest('#town-app') || scene);
     case 'bell': return bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'restock': return addToBasket();
@@ -5128,7 +5266,7 @@ document.addEventListener('click', async event => {
       if (parked()[0]==='store') { current='store'; break; }
       current='map';
       render();
-      return drive('store');
+      return requestTrip('store');
     case 'make':
       if (needsMoreIngredients()) return;
       return renderMadeDish();
@@ -5148,7 +5286,7 @@ document.addEventListener('click', async event => {
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;
       return openComputer();
     case 'rest': case 'adjust': bellGuide.learn('clock'); return showRest(action==='rest');
-    case 'tank': return previewFuel(control);
+    case 'tank': return chooseFuel(control);
     case 'part': case 'paint': case 'tire': return customize(action,Number(key));
     case 'visit': return showActivities(key);
     case 'activity': return performActivity(key);

@@ -54,3 +54,23 @@ html:has(.workshop){overscroll-behavior-x:none}
  .hose path:last-child{animation:flow .55s linear infinite}
  @keyframes flow{to{stroke-dashoffset:-36}}
 }
+.map .map-fuel{display:block;white-space:nowrap;font-size:clamp(10px,2.7cqw,15px);letter-spacing:0}
+.map-fuel meter{display:block;width:100%;height:9px;margin-top:2px}
+.fuel-meter{--bar:#47bf86;appearance:none;background:#48394b;border:none;border-radius:12px;overflow:hidden}
+.fuel-meter[data-level=low]{--bar:#ffcd38}
+.fuel-meter[data-level=critical]{--bar:#ff524d}
+.fuel-meter::-webkit-meter-bar{background:#48394b;border:none;height:100%}
+.fuel-meter::-webkit-meter-optimum-value{background:var(--bar)}
+.fuel-meter::-moz-meter-bar{background:var(--bar)}
+.fuel-warning{color:#a33727;font-size:15px}
+.trip-actions,.fuel-picker>div{display:flex;justify-content:center;gap:8px}
+#inventory .cancel-trip{background:var(--paper)}
+.fuel-picker{font-size:15px}
+.fuel-picker input{width:5em;text-align:center;font:inherit;color:inherit;padding:6px;border:2px solid var(--ink);border-radius:10px}
+.fuel-picker output{display:block;margin:14px 0}
+.fuel-picker>div button{padding:7px 10px;margin-top:10px}
+#inventory .start-fuel:disabled{opacity:.55}
+#rescue{inset:0;width:100%;height:100%;max-width:none;max-height:none;background:#08070c;color:white;border:0;border-radius:0}
+#rescue[open]{display:grid;align-content:center;gap:18px}
+#rescue small{color:#ffdf99}
+#rescue::backdrop{background:transparent}

@@ -152,8 +152,8 @@ function showActivities(service) {
   const key=parked()[0];
   const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
-    button('activity',label+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<100) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
+    button('activity',(action==='repay' && game.debt?'还款 $'+Math.min(100,game.debt):label)+' · '+activityTime(action)+' 分钟',action,
+      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;
@@ -162,8 +162,10 @@ function performActivity(key) {
   let note=entry[1]+'完成';
   if (key==='bank') {game.cash+=100;game.debt=(game.debt||0)+100;}
   if (key==='repay') {
-    if (!game.debt || game.cash<100) return;
-    game.cash-=100;game.debt-=100;
+    if (!game.debt || game.cash<Math.min(100,game.debt)) return;
+    const payment=Math.min(100,game.debt);
+    game.cash-=payment;game.debt-=payment;
+    note='已还款 $'+payment;
   }
   if (key==='fashion') {
     if (game.ribbon || game.cash<5) return;

@@ -4,6 +4,10 @@ const shifts = {
   normal: {label:'普通',start:420,open:600,close:960,end:1380,firstDay:[5,10],count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
   night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,patience:[[4.5,6],[6,9],[9,15]]}
 };
+const fuelRules = {
+  capacity:100, legacyCapacity:30, perStop:1, price:1.50, low:.20, critical:.10,
+  rescueCost:50, rescueMinutes:60, rescueLevel:.50
+};
 const timing = {
   days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
   capacity:3, gap:[5,15], groups:[.2,.8], buffer:1.2,
