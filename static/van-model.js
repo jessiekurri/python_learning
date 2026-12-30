@@ -50,9 +50,17 @@ function lastSlot() {
 }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
-  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:30, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
+  // Fund the first shopping trip only. Round up to whole $10 amounts.
+  if (mode!=='night') {
+    const cost=Object.entries(g.demand).reduce((total,[key,n])=>{
+      const units=Math.max(n,Math.ceil(estimate(n)*timing.buffer));
+      return total+Math.max(0,units-g.stock[key])*ingredients[key][2];
+    },0);
+    g.cash=Math.max(g.cash,Math.ceil(cost/10)*10);
+  }
   return g;
 }
 function loadGame(slot = activeSlot) {

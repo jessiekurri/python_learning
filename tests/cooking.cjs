@@ -87,6 +87,7 @@ const assert=require('node:assert/strict');
           game=freshGame();
           game.tutorial=null;
           for (const k in game.stock) game.stock[k]=5;
+          const startingCash=game.cash;
           const q={guest:1,items:[i,i],left:[i,i],initial:18,patience:18};
           game.queue.push(q);
           for (let j=0;j<2;j++) {
@@ -96,10 +97,10 @@ const assert=require('node:assert/strict');
             act('plate',j);
           }
           serveOrder(1);
-          if (game.time!==420 || game.cash!==30) throw Error('Early payment');
+          if (game.time!==420 || game.cash!==startingCash) throw Error('Early payment');
           game=loadAfterSave();
           serveOrder(1);
-          results.push(game.time===420+minutes*2 && game.cash===30+price*2 &&
+          results.push(game.time===420+minutes*2 && game.cash===startingCash+price*2 &&
             needs.every(k=>game.stock[k]===3) && game.served===1);
         }
         function loadAfterSave(){saveGame();return loadGame();}

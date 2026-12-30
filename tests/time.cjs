@@ -95,13 +95,14 @@ const assert=require('node:assert/strict');
       assert.ok(await p.isVisible('#bell-guide .supplies'));
       await click('#bell-guide form button');
       await click('header [data-key=store]');
+      const startingCash=(await state()).cash;
       await click('[data-act=buy][data-key=milk]');
       await click('[data-act=buy][data-key=milk]');
       assert.equal((await state()).time,420);
       assert.deepEqual(await p.evaluate(()=>['easy.1','normal.1','5'].map(k=>JSON.parse(localStorage.getItem('mimi.van.'+k))?.mode)),['easy','normal','night']);
       await act('basket');await act('checkout');
       let g=await state();
-      assert.deepEqual([g.cash,g.time,g.stock.milk],[24,430,2]);
+      assert.deepEqual([g.cash,g.time,g.stock.milk],[startingCash-6,430,2]);
       await click('header [data-key=cockpit]');
       await click('.navigator');
       await click('#scene [data-key=market]');
@@ -184,6 +185,15 @@ const assert=require('node:assert/strict');
           for(let i=0;i<200;i++){
             const g=freshGame(mode);
             check(g.plan.length>=s.count[0]&&g.plan.length<=s.count[1],'count');
+            if (mode!=='night') {
+              const [min,max,limit]=mode==='easy'?[10,20,4]:[20,30,5];
+              check(g.plan.length>=min && g.plan.length<=max,'customer range');
+              check(g.plan.every(q=>q.items.length>=1 && q.items.length<=2 &&
+                q.items.reduce((n,d)=>n+recipes[d][3].length,0)<=limit),'order size');
+              const bill=Object.entries(g.demand).reduce((sum,[k,n])=>
+                sum+Math.max(0,Math.max(n,Math.ceil(estimate(n)*1.2))-g.stock[k])*ingredients[k][2],0);
+              check(g.cash>=bill,'first shopping trip');
+            }
             check(g.plan.every(q=>q.at==null),'unscheduled before opening');
             scheduleVisits(g);
             const demand=emptyStock();

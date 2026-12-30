@@ -30,6 +30,12 @@
  background:none;border:none;box-shadow:none;
  pointer-events:none;
 }
+/* Only the monitor casts onto the wall. Keep the stand and desk clear. */
+.computer::before{
+ content:"";position:absolute;inset:5% -5% 13% 5%;border-radius:8%;
+ background:#75442c38;filter:blur(4px);pointer-events:none;
+}
+.computer svg{position:relative}
 .computer svg :is(path,rect){pointer-events:visiblePainted}
 .computer span{top:40%;left:50%;color:#32234d}
 .turn{position:absolute;top:50%;translate:0 -50%;padding:0;width:34px;height:44px;font: bold 32px/1 system-ui;box-shadow:0 2px var(--ink);z-index:2}
