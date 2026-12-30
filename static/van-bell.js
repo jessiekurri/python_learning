@@ -97,7 +97,7 @@ const bellGuide=(()=>{
         `<button data-wear="${id}">${id===b.wear?'摘下':'佩戴'}</button>`;
       return `<div class="bell-item">${icon} ${name} ${control}</div>`;
     });
-    const preview=shop?'':'<div class="bell-fit">'+model()+'</div>';
+    const preview=shop?'':'<div class="bell-fit"><canvas class="turntable" tabindex="0" width="400" height="400" aria-label="服务铃，拖动或按方向键旋转"></canvas><small>左右拖动旋转 · 上下调整视角</small></div>';
     return '<section><h3>服务铃专属</h3>'+preview+(rows.join('')||'<p>去服装店购买第一件装饰吧。</p>')+'</section>';
   }
   function buy(id) {
@@ -138,7 +138,7 @@ const bellGuide=(()=>{
     content.scrollTop=0;
     panel.querySelector('.bell-preview').innerHTML=model();
     paintBell(panel);
-    paintBell(content);
+    if(id==='style') turntable(content.querySelector('.turntable'),false,data().wear);
     saveGame();
   }
   function chatter() {

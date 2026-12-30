@@ -46,9 +46,6 @@
  .bell-head small{font-size:11px}
  .pin button small{white-space:nowrap}
 }
-.bell-fit{display:grid;place-items:center;padding:12px 0 18px;background:radial-gradient(ellipse at 50% 85%,#efd8ae 0 18%,transparent 19%)}
-.bell-fit .bell-model{width:170px}
-.bell-fit .bell-model b{font-size:48px}
 @media(min-width:651px){
  .kitchen .recipe-strip{padding-inline:48px}
 }

@@ -13,6 +13,7 @@
 <link rel="stylesheet" href="/static/computer.css">
 <link rel="stylesheet" href="/static/cockpit.css">
 <link rel="stylesheet" href="/static/admin.css">
+<link rel="stylesheet" href="/static/van-mirror.css">
 </head>
 <body data-camper>
 {% include 'bedroom.html' %}
@@ -82,6 +83,15 @@
   <nav aria-label="服务铃功能"></nav>
   <article></article>
 </dialog>
+<dialog id="mirror-view" aria-label="照镜子">
+  <section>
+    <button aria-label="离开镜子">×</button>
+    <canvas class="turntable" width="640" height="640" tabindex="0" aria-label="Mimi，拖动或按方向键旋转"></canvas>
+    <strong>Mimi</strong><small>左右拖动旋转 · 上下调整视角</small>
+  </section>
+  <div class="mirror-shade"></div>
+</dialog>
+<script src="/static/van-mirror.js"></script>
 <script src="/static/van-fuel.js"></script>
 <script src="/static/van-garage.js"></script>
 <script src="/static/time-config.js"></script>

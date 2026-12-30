@@ -286,6 +286,7 @@ document.addEventListener('click', async event => {
       scene.querySelector('.guest')?.classList.add('walking');
       return;
     }
+    case 'mirror': return switchMirror(true);
     case 'computer':
       if (event.detail && computerContact !== control) return;
       if (!control.isConnected || control.closest('[inert]') || document.querySelector('dialog[open]')) return;

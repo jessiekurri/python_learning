@@ -47,8 +47,10 @@
       <!-- Fitting room, mirror and accessory shelves -->
       {{box(-476,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
       {{front(-458,-196,-192,220,1010,'#ffb5a8')}}
-      {{front(-149,12,-165,180,1080,'#dc916a')}}
-      {{front(-137,0,-153,168,1080,'#c7e6ec')}}
+      <g class="mirror-glass">
+        {{front(-149,12,-165,180,1080,'#dc916a')}}
+        {{front(-137,0,-153,168,1080,'#c7e6ec')}}
+      </g>
       {{box(84,645,-184,220,1010,1102,'#b7795d')}}
       {% for i in range(4) %}
         {{front(94,635,-174+i*101,-93+i*101,1010,'#f6bf92')}}
@@ -71,4 +73,7 @@
       {{box(-5,112,65,100,484,546,'#f7c895')}}
     </g>
   </svg>
+  <button class="room-mirror" data-act="mirror">
+    <span>照镜子</span>
+  </button>
 </template>
