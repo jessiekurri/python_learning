@@ -2656,9 +2656,9 @@ function customize(action,index) {
 <script>
 // Minutes on a continuous day axis. 28:00 means 04:00 the next morning.
 const shifts = {
-  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[10,20],cash:160,extraDish:.10,maxUnits:4,patience:[[9,12],[12,18],[18,24]]},
-  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[20,30],cash:240,extraDish:.20,maxUnits:5,patience:[[4.5,6],[6,9],[9,15]]},
-  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,maxUnits:Infinity,patience:[[4.5,6],[6,9],[9,15]]}
+  easy:   {label:'简单',start:420,open:600,close:960,end:1380,count:[10,20],cash:200,extraDish:.10,patience:[[9,12],[12,18],[18,24]]},
+  normal: {label:'普通',start:420,open:600,close:960,end:1380,count:[20,30],cash:200,extraDish:.20,patience:[[4.5,6],[6,9],[9,15]]},
+  night:  {label:'微恐',start:900,open:1200,close:1680,end:1860,count:[40,50],cash:30,extraDish:.35,patience:[[4.5,6],[6,9],[9,15]]}
 };
 const timing = {
   days:99, dawn:420, dusk:1140, restStep:10, patientSeconds:10, warning:.3,
@@ -2676,7 +2676,7 @@ const dayMinutes=1440;
 const shift = () => shifts[game.mode] || shifts.easy;
 const formatTime = t => [Math.floor(t/60)%24,t%60].map(n=>String(n).padStart(2,'0')).join(':');
 const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
-const estimate = n => n ? Math.max(5,Math.round(n/5)*5) : 0;
+const estimate = n => n ? Math.max(1,Math.round(n/5)*5) : 0;
 
 // Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
 function visitCount(g,day) {
@@ -2705,11 +2705,42 @@ function scheduleVisits(g) {
   g.plan.forEach((order,i)=>{order.at=times[i];});
   delete g.arrivals[g.day];
 }
+function drawOrders(count,pool,menuSize,extraChance) {
+  const menu=Array.from({length:menuSize},()=>pool.splice(randomInt(0,pool.length-1),1)[0]);
+  const demand=emptyStock();
+  const orders=Array.from({length:count},()=>{
+    const items=[pick(menu)];
+    if (Math.random()<extraChance) items.push(pick(menu));
+    for (const id of items) for (const k of recipes[id][3]) demand[k]++;
+    return items;
+  });
+  return {orders,demand};
+}
+
+function dailyOrders(count,s) {
+  const ids=recipes.map((_,i)=>i);
+  if (s===shifts.night) return drawOrders(count,ids,ids.length,s.extraDish);
+  // Keep the scheduled guest count. Every dish has equal odds before the budget check.
+  for (let attempt=0;attempt<32;attempt++) {
+    const day=drawOrders(count,ids.slice(),randomInt(4,6),s.extraDish);
+    // Even an empty pantry can cover both lists, including mixed rounding errors.
+    const cost=Object.entries(day.demand).reduce((sum,[k,n])=>
+      sum+purchaseCost(k,Math.max(n,estimate(n))),0);
+    if (cost<=s.cash) return day;
+  }
+  // Bound retries. Rounding can add at most two units per ingredient.
+  const cost=id=>recipes[id][3].reduce((sum,k)=>sum+ingredients[k][2],0);
+  for (let size=4;size>=1;size--) {
+    const pool=ids.filter(id=>cost(id)*(count+2*size)<=s.cash);
+    if (pool.length>=size) return drawOrders(count,pool,size,0);
+  }
+  throw new Error('No menu fits the daily shopping budget');
+}
 function planDay(g) {
   const s=shifts[g.mode];
   const count=visitCount(g,g.day);
   delete g.visitCounts[g.day];
-  const demand=emptyStock();
+  const {orders,demand}=dailyOrders(count,s);
   const plan=[];
   for (let i=0;i<count;i++) {
     const roll=Math.random();
@@ -2717,13 +2748,7 @@ function planDay(g) {
     const [min,max]=s.patience[group];
     const initial=randomInt(min*2,max*2)/2;
     const guest=pick(guests.map((_,n)=>n).filter(n=>!plan.slice(-timing.capacity).some(q=>q.guest===n)));
-    const items=[randomInt(0,recipes.length-1)];
-    if (Math.random()<s.extraDish) {
-      const remaining=s.maxUnits-recipes[items[0]][3].length;
-      const options=recipes.flatMap((dish,index)=>dish[3].length<=remaining?[index]:[]);
-      if (options.length) items.push(pick(options));
-    }
-    for (const dish of items) for (const key of recipes[dish][3]) demand[key]++;
+    const items=orders[i];
     plan.push({guest,items,initial});
   }
   g.plan=plan;
@@ -2861,6 +2886,16 @@ const ingredients = {
   matcha:['🍵','抹茶粉',3], cocoa:['🍫','可可粉',2], biscuit:['🍪','饼干',2],
   jelly:['🍮','椰果',2], vanilla:['🌼','香草',2]
 };
+// Prices are per package. Inventory, recipes and forecasts count servings.
+const packSizes = {
+  milk:4, ice:8, cream:4, cheese:3, yogurt:2,
+  berry:3, mango:2, grape:3, coconut:2,
+  sugar:10, mochi:3, beans:6, matcha:6, cocoa:6, biscuit:4, jelly:4, vanilla:8
+};
+function packSize(key) { return packSizes[key] ?? 1; }
+function purchaseCost(key,servings) {
+  return Math.ceil(servings/packSize(key))*ingredients[key][2];
+}
 const aisles = [
   ['冷冻柜','FROZEN & DAIRY',['milk','ice','cream','cheese','egg','yogurt']],
   ['水果区','FRESH FRUIT',['berry','mango','peach','grape','coconut','banana']],
@@ -2907,14 +2942,6 @@ function freshGame(mode="easy") {
   const g={mode,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
-  // Fund the first shopping trip only. Round up to whole $10 amounts.
-  if (mode!=='night') {
-    const cost=Object.entries(g.demand).reduce((total,[key,n])=>{
-      const units=Math.max(n,Math.ceil(estimate(n)*timing.buffer));
-      return total+Math.max(0,units-g.stock[key])*ingredients[key][2];
-    },0);
-    g.cash=Math.max(g.cash,Math.ceil(cost/10)*10);
-  }
   return g;
 }
 function loadGame(slot = activeSlot) {
@@ -3022,7 +3049,7 @@ function act(action, key) {
     case 'checkout': {
       const cost=basketCost();
       if (!cost || game.cash<cost || game.open || current!=='store') return '请检查余额和购物篮';
-      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n;
+      for (const [k,n] of Object.entries(game.basket)) stock[k]+=n*packSize(k);
       game.cash-=cost;
       bellGuide.finish('shop');
       game.basket={};
@@ -3230,7 +3257,7 @@ function supermarket() {
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
       const [icon,label,cost] = ingredients[key];
-      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>${stockLabel(key)}</small>`,key);
+      return button('buy',`<big>${icon}</big><b>${label} $${cost} · ${packSize(key)}份</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
     ${button('basket',basketLabel())}</div>`;
 }
@@ -3264,10 +3291,10 @@ function stockPlan() {
     return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
   return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
+    <p>库存 / 预计需求</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
-const stockLabel=key=>`库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}`;
+const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
 function refreshMarket(key) {
   const label=scene.querySelector(`.rack [data-key="${key}"] small`);
@@ -3277,7 +3304,7 @@ function refreshMarket(key) {
 function showBasket() {
   const cost=basketCost();
   const rows=Object.entries(game.basket||{}).map(([k,n])=>
-    `<div>${ingredients[k][1]} × ${n}　$${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
+    `<div>${ingredients[k][1]} × ${n}（${n*packSize(k)}份） $${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
   if (!bag.open) modal('购物篮','<div class="basket-list" tabindex="0" aria-label="已选商品"></div><p></p>'+
     button('checkout','确认结账 · '+timing.costs.checkout+' 分钟'));
   $('#bagTitle').textContent='购物篮 · $'+cost;

@@ -35,7 +35,7 @@ function supermarket() {
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
       const [icon,label,cost] = ingredients[key];
-      return button('buy',`<big>${icon}</big><b>${label} $${cost}</b><small>${stockLabel(key)}</small>`,key);
+      return button('buy',`<big>${icon}</big><b>${label} $${cost} · ${packSize(key)}份</b><small>${stockLabel(key)}</small>`,key);
     }).join('')}</div>
     ${button('basket',basketLabel())}</div>`;
 }
@@ -69,10 +69,10 @@ function stockPlan() {
     return `<div>${ingredients[k][0]} ${ingredients[k][1]}<b>${game.stock[k]} / ${amount}</b></div>`;
   });
   return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
-    <p>库存 / 预计需求</p><div class="supplies">${rows.join('')}</div>
+    <p>库存 / 预计需求</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
-const stockLabel=key=>`库存 ${game.stock[key]} · ＋${game.basket?.[key]||0}`;
+const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
 function refreshMarket(key) {
   const label=scene.querySelector(`.rack [data-key="${key}"] small`);
@@ -82,7 +82,7 @@ function refreshMarket(key) {
 function showBasket() {
   const cost=basketCost();
   const rows=Object.entries(game.basket||{}).map(([k,n])=>
-    `<div>${ingredients[k][1]} × ${n}　$${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
+    `<div>${ingredients[k][1]} × ${n}（${n*packSize(k)}份） $${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
   if (!bag.open) modal('购物篮','<div class="basket-list" tabindex="0" aria-label="已选商品"></div><p></p>'+
     button('checkout','确认结账 · '+timing.costs.checkout+' 分钟'));
   $('#bagTitle').textContent='购物篮 · $'+cost;
