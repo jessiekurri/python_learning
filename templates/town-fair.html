@@ -3,17 +3,15 @@
     <!-- Coordinates relative to the vanishing point. Each bay is the same
          width in world space. Project its two ends at their own depths. -->
     <g transform="translate(960 502)" stroke-linejoin="round" stroke-linecap="round">
-      <rect x="-960" y="-502" width="1920" height="1080" fill="#fff6e2"/>
-      <g stroke="#e3cdb0" stroke-width="3">
-        {% for i in range(-6,7) %}
-        <path d="M0 0L{{ i*210 }} -502M0 0L{{ i*385 }} 578"/>
-        {% endfor %}
-        {% for i in range(17) %}
-        {% set y = 500/(1+i*0.3) %}
-        <path d="M-960 -{{ y }}H960M-960 {{ y*1.1 }}H960"/>
-        {% endfor %}
-      </g>
-      <rect x="-960" y="-92" width="1920" height="138" fill="#fffaf0" stroke="#a7795b" stroke-width="5"/>
+      <!-- The roof light and the shaded edges of the aisle narrow toward the same point. -->
+      <rect x="-960" y="-502" width="1920" height="1080" fill="#ffebcb"/>
+      <path fill="#cae8ec" d="M-402 -502H402L48 -60H-48Z"/>
+      <path fill="#ffe0b2" d="M-960 46H960V578H-960Z"/>
+      <path fill="#fff0d1" d="M-49 46H49L616 578H-616Z"/>
+      <path fill="#ffebcb" d="M-135 -60H135V46H-135Z"/>
+      <path fill="#ace1f3" stroke="#bc8660" stroke-width="5" d="M-46 46V1A46 46 0 0 1 46 1V46Z"/>
+      <path fill="#87c5a1" d="M-43 10Q-15 3 43 40V46H-43Z"/>
+      <path fill="#b9dc8d" d="M-43 43Q7 12 43 16V46H-43Z"/>
       <defs>
         <g id="fair-row" stroke="#684638" stroke-width="6">
           <path fill="#ffebcb" d="M-960 -502L-67 -42V46L-960 520Z"/>
@@ -41,15 +39,6 @@
       </defs>
       <use href="#fair-row"/>
       <use href="#fair-row" transform="scale(-1 1)"/>
-      <g text-anchor="middle" dominant-baseline="central" fill="#59382e" stroke="#fff3dc" stroke-width="7" paint-order="stroke" font-family="system-ui,sans-serif" font-weight="700">
-        {% for names in [('水果摊','甜品摊','花摊','书摊'),('手作摊','饰品摊','玩具摊','茶摊')] %}
-        {% set sign = -1 if loop.first else 1 %}
-        {% for name in names %}
-        {% set depth = (1/(1+loop.index0*0.6)+1/(1+loop.index*0.6))/2 %}
-        <text x="{{ sign*(502*depth+[0,5,12,10][loop.index0]) }}" y="{{ [230,158,114,76][loop.index0] }}" font-size="{{ [36,29,25,22][loop.index0] }}">{{ name }}</text>
-        {% endfor %}
-        {% endfor %}
-      </g>
     </g>
   </svg>
 </template>
