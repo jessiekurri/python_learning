@@ -50,8 +50,9 @@
       <path fill="#ffdb9e" d="M488 548L562 539L735 538L684 547Z"/>
       <path fill="none" stroke-width="5" d="M488 633L684 631L735 611M488 718L684 715L735 686"/>
 
-      <!-- Match the ceiling slope (350,120) to (1693,152) around the cabinet center. -->
-      <g transform="translate(1064 0) matrix(1 {{ 32/1343 }} 0 1 0 0) translate(-1064 0)">
+      <!-- Use the back bookcases' floor line, keeping the display centered. -->
+      {% set floor_slope = (edges[6][2]-edges[2][2]) / (edges[6][0]-edges[2][0]) %}
+      <g transform="translate(1064 0) matrix(1 {{ floor_slope }} 0 1 0 0) translate(-1064 0)">
         <path fill="#e5a576" d="M742 693H1386V965H742Z"/>
         <path fill="#ffdda4" d="M742 693L824 649H1344L1386 693Z"/>
         <g stroke-width="6">
