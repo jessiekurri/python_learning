@@ -30,11 +30,13 @@
  background:none;border:none;box-shadow:none;
  pointer-events:none;
 }
-/* Only the monitor casts onto the wall. Keep the stand and desk clear. */
-.computer::before{
- content:"";position:absolute;inset:5% -5% 13% 5%;border-radius:8%;
- background:#75442c38;filter:blur(4px);pointer-events:none;
+/* Cast behind both the monitor and plant, above the desktop. */
+.desk::before{
+ content:"";position:absolute;left:11%;top:8%;width:64%;height:39%;
+ border-radius:7% / 12%;background:rgb(108 56 37 / 30%);
+ filter:blur(clamp(1px,.19vw,2px));pointer-events:none;
 }
+.desk>svg{position:relative}
 .computer svg{position:relative}
 .computer svg :is(path,rect){pointer-events:visiblePainted}
 .computer span{top:40%;left:50%;color:#32234d}
@@ -56,6 +58,7 @@
  .room-storage .drawers{transform:translate(13.5%,19%) scale(.74,.72)}
  .room-front .stool{transform:translate(10%,25%) scale(.82,.66)}
  .bedroom .room-storage circle{transform-box:fill-box;transform-origin:center;transform:scaleY(.48)}
+ .bedroom .desk::before{left:0;top:-1%;width:78%;height:46%}
  .bedroom .desk{left:56%;width:20%;bottom:33%}
  .bedroom .computer,.bedroom .computer:enabled:active{width:78%;left:-8%;top:-8%}
  .bedroom .room-front{top:7%;height:90%}
