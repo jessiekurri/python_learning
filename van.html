@@ -207,7 +207,10 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
 .portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
 .rug{position:absolute;bottom:-8%;left:31%;width:62%;height:31%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
-.furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
+.furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:none}
+/* Soft overhead light. Only floor silhouettes receive the blur. */
+.floor-shade{fill:#633929;stroke:none;opacity:.19;filter:blur(2px);pointer-events:none}
+.bedroom .furniture>svg{overflow:visible}
 .furniture svg{display:block;width:100%}
 .bed-group{isolation:isolate;position:absolute;left:4%;width:35%;bottom:10%;height:41%}
 .room-shell,.room-storage,.room-front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -1013,6 +1016,7 @@ body.still .icebox .door{transition:none}
   <div class="portrait" aria-hidden="true">🌷</div>
   <div class="rug" aria-hidden="true"></div>
   <svg class="room-storage" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
+    <path class="floor-shade" d="M707 349L724 367H824L819 349ZM883 399L960 445L975 437L953 413Z"/>
     <g stroke="#653d33" stroke-width="5" stroke-linejoin="round" stroke-linecap="round">
       <!-- Tall cupboard and freestanding mirror -->
       <path fill="#bc7955" d="M709 125L728 109V357L709 348Z"/>
@@ -1024,6 +1028,7 @@ body.still .icebox .door{transition:none}
       <path fill="#bde4ee" d="M894 120L955 91V416L894 392Z"/>
       <path fill="#fff" opacity=".58" stroke="none" d="M897 215L952 155V185L897 244ZM897 263L952 204V216L897 275Z"/>
       <g class="drawers">
+      <rect class="floor-shade" x="454" y="350" width="116" height="15" rx="6"/>
       <rect x="457" y="277" width="111" height="80" rx="6" fill="#f2b985"/>
       <path d="M457 305H568M457 331H568"/>
       <path d="M505 293H520M505 318H520M505 344H520"/>
@@ -1045,6 +1050,7 @@ body.still .icebox .door{transition:none}
     </div>
     <button class="furniture bed" data-act="rest">
       <svg viewBox="0 0 360 220" preserveAspectRatio="none" aria-hidden="true">
+        <polygon class="floor-shade" points="-8,210 6,226 204,226 358,122 350,100 15,163"/>
         <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
           <rect x="162" y="6" width="193" height="111" rx="15" fill="#ce8562"/>
           <path fill="#ce8961" d="M9 96H268L355 56V115L267 173H9Z"/>
@@ -1068,6 +1074,7 @@ body.still .icebox .door{transition:none}
   </div>
   <div class="furniture desk">
     <svg viewBox="0 0 300 280" aria-hidden="true">
+      <ellipse class="floor-shade" cx="153" cy="277" rx="151" ry="10"/>
       <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
         <path fill="#ce8961" d="M21 160H45V271H21ZM250 160H274V271H250Z"/>
         <rect x="185" y="155" width="89" height="65" rx="6" fill="#f2b985"/>
@@ -1091,10 +1098,12 @@ body.still .icebox .door{transition:none}
   <svg class="room-front" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true">
     <g stroke="#653d33" stroke-width="5" stroke-linejoin="round">
       <g class="stool">
+      <ellipse class="floor-shade" cx="686" cy="375" rx="46" ry="6"/>
       <path fill="#ce8961" d="M650 340H661V375H650ZM704 340H715V375H704Z"/>
       <rect x="642" y="313" width="81" height="33" rx="9" fill="#ce8961"/>
       <rect x="639" y="310" width="87" height="19" rx="9" fill="#b4d9a3"/>
       </g>
+      <ellipse class="floor-shade" cx="658" cy="466" rx="174" ry="21"/>
       <path fill="#ce8961" d="M504 407H530V475H504ZM775 407H801V475H775Z"/>
       <rect x="497" y="404" width="309" height="36" rx="6" fill="#edab76"/>
       <path fill="#ffc58c" d="M493 399L516 371Q519 368 527 368H767Q775 368 778 371L811 399V414Q811 420 803 420H501Q493 420 493 414Z"/>
@@ -1458,6 +1467,16 @@ body.still .icebox .door{transition:none}
       <path fill="#ffe3bb" d="M-10 -10H71L350 120V690H-10ZM1930 23.83L1693 152V680H1930Z"/>
       <path fill="#ffedcc" d="M350 120L1693 152V690H350Z"/>
       <path fill="#edb984" stroke="none" d="M-10 645H1930V1090H-10Z"/>
+      <g class="floor-shade">
+        <path d="M0 762L392 646L1653 627L1920 706V746L1653 667L392 685L0 808Z"/>
+        <path d="M0 922L471 747L481 791L21 1034H0Z"/>
+        <path d="M692 653L1010 634L1006 687L685 690Z"/>
+        <path d="M485 764L735 740L739 775L683 816L472 822Z"/>
+        <path d="M1316 695L1774 699L1793 745L1344 751Z"/>
+        <path d="M1335 741L1497 744L1513 779L1364 783Z"/>
+        <path d="M1644 726L1813 737L1832 775L1694 780L1641 749Z"/>
+        <path d="M745 904L1378 877L1408 978L733 1005Z"/>
+      </g>
 
       <!-- Each shelf follows the top and bottom edges of its own wall. -->
       
@@ -1739,6 +1758,15 @@ body.still .icebox .door{transition:none}
       <polygon fill="#ffe3bb" points="2972.41,-568.89 1382.26,168.29 1382.26,678.43 2972.41,1102.98 "/>
       <polygon fill="#ffedcc" points="174.69,138.26 1382.26,168.29 1382.26,678.43 174.69,695.72 "/>
       <polygon fill="#edb984" points="174.69,695.72 1382.26,678.43 2972.41,1102.98 -1432.19,1338.48 "/>
+      <g class="floor-shade">
+        <path d="M0 925L284 822L290 842L0 1017Z"/>
+        <path d="M206 700L539 695L531 724L218 745Z"/>
+        <path d="M752 692L1309 677L1336 709L751 721Z"/>
+        <path d="M1332 677L1930 865L1930 907L1325 712Z"/>
+        <path d="M747 728L1172 718L1163 777L729 792Z"/>
+        <path d="M1320 818L1734 852L1760 916L1412 930L1305 850Z"/>
+        <path d="M260 825L1003 847L1014 1006L235 1044L242 975Z"/>
+      </g>
 
       <!-- Fitting room, mirror and accessory shelves -->
       
@@ -1942,6 +1970,13 @@ body.still .icebox .door{transition:none}
         
       </g>
       <path fill="#edb984" d="M-20 649.69L1038 582L1940 669.64V1090H-20Z"/>
+      <g class="floor-shade">
+        <path d="M110 646L257 642L257 660L100 672Z"/>
+        <path d="M289 618L757 596L752 610L324 649L275 630Z"/>
+        <path d="M794 609L920 593L940 626L818 638Z"/>
+        <path d="M806 613L1230 645L1185 696L1060 709L784 658Z"/>
+        <path d="M1190 684L1879 709L1904 774L1745 835L1190 730Z"/>
+      </g>
       
         
   <polygon fill="#fffdf1" points="1091.12,158.38 1178.29,139.98 1046.31,118.21 961.73,139.18 "/>

@@ -10,7 +10,10 @@
 .garland{position:absolute;top:-18px;width:100%;border-bottom:3px solid #865237;border-radius:50%;font-size:clamp(13px,2vw,19px);padding-top:23px;color:#ffb42f;text-shadow:0 2px #996447;word-spacing:1vw;background:#ffecc8}
 .portrait{position:absolute;top:15%;left:8%;font-size:clamp(24px,5vw,48px);padding:3px;background:ivory;border:5px solid #b77851;transform:rotate(-6deg);filter:drop-shadow(0 6px #83523835)}
 .rug{position:absolute;bottom:-8%;left:31%;width:62%;height:31%;border-radius:50%;background:#b4d9a3;border:6px solid #79ab88;box-shadow:inset 0 0 0 5px #faf3cc,0 5px #ad794f}
-.furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:drop-shadow(0 6px #83523835)}
+.furniture,.furniture:enabled:active{position:absolute;background:none;border:none;box-shadow:none;padding:0;filter:none}
+/* Soft overhead light. Only floor silhouettes receive the blur. */
+.floor-shade{fill:#633929;stroke:none;opacity:.19;filter:blur(2px);pointer-events:none}
+.bedroom .furniture>svg{overflow:visible}
 .furniture svg{display:block;width:100%}
 .bed-group{isolation:isolate;position:absolute;left:4%;width:35%;bottom:10%;height:41%}
 .room-shell,.room-storage,.room-front{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
