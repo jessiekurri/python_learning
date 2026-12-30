@@ -96,8 +96,7 @@ body:not(.evening) #night .ceiling{
 }
 body:not(.evening) #night .skylight{
  border-color:#b58561;box-shadow:0 0 0 6px #835747,inset 0 8px #5f9fb655,0 0 48px #fff9c5;
- background:radial-gradient(circle at 70% 37%,#fff4a4 0 10%,transparent 11%),
- radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
+ background:radial-gradient(ellipse 22% 22% at 15% 78%,white 96%,transparent),
  radial-gradient(ellipse 13% 26% at 27% 73%,white 96%,transparent),
  radial-gradient(ellipse 18% 16% at 39% 83%,white 96%,transparent),
  linear-gradient(#7acbfa,#def8ff)

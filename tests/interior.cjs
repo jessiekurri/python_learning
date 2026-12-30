@@ -27,18 +27,25 @@ const assert=require('node:assert/strict');
      await click('[data-act='+act+']');
      await click('#bag form button');
    }
-   await p.evaluate(()=>{current='cockpit';render()});
-   const skies=[];
-   for(const phase of ['day','sunset','night']){
-     skies.push(await p.evaluate(phase=>{
-       game.time={day:420,sunset:timing.dusk-1,night:timing.dusk}[phase];
-       updateClock();
-       return getComputedStyle(scene.querySelector('.windshield')).backgroundImage;
-     },phase));
-     assert.deepEqual(await box(),frame);
-     await shot(phase);
+   for(const room of ['window','bedroom','cockpit']){
+     const skies=new Set();
+     for(const period of ['day','sunset','night']){
+       const [size,diameter,height,sky]=await p.evaluate(({room,period})=>{
+         current=room;
+         game.time={day:420,sunset:timing.dusk-1,night:timing.dusk}[period];
+         render();
+         const pane=scene.querySelector('.outside,.scenery,.windshield');
+         const disc=pane.querySelector('.sky-disc');
+         const style=getComputedStyle(disc||pane,disc?null:'::before');
+         return [parseFloat(style.width),parseFloat(style.height),pane.clientHeight,getComputedStyle(pane).background];
+       },{room,period});
+       skies.add(sky);
+       assert.deepEqual(await box(),frame);
+       assert.ok(Math.abs(size-diameter)<1 && Math.abs(diameter-height*.24)<1);
+       await shot(room+period);
+     }
+     assert.equal(skies.size,3);
    }
-   assert.equal(new Set(skies).size,3);
    await p.evaluate(()=>{game.time=420;current='bedroom';render()});
    await click('#forecast');
    assert.equal(await p.locator('.forecast-days b').count(),3);
