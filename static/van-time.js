@@ -5,15 +5,20 @@ const randomInt = (min,max) => min+Math.floor(Math.random()*(max-min+1));
 const estimate = n => n ? Math.max(1,Math.round(n/5)*5) : 0;
 
 // Reuse any dates sampled by the clock so a confirmed sleep matches its preview.
+function guestRange(g,day) {
+  const s=shifts[g.mode];
+  return day===1 && s.firstDay ? s.firstDay : s.count;
+}
 function visitCount(g,day) {
   g.visitCounts ??= {};
-  const s=shifts[g.mode];
-  const range=day===1 && s.firstDay ? s.firstDay : s.count;
-  return g.visitCounts[day] ??= randomInt(...range);
+  const [min,max]=guestRange(g,day);
+  const count=g.visitCounts[day];
+  if (Number.isInteger(count) && count>=min && count<=max) return count;
+  return g.visitCounts[day]=randomInt(min,max);
 }
 function arrivalTimes(g,day,count) {
   g.arrivals ??= {};
-  if (!g.arrivals[day]) {
+  if (g.arrivals[day]?.length!==count) {
     const s=shifts[g.mode];
     // Keep the opening guest, then allow friends to arrive together in small groups.
     const times=[s.open];
@@ -85,8 +90,24 @@ function planDay(g) {
   g.missed=0;
   g.open=false;
 }
+// Do not replace orders already in service or rewrite past results.
+function refreshOldPlan(g) {
+  if (!g.plan || g.finished || g.open || g.cursor || g.queue.length ||
+      g.time>=shifts[g.mode].open || g.mode==='night') return;
+  // Only untouched openings can be distinguished from a player's remaining cash.
+  const s=shifts[g.mode];
+  if (g.day===1 && g.time===s.start && !g.served && !g.debt &&
+      (g.cash===30 || (g.mode==='easy' && g.cash===160))) g.cash=s.cash;
+  const [min,max]=guestRange(g,g.day);
+  const menu=new Set(g.plan.flatMap(q=>q.items));
+  if (g.plan.length<min || g.plan.length>max || menu.size>6) {
+    delete g.arrivals?.[g.day];
+    planDay(g);
+  }
+}
 function restoreDay(g) {
   g.mode=Object.hasOwn(shifts,g.mode)?g.mode:'easy';
+  refreshOldPlan(g);
   if (g.plan) {
     if (g.open) scheduleVisits(g);
     else if (g.time<shifts[g.mode].open && !g.cursor) {
