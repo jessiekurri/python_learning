@@ -68,13 +68,16 @@
           <path fill="#f59692" d="M8 91Q8 84 21 81L112 58H331L269 91V147H8Z"/>
           <path fill="none" stroke="#ffd9bc" stroke-width="15" d="M46 144V87L139 62M228 144V87L289 62"/>
           <path fill="#ffe0ce" d="M114 54L159 43H348L331 60H114Z"/>
-          <g class="cat-nest">
-            <ellipse class="floor-shade" cx="220" cy="63" rx="89" ry="17"/>
-            <path fill="var(--nest-base,#f59891)" d="M139 37V58A82 16 0 0 0 303 58V37Z"/>
-            <ellipse cx="221" cy="37" rx="82" ry="16" fill="var(--nest-rim,#ffceae)"/>
-            <ellipse cx="221" cy="38" rx="63" ry="10" fill="#fff8e6" stroke-width="4"/>
-            <path class="nest-moon" fill="#ffe798" d="M219 0Q212 17 237 16A15 15 0 1 1 219 0Z"/>
-            <path class="nest-peach" fill="#89c47a" d="M221 23Q200 26 198 7Q217 6 221 23Q223 6 243 6Q240 25 221 23Z"/>
+          <!-- The hood recedes toward the headboard, the padded lip faces the steps. -->
+          <g class="cat-nest" transform="translate(-9 4)" stroke-linecap="round">
+            <path class="floor-shade" d="M125 69C141 46 269 37 297 51C318 71 169 94 132 79Q119 76 125 69Z"/>
+            <path fill="var(--nest-base,#f59891)" d="M133 68Q120 56 145 22Q178 -22 237 -15C278 -13 299 18 293 48Q290 64 253 70Q170 88 133 68Z"/>
+            <path fill="var(--nest-rim,#ffceae)" d="M156 19Q149 -1 155 -10Q161 -15 184 1L172 20ZM239 -4Q263 -19 269 -13Q275 -7 260 16L242 14Z"/>
+            <path fill="var(--nest-rim,#ffceae)" d="M124 55C129 33 160 1 190 -7C225 -17 261 -2 258 26C256 54 224 72 181 76Q117 82 124 55Z"/>
+            <path fill="var(--nest-inside,#b6655f)" d="M140 51C151 25 182 4 210 5C240 6 251 26 230 44Q209 62 163 62Q136 63 140 51Z"/>
+            <path fill="#fff6dc" d="M140 51Q144 40 168 39Q209 32 228 45Q209 62 163 62Q136 63 140 51Z"/>
+            <path class="nest-moon" fill="#ffe798" d="M214 -22Q200 1 230 -3A16 16 0 1 1 214 -22Z"/>
+            <path class="nest-peach" fill="#89c47a" d="M208 -5Q185 -4 185 -21Q202 -23 208 -5Q214 -24 233 -22Q229 -5 208 -5Z"/>
           </g>
           <!-- Steps at the foot of the bed -->
           <path fill="#ce8961" d="M200 217H6V193L52 174V153L90 137H270V174Z"/>
