@@ -51,11 +51,34 @@ const assert=require('node:assert/strict');
    assert.equal(await p.locator('.forecast-days b').count(),3);
    await click('#bag form button');
    await p.evaluate(()=>{current='visit';render()});
+   assert.deepEqual(await box(),frame);
+   await shot('garage');
+   await p.evaluate(()=>game.cash=1);
+   await click('[data-act=interior-shop]');
+   await click('[data-decor-buy=moon]');
+   assert.ok(await p.isVisible('.showroom-view .nest-moon'));
+   assert.equal(await p.innerText('.decor-bill button'),'余额不足');
+   assert.ok(await p.isDisabled('.decor-bill button'));
+   await click('#bag form button');
+   await p.evaluate(()=>game.cash=200);
+   const before=await p.evaluate(()=>JSON.stringify([game.cash,game.interior]));
+   await click('[data-act=interior-shop]');
+   await click('[data-decor-buy=mint]');
+   for(const room of ['window','cockpit','bedroom']){
+     await click('[data-tour='+room+']');
+     assert.ok(await p.isVisible('.showroom-view .preview-content.'+room));
+     await shot('trial'+room);
+   }
+   await click('[data-decor-buy=peach]');
+   assert.ok(await p.isVisible('.showroom-view .nest-peach'));
+   assert.equal(await p.evaluate(()=>JSON.stringify([game.cash,game.interior])),before);
+   await click('#bag form button');
+   assert.equal(await p.evaluate(()=>JSON.stringify([game.cash,game.interior])),before);
    await click('[data-act=interior-shop]');
    await shot('shop');
    for(const id of ['mint','moon','bear']){
      await click('[data-decor-buy='+id+']');await click('.decor-bill button');
-     assert.equal(await p.isDisabled('[data-decor-buy='+id+']'),true);
+     assert.ok(await p.isDisabled('.decor-bill button'));
    }
    await click('#bag form button');
    await p.evaluate(()=>{game.forecast[1]='rain';current='window';render()});

@@ -66,18 +66,47 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 [data-custom-bed] .bed path[fill="#f59692"]{fill:var(--decor-bed)}
 [data-custom-bed] .bed path[fill="#ffe0ce"]{fill:color-mix(in srgb,var(--decor-bed),white 60%)}
 [data-custom-rug] .rug{background:var(--decor-rug);border-color:color-mix(in srgb,var(--decor-rug),#653d33 28%)}
-.decor-shop{font-size:14px}
-#bag:has(.decor-shop){width:min(620px,95vw);padding:16px}
-.decor-shop h3{text-align:left;font-size:15px;margin:12px 0 6px}
-.goods-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.cat-nest[data-nest=moon]{--nest-base:#9884c9;--nest-rim:#d6c6ff}
+.cat-nest[data-nest=peach]{--nest-base:#ef8a79;--nest-rim:#ffc7b0}
+.cat-nest:not([data-nest=moon]) .nest-moon,.cat-nest:not([data-nest=peach]) .nest-peach{display:none}
+.workshop.custom{position:relative}
+.showroom-sign{position:absolute;right:4%;top:10%;z-index:1;font-size:clamp(13px,1.7vw,18px);padding:6px 14px;border-radius:12px;background:#fff4d7}
+.showroom-sign:before{content:"";position:absolute;inset:-22px 17% 100%;border-inline:3px solid var(--ink);pointer-events:none;z-index:-1}
+#bag:has(.decor-shop){width:min(96vw,996px);height:min(90svh,570px);padding:14px;overflow:hidden}
+#bag:has(.decor-shop) #bagTitle{font-size:21px;line-height:38px;margin:0 0 8px}
+#inventory:has(.decor-shop){height:calc(100% - 46px)}
+.decor-shop{display:grid;height:100%;grid-template-columns:minmax(0,1fr) 31%;grid-template-rows:minmax(0,1fr) auto;gap:12px;font-size:14px}
+.showroom-stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:6px;padding:8px;background:#f6e7d3;border-radius:16px}
+.showroom-view{position:relative;overflow:hidden}
+.showroom-view .room-preview{top:50%;transform-origin:left center;translate:0 -50%}
+.showroom-stage small{font-size:13px;letter-spacing:0}
+.showroom-goods{overflow:auto;overscroll-behavior:contain;padding:0 6px 7px}
+.showroom-goods h3{text-align:left;font-size:15px;margin:0 0 6px}
+.goods-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
 #inventory .goods-grid button{display:grid;place-items:center;font-size:14px;background:#fffdf5;padding:6px 0;gap:2px;border-width:2px;border-radius:14px}
-#inventory .goods-grid button:disabled{background:#eee2d5}
+#inventory .decor-shop .decor-tabs button{background:var(--paper)}
+#inventory .decor-shop button[aria-pressed=true]{background:#ffe3a0;box-shadow:0 2px var(--ink),inset 0 0 0 2px #f5b451}
 .fabric{display:inline-block;width:28px;height:22px;border:2px solid var(--ink);border-radius:6px;vertical-align:middle}
-.decor-bill{position:sticky;bottom:-16px;padding:10px 0;background:var(--paper);margin-top:9px}
-.decor-bill button{padding:4px 12px}
+.decor-bill{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;border-top:2px solid #e5caa8;padding:9px 4px 3px}
+.decor-bill button{padding:5px 18px}
+#inventory .decor-bill button:disabled{background:#ede2d2}
+@media(max-width:650px){
+ .showroom-sign{right:2%;padding:5px 7px}
+ #bag:has(.decor-shop){padding:8px}
+ .decor-shop{grid-template-columns:100%;grid-template-rows:minmax(0,1.5fr) minmax(0,1fr) auto;gap:6px}
+ .showroom-stage{padding:4px}
+ .showroom-stage small{font-size:11px}
+ .goods-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:no-preference){
+ #bag[open]:has(.decor-shop)::backdrop{animation:showroom-shade .55s ease-in-out both}
+ #bag[open]:has(.decor-shop){animation:showroom-reveal .55s ease-in-out both}
+ @keyframes showroom-shade{0%{background:transparent}45%,55%{background:#000}100%{background:#2b182998}}
+ @keyframes showroom-reveal{0%,48%{opacity:0}100%{opacity:1}}
+}
 .decor-tabs{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:3px auto 10px}
 .decor-tabs button{font-size:13px;padding:4px 8px;border-width:2px;border-radius:10px}
-.decor-tabs button[aria-pressed=true],.bench [data-act=interior-shop]{background:#bce69d}
+.decor-tabs button[aria-pressed=true]{background:#bce69d}
 .decor-tabs .fabric{margin-right:4px;width:20px;height:18px}
 .decor-editor{text-align:center}
 .decor-editor small{color:#814d39}

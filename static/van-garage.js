@@ -18,13 +18,14 @@ function workshop(key) {
   const choices = (action,names,chosen) => names.map((name,i)=>
     `<button data-act="${action}" data-key="${i}" aria-pressed="${i===chosen}">${name}</button>`).join('');
   return `<div class="workshop ${custom?'custom':fuel?'station':'service'}">
+    ${custom?'<button class="showroom-sign" data-act="interior-shop">内饰展厅 ›</button>':''}
     <div class="studio">
       <div class="shopplate">${parked()[1]}<small>MIMI　/　${custom?'CUSTOMS':fuel?'FUEL':'SERVICE'}</small></div>
       <canvas tabindex="0" aria-label="甜品房车，拖动或用方向键旋转及调节视角"></canvas>
       ${fuel ? '<button class="tank-pin" data-act="tank">⛽ 油箱</button>' : ''}
     </div>
     ${fuel ? pumpDesk() : custom ? `<div class="bench">
-      <div class="part-row"><button data-act="interior-shop">内饰</button>${choices('part',trimParts,selectedPart)}</div>
+      <div class="part-row">${choices('part',trimParts,selectedPart)}</div>
       <div class="cans">${paints.map(([name,color],i)=>
         `<button style="--paint:${color}" data-act="paint" data-key="${i}" aria-pressed="${trim.panels[selectedPart]===i}"><i></i>${name}</button>`).join('')}</div>
       <div class="tire-row">轮胎 ${choices('tire',tireNames,trim.tire)}</div>
