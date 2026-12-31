@@ -30,7 +30,11 @@ const bellIntro=(()=>{
   function show(){
     const step=current==='lobby'?null:game?.bellIntro;
     $('main header').inert=step!=null;
-    if(step==null) return false;
+    scene.toggleAttribute('data-dialogue',step!=null && step!=='turn');
+    if(step==null){
+      if(current==='lobby')activeHost=null;
+      return false;
+    }
     const turn=step==='turn', ring=step==='ring';
     scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
     scene.querySelector('.intro-stage')?.remove();
@@ -56,6 +60,23 @@ const bellIntro=(()=>{
     dialogue(lines,step,advance);
     return true;
   }
+  // Consecutive lines and chapters share a single fade.
+  let activeHost;
+  function enterDialogue(host,stage){
+    if(host===scene && rooms.includes(current))scene.setAttribute('data-dialogue','');
+    if(activeHost===host)return;
+    activeHost=host;
+    if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const frame=host===scene?$('main'):host;
+    frame.animate([{filter:'brightness(1)'},{filter:'brightness(0)',offset:.38},
+      {filter:'brightness(0)',offset:.5},{filter:'brightness(1)'}],
+      {duration:650,easing:'ease-in-out',id:'story-fade'});
+    stage.animate([{opacity:0},{opacity:1}],{delay:280,duration:1,fill:'backwards'});
+  }
+  function leaveDialogue(){
+    scene.removeAttribute('data-dialogue');
+    queueMicrotask(()=>{if(!document.querySelector('.intro-stage'))activeHost=null;});
+  }
   function dialogue(script,step,next,host=scene){
     const footer=$('footer');
     host.querySelector('.intro-stage')?.remove();
@@ -68,6 +89,7 @@ const bellIntro=(()=>{
     stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
       (choice?'<button class="intro-choice">'+choice+'</button>':'<button class="intro-next" aria-label="继续对话">▾</button>');
     host.append(stage);
+    enterDialogue(host,stage);
     const action=stage.querySelector('button');
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
@@ -81,5 +103,5 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance,dialogue};
+  return {enter,advance,dialogue,leaveDialogue};
 })();

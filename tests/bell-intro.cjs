@@ -32,6 +32,9 @@ const assert=require('node:assert/strict');
       }else await click('#scene .turn');
       await f.locator('.intro-choice').waitFor();
       assert.equal(await f.locator('.intro-line').count(),0);
+      assert.equal(await f.locator('#scene .turn:visible, #destination:visible, .plating button:visible').count(),0);
+      assert.ok(await f.locator('main:has(#scene)').evaluate(el=>el.getAnimations().some(a=>a.id==='story-fade')));
+      await p.waitForTimeout(700);
       await click('.intro-choice');
       assert.match(await f.locator('.intro-line').innerText(),/营业柜台/);
       await click('.intro-next');
@@ -44,8 +47,7 @@ const assert=require('node:assert/strict');
       assert.match(await f.locator('.intro-line').innerText(),/铃铛说话了/);
       assert.equal(await f.locator('.intro-choice').count(),0);
       if(!mobile){
-        await click('[data-act=exit]');
-        await click('[data-act=confirm-exit]');
+        await p.reload();
         await p.evaluate(()=>openSlot(1,false));
         assert.match(await p.locator('.intro-line').innerText(),/铃铛说话了/);
       }
@@ -56,6 +58,7 @@ const assert=require('node:assert/strict');
       await click('.intro-next');
       for(let i=0;i<3;i++)await click('.intro-next');
       assert.deepEqual(await f.locator('#scene').boundingBox(),frame);
+      assert.equal(await f.locator('#scene').getAttribute('data-dialogue'),null);
       await click('#scene .call-bell');
       await f.locator('#bell-guide[open]').waitFor();
       await click('[data-guide=lessons]');

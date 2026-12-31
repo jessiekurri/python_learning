@@ -33,3 +33,11 @@
 main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shadow(0 0 7px #ffad24)}
 #scene .intro-line{pointer-events:none}
 #scene .story-focus:is(.countertop,.bed){outline:none}
+
+/* Keep the room artwork and grid dimensions while hiding unrelated controls. */
+main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(.story-focus)),
+#scene[data-dialogue] :is(.turn,.outside .bubble,.plating:not(:has(.story-focus)),.fridge-toggle,.recipe-strip .bell-prompt),
+#scene[data-dialogue] .plating button:not(.story-focus),
+#scene[data-dialogue] :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)) > span:not(.bell-model),
+#scene[data-dialogue] .countertop small{visibility:hidden}
+#scene[data-dialogue] :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}

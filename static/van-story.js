@@ -123,6 +123,7 @@ const vanStory=(()=>{
       delete el.dataset.storyLock;
     });
     document.querySelectorAll('.intro-stage').forEach(el=>el.remove());
+    bellIntro.leaveDialogue();
     highlight();
     s.read.push(id);
     delete s.talk;
