@@ -1146,8 +1146,8 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 [data-custom-bed] .bed path[fill="#f59692"]{fill:var(--decor-bed)}
 [data-custom-bed] .bed path[fill="#ffe0ce"]{fill:color-mix(in srgb,var(--decor-bed),white 60%)}
 [data-custom-rug] .rug{background:var(--decor-rug);border-color:color-mix(in srgb,var(--decor-rug),#653d33 28%)}
-.cat-nest[data-nest=moon]{--nest-base:#9884c9;--nest-rim:#d6c6ff;--nest-inside:#71609c}
-.cat-nest[data-nest=peach]{--nest-base:#ef8a79;--nest-rim:#ffc7b0;--nest-inside:#b96255}
+.cat-nest[data-nest=moon]{--nest-base:#9884c9;--nest-rim:#d6c6ff;--nest-inside:#71609c;--nest-pillow:#ded5ff}
+.cat-nest[data-nest=peach]{--nest-base:#e75462;--nest-rim:#ffd3db;--nest-inside:#aa4858;--nest-pillow:#bfe095}
 .cat-nest:not([data-nest=moon]) .nest-moon,.cat-nest:not([data-nest=peach]) .nest-peach{display:none}
 .workshop.custom{position:relative}
 .showroom-sign{position:absolute;right:4%;top:10%;z-index:1;font-size:clamp(13px,1.7vw,18px);padding:6px 14px;border-radius:12px;background:#fff4d7}
@@ -1372,11 +1372,24 @@ main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(
           <g class="cat-nest" transform="translate(-9 4)" stroke-linecap="round">
             <path class="floor-shade" d="M134 66C136 48 286 36 298 51S261 81 191 82Q132 83 134 66Z"/>
             <path fill="var(--nest-base,#f59891)" d="M135 45C136 6 180 -20 223 -20C268 -20 296 10 296 46C296 66 256 78 193 78C154 78 135 66 135 45Z"/>
-            <path transform="translate(-8 -9)" fill="var(--nest-rim,#ffceae)" d="M152 18Q142 -2 148 -12Q154 -16 180 1L171 18ZM227 4C236 -3 246 -11 255 -11C261 -11 264 -8 264 -2C264 5 259 12 253 18L232 15Z"/>
+            <g class="nest-peach" fill="#ffe8a1" stroke="none">
+              <ellipse cx="264" cy="12" rx="2.3" ry="4" transform="rotate(-25 264 12)"/>
+              <ellipse cx="277" cy="24" rx="2.2" ry="4" transform="rotate(-16 277 24)"/>
+              <ellipse cx="269" cy="37" rx="2.5" ry="4.2"/>
+              <ellipse cx="286" cy="42" rx="2" ry="3.8"/>
+              <ellipse cx="276" cy="55" rx="2.3" ry="4" transform="rotate(24 276 55)"/>
+              <ellipse cx="262" cy="62" rx="2.2" ry="3.8" transform="rotate(38 262 62)"/>
+            </g>
+            <path transform="translate(-8 -9)" fill="var(--nest-rim,#ffceae)" d="M152 18Q142 -2 148 -12Q154 -16 180 1L171 18ZM224 4C235 -4 249 -11 259 -13C264 -14 266 -11 265 -5C264 4 259 12 253 19L232 15Z"/>
             <path fill="var(--nest-rim,#ffceae)" d="M126 46C126 15 155 -15 193 -15C230 -15 260 15 260 44C260 67 230 78 187 78C149 78 126 67 126 46Z"/>
             <path fill="var(--nest-inside,#b6655f)" d="M142 45C142 21 165 -2 193 -2C221 -2 243 21 243 43C243 58 219 62 187 62C159 62 142 57 142 45Z"/>
             <path fill="#47263b" opacity=".19" stroke="none" d="M144 45C144 21 166 0 193 0C218 0 238 19 241 36C222 6 170 4 144 45Z"/>
             <path fill="#fff6dc" d="M144 52C156 39 219 35 241 49C235 59 213 62 187 62C164 62 149 58 144 52Z"/>
+            <g transform="rotate(-8 185 36)" stroke-width="3.5">
+              <ellipse cx="185" cy="48" rx="23" ry="3.5" fill="#824939" opacity=".2" stroke="none"/>
+              <path fill="var(--nest-pillow,#ffd68a)" d="M163 25Q160 17 169 20Q185 16 201 20Q210 17 207 25Q210 35 207 42Q210 50 201 47Q185 50 169 47Q160 50 163 42Q160 33 163 25Z"/>
+              <path fill="none" d="M163 25l4 3M207 42l-4 -3" stroke-width="2.5"/>
+            </g>
             <g class="nest-moon" transform="translate(193 -14)" stroke-width="3.5">
               <path fill="#ffe798" stroke="none" d="M3 -13.675A12 12 0 0 0 13.416 4A14 14 0 1 1 3 -13.675Z"/>
               <path fill="#e9af54" stroke="none" d="M3 -13.675A12 12 0 0 0 13.416 4C-3 9 -7 -6 3 -13.675Z"/>
