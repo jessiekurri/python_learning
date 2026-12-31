@@ -27,6 +27,26 @@ const assert=require('node:assert/strict');
      await click('[data-act='+act+']');
      await click('#bag form button');
    }
+   for(const weather of ['sun','cloud','rain','storm','snow']){
+     const skies=await p.evaluate(weather=>{
+       game.forecast[game.day]=weather;
+       current='window';
+       night.showModal();
+       const samples=[shift().close-1,shift().close,timing.dusk-1,timing.dusk].map(time=>{
+         game.time=time;
+         render();
+         return [getComputedStyle(night.querySelector('.skylight')).backgroundImage,
+                 getComputedStyle(scene.querySelector('.outside')).backgroundImage];
+       });
+       night.close();
+       game.forecast[game.day]='sun';
+       return samples;
+     },weather);
+     assert.notEqual(skies[0][0],skies[1][0]);
+     assert.equal(skies[1][0],skies[2][0]);
+     assert.notEqual(skies[2][0],skies[3][0]);
+     assert.deepEqual(skies[1][0].match(/rgb\([^)]+\)/g),skies[1][1].match(/rgb\([^)]+\)/g).slice(0,2));
+   }
    for(const room of ['window','bedroom','cockpit']){
      const skies=new Set();
      for(const period of ['day','sunset','night']){

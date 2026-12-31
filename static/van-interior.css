@@ -19,7 +19,7 @@ body:not(.evening) .scenery svg>path:nth-of-type(2),body:not(.evening) .windshie
 body:not(.evening) .scenery svg>path:nth-of-type(3),body:not(.evening) .windshield svg>path:nth-of-type(2){fill:var(--field,#c4e48e)}
 body:not(.evening) .map use[href="#island"]:first-of-type{fill:var(--field,#b6e382)}
 body:not(.evening):not([data-sky=sun]) .scenery{background:var(--cloud)}
-body:not(.evening):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
+body:not(.evening):not(.afternoon):not([data-sky=sun]) #night .skylight{background:linear-gradient(var(--cloud),#ecf1ef)}
 body{
  --sky-top:var(--cloud,#b7e6ff);
  --sky-bottom:#e3e8eb;
@@ -155,6 +155,6 @@ body:not([data-sky=sun]) .sky-disc{display:none}
 .afternoon .windshield{--orb-x:60%;--orb-y:41%}
 .afternoon .outside,.afternoon .street{--orb-y:51%}
 .afternoon .scenery{--orb-x:69%;--orb-y:49%}
-.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(#ffbb92,#ffe5ac)}
+body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky-top),var(--sky-bottom))}
 .evening .windshield{--orb-x:73%;--orb-y:23%}
 .evening .skylight{--orb-x:50%;--orb-y:50%}
