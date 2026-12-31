@@ -66,8 +66,8 @@ body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 [data-custom-bed] .bed path[fill="#f59692"]{fill:var(--decor-bed)}
 [data-custom-bed] .bed path[fill="#ffe0ce"]{fill:color-mix(in srgb,var(--decor-bed),white 60%)}
 [data-custom-rug] .rug{background:var(--decor-rug);border-color:color-mix(in srgb,var(--decor-rug),#653d33 28%)}
-.cat-nest[data-nest=moon]{--nest-base:#9884c9;--nest-rim:#d6c6ff;--nest-inside:#71609c}
-.cat-nest[data-nest=peach]{--nest-base:#ef8a79;--nest-rim:#ffc7b0;--nest-inside:#b96255}
+.cat-nest[data-nest=moon]{--nest-base:#9884c9;--nest-rim:#d6c6ff;--nest-inside:#71609c;--nest-pillow:#ded5ff}
+.cat-nest[data-nest=peach]{--nest-base:#e75462;--nest-rim:#ffd3db;--nest-inside:#aa4858;--nest-pillow:#bfe095}
 .cat-nest:not([data-nest=moon]) .nest-moon,.cat-nest:not([data-nest=peach]) .nest-peach{display:none}
 .workshop.custom{position:relative}
 .showroom-sign{position:absolute;right:4%;top:10%;z-index:1;font-size:clamp(13px,1.7vw,18px);padding:6px 14px;border-radius:12px;background:#fff4d7}
