@@ -8,6 +8,10 @@ module.exports=async function finishIntro(frame) {
       scene.querySelector('.intro-stage button,.call-bell.intro-target').click();
     }
     if(game.bellIntro!=null)throw Error('Chapter 01 did not finish');
+    // These suites exercise free play, as in saves predating the story chapters.
+    delete game.story;
+    game.stop='store';
+    render();
     scene.querySelector('.turn.prev').click();
   });
   await frame.waitForSelector('#scene.bedroom');

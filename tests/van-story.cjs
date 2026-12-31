@@ -1,0 +1,85 @@
+// node tests/van-story.cjs URL
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+ const browser=await chromium.launch({channel:'chrome'});
+ try{
+  for(const mobile of [false,true]){
+   const p=await browser.newPage({viewport:{width:mobile?390:1068,height:760},hasTouch:mobile,isMobile:mobile,reducedMotion:'reduce'});
+   p.setDefaultTimeout(3500);
+   const errors=[];
+   p.on('pageerror',e=>errors.push(e.message));
+   await p.goto(process.argv[2]+(mobile?'#normal':''));
+   await p.evaluate(()=>openSlot(1,true,'第一天'));
+   const f=mobile?await (await p.waitForSelector('#phone-game')).contentFrame():p;
+   await f.waitForSelector('#scene.cockpit');
+   const click=sel=>f.locator(sel).first().evaluate(el=>{
+     if(el.disabled || el.closest('[inert]'))throw Error('Blocked: '+el.outerHTML.slice(0,100));
+     el.click();
+   });
+   const act=id=>click('[data-act="'+id+'"]');
+   const read=async id=>{
+     await f.waitForFunction(id=>game.story?.talk?.id===id,id);
+     for(let i=0;i<12 && await f.evaluate(id=>game.story.talk?.id===id,id);i++)await click('.intro-stage button');
+     assert.ok(await f.evaluate(id=>game.story.read.includes(id),id),id);
+   };
+   await click('#scene .turn');
+   for(let i=0;i<12;i++)await click('.intro-stage button,.call-bell.intro-target');
+   await read('status');
+   await act('bag');
+   await click('#bag form button');
+   await read('goal');
+   await click('#scene .turn.next');
+   await read('cockpit');
+   assert.equal(await f.evaluate(()=>game.stop),'repair');
+   await click('.navigator');
+   await read('map');
+   await click('#scene [data-act=drive][data-key=store]');
+   await click('.confirm-trip');
+   await read('store');
+   await click('[data-act=buy][data-key=milk]');
+   await read('basket');
+   await click('[data-act=aisle][data-key="1"]');
+   await click('[data-act=buy][data-key=berry]');
+   await act('basket');
+   await act('checkout');
+   await read('paid');
+   await click('#destination');
+   await click('#scene .turn.prev');
+   await read('fridge');
+   await click('.fridge-toggle');
+   await read('cook');
+   await click('[data-act=add][data-key=milk]');
+   await click(mobile?'[data-act=add][data-key=ice]':'[data-act=add][data-key=berry]');
+   await act('make');
+   await read('made');
+   await read('prepare');
+   await click('#bag form button');
+   assert.deepEqual(await f.evaluate(()=>game.plan[0].items),[mobile?2:0]);
+   await act('open');
+   assert.match(await f.locator('#scene .intro-line').innerText(),mobile?/牛奶冰淇淋/:/草莓奶昔/);
+   assert.ok(await f.evaluate(()=>{
+     const guest=game.queue[0],elapsed=guest.waitSeconds;
+     realSecond();
+     return guest.waitSeconds===elapsed;
+   }));
+   await read('customer');
+   if(await f.evaluate(()=>game.story.talk?.id==='group'))await read('group');
+   await act('serve');
+   await read('earned');
+   if(await f.evaluate(()=>game.story.talk?.id==='group'))await read('group');
+   await click('#scene .turn.prev');
+   await read('bedroom');
+   await act('rest');
+   await read('clock');
+   await f.evaluate(()=>previewRest(lastWake()));
+   await act('sleep');
+   await read('evening');
+   await f.waitForFunction(()=>game.day===2);
+   assert.ok(await f.evaluate(()=>game.story.complete));
+   assert.deepEqual(errors,[]);
+   console.log('tutorial passed',mobile);
+   await p.close();
+  }
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1});

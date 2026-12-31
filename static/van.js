@@ -121,6 +121,7 @@ function render(message='') {
   }
   if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
+  if (vanStory.enter()) return;
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
     '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':
@@ -209,10 +210,12 @@ function openSlot(slot, creating, name='') {
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
   if (phoneGame.enter(slot,creating,name)) return;
   activeSlot = slot;
-  if (creating) { selected.name=name; selected.bellIntro='turn'; }
+  if (creating) { selected.name=name; selected.stop='repair'; selected.bellIntro='turn'; }
   game = selected;
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
   current = selected.bellIntro==='turn'?'cockpit':selected.bellIntro!=null?'window':'bedroom';
+  if(game.story?.talk) current=game.story.talk.room;
+  else if(game.story && !game.story.complete) current=game.story.room || 'window';
   if (stranded()) return rescueVan();
   saveGame();
   render();
@@ -282,11 +285,18 @@ document.addEventListener('click', async event => {
     case 'make':
       if (needsMoreIngredients()) return;
       return renderMadeDish();
-    case 'fridge': return toggleFridge(control);
+    case 'fridge':
+      toggleFridge(control);
+      if(fridgeOpen)vanStory.openFridge();
+      return;
     case 'serve': return deliver(control);
     case 'crush': return crushIce(control);
     case 'aisle': return switchAisle(Number(key));
     case 'open': {
+      if(game.story && game.story.firstDish==null){
+        $('footer').textContent='先成功制作任意一份料理，第一位客人会点它。';
+        return;
+      }
       const message = act('open');
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       scene.querySelector('.guest')?.classList.add('walking');
@@ -310,6 +320,7 @@ document.addEventListener('click', async event => {
       if (game.open && ['store','visit'].includes(key)) return;
       current=key; break;
     case 'bag': {
+      vanStory.backpack();
       const bagItems = Object.entries(ingredients).filter(([k])=>game.stock[k]).map(([k,[i,n]])=>`<p>${i} ${n} × ${game.stock[k]}</p>`).join('');
       return modal('我的背包', bagItems || '<div style="min-height:120px;display:grid;place-items:center;text-align:center">这里还什么都没有哦</div>');
     }

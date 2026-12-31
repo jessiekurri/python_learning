@@ -5,6 +5,7 @@ night.addEventListener('cancel', event => {
 
 const restPicker=$('#rest-picker');
 const dial=$('#dial');
+restPicker.addEventListener('cancel',e=>{if(vanStory.active())e.preventDefault();});
 let targetTime, dragHand;
 function setHands(face,time) {
   face.querySelector('i').style.rotate=time/2+'deg';
@@ -76,9 +77,10 @@ function showRest(inBed) {
   $('#wake-title span').textContent=inBed?'睡到':'调整到';
   previewRest(game.time+timing.restStep);
   restPicker.showModal();
+  if(inBed)vanStory.onRest();
 }
 function confirmRest() {
-  if (!restPicker.open) return;
+  if (!restPicker.open || vanStory.beforeSleep()) return;
   const minutes=wakeTarget(targetTime)-game.time;
   restPicker.close();
   if (restPicker.classList.contains('in-bed')) return wakeUp(minutes);

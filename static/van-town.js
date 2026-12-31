@@ -19,7 +19,7 @@ function counter() {
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
       button('supplies','去超市')+' '+button('open','营业');
-  } else display='今日已打烊 · 明天见！';
+  } else display=game.open?'请先制作第一份料理':'今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
   return `<div class="awning"></div><div class="outside">${outside}</div>${kitchen()}`;
@@ -118,6 +118,7 @@ function addToBasket(key) {
   $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
     `已按清单加入 ${total} 包 · 请到结账台确认`;
   saveGame();
+  vanStory.start('basket');
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;

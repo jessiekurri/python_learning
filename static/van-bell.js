@@ -2,6 +2,9 @@
 const bellGuide=(()=>{
   const panel=document.querySelector('#bell-guide');
   const lessons={
+    status:['房车','状态栏与背包','顶部显示日期、时间、季节、天气和余额。点击背包查看随身物品。','点击背包查看物品。'],
+    goal:['经营','攒钱修车','先采购食材、制作甜品并完成营业，用赚到的钱修理房车。','先去采购食材。'],
+    trash:['料理','丢弃料理','点击垃圾桶丢弃失败产物或不需要的料理，不返还食材。','点击垃圾桶丢弃。'],
     ding:['房车','认识叮叮','点击营业柜台上的叮叮，可以查看当前任务和已解锁的教程。','点击叮叮查看任务与教程。'],
     room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。闹钟只能调到当天，上床最晚睡到次日。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
@@ -56,7 +59,7 @@ const bellGuide=(()=>{
       finish(current);
       saveGame();
     }
-    if (current==='visit' && parked()[0]==='fashion') learn('outfit');
+    if (!locked() && current==='visit' && parked()[0]==='fashion') learn('outfit');
     if (current==='window') {
       if (!data().seen.includes('window')) return learn('window');
       if (game.queue.length) {
@@ -69,6 +72,7 @@ const bellGuide=(()=>{
     return learn(({bedroom:'room',cockpit:'cockpit',map:'map',store:'store',visit:parked()[0]})[current]);
   }
   function tasks() {
+    if(game.story)return vanStory.tasks();
     const pending=steps.filter(([id])=>!data().done.includes(id));
     const progress=steps.length-pending.length;
     const daily=game.open && !data().servedToday;
@@ -96,7 +100,9 @@ const bellGuide=(()=>{
       '<section><h3>全部食谱 · 每份制作时间</h3>'+recipes.map(([icon,name,,needs,time])=>
         `<div class="bell-step">${icon} ${name} · ${time} 分钟<small>${needs.map(k=>ingredients[k][1]).join(' ＋ ')}</small></div>`).join('')+'</section>';
   }
+  const locked=()=>game.story && !game.story.complete;
   function wardrobe(shop=false) {
+    if(locked())return '<section><h3>服务铃专属</h3><p>完成基础操作教程后解锁装饰。</p></section>';
     const b=data();
     const rows=Object.entries(ornaments).filter(([id])=>shop || b.owned.includes(id)).map(([id,[icon,name,cost]])=>{
       const own=b.owned.includes(id);
@@ -108,7 +114,7 @@ const bellGuide=(()=>{
     return '<section><h3>服务铃专属</h3>'+preview+(rows.join('')||'<p>去服装店购买第一件装饰吧。</p>')+'</section>';
   }
   function buy(id) {
-    if (game.open || current!=='visit' || parked()[0]!=='fashion' ||
+    if (locked() || game.open || current!=='visit' || parked()[0]!=='fashion' ||
         !Object.hasOwn(ornaments,id) || data().owned.includes(id)) return;
     const [,name,price]=ornaments[id];
     if (game.cash<price) return;
@@ -146,7 +152,7 @@ const bellGuide=(()=>{
     panel.querySelector('.bell-preview').innerHTML=model();
     paintBell(panel);
     if(id==='interior') editInterior(content.querySelector('.decor-editor'));
-    if(id==='style') turntable(content.querySelector('.turntable'),false,data().wear);
+    if(id==='style' && !locked()) turntable(content.querySelector('.turntable'),false,data().wear);
     saveGame();
   }
   function chatter() {

@@ -201,6 +201,7 @@ function act(action, key) {
       for (const k of game.tray) stock[k]--;
       game.tray=[];
       if (game.made<0) return '制作失败，点垃圾桶丢弃';
+      vanStory.setFirstOrder(game.made);
       bellGuide.finish('make');
       return recipes[game.made][1]+'做好了！点订单交付，或放入空托盘暂存';
     }

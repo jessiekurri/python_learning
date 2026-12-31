@@ -54,6 +54,7 @@ const assert=require('node:assert/strict');
         assert.equal(await f.locator('.intro-line strong').innerText(),who);
       }
       await click('.intro-next');
+      for(let i=0;i<3;i++)await click('.intro-next');
       assert.deepEqual(await f.locator('#scene').boundingBox(),frame);
       await click('#scene .call-bell');
       await f.locator('#bell-guide[open]').waitFor();

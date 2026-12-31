@@ -20,6 +20,7 @@ const bellIntro=(()=>{
       delete game.bellIntro;
       bellGuide.finish('window');
       bellGuide.learn('ding');
+      vanStory.begin();
       saveGame();
       return render('点击叮叮，查看当前任务和已解锁的教程。');
     } else game.bellIntro++;
@@ -52,17 +53,23 @@ const bellIntro=(()=>{
       bell.focus({preventScroll:true});
       return true;
     }
+    dialogue(lines,step,advance);
+    return true;
+  }
+  function dialogue(script,step,next,host=scene){
+    const footer=$('footer');
+    host.querySelector('.intro-stage')?.remove();
     // Keep the previous speaker visible until the player chooses Mimi’s reply.
-    const choice=lines[step+1]?.[2];
-    const [speaker,text]=lines[step]||[];
+    const choice=script[step+1]?.[2];
+    const [speaker,text]=script[step]||[];
     footer.textContent=choice?'选择咪咪的回应':'点击对话继续';
     const stage=document.createElement('div');
     stage.className='intro-stage';
     stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
       (choice?'<button class="intro-choice">'+choice+'</button>':'<button class="intro-next" aria-label="继续对话">▾</button>');
-    scene.append(stage);
+    host.append(stage);
     const action=stage.querySelector('button');
-    action.onclick=advance;
+    action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
     return true;
   }
@@ -74,5 +81,5 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance};
+  return {enter,advance,dialogue};
 })();

@@ -92,7 +92,7 @@ function planDay(g) {
 }
 // Do not replace orders already in service or rewrite past results.
 function refreshOldPlan(g) {
-  if (!g.plan || g.finished || g.open || g.cursor || g.queue.length ||
+  if (g.story || !g.plan || g.finished || g.open || g.cursor || g.queue.length ||
       g.time>=shifts[g.mode].open || g.mode==='night') return;
   // Only untouched openings can be distinguished from a player's remaining cash.
   const s=shifts[g.mode];
@@ -127,6 +127,8 @@ function restoreDay(g) {
   g.open=g.time>=s.open && g.time<s.close;
 }
 function addScheduled() {
+  // The automatic opening can precede the cooking lesson if the player advances time.
+  if(game.story && game.story.firstDish==null && !game.cursor)return;
   while (game.queue.length<timing.capacity && game.plan[game.cursor]?.at<=game.time) {
     const q=game.plan[game.cursor++];
     const free=guests.map((_,i)=>i).filter(i=>!game.queue.some(order=>order.guest===i));
@@ -162,6 +164,7 @@ function endDay(save=true) {
     game.time=shift().start;
     current='bedroom';
     planDay(game);
+    if(game.story?.pendingDish!=null)vanStory.setFirstOrder(game.story.pendingDish);
   }
   for (const dialog of document.querySelectorAll('dialog[open]:not(.waking)')) dialog.close();
   if (save) saveGame();
@@ -216,7 +219,7 @@ function fillEmptyCounter() {
   return true;
 }
 function realSecond() {
-  if (exitGame.open || bellGuide.paused() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
+  if (exitGame.open || bellGuide.paused() || vanStory.active() || !game || current==='lobby' || document.hidden || !game.queue.length || night.classList.contains('waking')) return;
   const penalty=expireGuests(1);
   if (penalty) {
     if (game.open) addScheduled();
