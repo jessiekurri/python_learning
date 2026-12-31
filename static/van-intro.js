@@ -71,18 +71,28 @@ const bellIntro=(()=>{
     dialogue(lines,step,advance);
     return true;
   }
-  // Consecutive lines and chapters share a single fade.
+  // Only the first dialogue in each room needs a scene transition.
+  let fadedRoom;
   let activeHost;
   function enterDialogue(host,stage){
     if(host===scene && rooms.includes(current))scene.setAttribute('data-dialogue','');
     if(activeHost===host)return;
     activeHost=host;
     if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    const frame=host===scene?$('main'):host;
-    frame.animate([{filter:'brightness(1)'},{filter:'brightness(0)',offset:.38},
-      {filter:'brightness(0)',offset:.5},{filter:'brightness(1)'}],
-      {duration:650,easing:'ease-in-out',id:'story-fade'});
-    stage.animate([{opacity:0},{opacity:1}],{delay:280,duration:1,fill:'backwards'});
+    if(fadedRoom===current || host!==scene){
+      stage.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
+      return;
+    }
+    fadedRoom=current;
+    const frame=$('main');
+    // Ease each direction separately so brightness slows down at black.
+    frame.animate([
+      {filter:'brightness(1)',easing:'ease-in-out'},
+      {filter:'brightness(0)',offset:.42},
+      {filter:'brightness(0)',offset:.49,easing:'ease-in-out'},
+      {filter:'brightness(1)'}
+    ],{duration:1200,id:'story-fade'});
+    stage.animate([{opacity:0},{opacity:1}],{delay:504,duration:280,easing:'ease-out',fill:'backwards'});
   }
   function leaveDialogue(){
     scene.removeAttribute('data-dialogue');
@@ -107,6 +117,7 @@ const bellIntro=(()=>{
     return true;
   }
   function enter(){
+    if(current!==fadedRoom)fadedRoom=null;
     if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
       game.bellIntro=0;
       bellGuide.learn('room');

@@ -39,7 +39,7 @@ const assert=require('node:assert/strict');
       assert.equal(await f.locator('.intro-choice').count(),0);
       assert.equal(await f.locator('#scene .turn:visible, #destination:visible, .plating button:visible').count(),0);
       assert.ok(await f.locator('main:has(#scene)').evaluate(el=>el.getAnimations().some(a=>a.id==='story-fade')));
-      await p.waitForTimeout(700);
+      await f.locator('main:has(#scene)').evaluate(el=>el.getAnimations().find(a=>a.id==='story-fade')?.finished);
       assert.equal(await f.locator('.intro-line strong').innerText(),'咪咪');
       assert.match(await f.locator('.intro-line').innerText(),/营业柜台/);
       await click('.intro-next');
