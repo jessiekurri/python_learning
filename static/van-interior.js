@@ -18,43 +18,99 @@ function sample(id){
   const [,wall,wood,cloth]=finishes[id];
   return `<i class="fabric" style="background:linear-gradient(125deg,${wall} 35%,${wood} 35% 67%,${cloth} 67%)"></i>`;
 }
+function placePiece(home,id,room){
+  const y=room==='bedroom'?72:room==='window'?12:51;
+  const targets=room==='bedroom'?[58,70,46,82,34,22]:[50,62,38,74,26,86];
+  const x=targets.find(x=>!Object.values(home.items).some(p=>
+    p.room===room && Math.abs(p.x-x)<9 && Math.abs(p.y-y)<12));
+  home.items[id]={room,x:x??targets[0],y};
+}
+function previewRoom(preview,room,home){
+  preview.innerHTML='<div class="preview-content '+room+'" inert>'+views[room]()+'</div>';
+  if(room==='bedroom') setHands(preview.querySelector('.clock-face'),game.time);
+  if(room==='window') paintBell(preview);
+  decorateRoom(preview,room,home);
+  addWeather(preview);
+}
+function fitRoom(preview,width,height){
+  const w=scene.clientWidth,h=scene.clientHeight;
+  const scale=Math.min(width/w,height/h);
+  Object.assign(preview.style,{width:w+'px',height:h+'px',transform:'scale('+scale+') translateX(-50%)'});
+  return h*scale;
+}
 function interiorShop(){
   const home=interior();
-  function goods(list){
-    return Object.entries(list).filter(([id])=>id!=='original').map(([id,item])=>{
-      const owned=home.owned.includes(id),cost=item.at(-1);
-      return `<button data-decor-buy="${id}" ${owned||game.cash<cost?'disabled':''}>${sample(id)}<b>${item[0]}</b>
-        <small>${owned?'已拥有':'$'+cost}</small></button>`;
-    }).join('');
-  }
-  modal('房车内饰',`<div class="decor-shop">
-    <div>余额 $${game.cash} · 购买后到柜台服务铃「房车布置」使用</div>
-    <h3>配色套装 · 含墙纸、木饰面、布艺</h3><div class="goods-grid">${goods(finishes)}</div>
-    <h3>猫窝与摆件</h3><div class="goods-grid">${goods(furnishings)}</div>
-    <div class="decor-bill" role="status">选择商品查看价格</div></div>`);
+  let room='bedroom',selected='';
+  const goods=list=>Object.keys(list).filter(id=>id!=='original').map(id=>{
+    const item=list[id];
+    return `<button data-decor-buy="${id}" aria-pressed="false">${sample(id)}<b>${item[0]}</b>
+      <small>${home.owned.includes(id)?'已拥有':'$'+item.at(-1)}</small></button>`;
+  }).join('');
+  modal('内饰展厅',`<div class="decor-shop">
+    <div class="showroom-stage">
+      <div class="decor-tabs">${rooms.map(r=>`<button data-tour="${r}">${roomNames[r]}</button>`).join('')}</div>
+      <div class="showroom-view"><div class="room-preview" inert></div></div>
+      <small role="status">选择商品试摆，购买后到柜台服务铃布置。</small>
+    </div>
+    <div class="showroom-goods">
+      <h3>配色套装</h3><div class="goods-grid">${goods(finishes)}</div>
+      <h3>猫窝与摆件</h3><div class="goods-grid">${goods(furnishings)}</div>
+    </div>
+    <div class="decor-bill"><span></span><button disabled>选择商品</button></div>
+  </div>`);
   const shop=bag.querySelector('.decor-shop');
-  const bill=shop.querySelector('.decor-bill');
+  const view=shop.querySelector('.showroom-view'),preview=view.firstElementChild;
+  const status=shop.querySelector('[role=status]'),confirm=shop.querySelector('.decor-bill button');
+  const fit=()=>fitRoom(preview,view.clientWidth-8,view.clientHeight-8);
+  const observer=new ResizeObserver(fit);
+  observer.observe(view);
+  bag.addEventListener('close',()=>{
+    observer.disconnect();
+    shop.remove();
+  },{once:true});
+  function draw(){
+    const item=finishes[selected]||furnishings[selected];
+    const owned=home.owned.includes(selected);
+    const trial=structuredClone(home);
+    const nest=['moon','peach'].includes(selected);
+    if(finishes[selected]) for(const k of Object.keys(materialNames)) trial.materials[k]=selected;
+    else if(nest) trial.nest=selected;
+    else if(selected && trial.items[selected]?.room!==room) placePiece(trial,selected,room);
+    for(const btn of shop.querySelectorAll('[data-tour],[data-decor-buy]')){
+      btn.setAttribute('aria-pressed',btn.dataset.tour?btn.dataset.tour===room:btn.dataset.decorBuy===selected);
+    }
+    previewRoom(preview,room,trial);
+    fit();
+    shop.querySelector('.decor-bill span').textContent='余额 $'+game.cash;
+    confirm.disabled=!item||owned||game.cash<item.at(-1);
+    confirm.textContent=!item?'选择商品':owned?'已拥有':game.cash<item.at(-1)?'余额不足':'确认购买 · $'+item.at(-1);
+    if(item) status.textContent=item[0]+' · '+(nest?'仅布置在卧室':finishes[selected]?'整套配色预览':'摆件预览')+' · $'+item.at(-1);
+  }
   shop.onclick=e=>{
-    const id=e.target.closest('[data-decor-buy]')?.dataset.decorBuy;
-    if(!id) return;
-    const item=finishes[id]||furnishings[id],cost=item.at(-1);
-    bill.innerHTML=`${item[0]} · $${cost} <button>确认购买</button>`;
-    bill.querySelector('button').onclick=()=>{
-      if(!shop.isConnected || !bag.open || current!=='visit' || game.stop!=='garage' ||
-         game.open || home.owned.includes(id) || game.cash<cost) return;
-      game.cash-=cost;
-      home.owned.push(id);
+    const btn=e.target.closest('button');
+    if(!btn) return;
+    if(btn.dataset.tour) room=btn.dataset.tour;
+    else if(btn.dataset.decorBuy){
+      selected=btn.dataset.decorBuy;
+      if(['moon','peach'].includes(selected)) room='bedroom';
+    }else if(btn===confirm){
+      const item=finishes[selected]||furnishings[selected];
+      if(!item||!bag.open||current!=='visit'||game.stop!=='garage'||game.open||
+         home.owned.includes(selected)||game.cash<item.at(-1)) return;
+      game.cash-=item.at(-1);
+      home.owned.push(selected);
       $('#money').textContent='$'+game.cash;
-      const scroll=bag.scrollTop;
-      interiorShop();
-      bag.scrollTop=scroll;
-      bag.querySelector('.decor-bill').textContent=saveGame()?'已购入'+item[0]+' · 余额 $'+game.cash:'进度仅本次有效';
-    };
+      shop.querySelector('[data-decor-buy="'+selected+'"] small').textContent='已拥有';
+      draw();
+      status.textContent=saveGame()?'已购入'+item[0]+'，到柜台服务铃布置。':'进度仅本次有效';
+      return;
+    }else return;
+    draw();
   };
+  draw();
 }
-function decorateRoom(root,room){
+function decorateRoom(root,room,home=interior()){
   if(!rooms.includes(room)) return;
-  const home=interior();
   for(const [i,key] of Object.keys(materialNames).entries()){
     const id=home.materials[key],palette=finishes[id];
     const value=palette?.[[1,2,3,3,2][i]];
@@ -66,12 +122,7 @@ function decorateRoom(root,room){
     $('#rest-picker').style.setProperty('--decor-wall',root.style.getPropertyValue('--decor-wall'));
   }
   const nest=root.querySelector('.cat-nest');
-  if(nest && home.nest){
-    const moon=home.nest==='moon';
-    nest.innerHTML=`<path fill="${moon?'#9b91cb':'#ffa599'}" d="M140 40Q142 -4 168 11Q228 -9 288 11Q314 -4 316 40V57C316 86 140 86 140 57Z"/>
-      <ellipse cx="228" cy="44" rx="70" ry="16" fill="#fff6dc"/>
-      <path fill="${moon?'#ffe798':'#82be83'}" d="${moon?'M216 5Q205 31 240 28Q211 51 202 26Q198 12 216 5Z':'M228 17Q200 22 199 2Q217 -1 228 17Q239 -1 257 2Q256 22 228 17Z'}"/>`;
-  }
+  if(nest) nest.dataset.nest=home.nest||'original';
   root.querySelectorAll('.placed-decor').forEach(el=>el.remove());
   const holder=root.querySelector('.map-back')||root;
   for(const [id,pos] of Object.entries(home.items)){
@@ -104,19 +155,12 @@ function editInterior(editor){
       <div class="decor-tabs">${list.map(id=>option('apply',id,sample(id)+(finishes[id]||furnishings[id])[0],selected(id))).join('')}</div>
       <small role="status">${!home.owned.length||!list.length?'去改装店购买内饰，再回这里布置。':category==='piece'?'点摆件放入或收回，拖动摆件调整位置。':'整套、墙纸、木饰面和窗帘同步三处 · 自动保存'}</small>`;
     const preview=editor.querySelector('.room-preview');
-    preview.innerHTML='<div class="preview-content '+room+'" inert>'+views[room]()+'</div>';
-    if(room==='bedroom') setHands(preview.querySelector('.clock-face'),game.time);
-    if(room==='window') paintBell(preview);
-    decorateRoom(preview,room);
-    addWeather(preview);
+    previewRoom(preview,room,home);
     fit();
   }
   function fit(){
     const preview=editor.querySelector('.room-preview');
-    const w=scene.clientWidth,h=scene.clientHeight;
-    const scale=Math.min(editor.clientWidth/w,Math.min(220,innerHeight*.3)/h);
-    preview.parentElement.style.height=h*scale+'px';
-    Object.assign(preview.style,{width:w+'px',height:h+'px',transform:'scale('+scale+') translateX(-50%)'});
+    preview.parentElement.style.height=fitRoom(preview,editor.clientWidth,Math.min(220,innerHeight*.3))+'px';
   }
   function save(){
     decorateRoom(scene,'window');
@@ -133,13 +177,7 @@ function editInterior(editor){
       const value=id==='original'?'':id;
       if(category==='piece'){
         if(home.items[id]?.room===room) delete home.items[id];
-        else {
-          const y=room==='bedroom'?72:room==='window'?12:51;
-          const targets=room==='bedroom'?[58,70,46,82,34,22]:[50,62,38,74,26,86];
-          const x=targets.find(x=>!Object.values(home.items).some(p=>
-            p.room===room && Math.abs(p.x-x)<9 && Math.abs(p.y-y)<12));
-          home.items[id]={room,x:x??targets[0],y};
-        }
+        else placePiece(home,id,room);
       }else if(category==='nest') home.nest=value;
       else if(category==='set') for(const k of Object.keys(materialNames)) home.materials[k]=value;
       else home.materials[category]=value;

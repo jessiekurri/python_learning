@@ -23,7 +23,7 @@ small{display:block;letter-spacing:1px}
 .options{width:min(380px,100%)}
 .options button:first-child,.options button:nth-child(2){grid-column:span 2}
 .options button:first-child,.bubble button,header button,.tray button:enabled{background:#bce69d}
-.options button:nth-child(2):enabled,#inventory button{background:#ffce70}
+.options button:nth-child(2):enabled,#inventory button:not(:where(.room-preview *)){background:#ffce70}
 .truck{position:relative;font-size:26px;width:10em;height:5.2em;background:linear-gradient(#fff4d6 60%,#f88774 60%);border:var(--line);border-radius:1em 1em .4em .4em;margin:0 auto 1em;box-shadow:0 .85em 0 -.28em #55413329}
 .truck:before,.truck:after{content:'';position:absolute;bottom:-.77em;left:12%;width:1.45em;height:1.45em;border-radius:50%;background:radial-gradient(#ffdd96 35%,var(--ink) 37%)}
 .truck:after{left:75%}
