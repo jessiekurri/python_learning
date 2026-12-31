@@ -128,7 +128,7 @@ const bellGuide=(()=>{
       <i></i><i></i><b>${ornaments[data().wear]?.[0]||''}</b></span>`;
   }
   function marketBell() {
-    return `<button class="call-bell" data-act="restock" aria-label="服务铃，按购买清单一键备货">${model()}<strong>一键备货</strong></button>`;
+    return `<button class="call-bell${vanStory.marketBellVisible()?'':' awaiting-offer'}" data-act="restock" aria-label="服务铃，按购买清单一键备货">${model()}<strong>一键备货</strong></button>`;
   }
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;

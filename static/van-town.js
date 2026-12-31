@@ -99,26 +99,27 @@ function flyToCheckout(key,index) {
     {transform:`translate(${dx}px,${dy}px) scale(.4)`,opacity:.9}
   ],{duration:540,delay:index*55,easing:'ease-in',fill:'backwards'});
   arc.onfinish=arc.oncancel=()=>icon.remove();
+  return arc;
 }
 function addToBasket(key) {
   const keys=key?[key]:Object.keys(game.demand);
-  let total=0,icons=0;
+  let total=0,icons=0,lastFlight;
   for (const k of keys) {
     const packs=key?1:suggestedPacks(k,game.demand[k]);
     if (!packs) continue;
     for (let i=0;i<packs;i++) act('buy',k);
     total+=packs;
     refreshMarket(k);
-    flyToCheckout(k,icons++);
+    lastFlight=flyToCheckout(k,icons++);
   }
-  if (!total) {
+  if (!total && !vanStory.shopping()) {
     $('footer').textContent='已按今日需求备齐，无需重复加购。';
     return;
   }
   $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
     `已按清单加入 ${total} 包 · 请到结账台确认`;
-  saveGame();
-  vanStory.start('basket');
+  if(vanStory.shopping())vanStory.purchased(key,lastFlight);
+  else saveGame();
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
 const basketLabel=()=>`🛒 结账台 · $${basketCost()} · ${timing.costs.checkout} 分钟`;
@@ -130,7 +131,7 @@ function refreshMarket(key) {
 function showBasket() {
   const cost=basketCost();
   const rows=Object.entries(game.basket||{}).map(([k,n])=>
-    `<div>${ingredients[k][1]} × ${n}（${n*packSize(k)}份） $${n*ingredients[k][2]} ${button('less','−',k)}</div>`);
+    `<div>${ingredients[k][1]} × ${n}（${n*packSize(k)}份） $${n*ingredients[k][2]} ${vanStory.shopping()?'':button('less','−',k)}</div>`);
   if (!bag.open) modal('购物篮','<div class="basket-list" tabindex="0" aria-label="已选商品"></div><p></p>'+
     button('checkout','确认结账 · '+timing.costs.checkout+' 分钟'));
   $('#bagTitle').textContent='购物篮 · $'+cost;

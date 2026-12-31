@@ -160,3 +160,4 @@
  .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
 }
 .afternoon .scenery{background:#ffc193}
+.market-actions .awaiting-offer{visibility:hidden;pointer-events:none}

@@ -23,11 +23,23 @@ const vanStory=(()=>{
     ],
     map:[ding('先去超市吧！厨房里可没有多少食材。','[data-act=drive][data-key=store]')],
     store:[
-      ding('这里应该能买到不少制作甜品需要的食材！'),
-      mimi('从饮料开始','那就先做一些简单的饮料吧。'),
-      ding('牛奶和草莓怎么样？')
+      mimi('决定做奶昔','第一杯就做草莓奶昔吧！'),
+      ding('好呀！先拿一盒牛奶。','[data-act=buy][data-key=milk]')
     ],
-    basket:[ding('别忘了去结账台付款！','[data-act=basket]')],
+    fruit:[
+      mimi('寻找草莓','牛奶有了……草莓在哪儿呢？'),
+      ding('往左滑一下！也可以直接点上面的『水果区』。','[data-act=aisle][data-key="1"]')
+    ],
+    pantry:[ding('奶昔的材料齐啦。咱们再去『加工品』那边，挑一样做别的甜品吧！','[data-act=aisle][data-key="2"]')],
+    offer:[
+      mimi('想不起数量','唔……刚才拿了几份牛奶来着？我还得回去数一遍……'),
+      ding('不过这样好像太麻烦了……我来帮你吧！')
+    ],
+    assist:[ding('点我一下！我记得车里还剩什么，也记得你刚才拿了什么。','[data-act=restock]')],
+    basket:[
+      mimi('感到惊喜','咦？这么快就拿齐啦？'),
+      ding('那当然！不过付钱可得你自己来。','[data-act=basket]')
+    ],
     paid:[ding('浏览和挑选商品不花时间。刚刚结账一共用了 '+timing.costs.checkout+' 分钟，食材已经入库啦！')],
     fridge:[ding('买来的食材可以在这里查看。打开冰箱看看吧！','.icebox')],
     cook:[
@@ -142,6 +154,7 @@ const vanStory=(()=>{
       modal('营业准备',stockPlan());
     }
 
+    if(id==='offer')return showMarketBell();
     if(id==='customer'){
       bellGuide.data().tips=true;
       saveGame();
@@ -211,6 +224,49 @@ const vanStory=(()=>{
     game.story={read:[]};
     saveGame();
   }
+  function shopping(){
+    const s=state();
+    return current==='store' && s && !s.complete && !s.read.includes('paid') && !bellGuide.data().done.includes('shop');
+  }
+  function shoppingStep(){
+    const s=state(),items=game.basket||{};
+    if(s.restocked)return 'basket';
+    if(!items.milk)return 'milk';
+    if(!items.berry)return 'fruit';
+    if(!aisles[2][2].some(k=>items[k]))return 'pantry';
+    return s.read.includes('offer')?'assist':'offer';
+  }
+  function marketBellVisible(){
+    return !shopping() || state().read.includes('offer');
+  }
+  let busyMarket;
+  async function afterMotion(animation){
+    const market=scene.querySelector('.market');
+    busyMarket=market;
+    if(animation)await animation.finished.catch(()=>{});
+    if(busyMarket!==market || !market.isConnected)return;
+    busyMarket=null;
+    enter();
+  }
+  function showMarketBell(){
+    const bell=scene.querySelector('[data-act=restock]');
+    bell.classList.remove('awaiting-offer');
+    $('footer').textContent='叮叮来帮忙啦！';
+    if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return enter();
+    bell.querySelector('strong').animate([{opacity:0},{opacity:1}],{delay:470,duration:330,fill:'backwards'});
+    const bounce=bell.querySelector('.bell-model').animate([
+      'translate(38px,12px) scale(0)','translateY(-17px) scale(1.1)','translateY(0) scale(1,.86)',
+      'rotate(-12deg)','rotate(9deg)','rotate(-5deg)','rotate(3deg)','none'
+    ].map(transform=>({transform})),{duration:850,easing:'ease-out'});
+    return afterMotion(bounce);
+  }
+  function purchased(key,animation){
+    if(!shopping())return;
+    if(!key)state().restocked=true;
+    saveGame();
+    highlight();
+    afterMotion(animation);
+  }
   function enter(){
     const s=state();
     if(!s){
@@ -239,6 +295,11 @@ const vanStory=(()=>{
     if(current==='store' && read('map')){
       if(start('store'))return true;
       if(done('shop') && start('paid'))return true;
+      if(shopping()){
+        if(s.aisle!==aisle){s.aisle=aisle;saveGame();}
+        const id=shoppingStep();
+        if(id!=='milk' && start(id))return true;
+      }
     }
     if(current==='window' && read('paid')){
       if(!s.inventory && start('fridge'))return true;
@@ -273,6 +334,16 @@ const vanStory=(()=>{
     if(current==='store'){
       if(read('paid') && recipes.some(r=>canMake(game.stock,r[3])))
         return step('#destination','点「回房车」，再去营业窗口。');
+      if(shopping()){
+        const id=shoppingStep();
+        if(id==='basket')return step('[data-act=basket]','点结账台核对总价，再确认结账。','[data-act=basket],[data-act=checkout]');
+        if(id==='assist')return step('[data-act=restock]','点击叮叮，让它帮你一键备货。');
+        const index={milk:0,fruit:1,pantry:2}[id];
+        if(index!==aisle)return step('[data-act=aisle][data-key="'+index+'"]','切换到'+aisles[index][0]+'。');
+        if(id==='milk')return step('[data-act=buy][data-key=milk]','先点一次牛奶，放进购物篮。');
+        if(id==='fruit')return step('[data-act=buy][data-key=berry]','点一次草莓，放进购物篮。');
+        return step('.rack [data-act=buy]','任选一种加工品，点击一次。');
+      }
       const buy='[data-act=buy],[data-act=aisle],[data-act=restock],[data-act=basket],[data-act=less],[data-act=checkout]';
       if(basketCost())return step('[data-act=basket]','可以继续选购，选好后点结账台付款。',buy);
       return step('.rack button:first-child','选购食材，再到结账台付款。推荐牛奶和草莓。',buy);
@@ -314,6 +385,7 @@ const vanStory=(()=>{
   }
   function allow(control){
     if(control?.matches('[data-act=bell],[data-act=exit],[data-act=cancel-exit],[data-act=confirm-exit]'))return true;
+    if(busyMarket?.isConnected)return false;
     const rule=instruction();
     if(!rule || control?.matches(rule.allowed))return true;
     point(rule.target,rule.text);
@@ -357,5 +429,5 @@ const vanStory=(()=>{
     saveGame();
     return point(null,'基础教程完成！已解锁叮叮的装饰。');
   }
-  return {allow,begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
+  return {shopping,marketBellVisible,purchased,allow,begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
 })();

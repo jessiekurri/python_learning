@@ -54,11 +54,39 @@ const assert=require('node:assert/strict');
    await click('#scene [data-act=drive][data-key=store]');
    await click('.confirm-trip');
    await read('store');
+   if(!mobile)await p.emulateMedia({reducedMotion:'no-preference'});
+   const bell=f.locator('[data-act=restock]');
+   assert.equal(await bell.isVisible(),false);
+   await blocked('[data-act=buy][data-key=ice]','[data-act=buy][data-key=milk]',/牛奶/);
    await click('[data-act=buy][data-key=milk]');
-   await read('basket');
-   await blocked('#destination','[data-act=basket]',/结账/);
+   await read('fruit');
+   await blocked('#destination','[data-act=aisle][data-key="1"]',/水果/);
    await click('[data-act=aisle][data-key="1"]');
+   await blocked('[data-act=basket]','[data-act=buy][data-key=berry]',/草莓/);
    await click('[data-act=buy][data-key=berry]');
+   await read('pantry');
+   await click('[data-act=aisle][data-key="2"]');
+   if(!mobile){
+     await p.reload();
+     await p.evaluate(()=>openSlot(1,false));
+     assert.equal(await p.evaluate(()=>aisle),2);
+   }
+   assert.equal(await bell.isVisible(),false);
+   await click('[data-act=buy][data-key='+(mobile?'beans':'sugar')+']');
+   await read('offer');
+   assert.ok(await bell.isVisible());
+   if(!mobile)assert.ok(await bell.locator('.bell-model').evaluate(el=>el.getAnimations().length>0));
+   await read('assist');
+   const before=await f.evaluate(()=>({cash:game.cash,basket:game.basket}));
+   await act('restock');
+   await f.waitForSelector('.intro-choice');
+   await click('.intro-choice');
+   assert.match(await f.locator('.intro-line').innerText(),/咦？这么快就拿齐啦？/);
+   await read('basket');
+   assert.ok(await f.evaluate(({cash,basket})=>game.cash===cash &&
+     Object.entries(basket).every(([k,n])=>game.basket[k]>=n) &&
+     Object.keys(game.demand).every(k=>suggestedPacks(k,game.demand[k])===0),before));
+   if(!mobile)await p.emulateMedia({reducedMotion:'reduce'});
    await act('basket');
    await act('checkout');
    await read('paid');

@@ -70,7 +70,7 @@ function render(message='') {
   const closingMap = previous==='map' && current==='cockpit';
   const cockpitItems = openingMap ? [...scene.children] : null;
   if (current !== 'window') fridgeOpen = false;
-  if (current==='store' && previous!=='store') aisle=0;
+  if (current==='store' && previous!=='store') aisle=vanStory.shopping()?(game.story.aisle??0):0;
   if (previous !== current) {
     const turn = rooms.includes(previous) && rooms.includes(current);
     const fading = $('.outgoing');
