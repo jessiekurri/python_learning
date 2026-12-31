@@ -76,8 +76,10 @@
             <!-- Pinhole projection in bed space: VP (546,-35), focal length 1180.
                  Outer and inner circles share centre (197,29), tilt 50°, radii 63/47. -->
             <ellipse rx="65.844" ry="41.370" transform="translate(196.415 30.767) rotate(-14.062)" fill="var(--nest-rim,#ffceae)"/>
-            <ellipse rx="49.101" ry="30.842" transform="translate(196.674 29.983) rotate(-14.047)" fill="var(--nest-inside,#b6655f)"/>
-            <path fill="#fff6dc" d="M152.379 48.939A60.584 21.274 -6.413 0 1 240.971 35.840A49.101 30.842 -14.047 0 1 152.379 48.939Z"/>
+            <g transform="translate(-2 1.5)">
+              <ellipse rx="49.101" ry="30.842" transform="translate(196.674 29.983) rotate(-14.047)" fill="var(--nest-inside,#b6655f)"/>
+              <path fill="#fff6dc" d="M152.379 48.939A60.584 21.274 -6.413 0 1 240.971 35.840A49.101 30.842 -14.047 0 1 152.379 48.939Z"/>
+            </g>
             <g class="nest-moon" transform="translate(205 -8)" stroke-width="3.5">
               <path fill="#ffe798" stroke="none" d="M3 -13.675A12 12 0 0 0 13.416 4A14 14 0 1 1 3 -13.675Z"/>
               <path fill="#e9af54" stroke="none" d="M3 -13.675A12 12 0 0 0 13.416 4C-3 9 -7 -6 3 -13.675Z"/>
