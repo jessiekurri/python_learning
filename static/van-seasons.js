@@ -40,6 +40,17 @@ function showForecast(){
 }
 function addWeather(root){
   const {sky}=forecast(game);
+  if(sky==='sun'){
+    for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.street')){
+      if(pane.querySelector('.sky-flight')) continue;
+      const flight=document.createElement('div');
+      flight.className='sky-flight';
+      flight.ariaHidden='true';
+      flight.innerHTML='<div class="sky-bird"></div><div class="sky-bird"></div>';
+      pane.prepend(flight);
+    }
+    return;
+  }
   const snow=sky==='snow';
   if(!snow && sky!=='rain' && sky!=='storm') return;
   for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair,.map-weather')){

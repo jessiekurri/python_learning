@@ -158,3 +158,29 @@ body:not([data-sky=sun]) .sky-disc{display:none}
 body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky-top),var(--sky-bottom))}
 .evening .windshield{--orb-x:73%;--orb-y:23%}
 .evening .skylight{--orb-x:50%;--orb-y:50%}
+
+.sky-flight{display:none;position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.skylight .sky-flight{border-radius:inherit}
+.windshield .sky-flight{inset:6px;border-radius:inherit}
+@media(prefers-reduced-motion:no-preference){
+  body[data-sky=sun]:not(.evening,.still) .sky-flight{display:block}
+}
+.sky-bird{
+  position:absolute;left:0;top:30%;width:clamp(10px,4%,23px);aspect-ratio:2;
+  color:#544656;animation:sky-cross 18s linear infinite;
+}
+.sky-bird + .sky-bird{margin-top:-.65em;scale:.76;transform-origin:left;animation-delay:.68s}
+.sky-bird::before,.sky-bird::after{
+  content:"";position:absolute;inset:0 50% 0 0;border-top:2px solid;
+  border-radius:0 100% 0 0;transform-origin:100% 85%;
+  animation:sky-flap .34s ease-in-out infinite alternate;
+}
+.sky-bird::after{scale:-1 1}
+.sky-bird + .sky-bird::before,.sky-bird + .sky-bird::after{animation-duration:.29s}
+@keyframes sky-cross{
+  0%,5%{left:0;transform:translateX(-140%)}
+  5%{translate:0 0}
+  20%{translate:0 -75%}
+  39%,100%{left:100%;transform:translateX(10%)}
+}
+@keyframes sky-flap{from{transform:rotate(12deg)}to{transform:rotate(-62deg)}}
