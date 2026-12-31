@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => !scene.closest('main').inert && (rooms.includes(current) || current==='store');
+const canSwipe = () => (game?.bellIntro==null || game.bellIntro==='turn') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();

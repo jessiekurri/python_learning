@@ -1,0 +1,14 @@
+// Existing room tests start at the bedroom. Play chapter 01 when creating a save.
+module.exports=async function finishIntro(frame) {
+  await frame.waitForSelector('#scene.cockpit,#scene.bedroom');
+  await frame.evaluate(()=>{
+    if(current==='bedroom')return;
+    scene.querySelector('.turn').click();
+    for(let i=0;i<14 && game.bellIntro!=null;i++){
+      scene.querySelector('.intro-stage button,.call-bell.intro-target').click();
+    }
+    if(game.bellIntro!=null)throw Error('Chapter 01 did not finish');
+    scene.querySelector('.turn.prev').click();
+  });
+  await frame.waitForSelector('#scene.bedroom');
+};

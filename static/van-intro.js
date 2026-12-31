@@ -1,0 +1,78 @@
+// Chapter 01. Only openSlot creates the checkpoint, so existing saves skip it.
+const bellIntro=(()=>{
+  const lines=[
+    ['咪咪','居然还有营业柜台？咦，台子上有个铃铛。','打量柜台'],
+    ['服务铃','呜……终于停下来了……'],
+    ['咪咪','哇啊啊？！铃铛说话了？！','表示惊讶'],
+    ['服务铃','你刚刚开得也太快了吧！我差点晕过去！'],
+    ['咪咪','你是谁啊？','询问身份'],
+    ['服务铃','我叫叮叮，是这辆房车的……呃……'],
+    ['咪咪','的什么？','追问下去'],
+    ['叮叮','想不起来了。'],
+    ['咪咪','……？','感到疑惑'],
+    ['叮叮','不过这辆房车我还是很熟悉的！要不要我带你四处看看？']
+  ];
+  function advance(){
+    const step=game.bellIntro;
+    if(step==='ring') game.bellIntro=1;
+    else if(step===0) game.bellIntro='ring';
+    else if(step===lines.length-1){
+      delete game.bellIntro;
+      bellGuide.finish('window');
+      bellGuide.learn('ding');
+      saveGame();
+      return render('点击叮叮，查看当前任务和已解锁的教程。');
+    } else game.bellIntro++;
+    saveGame();
+    show();
+  }
+  function show(){
+    const step=current==='lobby'?null:game?.bellIntro;
+    $('main header').inert=step!=null;
+    if(step==null) return false;
+    const turn=step==='turn', ring=step==='ring';
+    scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
+    scene.querySelector('.intro-stage')?.remove();
+    scene.querySelector('.intro-target')?.classList.remove('intro-target');
+    for(const el of scene.querySelectorAll('button,[tabindex]')){
+      el.inert=!(turn && el.matches('.turn') || ring && el.matches('[data-act=bell]'));
+    }
+    const footer=$('footer');
+    if(turn){
+      footer.textContent=matchMedia('(pointer:coarse),(max-width:650px)').matches
+        ?'左右滑动画面切换房车区域。现在向右滑去营业窗口。'
+        :'左右滑动或点击箭头切换房车区域。向右滑或点左侧箭头去营业窗口。';
+      scene.querySelector('.turn')?.classList.add('intro-target');
+      return true;
+    }
+    if(ring){
+      footer.textContent='点击柜台上的服务铃。';
+      const bell=scene.querySelector('[data-act=bell]');
+      bell.classList.add('intro-target');
+      bell.focus({preventScroll:true});
+      return true;
+    }
+    // Keep the previous speaker visible until the player chooses Mimi’s reply.
+    const choice=lines[step+1]?.[2];
+    const [speaker,text]=lines[step]||[];
+    footer.textContent=choice?'选择咪咪的回应':'点击对话继续';
+    const stage=document.createElement('div');
+    stage.className='intro-stage';
+    stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
+      (choice?'<button class="intro-choice">'+choice+'</button>':'<button class="intro-next" aria-label="继续对话">▾</button>');
+    scene.append(stage);
+    const action=stage.querySelector('button');
+    action.onclick=advance;
+    action.focus({preventScroll:true});
+    return true;
+  }
+  function enter(){
+    if(current==='window' && game.bellIntro==='turn'){
+      game.bellIntro=-1;
+      bellGuide.learn('room');
+      saveGame();
+    }
+    return show();
+  }
+  return {enter,advance};
+})();

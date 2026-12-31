@@ -107,7 +107,7 @@ function render(message='') {
   }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
-  const tip=bellGuide.notice();
+  const tip=game?.bellIntro!=null?'':bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
   if (rooms.includes(current)) {
@@ -119,6 +119,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
+  if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
@@ -208,11 +209,10 @@ function openSlot(slot, creating, name='') {
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
   if (phoneGame.enter(slot,creating,name)) return;
   activeSlot = slot;
-  if (creating) selected.name=name;
+  if (creating) { selected.name=name; selected.bellIntro='turn'; }
   game = selected;
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
-  current = 'bedroom';
-  if (creating) return wakeUp();
+  current = selected.bellIntro==='turn'?'cockpit':selected.bellIntro!=null?'window':'bedroom';
   if (stranded()) return rescueVan();
   saveGame();
   render();
@@ -265,7 +265,7 @@ document.addEventListener('click', async event => {
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return requestTrip(key,control.closest('#town-app') || scene);
-    case 'bell': return bellGuide.open();
+    case 'bell': return game.bellIntro==='ring'?bellIntro.advance():bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'restock': return addToBasket();
     case 'buy': return addToBasket(key);

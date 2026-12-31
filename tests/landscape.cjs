@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 module.exports=async function landscape(page) {
   await page.waitForSelector('#phone-game');
   const game=await page.locator('#phone-game').elementHandle().then(el=>el.contentFrame());
-  await game.waitForSelector('#scene.bedroom');
+  await require('./finish-intro.cjs')(game);
   await game.waitForSelector('#night',{state:'hidden'});
   const box=()=>page.locator('#phone-game').boundingBox();
   const {width,height}=page.viewportSize();

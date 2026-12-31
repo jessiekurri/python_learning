@@ -16,6 +16,7 @@ const assert=require('node:assert/strict');
       for(const action of ['start','new','create']) await click('[data-act='+action+']');
       await click('#slot-name button');
       if (mobile) p=await require('./landscape.cjs')(page);
+      else await require('./finish-intro.cjs')(p);
       await p.waitForSelector('#night',{state:'hidden'});
       const box=await p.locator('#scene').boundingBox();
       await click('.computer');

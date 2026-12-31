@@ -1,0 +1,68 @@
+const {chromium}=require('playwright');
+const assert=require('node:assert/strict');
+(async()=>{
+  const browser=await chromium.launch({channel:'chrome'});
+  try{
+    for(const mobile of [true,false]){
+      const p=await browser.newPage({viewport:{width:mobile?375:1068,height:740},hasTouch:mobile,isMobile:mobile});
+      const errors=[];
+      p.on('pageerror',e=>errors.push(e.message));
+      p.setDefaultTimeout(3500);
+      await p.goto(process.argv[2]);
+      await p.evaluate(()=>openSlot(1,true,'测试'));
+      const f=mobile?p.frameLocator('#phone-game'):p;
+      const click=async sel=>{
+        if(!mobile)return f.locator(sel).click();
+        const box=await p.locator('#phone-game').boundingBox();
+        const [x,y]=await f.locator(sel).evaluate(el=>{
+          const r=el.getBoundingClientRect();
+          return [(r.left+r.width/2)/innerWidth,(r.top+r.height/2)/innerHeight];
+        });
+        await p.touchscreen.tap(box.x+(1-y)*box.width,box.y+x*box.height);
+      };
+      await f.locator('#scene.cockpit').waitFor();
+      const frame=await f.locator('#scene').boundingBox();
+      await p.waitForTimeout(350);
+      if(mobile){
+        const client=await p.context().newCDPSession(p);
+        const touch=(type,y)=>client.send('Input.dispatchTouchEvent',{type,touchPoints:y?[{x:180,y}]:[]});
+        await touch('touchStart',270);
+        await touch('touchMove',350);
+        await touch('touchEnd');
+      }else await click('#scene .turn');
+      await f.locator('.intro-choice').waitFor();
+      assert.equal(await f.locator('.intro-line').count(),0);
+      await click('.intro-choice');
+      assert.match(await f.locator('.intro-line').innerText(),/营业柜台/);
+      await click('.intro-next');
+      await click('#scene .call-bell');
+      assert.match(await f.locator('.intro-line').innerText(),/终于停下来了/);
+      assert.equal(await f.locator('.intro-choice').innerText(),'表示惊讶');
+      await p.waitForTimeout(350);
+      if(process.env.PREVIEW)await p.screenshot({path:'/tmp/intro-'+mobile+'.png'});
+      await click('.intro-choice');
+      assert.match(await f.locator('.intro-line').innerText(),/铃铛说话了/);
+      assert.equal(await f.locator('.intro-choice').count(),0);
+      if(!mobile){
+        await click('[data-act=exit]');
+        await click('[data-act=confirm-exit]');
+        await p.evaluate(()=>openSlot(1,false));
+        assert.match(await p.locator('.intro-line').innerText(),/铃铛说话了/);
+      }
+      for(const who of ['服务铃','咪咪','服务铃','咪咪','叮叮','咪咪','叮叮']){
+        await click(who==='咪咪'?'.intro-choice':'.intro-next');
+        assert.equal(await f.locator('.intro-line strong').innerText(),who);
+      }
+      await click('.intro-next');
+      assert.deepEqual(await f.locator('#scene').boundingBox(),frame);
+      await click('#scene .call-bell');
+      await f.locator('#bell-guide[open]').waitFor();
+      await click('[data-guide=lessons]');
+      assert.match(await f.locator('#bell-guide').innerText(),/认识叮叮/);
+      assert.match(await f.locator('#bell-guide').innerText(),/切换视角/);
+      assert.deepEqual(errors,[]);
+      console.log(mobile?'mobile passed':'desktop passed');
+      await p.close();
+    }
+  }finally{await browser.close()}
+})();
