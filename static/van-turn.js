@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => !vanStory.active() && (game?.bellIntro==null || game.bellIntro==='turn') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
+const canSwipe = () => !vanStory.active() && (game?.bellIntro==null || game.bellIntro==='turn' || game.bellIntro==='ring') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -8,6 +8,7 @@ function startsInside(event) {
 }
 function switchAisle(index) {
   if (index===aisle || index<0 || index>=aisles.length) return;
+  if(!vanStory.allow(scene.querySelector('[data-act=aisle][data-key="'+index+'"]')))return;
   const direction = Math.sign(index-aisle);
   aisle=index;
   render();
@@ -23,6 +24,7 @@ function turnView(dx) {
   scene.style.translate = '';
   if (!canTurn(dx)) return;
   if (current==='store') return switchAisle(aisle - Math.sign(dx));
+  if(!vanStory.allow(scene.querySelector(dx<0?'.turn.next':'.turn.prev')))return;
   current = adjacentRoom(-Math.sign(dx));
   render();
 }
@@ -52,7 +54,10 @@ function trackSwipe(event) {
   }
   if (Math.abs(dx) < 6) return;
   gesture.moved = true;
-  if (!canTurn(dx)) return;
+  if (!canTurn(dx)) {
+    if(current!=='store' && !vanStory.allow(null))swiped=true;
+    return;
+  }
   swiped = true;
   if (canSwipe()) {
     const dir = Math.sign(dx);
@@ -130,6 +135,7 @@ document.addEventListener('wheel', event => {
     distance = 0;
   }
   if (!canTurn(dx)) {
+    if(current!=='store')vanStory.allow(null);
     distance = 0;
     scene.style.translate = '';
     return;

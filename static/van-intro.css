@@ -49,3 +49,5 @@ main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(
 @media(prefers-reduced-motion:no-preference){
   .intro-chime{animation:intro-in .3s ease-out}
 }
+
+#scene .turn.story-focus{opacity:1;pointer-events:auto}

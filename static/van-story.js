@@ -170,13 +170,13 @@ const vanStory=(()=>{
       const k=el.dataset.key;
       el.querySelector('small').textContent=ingredients[k][1]+' × '+availableStock(k);
     }
-    if(s.inventory)return;
+    if(s.inventory)return guide();
     s.inventory=true;
     saveGame();
     enter();
   }
   function onRest(){
-    if(!state() || !restPicker.open)return;
+    if(!state()?.read.includes('bedroom') || !restPicker.open)return;
     start('clock');
   }
   function beforeSleep(){
@@ -233,46 +233,96 @@ const vanStory=(()=>{
     }
     highlight();
     if(!read('status'))return start('status');
-    if(!read('goal'))return point('[data-act=bag]','打开右上角的背包，看看随身物品。');
-    if(current==='bedroom' && start('bedroom'))return true;
+    if(!read('goal'))return guide();
     if(current==='cockpit' && start('cockpit'))return true;
-    if(current==='map' && start('map'))return true;
-    if(current==='store'){
+    if(current==='map' && read('cockpit') && start('map'))return true;
+    if(current==='store' && read('map')){
       if(start('store'))return true;
       if(done('shop') && start('paid'))return true;
-      if(!done('shop'))return point(basketCost()?'[data-act=basket]':'.rack [data-key=milk],.rack [data-key=berry]',
-        basketCost()?'点结账台付款，也可以继续选购。':'推荐牛奶和草莓，左右滑动切换货架，也可以自由选购。');
-      if(!s.complete)return point('#destination','回房车后，切换到营业窗口。');
     }
-    if(current==='window'){
+    if(current==='window' && read('paid')){
+      if(!s.inventory && start('fridge'))return true;
+      if(!s.inventory)return guide();
+      if(start('cook'))return true;
       if(game.made===-1 && start('failure'))return true;
       if(done('make') && start('made'))return true;
-      if(done('serve') && start('earned'))return true;
-      if(game.queue.length){
-        if(start('customer'))return true;
-        if(game.queue.length>1 && start('group'))return true;
-      }
-      if(game.made===-1 && !s.complete)return point('[data-act=trash]','点垃圾桶丢弃失败的料理。');
-      if(done('shop') && !read('cook') && !s.complete){
-        if(!s.inventory && start('fridge'))return true;
-        if(!s.inventory)return point('.icebox','点冰箱查看库存。');
-        if(start('cook'))return true;
-      }
-      if(done('make') && !game.open && game.time<shift().open && start('prepare'))return true;
+      if(read('made') && start('prepare'))return true;
+      if(read('prepare') && game.queue.length && start('customer'))return true;
+      if(read('customer') && done('serve') && start('earned'))return true;
+      if(read('customer') && game.queue.length>1 && start('group'))return true;
     }
+    if(current==='bedroom' && read('earned') && start('bedroom'))return true;
     if(s.complete)return false;
     if(checkComplete())return true;
-    if(!game.open && (!done('drive') || !done('shop'))){
-      if(current==='window')return point('#scene .turn.next','向左滑到驾驶区，打开地图去超市。');
-      if(current==='cockpit')return point('.navigator','点击导航屏幕，查看小镇地图。');
-      if(current==='map')return point('#scene [data-act=drive][data-key=store]','剩余 '+game.fuel+' L · 选择超市，查看时间与耗油量。');
+    return guide();
+  }
+
+  // The same rule drives the hint, click validation and both kinds of swipe.
+  function instruction(){
+    if(current==='lobby' || !game)return;
+    const step=(target,text,allowed=target)=>({target,text,allowed});
+    if(game.bellIntro==='turn')return step('.turn.next','向左滑动或点右侧箭头，去营业柜台看看。');
+    if(game.bellIntro==='ring')return step('.call-bell','点击柜台上的服务铃。');
+    const s=state();
+    if(!s || s.complete || s.talk)return;
+    const read=id=>s.read.includes(id);
+    if(!read('goal'))return step('[data-act=bag]','打开右上角的背包，看看随身物品。');
+    if(current==='visit')return step('#destination','先回房车，继续新手教程。');
+    if(current==='store' && !read('map'))return step('#destination','先回驾驶区学习使用地图。');
+    if(current==='map')return step('[data-act=drive][data-key=store]','剩余 '+game.fuel+' L · 点超市，再确认出发。');
+    if(current==='store'){
+      if(read('paid') && recipes.some(r=>canMake(game.stock,r[3])))
+        return step('#destination','点「回房车」，再去营业窗口。');
+      const buy='[data-act=buy],[data-act=aisle],[data-act=restock],[data-act=basket],[data-act=less],[data-act=checkout]';
+      if(basketCost())return step('[data-act=basket]','可以继续选购，选好后点结账台付款。',buy);
+      return step('.rack button:first-child','选购食材，再到结账台付款。推荐牛奶和草莓。',buy);
     }
-    if(current==='window'){
-      if(!done('make') && read('cook'))return point('[data-act=make]','草莓奶昔 · 牛奶 × 1 ＋ 草莓 × 1，也可以制作其他料理。');
-      if(!game.open && game.time<shift().open && done('make'))return point('[data-act=open]','食材备齐后点击营业，点叮叮可查看购买清单。');
-      if(!game.open && game.time>=shift().close)return point('#scene .turn.prev','今天打烊啦，向右滑回卧室休息。');
+    if(current==='cockpit'){
+      if(!read('paid'))return step('.navigator','点击导航屏幕，打开小镇地图。');
+      return step('.turn.prev','向右滑动或点左侧箭头，回营业窗口。');
     }
-    if(current==='bedroom' && (!s.usedClock || game.day===1))return point('.bed','点击床上的「睡觉」，拨动指针调整起床时间。');
+    if(current==='bedroom'){
+      if(!read('earned') && game.time<shift().close)return step('.turn.next','向左滑动或点右侧箭头，回营业窗口。');
+      return step('.bed','点击床上的「睡觉」，拨动指针睡到明天。','.bed,[data-act=sleep]');
+    }
+    if(current!=='window')return;
+    if(!read('paid'))return step('.turn.next','向左滑动或点右侧箭头，去驾驶区。');
+    if(!s.inventory)return step('.icebox .door','点冰箱查看库存。','[data-act=fridge]');
+    if(game.made===-1)return step('[data-act=trash]','点垃圾桶丢弃失败的料理。');
+    const kitchen='[data-act=add],[data-act=undo],[data-act=fridge],[data-act=make],[data-act=crush],[data-act=plate],[data-act=trash]';
+    if(read('earned') || game.time>=shift().close)
+      return step('.turn.prev','向右滑动或点左侧箭头，去卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
+    const hasDish=game.made!==null || game.plates.some(i=>i!==null);
+    if(!game.open && !hasDish && !recipes.some(r=>canMake(game.stock,r[3])))
+      return step('[data-act=supplies]','食材不够了，点「去超市」补货。');
+    if(!read('made') || (!game.open && !hasDish)){
+      if(game.tray.length>=2)return step('[data-act=make]','点制作完成料理，或点碗放回食材。',kitchen);
+      const recipe=recipes.find(r=>canMake(game.stock,r[3]) && game.tray.every(k=>r[3].includes(k)));
+      if(!recipe)return step('[data-act=undo]','点碗放回食材，或继续尝试搭配。',kitchen);
+      const key=recipe[3].find(k=>!game.tray.includes(k));
+      const target=!fridgeOpen && aisles[0][2].includes(key)?'.icebox .door':'[data-act=add][data-key='+key+']';
+      return step(target,recipe[1]+' · '+recipe[3].map(k=>ingredients[k][1]).join(' ＋ ')+'，也可以自由搭配。',kitchen);
+    }
+    if(!game.open)return step('[data-act=open]','点击「营业」，迎接第一位顾客。');
+    const ready=game.queue.find(q=>q.left.some(i=>game.made===i || game.plates.includes(i)));
+    if(ready)return step('[data-act=serve][data-key="'+ready.guest+'"]','点击对应的顾客订单，交付做好的料理。');
+    return step('[data-act=serve]','点击订单查看食谱，做好料理后交给顾客。',kitchen+',[data-act=serve]');
+  }
+  function guide(){
+    const rule=instruction();
+    return rule?point(rule.target,rule.text):false;
+  }
+  function allow(control){
+    if(control?.matches('[data-act=bell],[data-act=exit],[data-act=cancel-exit],[data-act=confirm-exit]'))return true;
+    const rule=instruction();
+    if(!rule || control?.matches(rule.allowed))return true;
+    point(rule.target,rule.text);
+    for(const el of [$('footer'),document.querySelector(rule.target)]){
+      if(!el)continue;
+      if(el.getAnimations().some(a=>a.id==='tutorial-nudge'))continue;
+      el.animate([0,-4,4,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),
+        {duration:320,id:'tutorial-nudge',composite:'add'});
+    }
     return false;
   }
   function goals(){
@@ -301,11 +351,11 @@ const vanStory=(()=>{
   }
   function checkComplete(){
     const s=state();
-    if(!goals().every(([done])=>done))return false;
+    if(!s.read.includes('earned') || !s.read.includes('clock') || !goals().every(([done])=>done))return false;
     s.complete=true;
     bellGuide.learn('outfit');
     saveGame();
     return point(null,'基础教程完成！已解锁叮叮的装饰。');
   }
-  return {begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
+  return {allow,begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
 })();

@@ -29,7 +29,7 @@ const bellIntro=(()=>{
   }
   function show(){
     const step=current==='lobby'?null:game?.bellIntro;
-    $('main header').inert=step!=null;
+    $('main header').inert=step!=null && step!=='turn';
     scene.toggleAttribute('data-dialogue',step!=null && step!=='turn');
     if(step==null){
       if(current==='lobby')activeHost=null;
@@ -40,7 +40,7 @@ const bellIntro=(()=>{
     scene.querySelector('.intro-stage')?.remove();
     scene.querySelector('.intro-target')?.classList.remove('intro-target');
     for(const el of scene.querySelectorAll('button,[tabindex]')){
-      el.inert=!(turn && el.matches('.turn') || ring && el.matches('[data-act=bell]'));
+      el.inert=!(turn || ring && el.matches('[data-act=bell]'));
     }
     const footer=$('footer');
     if(turn){

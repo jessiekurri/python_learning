@@ -239,14 +239,16 @@ document.addEventListener('click', async event => {
   const control = event.target.closest('[data-act]');
   if (driving || (current==='map' && dismissals.has(scene.querySelector('.map-layer')))) return;
   if (!control) {
+    if(game?.bellIntro==='ring' && scene.contains(event.target))return vanStory.allow(null);
     if (current==='map' && event.target.closest('main') === scene.parentElement &&
         !event.target.closest('.onboard-map,footer,button,a')) {
-      closeNavigation();
+      if(vanStory.allow(null))closeNavigation();
     }
     return;
   }
   const {act: action,key} = control.dataset;
   if (exitGame.open && !['cancel-exit','confirm-exit'].includes(action)) return;
+  if (!vanStory.allow(control)) return;
   if (bag.open && action!=='less') bag.close();
   if (action === 'sleep') return confirmRest();
   switch(action) {
