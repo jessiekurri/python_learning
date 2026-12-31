@@ -21,3 +21,21 @@
 #bell-guide .bell-fit{padding:0;background:none}
 .bell-fit .turntable{width:min(100%,220px,38svh);aspect-ratio:1;background:radial-gradient(ellipse 42% 5% at 50% 78%,#75432742,transparent)}
 .bell-fit small,#mirror-view small{font-size:14px;color:#653d33}
+#scene .boutique button.fitting{
+ left:16.4%;top:26%;width:9.8%;height:32%;translate:none;padding:0 0 3%;
+ background:none;border:0;color:#6d3736;font-size:clamp(11px,1.7vw,19px)
+}
+#bag:has(.mimi-fit){width:min(490px,94vw);padding:14px}
+#bag:has(.mimi-fit) #bagTitle{margin:0 0 10px;line-height:36px}
+.mimi-fit{display:grid;grid-template-columns:1fr 41%;gap:10px;align-items:center}
+.mimi-fit canvas{width:100%;background:#ffe8cc;border-radius:24px;touch-action:none;cursor:grab}
+.mimi-fit div{display:grid;gap:7px}
+#inventory .mimi-fit [data-style]{background:#fffdf6;padding:5px 0;font-size:clamp(13px,2vw,16px);box-shadow:none;border-width:2px}
+#inventory .mimi-fit [aria-pressed=true]{background:#ffe3a0;border-color:#ac5a34}
+.apply-fit{grid-column:1/-1;margin-bottom:6px}
+@media(max-height:460px){
+ #bag:has(.mimi-fit){padding:6px 14px}
+ .mimi-fit canvas{max-width:166px;justify-self:center}
+ .mimi-fit div{gap:3px}
+ #inventory .mimi-fit [data-style],.apply-fit{padding:2px;font-size:13px}
+}

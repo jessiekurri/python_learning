@@ -52,7 +52,37 @@ function portraitMesh(cat,wear) {
     }
     for(const y of [-.39,-.64,-.89]) oval(0,y,-.51,.51,.067,.113,stripe);
     oval(0,.263,.793,.083,.054,.047,0x733d42);
-    if(wear) bow(.692,.98,.415,.267,0xf55376);
+    if(wear==='bow') bow(.692,.98,.415,.267,0xf55376);
+    if(wear==='hat'){
+      lathe([[1,0],[1,.86,.73],[1.07,.88,.75],[1.09,.56],[1.63,.62],[1.67,.58],[1.67,0]],0x302c3d);
+      lathe([[1.09,.57],[1.24,.59]],0x635d73);
+      bow(-.16,1.19,.58,.16,0x49445b);
+    }
+    if(wear==='apple'){
+      oval(0,.46,-.23,1.05,.88,.71,0xd73339);
+      for(let i=0;i<32;i++){
+        const t=i*tau/32;
+        oval(.95*Math.sin(t),.46+.77*Math.cos(t),.18+.38*Math.max(0,-Math.cos(t))**3,.145,.148,.24,i%2?0xe63b41:0xef4545,12);
+      }
+      lathe([[1.27,.065],[1.55,.05,.05,-.05],[1.55,0,0,-.05]],0x705031);
+      lathe([[1.35,0,0,.02],[1.41,.17,.07,.2],[1.51,.15,.07,.28],[1.57,0,0,.43]],0x71b54b);
+    }
+    if(wear==='scarf'){
+      for(let i=0;i<4;i++)oval(0,-.13-i*.075,0,.74,.103,.687,i%2?0xbf2035:0xd72b3d);
+      lathe([[-.87,0,0,-.4,.67],[-.81,.16,.08,-.38,.68],[-.24,.19,.1,.07,.65]],0xbd182c);
+      oval(.02,-.36,.74,.17,.24,.043,0xffc857);
+      oval(.02,-.36,.756,.14,.21,.04,0xda2432);
+      // Raised gold strokes on the lucky charm.
+      for(const [x,y,w,h] of [[-.04,-.27,.01,.075],[-.04,-.24,.04,.01],[-.04,-.29,.04,.01],[.065,-.21,.05,.01],[.08,-.24,.01,.03],[.035,-.24,.01,.03],[.065,-.28,.05,.01],[.065,-.33,.05,.01],[.025,-.30,.01,.03],[.105,-.30,.01,.03],[-.02,-.39,.04,.01],[-.055,-.44,.01,.05],[.015,-.44,.01,.05],[-.02,-.47,.01,.045],[.077,-.45,.01,.075],[.07,-.42,.05,.01],[.044,-.465,.01,.035]]){
+        oval(x,y,.796,w,h,.009,0xffdf75,8);
+      }
+    }
+    if(wear==='santa'){
+      lathe([[1.05,.68],[1.36,.48,.43,-.16],[1.58,.28,.28,-.41],[1.69,0,0,-.52]],0xd72a40);
+      lathe([[.85,.075,.075,-1.05],[1.36,.19,.18,-.83],[1.61,.23,.21,-.58],[1.69,0,0,-.52]],0xc92136);
+      oval(-1.05,.77,0,.18,.18,.18,milk);
+      lathe([[.96,0],[.96,.71,.66],[1,.78,.71],[1.13,.78,.71],[1.19,.71,.65],[1.19,0]],milk);
+    }
   } else {
     lathe([[-.72,0],[-.72,1.22],[-.65,1.3],[-.52,1.3],[-.46,1.22],[-.46,0]],0x303747,40);
     lathe([[-.48,1.08],[-.37,1.16],[-.29,1.12],[-.26,1.03],[-.02,.99],[.26,.86],[.47,.64],[.61,.32],[.64,0]],0xd2deec,40);
@@ -101,7 +131,7 @@ function turntable(canvas,cat,wear){
   const size=canvas.width, image=ctx.createImageData(size,size), depth=new Float32Array(size*size);
   let yaw=-.19, pitch=.12, pointer;
   function draw(){
-    const a=Math.sin(yaw), b=Math.cos(yaw), c=Math.sin(pitch), d=Math.cos(pitch), k=size*.308;
+    const a=Math.sin(yaw), b=Math.cos(yaw), c=Math.sin(pitch), d=Math.cos(pitch), k=size*(cat && wear && wear!=='bow' ? .27 : .308);
     function project([x,y,z]){
       const r=z*b-x*a;
       return [size/2+k*(x*b+z*a),size*(cat ? .515 : .56)-k*(y*d-r*c),r*d+y*c];
@@ -180,7 +210,7 @@ async function switchMirror(opening){
     if(motion) await shade.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-in'}).finished;
     shade.style.opacity=1;
     mirrorView.classList.toggle('revealed',opening);
-    if(opening) turntable(mirrorView.querySelector('canvas'),true,game.wearing);
+    if(opening) turntable(mirrorView.querySelector('canvas'),true,equippedStyle());
     if(motion) await shade.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out'}).finished;
     if(!opening) mirrorView.close();
   } finally {
@@ -190,3 +220,46 @@ async function switchMirror(opening){
 }
 mirrorView.oncancel=e=>{e.preventDefault();switchMirror(false);};
 mirrorView.querySelector('button').onclick=()=>switchMirror(false);
+
+const mimiStyles={
+  bow:{icon:'🎀',name:'蝴蝶结'},hat:{icon:'🎩',name:'黑色礼帽'},
+  apple:{icon:'🍎',name:'苹果头套'},scarf:{icon:'🧣',name:'招财围巾'},
+  santa:{icon:'🎅',name:'圣诞帽'}
+};
+const equippedStyle=()=>game.wearing===true?'bow':game.wearing;
+const ownsStyle=id=>id==='bow'?game.ribbon:game.accessories?.includes(id);
+
+function dressMimi(title){
+  const shop=title!=='衣柜';
+  const styles=Object.keys(mimiStyles).filter(id=>shop||ownsStyle(id));
+  if(!styles.length)return modal(title,'去服装店看看有没有喜欢的配饰吧。');
+  modal(title,`<div class="mimi-fit">
+    <canvas width="400" height="400" tabindex="0" aria-label="拖动旋转咪咪"></canvas>
+    <div>${styles.map(id=>`<button data-style="${id}">${mimiStyles[id].icon} ${mimiStyles[id].name}</button>`).join('')}</div>
+    <button class="apply-fit"></button></div>${title==='服装店'?bellGuide.wardrobe(true):''}`);
+  const panel=$('.mimi-fit'), apply=panel.querySelector('.apply-fit');
+  let selected=equippedStyle()||styles[0];
+  function preview(id){
+    selected=id;
+    for(const item of panel.querySelectorAll('[data-style]')){
+      item.setAttribute('aria-pressed',item.dataset.style===id);
+      item.onclick=()=>preview(item.dataset.style);
+    }
+    turntable(panel.querySelector('canvas'),true,id);
+    apply.disabled=!ownsStyle(id)&&(game.cash<5||game.open);
+    apply.textContent=ownsStyle(id)?(equippedStyle()===id?'摘下':'戴上'):game.cash<5?'余额不足 · $5':'购买并戴上 · $5 · '+timing.costs.fashion+' 分钟';
+  }
+  preview(selected);
+  apply.onclick=()=>{
+    if(!ownsStyle(selected)){
+      if(!shop||game.open||game.cash<5||current!=='visit'||parked()[0]!=='fashion')return;
+      game.cash-=5;
+      if(selected==='bow') game.ribbon=true;
+      else (game.accessories??=[]).push(selected);
+      advanceTime(timing.costs.fashion);
+    }
+    game.wearing=equippedStyle()===selected?false:selected==='bow'?true:selected;
+    bag.close();
+    render(saveGame()?(game.wearing?'戴上了':'摘下了')+mimiStyles[selected].name:'存档不可用');
+  };
+}

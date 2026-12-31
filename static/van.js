@@ -51,7 +51,7 @@ function toolbar() {
   destination.disabled=inside && game.open;
   const location=name+(inside?'旁':'');
   return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
-    <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
+    <strong>${mimiStyles[equippedStyle()]?.icon || '📍'} ${location}</strong></div>`;
 }
 function render(message='') {
   const playing = current !== 'lobby';
@@ -308,6 +308,7 @@ document.addEventListener('click', async event => {
     case 'closet': case 'drawers': case 'bedside': return roomStorage(action);
     case 'weather': return showForecast();
     case 'interior-shop': return interiorShop();
+    case 'fitting': return dressMimi('试衣间');
     case 'mirror': return switchMirror(true);
     case 'computer':
       if (event.detail && computerContact !== control) return;

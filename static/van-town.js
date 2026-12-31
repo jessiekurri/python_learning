@@ -145,17 +145,17 @@ function showBasket() {
 const activities={
   repair:[['light','轻度维修'],['medium','中度维修'],['heavy','重度维修']],
   bank:[['bank','借款 $100'],['repay','还款 $100']],
-  fashion:[['fashion','购买蝴蝶结 $5'],['wear','换装']],
   books:[['books','阅读报纸']],
   market:[['social','与松鼠聊天'],['story','听集市故事'],['charity','参加慈善义卖']]
 };
-const activityTime=key=>key==='wear'?0:timing.costs[key==='repay'?'bank':key];
+const activityTime=key=>timing.costs[key==='repay'?'bank':key];
 function showActivities(service) {
   const key=parked()[0];
-  const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
+  if(key==='fashion') return dressMimi('服装店');
+  const intro=key==='bank'?'未还 $'+(game.debt||0):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
     button('activity',(action==='repay' && game.debt?'还款 $'+Math.min(100,game.debt):label)+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
+      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)))).join(' '));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;
@@ -169,11 +169,6 @@ function performActivity(key) {
     game.cash-=payment;game.debt-=payment;
     note='已还款 $'+payment;
   }
-  if (key==='fashion') {
-    if (game.ribbon || game.cash<5) return;
-    game.cash-=5;game.ribbon=true;
-  }
-  if (key==='wear') {game.wearing=!game.wearing; note=game.wearing?'戴上了蝴蝶结 🎀':'收起了蝴蝶结';}
   if (key==='books') note='小镇日报：今天集市有慈善义卖。';
   if (key==='social') note='🐿️ 下次记得给我留一份团子！';
   if (key==='story') note='🐿️ 第一届集市，整条街只有一辆卖糖果的房车。';

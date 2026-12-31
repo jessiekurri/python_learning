@@ -36,7 +36,7 @@
       {{face('#edb984',[(-550,220,1120),(824,220,1120),(824,220,300),(-550,220,300)])}}
       <g class="floor-shade">
         <path d="M0 925L284 822L290 842L0 1017Z"/>
-        <path d="M206 700L539 695L531 724L218 745Z"/>
+        <path d="M310 712L539 695L531 724L309 736Z"/>
         <path d="M752 692L1309 677L1336 709L751 721Z"/>
         <path d="M1332 677L1930 865L1930 907L1325 712Z"/>
         <path d="M747 728L1172 718L1163 777L729 792Z"/>
@@ -45,8 +45,13 @@
       </g>
 
       <!-- Fitting room, mirror and accessory shelves -->
-      {{box(-476,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
-      {{front(-458,-196,-192,220,1010,'#ffb5a8')}}
+      <g class="fitting-door">
+        {{box(-362,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
+        {{front(-346,-194,-193,205,1010,'#ffb5a8')}}
+        <circle cx="459" cy="497" r="13" fill="#ffdb77"/>
+        <path d="M459 497h-34" stroke-width="15" stroke-linecap="round"/>
+        <path d="M459 497h-34" stroke="#ffdb77" stroke-width="6" stroke-linecap="round"/>
+      </g>
       <g class="mirror-glass">
         {{front(-149,12,-165,180,1080,'#dc916a')}}
         {{front(-137,0,-153,168,1080,'#c7e6ec')}}
@@ -73,6 +78,7 @@
       {{box(-5,112,65,100,484,546,'#f7c895')}}
     </g>
   </svg>
+  <button class="fitting" data-act="fitting">试衣间</button>
   <button class="room-mirror" data-act="mirror">
     <span>照镜子</span>
   </button>

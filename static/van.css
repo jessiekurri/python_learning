@@ -188,25 +188,28 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 
 /* In-scene objects share feedback without moving their hit areas or shadows.
    The boutique glass is drawn behind the display, separate from its button. */
-#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,button.fitting,.fitting-door,.mirror-glass,.closet-body,button.storage-closet){
   filter:brightness(var(--object-light,1)) var(--object-shadow,);
   transform:none;
   box-shadow:none;
   -webkit-tap-highlight-color:transparent;
 }
 @media(prefers-reduced-motion:no-preference){
-  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,button.fitting,.fitting-door,.mirror-glass,.closet-body,button.storage-closet){
     transition:filter .12s ease-out;
   }
 }
 @media(hover:hover){
   #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:hover,
   #scene.bedroom:has(.storage-closet:hover) .closet-body,
-  #scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
+  #scene .boutique:has(.fitting:hover) .fitting-door,
+#scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
 }
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):focus-visible,
 #scene.bedroom:has(.storage-closet:focus-visible) .closet-body,
+#scene .boutique:has(.fitting:focus-visible) .fitting-door,
 #scene .boutique:has(.room-mirror:focus-visible) .mirror-glass{--object-light:1.17}
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:active,
 #scene.bedroom:has(.storage-closet:active) .closet-body,
+#scene .boutique:has(.fitting:active) .fitting-door,
 #scene .boutique:has(.room-mirror:active) .mirror-glass{--object-light:.88}

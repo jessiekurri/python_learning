@@ -206,15 +206,7 @@ function editInterior(editor){
 }
 
 function roomStorage(action){
-  if(action==='closet'){
-    modal('衣柜',game.ribbon?'<button id="toggle-ribbon">🎀 '+(game.wearing?'收起':'戴上')+'蝴蝶结</button>':'去服装店看看有没有喜欢的配饰吧。');
-    if(game.ribbon) $('#toggle-ribbon').onclick=()=>{
-      game.wearing=!game.wearing;
-      if(saveGame()) roomStorage(action);
-      else modal('衣柜','进度仅本次有效');
-    };
-    return;
-  }
+  if(action==='closet') return dressMimi('衣柜');
   const home=interior(),bedside=action==='bedside';
   const lines=home.owned.filter(id=>['moon','peach'].includes(id)===bedside).map(id=>{
     const location=roomNames[home.items[id]?.room] ||
