@@ -36,7 +36,7 @@
       {{face('#edb984',[(-550,220,1120),(824,220,1120),(824,220,300),(-550,220,300)])}}
       <g class="floor-shade">
         <path d="M0 925L284 822L290 842L0 1017Z"/>
-        <path d="M310 712L539 695L531 724L309 736Z"/>
+        <path d="M293 712L539 695L531 724L292 736Z"/>
         <path d="M752 692L1309 677L1336 709L751 721Z"/>
         <path d="M1332 677L1930 865L1930 907L1325 712Z"/>
         <path d="M747 728L1172 718L1163 777L729 792Z"/>
@@ -45,9 +45,11 @@
       </g>
 
       <!-- Fitting room, mirror and accessory shelves -->
+      {# Align the jamb with the cabinet edge along the same sightline. #}
+      {% set jamb = -255 * 1010 / 670 %}
       <g class="fitting-door">
-        {{box(-362,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
-        {{front(-346,-194,-193,205,1010,'#ffb5a8')}}
+        {{box(jamb,-178,-210,220,1010,1102,'#ee9995','#c57970')}}
+        {{front(jamb+16,-194,-193,205,1010,'#ffb5a8')}}
         <circle cx="459" cy="497" r="13" fill="#ffdb77"/>
         <path d="M459 497h-34" stroke-width="15" stroke-linecap="round"/>
         <path d="M459 497h-34" stroke="#ffdb77" stroke-width="6" stroke-linecap="round"/>

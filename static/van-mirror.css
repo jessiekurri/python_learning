@@ -22,7 +22,7 @@
 .bell-fit .turntable{width:min(100%,220px,38svh);aspect-ratio:1;background:radial-gradient(ellipse 42% 5% at 50% 78%,#75432742,transparent)}
 .bell-fit small,#mirror-view small{font-size:14px;color:#653d33}
 #scene .boutique button.fitting{
- left:16.4%;top:26%;width:9.8%;height:32%;translate:none;padding:0 0 3%;
+ left:15.24%;top:26%;width:11.09%;height:32%;translate:none;padding:0 0 3%;
  background:none;border:0;color:#6d3736;font-size:clamp(11px,1.7vw,19px)
 }
 #bag:has(.mimi-fit){width:min(490px,94vw);padding:14px}
