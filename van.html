@@ -195,27 +195,30 @@ html.phone-game,html.phone-game body{overflow:hidden;width:100%;height:100%;over
 
 /* In-scene objects share feedback without moving their hit areas or shadows.
    The boutique glass is drawn behind the display, separate from its button. */
-#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
+#scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,button.fitting,.fitting-door,.mirror-glass,.closet-body,button.storage-closet){
   filter:brightness(var(--object-light,1)) var(--object-shadow,);
   transform:none;
   box-shadow:none;
   -webkit-tap-highlight-color:transparent;
 }
 @media(prefers-reduced-motion:no-preference){
-  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,.mirror-glass,.closet-body,button.storage-closet){
+  #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror,button.fitting,.fitting-door,.mirror-glass,.closet-body,button.storage-closet){
     transition:filter .12s ease-out;
   }
 }
 @media(hover:hover){
   #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:hover,
   #scene.bedroom:has(.storage-closet:hover) .closet-body,
-  #scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
+  #scene .boutique:has(.fitting:hover) .fitting-door,
+#scene .boutique:has(.room-mirror:hover) .mirror-glass{--object-light:1.17}
 }
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):focus-visible,
 #scene.bedroom:has(.storage-closet:focus-visible) .closet-body,
+#scene .boutique:has(.fitting:focus-visible) .fitting-door,
 #scene .boutique:has(.room-mirror:focus-visible) .mirror-glass{--object-light:1.17}
 #scene :is(button.bed,button.computer,.nightstand button.clock-face,button.room-mirror):enabled:active,
 #scene.bedroom:has(.storage-closet:active) .closet-body,
+#scene .boutique:has(.fitting:active) .fitting-door,
 #scene .boutique:has(.room-mirror:active) .mirror-glass{--object-light:.88}
 
 </style>
@@ -1075,6 +1078,24 @@ body.still .icebox .door{transition:none}
 #bell-guide .bell-fit{padding:0;background:none}
 .bell-fit .turntable{width:min(100%,220px,38svh);aspect-ratio:1;background:radial-gradient(ellipse 42% 5% at 50% 78%,#75432742,transparent)}
 .bell-fit small,#mirror-view small{font-size:14px;color:#653d33}
+#scene .boutique button.fitting{
+ left:16.4%;top:26%;width:9.8%;height:32%;translate:none;padding:0 0 3%;
+ background:none;border:0;color:#6d3736;font-size:clamp(11px,1.7vw,19px)
+}
+#bag:has(.mimi-fit){width:min(490px,94vw);padding:14px}
+#bag:has(.mimi-fit) #bagTitle{margin:0 0 10px;line-height:36px}
+.mimi-fit{display:grid;grid-template-columns:1fr 41%;gap:10px;align-items:center}
+.mimi-fit canvas{width:100%;background:#ffe8cc;border-radius:24px;touch-action:none;cursor:grab}
+.mimi-fit div{display:grid;gap:7px}
+#inventory .mimi-fit [data-style]{background:#fffdf6;padding:5px 0;font-size:clamp(13px,2vw,16px);box-shadow:none;border-width:2px}
+#inventory .mimi-fit [aria-pressed=true]{background:#ffe3a0;border-color:#ac5a34}
+.apply-fit{grid-column:1/-1;margin-bottom:6px}
+@media(max-height:460px){
+ #bag:has(.mimi-fit){padding:6px 14px}
+ .mimi-fit canvas{max-width:166px;justify-self:center}
+ .mimi-fit div{gap:3px}
+ #inventory .mimi-fit [data-style],.apply-fit{padding:2px;font-size:13px}
+}
 
 </style>
 <style>
@@ -2128,7 +2149,7 @@ main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(
       <polygon fill="#edb984" points="174.69,695.72 1382.26,678.43 2972.41,1102.98 -1432.19,1338.48 "/>
       <g class="floor-shade">
         <path d="M0 925L284 822L290 842L0 1017Z"/>
-        <path d="M206 700L539 695L531 724L218 745Z"/>
+        <path d="M310 712L539 695L531 724L309 736Z"/>
         <path d="M752 692L1309 677L1336 709L751 721Z"/>
         <path d="M1332 677L1930 865L1930 907L1325 712Z"/>
         <path d="M747 728L1172 718L1163 777L729 792Z"/>
@@ -2137,12 +2158,17 @@ main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(
       </g>
 
       <!-- Fitting room, mirror and accessory shelves -->
-      
+      <g class="fitting-door">
+        
   <polygon fill="#c57970" points="505.47,281.37 520.55,299.17 520.55,694.02 505.47,712.66 "/>
   
-  <polygon fill="#ee9995" points="195.94,276.68 505.47,281.37 505.47,712.66 195.94,717.57 "/>
+  <polygon fill="#ee9995" points="315.97,278.5 505.47,281.37 505.47,712.66 315.97,715.67 "/>
 
-      <polygon fill="#ffb5a8" points="215.03,295.4 487.16,299.17 487.16,712.95 215.03,717.27 "/>
+        <polygon fill="#ffb5a8" points="332.65,296.02 489.19,298.2 489.19,697.85 332.65,700.17 "/>
+        <circle cx="459" cy="497" r="13" fill="#ffdb77"/>
+        <path d="M459 497h-34" stroke-width="15" stroke-linecap="round"/>
+        <path d="M459 497h-34" stroke="#ffdb77" stroke-width="6" stroke-linecap="round"/>
+      </g>
       <g class="mirror-glass">
         <polygon fill="#dc916a" points="544.64,337.67 695.1,339.35 695.1,658.53 544.64,660.36 "/>
         <polygon fill="#c7e6ec" points="555.96,349.01 684.0,350.33 684.0,647.56 555.96,649.01 "/>
@@ -2274,6 +2300,7 @@ main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(
 
     </g>
   </svg>
+  <button class="fitting" data-act="fitting">试衣间</button>
   <button class="room-mirror" data-act="mirror">
     <span>照镜子</span>
   </button>
@@ -2717,7 +2744,37 @@ function portraitMesh(cat,wear) {
     }
     for(const y of [-.39,-.64,-.89]) oval(0,y,-.51,.51,.067,.113,stripe);
     oval(0,.263,.793,.083,.054,.047,0x733d42);
-    if(wear) bow(.692,.98,.415,.267,0xf55376);
+    if(wear==='bow') bow(.692,.98,.415,.267,0xf55376);
+    if(wear==='hat'){
+      lathe([[1,0],[1,.86,.73],[1.07,.88,.75],[1.09,.56],[1.63,.62],[1.67,.58],[1.67,0]],0x302c3d);
+      lathe([[1.09,.57],[1.24,.59]],0x635d73);
+      bow(-.16,1.19,.58,.16,0x49445b);
+    }
+    if(wear==='apple'){
+      oval(0,.46,-.23,1.05,.88,.71,0xd73339);
+      for(let i=0;i<32;i++){
+        const t=i*tau/32;
+        oval(.95*Math.sin(t),.46+.77*Math.cos(t),.18+.38*Math.max(0,-Math.cos(t))**3,.145,.148,.24,i%2?0xe63b41:0xef4545,12);
+      }
+      lathe([[1.27,.065],[1.55,.05,.05,-.05],[1.55,0,0,-.05]],0x705031);
+      lathe([[1.35,0,0,.02],[1.41,.17,.07,.2],[1.51,.15,.07,.28],[1.57,0,0,.43]],0x71b54b);
+    }
+    if(wear==='scarf'){
+      for(let i=0;i<4;i++)oval(0,-.13-i*.075,0,.74,.103,.687,i%2?0xbf2035:0xd72b3d);
+      lathe([[-.87,0,0,-.4,.67],[-.81,.16,.08,-.38,.68],[-.24,.19,.1,.07,.65]],0xbd182c);
+      oval(.02,-.36,.74,.17,.24,.043,0xffc857);
+      oval(.02,-.36,.756,.14,.21,.04,0xda2432);
+      // Raised gold strokes on the lucky charm.
+      for(const [x,y,w,h] of [[-.04,-.27,.01,.075],[-.04,-.24,.04,.01],[-.04,-.29,.04,.01],[.065,-.21,.05,.01],[.08,-.24,.01,.03],[.035,-.24,.01,.03],[.065,-.28,.05,.01],[.065,-.33,.05,.01],[.025,-.30,.01,.03],[.105,-.30,.01,.03],[-.02,-.39,.04,.01],[-.055,-.44,.01,.05],[.015,-.44,.01,.05],[-.02,-.47,.01,.045],[.077,-.45,.01,.075],[.07,-.42,.05,.01],[.044,-.465,.01,.035]]){
+        oval(x,y,.796,w,h,.009,0xffdf75,8);
+      }
+    }
+    if(wear==='santa'){
+      lathe([[1.05,.68],[1.36,.48,.43,-.16],[1.58,.28,.28,-.41],[1.69,0,0,-.52]],0xd72a40);
+      lathe([[.85,.075,.075,-1.05],[1.36,.19,.18,-.83],[1.61,.23,.21,-.58],[1.69,0,0,-.52]],0xc92136);
+      oval(-1.05,.77,0,.18,.18,.18,milk);
+      lathe([[.96,0],[.96,.71,.66],[1,.78,.71],[1.13,.78,.71],[1.19,.71,.65],[1.19,0]],milk);
+    }
   } else {
     lathe([[-.72,0],[-.72,1.22],[-.65,1.3],[-.52,1.3],[-.46,1.22],[-.46,0]],0x303747,40);
     lathe([[-.48,1.08],[-.37,1.16],[-.29,1.12],[-.26,1.03],[-.02,.99],[.26,.86],[.47,.64],[.61,.32],[.64,0]],0xd2deec,40);
@@ -2766,7 +2823,7 @@ function turntable(canvas,cat,wear){
   const size=canvas.width, image=ctx.createImageData(size,size), depth=new Float32Array(size*size);
   let yaw=-.19, pitch=.12, pointer;
   function draw(){
-    const a=Math.sin(yaw), b=Math.cos(yaw), c=Math.sin(pitch), d=Math.cos(pitch), k=size*.308;
+    const a=Math.sin(yaw), b=Math.cos(yaw), c=Math.sin(pitch), d=Math.cos(pitch), k=size*(cat && wear && wear!=='bow' ? .27 : .308);
     function project([x,y,z]){
       const r=z*b-x*a;
       return [size/2+k*(x*b+z*a),size*(cat ? .515 : .56)-k*(y*d-r*c),r*d+y*c];
@@ -2845,7 +2902,7 @@ async function switchMirror(opening){
     if(motion) await shade.animate([{opacity:0},{opacity:1}],{duration:250,easing:'ease-in'}).finished;
     shade.style.opacity=1;
     mirrorView.classList.toggle('revealed',opening);
-    if(opening) turntable(mirrorView.querySelector('canvas'),true,game.wearing);
+    if(opening) turntable(mirrorView.querySelector('canvas'),true,equippedStyle());
     if(motion) await shade.animate([{opacity:1},{opacity:0}],{duration:340,easing:'ease-out'}).finished;
     if(!opening) mirrorView.close();
   } finally {
@@ -2855,6 +2912,49 @@ async function switchMirror(opening){
 }
 mirrorView.oncancel=e=>{e.preventDefault();switchMirror(false);};
 mirrorView.querySelector('button').onclick=()=>switchMirror(false);
+
+const mimiStyles={
+  bow:{icon:'🎀',name:'蝴蝶结'},hat:{icon:'🎩',name:'黑色礼帽'},
+  apple:{icon:'🍎',name:'苹果头套'},scarf:{icon:'🧣',name:'招财围巾'},
+  santa:{icon:'🎅',name:'圣诞帽'}
+};
+const equippedStyle=()=>game.wearing===true?'bow':game.wearing;
+const ownsStyle=id=>id==='bow'?game.ribbon:game.accessories?.includes(id);
+
+function dressMimi(title){
+  const shop=title!=='衣柜';
+  const styles=Object.keys(mimiStyles).filter(id=>shop||ownsStyle(id));
+  if(!styles.length)return modal(title,'去服装店看看有没有喜欢的配饰吧。');
+  modal(title,`<div class="mimi-fit">
+    <canvas width="400" height="400" tabindex="0" aria-label="拖动旋转咪咪"></canvas>
+    <div>${styles.map(id=>`<button data-style="${id}">${mimiStyles[id].icon} ${mimiStyles[id].name}</button>`).join('')}</div>
+    <button class="apply-fit"></button></div>${title==='服装店'?bellGuide.wardrobe(true):''}`);
+  const panel=$('.mimi-fit'), apply=panel.querySelector('.apply-fit');
+  let selected=equippedStyle()||styles[0];
+  function preview(id){
+    selected=id;
+    for(const item of panel.querySelectorAll('[data-style]')){
+      item.setAttribute('aria-pressed',item.dataset.style===id);
+      item.onclick=()=>preview(item.dataset.style);
+    }
+    turntable(panel.querySelector('canvas'),true,id);
+    apply.disabled=!ownsStyle(id)&&(game.cash<5||game.open);
+    apply.textContent=ownsStyle(id)?(equippedStyle()===id?'摘下':'戴上'):game.cash<5?'余额不足 · $5':'购买并戴上 · $5 · '+timing.costs.fashion+' 分钟';
+  }
+  preview(selected);
+  apply.onclick=()=>{
+    if(!ownsStyle(selected)){
+      if(!shop||game.open||game.cash<5||current!=='visit'||parked()[0]!=='fashion')return;
+      game.cash-=5;
+      if(selected==='bow') game.ribbon=true;
+      else (game.accessories??=[]).push(selected);
+      advanceTime(timing.costs.fashion);
+    }
+    game.wearing=equippedStyle()===selected?false:selected==='bow'?true:selected;
+    bag.close();
+    render(saveGame()?(game.wearing?'戴上了':'摘下了')+mimiStyles[selected].name:'存档不可用');
+  };
+}
 
 </script>
 <dialog id="rescue" aria-label="道路救援"></dialog>
@@ -3840,7 +3940,7 @@ function act(action, key) {
 // Clockwise parking spots in the same coordinate space as the illustrated road.
 const stops = [
   ['store','超市','🏪',180,153,'C245 165 311 82 450 122'],
-  ['fashion','服装店','👗',450,122,'C570 164 633 69 723 150','试戴蝴蝶结','🎀'],
+  ['fashion','服装店','👗',450,122,'C570 164 633 69 723 150','选购饰品','🎀'],
   ['repair','修车店','🔧',723,150,'C773 186 709 249 789 301','检查车况','轮胎和车灯一切正常。'],
   ['garage','改装店','🛠️',789,301,'C862 372 789 455 710 449','预览新车漆','🎨 蜜桃粉 · 奶油黄 · 薄荷绿'],
   ['fuel','加油站','⛽',710,449,'C583 444 548 505 450 478','查看油箱'],
@@ -4107,17 +4207,17 @@ function showBasket() {
 const activities={
   repair:[['light','轻度维修'],['medium','中度维修'],['heavy','重度维修']],
   bank:[['bank','借款 $100'],['repay','还款 $100']],
-  fashion:[['fashion','购买蝴蝶结 $5'],['wear','换装']],
   books:[['books','阅读报纸']],
   market:[['social','与松鼠聊天'],['story','听集市故事'],['charity','参加慈善义卖']]
 };
-const activityTime=key=>key==='wear'?0:timing.costs[key==='repay'?'bank':key];
+const activityTime=key=>timing.costs[key==='repay'?'bank':key];
 function showActivities(service) {
   const key=parked()[0];
-  const intro=key==='bank'?'未还 $'+(game.debt||0):key==='fashion'?(game.ribbon?'🎀 已拥有':'🎀 蝴蝶结'):parked()[6];
+  if(key==='fashion') return dressMimi('服装店');
+  const intro=key==='bank'?'未还 $'+(game.debt||0):parked()[6];
   modal(parked()[1],'<p>'+intro+'</p>'+activities[key].filter(([action])=>key!=='bank'||!service||action===service).map(([action,label])=>
     button('activity',(action==='repay' && game.debt?'还款 $'+Math.min(100,game.debt):label)+' · '+activityTime(action)+' 分钟',action,
-      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)) || action==='fashion'&&(game.ribbon||game.cash<5) || action==='wear'&&!game.ribbon)).join(' ')+(key==='fashion'?bellGuide.wardrobe(true):''));
+      action==='repay'&&(!game.debt||game.cash<Math.min(100,game.debt)))).join(' '));
 }
 function performActivity(key) {
   if (game.open || current!=='visit') return;
@@ -4131,11 +4231,6 @@ function performActivity(key) {
     game.cash-=payment;game.debt-=payment;
     note='已还款 $'+payment;
   }
-  if (key==='fashion') {
-    if (game.ribbon || game.cash<5) return;
-    game.cash-=5;game.ribbon=true;
-  }
-  if (key==='wear') {game.wearing=!game.wearing; note=game.wearing?'戴上了蝴蝶结 🎀':'收起了蝴蝶结';}
   if (key==='books') note='小镇日报：今天集市有慈善义卖。';
   if (key==='social') note='🐿️ 下次记得给我留一份团子！';
   if (key==='story') note='🐿️ 第一届集市，整条街只有一辆卖糖果的房车。';
@@ -5252,15 +5347,7 @@ function editInterior(editor){
 }
 
 function roomStorage(action){
-  if(action==='closet'){
-    modal('衣柜',game.ribbon?'<button id="toggle-ribbon">🎀 '+(game.wearing?'收起':'戴上')+'蝴蝶结</button>':'去服装店看看有没有喜欢的配饰吧。');
-    if(game.ribbon) $('#toggle-ribbon').onclick=()=>{
-      game.wearing=!game.wearing;
-      if(saveGame()) roomStorage(action);
-      else modal('衣柜','进度仅本次有效');
-    };
-    return;
-  }
+  if(action==='closet') return dressMimi('衣柜');
   const home=interior(),bedside=action==='bedside';
   const lines=home.owned.filter(id=>['moon','peach'].includes(id)===bedside).map(id=>{
     const location=roomNames[home.items[id]?.room] ||
@@ -5292,7 +5379,7 @@ const bellGuide=(()=>{
     outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
     lowFuel:['出行','低油量与救援','油量不足时优先前往加油站。若无法抵达，救援会收取 $'+fuelRules.rescueCost+'，耗时 '+fuelRules.rescueMinutes+' 分钟，送至加油站并补到 '+fuelRules.rescueLitres+' L。余额不足的部分记为银行欠款。','油量不足，请及时加油。'],
     fuel:['出行','加油','点闪烁的油箱查看报价，确认才扣费并加油，耗时 '+timing.costs.fuel+' 分钟。','点油箱查看油量和报价。'],
-    fashion:['出行','服装店','点试戴蝴蝶结打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点试戴蝴蝶结查看服饰。'],
+    fashion:['出行','服装店','点选购饰品打开商品柜。购买会扣钱并消耗 '+timing.costs.fashion+' 分钟，换装免费。','点选购饰品查看服饰。'],
     books:['出行','书店','可在柜台阅读当天报纸，消耗 '+timing.costs.books+' 分钟。','点柜台阅读今天的报纸。'],
     bank:['出行','银行','借款和还款每次 100 美元，分别需要 '+timing.costs.bank+' 分钟。余额足够才能还款。','在柜台查看欠款和可用操作。'],
     repair:['出行','修车','选择维修程度前先看耗时，别错过开店时间。','点检查车况选择维修项目。'],
@@ -6237,7 +6324,7 @@ function toolbar() {
   destination.disabled=inside && game.open;
   const location=name+(inside?'旁':'');
   return `<div class="controls"><button data-act="exit" aria-label="暂停并退出">×</button>
-    <strong>${game.wearing?'🎀':'📍'} ${location}</strong></div>`;
+    <strong>${mimiStyles[equippedStyle()]?.icon || '📍'} ${location}</strong></div>`;
 }
 function render(message='') {
   const playing = current !== 'lobby';
@@ -6494,6 +6581,7 @@ document.addEventListener('click', async event => {
     case 'closet': case 'drawers': case 'bedside': return roomStorage(action);
     case 'weather': return showForecast();
     case 'interior-shop': return interiorShop();
+    case 'fitting': return dressMimi('试衣间');
     case 'mirror': return switchMirror(true);
     case 'computer':
       if (event.detail && computerContact !== control) return;
