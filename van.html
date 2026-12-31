@@ -1239,6 +1239,40 @@ body:not([data-sky=sun]) .sky-disc{display:none}
 .evening .skylight{--orb-x:50%;--orb-y:50%}
 
 </style>
+<style>
+#scene .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
+#scene .intro-stage{
+  position:absolute;inset:0;z-index:90;
+  background:linear-gradient(transparent 53%,rgba(32,20,31,.26) 68%,rgba(32,20,31,.84) 78%,rgba(28,19,28,.92));
+  text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
+  font:600 clamp(14px,1.85vw,20px)/1.45 system-ui,sans-serif;
+}
+.intro-line{position:absolute;left:9%;right:9%;top:73%}
+.intro-line strong{display:block;font-size:.86em;color:#ffe2a9;letter-spacing:.08em;margin-bottom:.25em}
+#scene .intro-stage button{position:absolute;color:white;font:inherit;box-shadow:none;transform:none}
+#scene .intro-next{inset:0;background:none;border:0;display:flex;align-items:end;justify-content:end;padding:0 5% 2%}
+#scene .intro-choice{
+  bottom:31%;right:5%;padding:.4em 2.3em .4em 1.3em;
+  border:2px solid #fff5dd;border-radius:10px;background:linear-gradient(100deg,#352432ef,#372832bf);
+}
+.intro-choice::before{content:"▸";margin-right:.7em;color:#ffe197}
+#scene .intro-choice:hover{background:#573f49}
+@media(prefers-reduced-motion:no-preference){
+  .intro-line,.intro-choice{animation:intro-in .18s ease-out}
+  @keyframes intro-in{from{opacity:0;translate:0 4px}}
+}
+@media(max-height:490px){
+  .intro-line{top:auto;bottom:4%;left:6%;right:9%}
+  #scene .intro-stage{background:linear-gradient(transparent 40%,#20141fd9 72%,#20141ff0)}
+  #scene .intro-choice{bottom:40%}
+}
+#scene .intro-choice:focus-visible{outline:2px dashed #ffe197;outline-offset:-5px}
+@media(pointer:coarse){
+  #scene .intro-stage{font-size:24px}
+  #scene .intro-stage button{outline:none;-webkit-tap-highlight-color:transparent}
+}
+
+</style>
 </head>
 <body data-camper>
 <template id="bedroom">
@@ -5157,6 +5191,7 @@ function roomStorage(action){
 const bellGuide=(()=>{
   const panel=document.querySelector('#bell-guide');
   const lessons={
+    ding:['房车','认识叮叮','点击营业柜台上的叮叮，可以查看当前任务和已解锁的教程。','点击叮叮查看任务与教程。'],
     room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。闹钟只能调到当天，上床最晚睡到次日。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
     window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
@@ -5483,6 +5518,87 @@ const phoneGame = (() => {
 
 </script>
 <script>
+// Chapter 01. Only openSlot creates the checkpoint, so existing saves skip it.
+const bellIntro=(()=>{
+  const lines=[
+    ['咪咪','居然还有营业柜台？咦，台子上有个铃铛。','打量柜台'],
+    ['服务铃','呜……终于停下来了……'],
+    ['咪咪','哇啊啊？！铃铛说话了？！','表示惊讶'],
+    ['服务铃','你刚刚开得也太快了吧！我差点晕过去！'],
+    ['咪咪','你是谁啊？','询问身份'],
+    ['服务铃','我叫叮叮，是这辆房车的……呃……'],
+    ['咪咪','的什么？','追问下去'],
+    ['叮叮','想不起来了。'],
+    ['咪咪','……？','感到疑惑'],
+    ['叮叮','不过这辆房车我还是很熟悉的！要不要我带你四处看看？']
+  ];
+  function advance(){
+    const step=game.bellIntro;
+    if(step==='ring') game.bellIntro=1;
+    else if(step===0) game.bellIntro='ring';
+    else if(step===lines.length-1){
+      delete game.bellIntro;
+      bellGuide.finish('window');
+      bellGuide.learn('ding');
+      saveGame();
+      return render('点击叮叮，查看当前任务和已解锁的教程。');
+    } else game.bellIntro++;
+    saveGame();
+    show();
+  }
+  function show(){
+    const step=current==='lobby'?null:game?.bellIntro;
+    $('main header').inert=step!=null;
+    if(step==null) return false;
+    const turn=step==='turn', ring=step==='ring';
+    scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
+    scene.querySelector('.intro-stage')?.remove();
+    scene.querySelector('.intro-target')?.classList.remove('intro-target');
+    for(const el of scene.querySelectorAll('button,[tabindex]')){
+      el.inert=!(turn && el.matches('.turn') || ring && el.matches('[data-act=bell]'));
+    }
+    const footer=$('footer');
+    if(turn){
+      footer.textContent=matchMedia('(pointer:coarse),(max-width:650px)').matches
+        ?'左右滑动画面切换房车区域。现在向右滑去营业窗口。'
+        :'左右滑动或点击箭头切换房车区域。向右滑或点左侧箭头去营业窗口。';
+      scene.querySelector('.turn')?.classList.add('intro-target');
+      return true;
+    }
+    if(ring){
+      footer.textContent='点击柜台上的服务铃。';
+      const bell=scene.querySelector('[data-act=bell]');
+      bell.classList.add('intro-target');
+      bell.focus({preventScroll:true});
+      return true;
+    }
+    // Keep the previous speaker visible until the player chooses Mimi’s reply.
+    const choice=lines[step+1]?.[2];
+    const [speaker,text]=lines[step]||[];
+    footer.textContent=choice?'选择咪咪的回应':'点击对话继续';
+    const stage=document.createElement('div');
+    stage.className='intro-stage';
+    stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
+      (choice?'<button class="intro-choice">'+choice+'</button>':'<button class="intro-next" aria-label="继续对话">▾</button>');
+    scene.append(stage);
+    const action=stage.querySelector('button');
+    action.onclick=advance;
+    action.focus({preventScroll:true});
+    return true;
+  }
+  function enter(){
+    if(current==='window' && game.bellIntro==='turn'){
+      game.bellIntro=-1;
+      bellGuide.learn('room');
+      saveGame();
+    }
+    return show();
+  }
+  return {enter,advance};
+})();
+
+</script>
+<script>
 const $ = selector => document.querySelector(selector);
 const scene = $('#scene');
 const bag = $('#bag');
@@ -5592,7 +5708,7 @@ function render(message='') {
   }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
-  const tip=bellGuide.notice();
+  const tip=game?.bellIntro!=null?'':bellGuide.notice();
   const camper = scene.querySelector('.studio canvas');
   if (camper) mountCamper(camper);
   if (rooms.includes(current)) {
@@ -5604,6 +5720,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
+  if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
@@ -5693,11 +5810,10 @@ function openSlot(slot, creating, name='') {
   if (selected.finished) return modal('已通关','已完成 99 天经营。');
   if (phoneGame.enter(slot,creating,name)) return;
   activeSlot = slot;
-  if (creating) selected.name=name;
+  if (creating) { selected.name=name; selected.bellIntro='turn'; }
   game = selected;
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
-  current = 'bedroom';
-  if (creating) return wakeUp();
+  current = selected.bellIntro==='turn'?'cockpit':selected.bellIntro!=null?'window':'bedroom';
   if (stranded()) return rescueVan();
   saveGame();
   render();
@@ -5750,7 +5866,7 @@ document.addEventListener('click', async event => {
     case 'rename': case 'rename-new': return nameSlot(Number(key),false,action==='rename-new');
     case 'resume': return openSlot(Number(key),false);
     case 'drive': return requestTrip(key,control.closest('#town-app') || scene);
-    case 'bell': return bellGuide.open();
+    case 'bell': return game.bellIntro==='ring'?bellIntro.advance():bellGuide.open();
     case 'buy-bell': return bellGuide.buy(key);
     case 'restock': return addToBasket();
     case 'buy': return addToBasket(key);
@@ -5966,7 +6082,7 @@ async function wakeUp(minutes) {
 </script>
 <script>
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => !scene.closest('main').inert && (rooms.includes(current) || current==='store');
+const canSwipe = () => (game?.bellIntro==null || game.bellIntro==='turn') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
