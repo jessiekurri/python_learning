@@ -112,7 +112,11 @@ const vanStory=(()=>{
       const dishes=game.queue[0].items.map(i=>recipes[i][1]);
       script[0][1]='你好！我想要一份'+dishes.join('和一份')+'。';
     }
-    const host=id==='clock'||id==='evening'?restPicker:scene;
+    const host=id==='evening'?night:id==='clock'?restPicker:scene;
+    if(host===night && !night.open){
+      restPicker.close();
+      night.showModal();
+    }
     highlight(script[index]?.[3]);
     // Leave the pause control available, and preserve already-inert drawers and map layers.
     for(const el of [...host.children,$('main header')]){
@@ -149,7 +153,12 @@ const vanStory=(()=>{
       failure:'trash',customer:'orders',group:'patience',clock:'clock'};
     if(lesson[id])bellGuide.learn(lesson[id]);
     if(id==='clock'){ $('footer').textContent='拨动指针，选好起床时间再确认。'; return; }
-    if(id==='evening')return confirmRest();
+    if(id==='evening'){
+      const minutes=wakeTarget(s.wake)-game.time;
+      delete s.wake;
+      s.usedClock=true;
+      return wakeUp(minutes);
+    }
     if(id==='prepare' && !game.open && game.time<shift().open){
       modal('营业准备',stockPlan());
     }
@@ -274,10 +283,7 @@ const vanStory=(()=>{
       return false;
     }
     if(s.talk){
-      if(['clock','evening'].includes(s.talk.id) && !restPicker.open){
-        showRest(true);
-        if(s.wake)previewRest(s.wake);
-      }
+      if(s.talk.id==='clock' && !restPicker.open)showRest(true);
       draw();
       return true;
     }

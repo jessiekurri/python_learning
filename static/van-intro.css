@@ -1,5 +1,5 @@
-:is(#scene,#rest-picker) .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
-:is(#scene,#rest-picker) .intro-stage{
+:is(#scene,#rest-picker,#night) .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
+:is(#scene,#rest-picker,#night) .intro-stage{
   position:absolute;inset:0;z-index:90;
   background:linear-gradient(transparent 71%,#231b25b8 71%);
   text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
@@ -7,27 +7,27 @@
 }
 .intro-line{position:absolute;left:9%;right:9%;top:73%}
 .intro-line strong{display:block;font-size:.86em;color:#ffe2a9;letter-spacing:.08em;margin-bottom:.25em}
-:is(#scene,#rest-picker) .intro-stage button{position:absolute;color:white;font:inherit;box-shadow:none;transform:none}
-:is(#scene,#rest-picker) .intro-next{inset:0;background:none;border:0;display:flex;align-items:end;justify-content:end;padding:0 5% 2%}
-:is(#scene,#rest-picker) .intro-choice{
+:is(#scene,#rest-picker,#night) .intro-stage button{position:absolute;color:white;font:inherit;box-shadow:none;transform:none}
+:is(#scene,#rest-picker,#night) .intro-next{inset:0;background:none;border:0;display:flex;align-items:end;justify-content:end;padding:0 5% 2%}
+:is(#scene,#rest-picker,#night) .intro-choice{
   bottom:31%;right:5%;padding:.4em 2.3em .4em 1.3em;
   border:2px solid #fff5dd;border-radius:0;background:#352432ee;
 }
 .intro-choice::before{content:"▸";margin-right:.7em;color:#ffe197}
-:is(#scene,#rest-picker) .intro-choice:hover{background:#573f49}
+:is(#scene,#rest-picker,#night) .intro-choice:hover{background:#573f49}
 @media(prefers-reduced-motion:no-preference){
   .intro-line,.intro-choice{animation:intro-in .18s ease-out}
   @keyframes intro-in{from{opacity:0;translate:0 4px}}
 }
 @media(max-height:490px){
   .intro-line{top:auto;bottom:4%;left:6%;right:9%}
-  :is(#scene,#rest-picker) .intro-stage{background:linear-gradient(transparent 64%,#231b25b8 64%)}
-  :is(#scene,#rest-picker) .intro-choice{bottom:40%}
+  :is(#scene,#rest-picker,#night) .intro-stage{background:linear-gradient(transparent 64%,#231b25b8 64%)}
+  :is(#scene,#rest-picker,#night) .intro-choice{bottom:40%}
 }
-:is(#scene,#rest-picker) .intro-choice:focus-visible{outline:2px dashed #ffe197;outline-offset:-5px}
+:is(#scene,#rest-picker,#night) .intro-choice:focus-visible{outline:2px dashed #ffe197;outline-offset:-5px}
 @media(pointer:coarse){
-  :is(#scene,#rest-picker) .intro-stage{font-size:24px}
-  :is(#scene,#rest-picker) .intro-stage button{outline:none;-webkit-tap-highlight-color:transparent}
+  :is(#scene,#rest-picker,#night) .intro-stage{font-size:24px}
+  :is(#scene,#rest-picker,#night) .intro-stage button{outline:none;-webkit-tap-highlight-color:transparent}
 }
 
 main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shadow(0 0 7px #ffad24)}

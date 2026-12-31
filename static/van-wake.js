@@ -1,6 +1,6 @@
 const night = $('#night');
 night.addEventListener('cancel', event => {
-  if (night.classList.contains('waking')) event.preventDefault();
+  if (night.classList.contains('waking') || vanStory.active()) event.preventDefault();
 });
 
 const restPicker=$('#rest-picker');
