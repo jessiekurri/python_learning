@@ -1,7 +1,7 @@
 // Chapter 01. Only openSlot creates the checkpoint, so existing saves skip it.
 const bellIntro=(()=>{
   const lines=[
-    ['咪咪','居然还有营业柜台？咦，台子上有个铃铛。','打量柜台'],
+    ['咪咪','居然还有营业柜台？咦，台子上有个铃铛。'],
     ['服务铃','呜……终于停下来了……'],
     ['咪咪','哇啊啊？！铃铛说话了？！','表示惊讶'],
     ['服务铃','你刚刚开得也太快了吧！我差点晕过去！'],
@@ -107,8 +107,8 @@ const bellIntro=(()=>{
     return true;
   }
   function enter(){
-    if(current==='window' && game.bellIntro==='turn'){
-      game.bellIntro=-1;
+    if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
+      game.bellIntro=0;
       bellGuide.learn('room');
       saveGame();
     }

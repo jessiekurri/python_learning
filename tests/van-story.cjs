@@ -36,7 +36,7 @@ const assert=require('node:assert/strict');
    };
    await blocked('[data-act=computer]','.turn.next',/营业柜台/);
    await click('#scene .turn');
-   for(let i=0;i<12;i++)await click('.intro-stage button,.call-bell.intro-target');
+   for(let i=0;i<12 && await f.evaluate(()=>game.bellIntro!=null);i++)await click('.intro-stage button,.call-bell.intro-target');
    await read('status');
    await blocked('.turn.next','[data-act=bag]',/背包/);
    await act('bag');
