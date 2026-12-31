@@ -5003,6 +5003,16 @@ function showForecast(){
     <small>第 1 天入春，26 天入夏，51 天入秋，76 天入冬。</small>`);
   saveGame();
 }
+// Share one timeline even when a room is cloned for a fade or a hidden skylight opens.
+let flightStart;
+document.addEventListener('animationstart',event=>{
+  if(event.animationName!=='sky-cross' || !event.target.matches('.sky-bird:first-child')) return;
+  flightStart ??= document.timeline.currentTime;
+  for(const animation of event.target.parentElement.getAnimations({subtree:true})){
+    animation.startTime=flightStart;
+  }
+});
+
 function addWeather(root){
   const {sky}=forecast(game);
   if(sky==='sun'){
