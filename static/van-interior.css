@@ -167,7 +167,7 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 }
 .sky-bird{
   position:absolute;left:0;top:30%;width:clamp(10px,4%,23px);aspect-ratio:2;
-  color:#544656;animation:sky-cross 18s linear infinite;
+  color:#788ca4;animation:sky-cross 18s linear infinite backwards;
 }
 .sky-bird + .sky-bird{margin-top:-.65em;scale:.76;transform-origin:left;animation-delay:.68s}
 .sky-bird::before,.sky-bird::after{
@@ -178,9 +178,9 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 .sky-bird::after{scale:-1 1}
 .sky-bird + .sky-bird::before,.sky-bird + .sky-bird::after{animation-duration:.29s}
 @keyframes sky-cross{
-  0%,5%{left:0;transform:translateX(-140%)}
+  0%,5%{left:-30px}
   5%{translate:0 0}
   20%{translate:0 -75%}
-  39%,100%{left:100%;transform:translateX(10%)}
+  39%,100%{left:calc(100% + 30px);translate:0 0}
 }
 @keyframes sky-flap{from{transform:rotate(12deg)}to{transform:rotate(-62deg)}}
