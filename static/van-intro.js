@@ -44,10 +44,21 @@ const bellIntro=(()=>{
     }
     const footer=$('footer');
     if(turn){
-      footer.textContent=matchMedia('(pointer:coarse),(max-width:650px)').matches
-        ?'左右滑动画面切换房车区域。现在向右滑去营业窗口。'
-        :'左右滑动或点击箭头切换房车区域。向右滑或点左侧箭头去营业窗口。';
-      scene.querySelector('.turn')?.classList.add('intro-target');
+      footer.textContent='';
+      const arrow=scene.querySelector('.turn.next');
+      const cue=()=>{
+        if(!arrow?.isConnected || current!=='bedroom' || game.bellIntro!=='turn')return;
+        const sound=document.createElement('div');
+        sound.className='intro-chime';
+        sound.setAttribute('role','status');
+        sound.textContent='叮叮！';
+        scene.append(sound);
+        arrow.classList.add('intro-target');
+        footer.textContent='向左滑动或点击右侧箭头，去营业柜台看看。';
+      };
+      const schedule=()=>setTimeout(cue,2400);
+      if(night.open)night.addEventListener('close',schedule,{once:true});
+      else schedule();
       return true;
     }
     if(ring){

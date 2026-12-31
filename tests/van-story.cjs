@@ -12,7 +12,7 @@ const assert=require('node:assert/strict');
    await p.goto(process.argv[2]+(mobile?'#normal':''));
    await p.evaluate(()=>openSlot(1,true,'第一天'));
    const f=mobile?await (await p.waitForSelector('#phone-game')).contentFrame():p;
-   await f.waitForSelector('#scene.cockpit');
+   await f.waitForSelector('#scene.bedroom');
    const click=sel=>f.locator(sel).first().evaluate(el=>{
      if(el.disabled || el.closest('[inert]'))throw Error('Blocked: '+el.outerHTML.slice(0,100));
      el.click();

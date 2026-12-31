@@ -213,9 +213,10 @@ function openSlot(slot, creating, name='') {
   if (creating) { selected.name=name; selected.stop='repair'; selected.bellIntro='turn'; }
   game = selected;
   try { localStorage.setItem(saveKey('last'), String(slot)); } catch { /* Optional preference. */ }
-  current = selected.bellIntro==='turn'?'cockpit':selected.bellIntro!=null?'window':'bedroom';
+  current = selected.bellIntro==='turn'?'bedroom':selected.bellIntro!=null?'window':'bedroom';
   if(game.story?.talk) current=game.story.talk.room;
   else if(game.story && !game.story.complete) current=game.story.room || 'window';
+  if (creating) return wakeUp();
   if (stranded()) return rescueVan();
   saveGame();
   render();
