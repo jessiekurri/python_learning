@@ -1,7 +1,7 @@
 :is(#scene,#rest-picker) .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
 :is(#scene,#rest-picker) .intro-stage{
   position:absolute;inset:0;z-index:90;
-  background:linear-gradient(transparent 71%,#231b25ce 71%);
+  background:linear-gradient(transparent 71%,#231b25b8 71%);
   text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
   font:600 clamp(14px,1.85vw,20px)/1.45 system-ui,sans-serif;
 }
@@ -21,7 +21,7 @@
 }
 @media(max-height:490px){
   .intro-line{top:auto;bottom:4%;left:6%;right:9%}
-  :is(#scene,#rest-picker) .intro-stage{background:linear-gradient(transparent 64%,#231b25ce 64%)}
+  :is(#scene,#rest-picker) .intro-stage{background:linear-gradient(transparent 64%,#231b25b8 64%)}
   :is(#scene,#rest-picker) .intro-choice{bottom:40%}
 }
 :is(#scene,#rest-picker) .intro-choice:focus-visible{outline:2px dashed #ffe197;outline-offset:-5px}
