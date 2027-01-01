@@ -6142,6 +6142,8 @@ const vanStory=(()=>{
     highlight();
     afterMotion(animation);
   }
+  // Selling out early also advances the clock to closing time.
+  const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);
   function enter(){
     const s=state();
     if(!s){
@@ -6150,6 +6152,11 @@ const vanStory=(()=>{
     }
     // Resume saves made during shortened or removed scenes.
     if(s.talk && !chapters[s.talk.id])delete s.talk;
+    if(!s.complete && !firstShiftOver() && ['bedroom','clock','evening'].includes(s.talk?.id)){
+      delete s.talk;
+      delete s.wake;
+      saveGame();
+    }
     if(s.talk){
       const script=chapters[s.talk.id];
       s.talk.index=Math.max(script[0][2]?-1:0,Math.min(s.talk.index,script.length-1));
@@ -6187,7 +6194,7 @@ const vanStory=(()=>{
       if(read('prepare') && game.queue.length && start('customer'))return true;
       if(read('customer') && game.queue.length>1 && start('group'))return true;
     }
-    if(current==='bedroom' && done('serve') && start('bedroom'))return true;
+    if(!s.complete && current==='bedroom' && firstShiftOver() && start('bedroom'))return true;
     if(s.complete)return false;
     if(checkComplete())return true;
     return guide();
@@ -6227,7 +6234,7 @@ const vanStory=(()=>{
       return step('.turn.prev','向右滑动或点左侧箭头，回营业窗口。');
     }
     if(current==='bedroom'){
-      if(!bellGuide.data().done.includes('serve') && game.time<shift().close)return step('.turn.next','向左滑动或点右侧箭头，回营业窗口。');
+      if(!firstShiftOver())return step('.turn.next','向左滑动或点右侧箭头，回营业窗口。');
       return step('.bed','点击床上的「睡觉」，拨动指针睡到明天。','.bed,[data-act=sleep]');
     }
     if(current!=='window')return;
@@ -6235,8 +6242,10 @@ const vanStory=(()=>{
     if(!s.inventory)return step('.icebox .door','点冰箱查看冷藏食材。','[data-act=fridge]');
     if(game.made===-1)return step('[data-act=trash]','点垃圾桶丢弃失败的料理。');
     const kitchen='[data-act=add],[data-act=undo],[data-act=fridge],[data-act=make],[data-act=crush],[data-act=plate],[data-act=trash]';
-    if(bellGuide.data().done.includes('serve') || game.time>=shift().close)
+    if(game.time>=shift().close)
       return step('.turn.prev','向右滑动或点左侧箭头，去卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
+    if(game.open && bellGuide.data().done.includes('serve'))
+      return step('[data-act=serve]','继续接待顾客，打烊后回卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
     const hasDish=game.made!==null || game.plates.some(i=>i!==null);
     if(!game.open && !hasDish && !recipes.some(r=>canMake(game.stock,r[3])))
       return step('[data-act=supplies]','食材不够了，点「去超市」补货。');
@@ -6262,8 +6271,10 @@ const vanStory=(()=>{
     if(busyMarket?.isConnected)return false;
     const rule=instruction();
     if(!rule || control?.matches(rule.allowed))return true;
-    point(rule.target,rule.text);
-    for(const el of [$('footer'),document.querySelector(rule.target)]){
+    const earlyBed=current==='bedroom' && control?.matches('[data-act=rest]') && !firstShiftOver();
+    if(earlyBed)$('footer').textContent='现在还不能睡觉哦';
+    else point(rule.target,rule.text);
+    for(const el of [$('footer'),earlyBed?control:document.querySelector(rule.target)]){
       if(!el)continue;
       if(el.getAnimations().some(a=>a.id==='tutorial-nudge'))continue;
       el.animate([0,-4,4,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),
