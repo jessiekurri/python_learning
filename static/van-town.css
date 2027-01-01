@@ -69,7 +69,7 @@
 .evening .scenery svg>path:nth-of-type(2){fill:#2c3754}
 .evening .scenery svg>path:nth-of-type(3){fill:#344c53}
 .evening .garland{color:#ffbf48;text-shadow:0 0 8px orange}
-.evening .outside,.evening .street{background:radial-gradient(#fff9 1px,transparent 2px) 0 0/68px 63px,linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
+.evening .outside,.evening .street{background:var(--starlight,none),linear-gradient(#151b42,#4d5079 70%,#345254 70%)}
 .evening .guest{color:white}
 .evening .showcase span{background-color:#ffecac;box-shadow:0 0 20px #ffe98c}
 .evening .map > svg{filter:brightness(.62) hue-rotate(36deg) saturate(.8)}

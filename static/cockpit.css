@@ -1,7 +1,7 @@
 .cockpit{background:#624240;isolation:isolate}
 .windshield{position:absolute;inset:0 0 38%;overflow:hidden;background:linear-gradient(var(--sky-top),var(--sky-bottom) 70%);border:clamp(9px,2vw,20px) solid #956250;border-bottom:0;border-radius:15% 15% 0 0/32% 32% 0 0;box-shadow:inset 0 0 0 6px #483e4b}
 .windshield svg{position:absolute;inset:5px;width:calc(100% - 10px);height:100%}
-.evening .windshield{background:linear-gradient(#151b42,#4d5079 70%)}
+.evening .windshield{background:var(--starlight,none),linear-gradient(#151b42,#4d5079 70%)}
 .evening .windshield svg>path:first-of-type{fill:#2c3754}
 .evening .windshield svg>path:nth-of-type(2){fill:#344c53}
 .evening .windshield svg>:is(g,path:nth-of-type(n+3)){filter:brightness(.53) hue-rotate(28deg)}

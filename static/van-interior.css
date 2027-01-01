@@ -184,3 +184,17 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
   39%,100%{left:calc(100% + 30px);translate:0 0}
 }
 @keyframes sky-flap{from{transform:rotate(12deg)}to{transform:rotate(-62deg)}}
+
+/* Single sky-sized layer, with no tiled pattern or stars below the horizon. */
+.evening[data-sky=sun] :is(.outside,.street,.windshield,.skylight){
+ --starlight:radial-gradient(circle at 6% 34%,#fff9 1px,transparent 1.7px),
+  radial-gradient(circle at 13% 13%,#fffbd9 1.4px,transparent 2px),
+  radial-gradient(circle at 21% 49%,#ffeabaab 1px,transparent 1.8px),
+  radial-gradient(circle at 29% 26%,#fff9 1px,transparent 1.5px),
+  radial-gradient(circle at 38% 39%,#fff7dc 1.3px,transparent 2px),
+  radial-gradient(circle at 55% 18%,#fffb 1px,transparent 1.6px),
+  radial-gradient(circle at 64% 47%,#fff9 1px,transparent 1.5px),
+  radial-gradient(circle at 73% 28%,#fffbd9 1.4px,transparent 2px),
+  radial-gradient(circle at 89% 16%,#fff8 1px,transparent 1.6px),
+  radial-gradient(circle at 95% 42%,#fffc 1px,transparent 1.8px);
+}

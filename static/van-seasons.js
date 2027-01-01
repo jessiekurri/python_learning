@@ -40,9 +40,11 @@ function showForecast(){
 }
 // Share one timeline even when a room is cloned for a fade or a hidden skylight opens.
 let flightStart;
+document.addEventListener('shopexit',()=>{flightStart=undefined;});
 document.addEventListener('animationstart',event=>{
   if(event.animationName!=='sky-cross' || !event.target.matches('.sky-bird:first-child')) return;
-  flightStart ??= document.timeline.currentTime;
+  // Allow the first view to settle before the birds enter from offscreen.
+  flightStart ??= document.timeline.currentTime+10500;
   for(const animation of event.target.parentElement.getAnimations({subtree:true})){
     animation.startTime=flightStart;
   }
