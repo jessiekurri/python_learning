@@ -27,7 +27,7 @@ function counter() {
 
 function supermarket() {
   const [name,subtitle,keys] = aisles[aisle];
-  return `<div class="market bay${aisle}">
+  return `<div class="market bay${aisle}${game.story && !game.story.read.includes('paid')?' guided-market':''}">
     <div class="aisle-tabs">${aisles.map(([label],i)=>button('aisle',label,i,i===aisle)).join('')}</div>
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{

@@ -158,7 +158,7 @@ const vanStory=(()=>{
     saveGame();
     finish(id,direct);
     // Keep the last line during a handoff. End ordinary reading only at a real break.
-    if(active() || id==='offer')return;
+    if(active() || id==='offer' || shopping())return;
     if(!direct)bellIntro.fadeDialogue();
     else scene.removeAttribute('data-dialogue');
   }

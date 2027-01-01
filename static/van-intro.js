@@ -105,7 +105,7 @@ const bellIntro=(()=>{
     if(!stage.isConnected)return;
     stage.classList.add('waiting');
     stage.classList.remove('has-action');
-    action.onclick=e=>{e.stopPropagation();leaveDialogue();};
+    action.onclick=e=>{e.stopPropagation();fadeDialogue();};
   }
   let fadeOut;
   function fadeDialogue(){
@@ -129,15 +129,42 @@ const bellIntro=(()=>{
     stage.remove();
     activeHost=null;
   }
+  const line=stage.querySelector('.intro-line');
+  function setLine(host,speaker,text){
+    const name=line.querySelector('strong'), words=line.querySelector('div');
+    if(name.textContent===speaker && words.textContent===text)return;
+    stage.querySelector('.previous-line')?.remove();
+    const opacity=getComputedStyle(line).opacity;
+    line.getAnimations().forEach(animation=>animation.cancel());
+    if(stage.parentElement===host && !document.body.classList.contains('still') &&
+       !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const old=line.cloneNode(true);
+      old.className='previous-line';
+      old.removeAttribute('aria-live');
+      old.setAttribute('aria-hidden','true');
+      stage.prepend(old);
+      old.animate([{opacity},{opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'})
+        .onfinish=()=>old.remove();
+      line.animate([{opacity:0},{opacity:1}],{delay:105,duration:175,easing:'ease-out',fill:'backwards'});
+    }
+    name.textContent=speaker;
+    words.textContent=text;
+  }
   function dialogue(script,step,next,host=scene){
     cancelFade();
     const [speaker,text]=script[step];
     $('footer').textContent='点击对话继续';
-    stage.className='intro-stage';
-    stage.querySelector('strong').textContent=speaker;
-    stage.querySelector('.intro-line div').textContent=text;
+    stage.className='intro-stage'+(stage.parentElement===host && stage.classList.contains('above')?' above':'');
+    setLine(host,speaker,text);
     if(stage.parentElement!==host)host.append(stage);
 
+    if(host===scene && current!=='store'){
+      const target=scene.querySelector('.story-focus[data-act]');
+      if(target){
+        const bounds=scene.getBoundingClientRect();
+        stage.classList.toggle('above',target.getBoundingClientRect().bottom>bounds.top+bounds.height*0.64);
+      }
+    }
     enterDialogue(host,stage);
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});

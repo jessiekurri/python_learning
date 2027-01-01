@@ -80,6 +80,18 @@ const assert=require('node:assert/strict');
    await click('#scene [data-act=drive][data-key=store]');
    await click('.confirm-trip');
    const bell=f.locator('[data-act=restock]');
+   const checkShelf=async()=>{
+     const layout=await f.evaluate(()=>{
+       const bounds=scene.getBoundingClientRect();
+       return [...scene.querySelectorAll('.market button')].every(el=>{
+         const r=el.getBoundingClientRect();
+         return r.top>=bounds.top && r.bottom<bounds.top+bounds.height*.75 && r.left>=bounds.left && r.right<=bounds.right;
+       });
+     });
+     assert.ok(layout,'shelf controls outside the shopping area');
+   };
+   await checkShelf();
+   const marketPanel=await f.locator('.intro-stage').elementHandle();
    if(mobile)await direct('[data-act=buy][data-key=milk]');else{
      await read('store');
      if(!mobile)await p.emulateMedia({reducedMotion:'no-preference'});
@@ -92,6 +104,7 @@ const assert=require('node:assert/strict');
      await blocked('#destination','[data-act=aisle][data-key="1"]',/水果/);
      await click('[data-act=aisle][data-key="1"]');
    }
+   assert.ok(await marketPanel.evaluate(el=>el.isConnected));
    await blocked('[data-act=basket]','[data-act=buy][data-key=berry]',/草莓/);
    await click('[data-act=buy][data-key=berry]');
    await f.waitForFunction(()=>game.story.talk?.id==='offer');
@@ -101,9 +114,21 @@ const assert=require('node:assert/strict');
      assert.equal(await p.evaluate(()=>aisle),1);
    }
    assert.equal(await bell.isVisible(),false);
+   if(!mobile){
+     await click('.intro-stage button');
+     assert.ok(await f.evaluate(()=>scene.querySelector('.intro-line').getAnimations().length>0 &&
+       scene.querySelectorAll('.previous-line').length===1));
+   }
    await read('offer');
    assert.ok(await bell.isVisible());
    if(!mobile)assert.ok(await bell.locator('.bell-model').evaluate(el=>el.getAnimations().length>0));
+   await f.waitForFunction(()=>game.story.talk?.id==='assist');
+   await checkShelf();
+   await f.locator('.previous-line').waitFor({state:'detached',timeout:1000});
+   if(process.env.PREVIEW){
+     await p.waitForTimeout(320);
+     await p.screenshot({path:'/tmp/shop-stage-'+mobile+'.png'});
+   }
    if(mobile)await read('assist');
    const before=await f.evaluate(()=>({cash:game.cash,basket:game.basket}));
    if(mobile)await act('restock');else await direct('[data-act=restock]');
