@@ -46,10 +46,10 @@ const assert=require('node:assert/strict');
       await click('#scene .call-bell');
       assert.ok(await f.locator('#scene .bell-model canvas').isVisible());
       assert.match(await f.locator('.intro-line').innerText(),/终于停下来了/);
-      assert.equal(await f.locator('.intro-choice').innerText(),'表示惊讶');
+      assert.equal(await f.locator('.intro-choice').count(),0);
       await p.waitForTimeout(350);
       if(process.env.PREVIEW)await p.screenshot({path:'/tmp/intro-'+mobile+'.png'});
-      await click('.intro-choice');
+      await click('.intro-next');
       assert.match(await f.locator('.intro-line').innerText(),/铃铛说话了/);
       assert.equal(await f.locator('.intro-choice').count(),0);
       if(!mobile){
@@ -58,7 +58,7 @@ const assert=require('node:assert/strict');
         assert.match(await p.locator('.intro-line').innerText(),/铃铛说话了/);
       }
       for(const who of ['服务铃','咪咪','服务铃','叮叮']){
-        await click(who==='咪咪'?'.intro-choice':'.intro-next');
+        await click('.intro-next');
         assert.equal(await f.locator('.intro-line strong').innerText(),who);
       }
       await click('.intro-next');

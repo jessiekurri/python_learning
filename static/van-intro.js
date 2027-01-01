@@ -3,9 +3,9 @@ const bellIntro=(()=>{
   const lines=[
     ['咪咪','刚刚是什么声音？咦，这个铃之前在这里吗？'],
     ['服务铃','呜……终于停下来了……'],
-    ['咪咪','哇啊啊？！铃铛说话了？！','表示惊讶'],
+    ['咪咪','哇啊啊？！铃铛说话了？！'],
     ['服务铃','你刚刚开得也太快了吧！我差点晕过去！'],
-    ['咪咪','你是谁啊？','询问身份'],
+    ['咪咪','你是谁啊？'],
     ['服务铃','我叫叮叮，是这辆房车的……呃……我忘了！'],
     ['叮叮','不过这辆房车我还是很熟悉的！要不要我带你四处看看？']
   ];
@@ -100,14 +100,12 @@ const bellIntro=(()=>{
   function dialogue(script,step,next,host=scene){
     const footer=$('footer');
     host.querySelector('.intro-stage')?.remove();
-    // Keep the previous speaker visible until the player chooses Mimi’s reply.
-    const choice=script[step+1]?.[2];
     const [speaker,text]=script[step]||[];
-    footer.textContent=choice?'选择咪咪的回应':'点击对话继续';
+    footer.textContent='点击对话继续';
     const stage=document.createElement('div');
     stage.className='intro-stage';
     stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
-      (choice?'<button class="intro-choice">'+choice+'</button>':'<button class="intro-next" aria-label="继续对话">▾</button>');
+      '<button class="intro-next" aria-label="继续对话">▾</button>';
     host.append(stage);
     enterDialogue(host,stage);
     const action=stage.querySelector('button');

@@ -1,7 +1,7 @@
-// A choice belongs to the following Mimi line. Checkpoints store only a scene key and line number.
+// Checkpoints store only a scene key and line number.
 const vanStory=(()=>{
-  const ding=(text,target)=>['叮叮',text,null,target];
-  const mimi=(choice,text)=>['咪咪',text,choice];
+  const ding=(text,target)=>['叮叮',text,target];
+  const mimi=text=>['咪咪',text];
   const chapters={
     status:[
       ding('对了！先看看上面的信息吧！','.hud'),
@@ -9,9 +9,9 @@ const vanStory=(()=>{
       ding('有什么随身物品的话，可以在背包里找到！','[data-act=bag]')
     ],
     goal:[
-      mimi('担心修车费','看来得找个地方修车了……可是我没有带钱。'),
+      mimi('看来得找个地方修车了……可是我没有带钱。'),
       ding('你看看这里！厨房、冰箱、营业柜台，一样都不少呢。如果你会做甜品的话，我们可以试试呢！'),
-      mimi('恍然大悟','我之前怎么没想到！烘焙可是我最擅长的事情！'),
+      mimi('我之前怎么没想到！烘焙可是我最擅长的事情！'),
       ding('那就这么决定啦！先赚点修车的钱吧！')
     ],
     cockpit:[
@@ -23,25 +23,25 @@ const vanStory=(()=>{
     store:[ding('这里的食材挺充足的……第一杯就做草莓奶昔吧！先拿一盒牛奶。','[data-act=buy][data-key=milk]')],
     fruit:[ding('现在去『水果区』拿上草莓吧！','[data-act=aisle][data-key="1"]')],
     offer:[
-      mimi('想再拿一点','唔……好像不太够，我回去再拿一点……'),
+      mimi('唔……好像不太够，我回去再拿一点……'),
       ding('但这样好像太麻烦了……我来帮你吧！')
     ],
     assist:[ding('点我一下！我记得你要买什么，也记得你已经拿了什么。','[data-act=restock]')],
     basket:[
-      mimi('感到惊喜','咦？这么快就拿齐啦？'),
+      mimi('咦？这么快就拿齐啦？'),
       ding('那当然！不过我可没法帮你付钱','[data-act=basket]')
     ],
     paid:[ding('浏览和挑选商品不花时间。刚刚结账一共用了 '+timing.costs.checkout+' 分钟，食材已经入库啦！')],
-    fridge:[ding('买来的食材可以在这里查看。需要冷藏的食品也可以在冰箱里找到。','.countertop')],
+    fridge:[ding('买来的食材可以在这里查看。需要冷藏的食品也可以在冰箱里找到。','.icebox .door,.fridge-toggle')],
     cook:[
-      ding('点击食材，就可以把它们放进制作区域。','.countertop'),
-      mimi('跃跃欲试','这个我熟悉！'),
-      ding('牛奶和草莓各放一份就可以做出草莓奶昔。你也可以试试别的搭配！')
+      ding('点击食材，就可以把它们放进制作区域。'),
+      mimi('这个我熟悉！'),
+      ding('牛奶和草莓各放一份就可以做出草莓奶昔。你也可以试试别的搭配！','[data-act=add][data-key=milk]')
     ],
-    made:[ding('完成啦！'),mimi('试试设备','看来这里的设备还挺好用的嘛。')],
+    made:[ding('完成啦！'),mimi('看来这里的设备还挺好用的嘛。')],
     failure:[
       ding('……你确定这是给客人吃的吗？'),
-      mimi('急忙解释','失误！这是失误！'),
+      mimi('失误！这是失误！'),
       ding('不需要的东西可以扔进这里。丢弃后不会返还食材哦。','[data-act=trash]')
     ],
     prepare:[
@@ -49,9 +49,9 @@ const vanStory=(()=>{
       ding('最好提前准备足够的食材，营业期间可不能开车出去采购。')
     ],
     customer:[
-      ['顾客','',null,'.guest'],
-      ding('有客人来了！点击他的订单，就能查看需要制作的料理。手上有合适的成品就能直接交付！','.guest'),
-      ding('客人不会一直等下去，记得留意他们的耐心值！','.guest meter')
+      ['顾客',''],
+      ding('客人不会一直等下去，记得留意他们的耐心值！','.guest meter'),
+      ding('有客人来了！点击他的订单，就能查看需要制作的料理。手上有合适的成品就能直接交付！','[data-act=serve]')
     ],
     group:[
       ding('同时有好几位客人的话，也可以自己决定先接待谁！'),
@@ -59,7 +59,7 @@ const vanStory=(()=>{
       ding('现实时间和游戏里的时间都会消耗客人的耐心哦！')
     ],
     bedroom:[
-      mimi('打个哈欠','呼……刚才忙着做甜品还没觉得，一看到床，爪子都抬不起来了……'),
+      mimi('呼……刚才忙着做甜品还没觉得，一看到床，爪子都抬不起来了……'),
       ding('辛苦啦，咪咪！先躺下歇歇吧。','.bed')
     ],
     clock:[
@@ -67,9 +67,9 @@ const vanStory=(()=>{
       ding('每次调整 10 分钟，确认后时间才会推进。营业中休息可能错过顾客，收到差评哦！')
     ],
     evening:[
-      mimi('想起家乡','不知道什么时候才能回家……'),
+      mimi('不知道什么时候才能回家……'),
       ding('慢慢来吧！今天不是已经赚到钱了吗？'),
-      mimi('给自己打气','也是，明天继续努力！')
+      mimi('也是，明天继续努力！')
     ]
   };
 
@@ -82,7 +82,7 @@ const vanStory=(()=>{
   function start(id){
     const s=state();
     if(!s || s.talk || s.read.includes(id))return false;
-    s.talk={id,index:chapters[id][0][2]?-1:0,room:current};
+    s.talk={id,index:0,room:current};
     saveGame();
     draw();
     return true;
@@ -104,37 +104,63 @@ const vanStory=(()=>{
       restPicker.close();
       night.showModal();
     }
-    highlight(script[index]?.[3]);
-    // Leave the pause control available, and preserve already-inert drawers and map layers.
-    for(const el of [...host.children,$('main header')]){
-      if(el.inert || el.classList.contains('intro-stage'))continue;
-      el.inert=true;
-      el.dataset.storyLock='';
-    }
+    unlock();
+    highlight(script[index]?.[2]);
+    // Only the final instruction can hand off to a real control.
+    const ready=index===script.length-1 && host===scene &&
+      document.querySelector('main .story-focus[data-act]:not(:disabled)');
+    for(const el of [...host.children,$('main header')])lockExceptTarget(el,ready);
     bellIntro.dialogue(script,index,next,host);
+    if(ready){
+      host.querySelector('.intro-stage').classList.add('has-action');
+      $('footer').textContent='直接点击亮起的按钮，也可以点击对话继续。';
+    }
     if(id==='prepare' && !index)$('footer').textContent='成功制作料理 · '+recipes[state().firstDish][1];
   }
-  function next(){
+  function unlock(){
+    document.querySelectorAll('[data-story-lock]').forEach(el=>{
+      el.inert=false;
+      delete el.dataset.storyLock;
+    });
+  }
+  function lockExceptTarget(el,ready){
+    if(el.inert || el.classList.contains('intro-stage'))return;
+    if(ready && el.matches('.story-focus[data-act]'))return;
+    if(ready && el.querySelector('.story-focus[data-act]')){
+      for(const child of el.children)lockExceptTarget(child,ready);
+      return;
+    }
+    el.inert=true;
+    el.dataset.storyLock='';
+  }
+  // Keep tapping the scene to read on. A lit button continues through the normal action handler.
+  document.addEventListener('click',event=>{
+    if(!active() || !scene.querySelector('.intro-stage.has-action') || event.defaultPrevented)return;
+    if(event.target.closest('.story-focus[data-act]')){
+      next(true);
+    }else if(scene.contains(event.target) && !event.target.closest('.intro-stage')){
+      event.stopPropagation();
+      next();
+    }
+  },true);
+  function next(direct=false){
     const s=state();
     const {id}=s.talk;
     if(++s.talk.index<chapters[id].length){
       saveGame();
       return draw();
     }
-    document.querySelectorAll('[data-story-lock]').forEach(el=>{
-      el.inert=false;
-      delete el.dataset.storyLock;
-    });
+    unlock();
     document.querySelectorAll('.intro-stage').forEach(el=>el.remove());
     bellIntro.leaveDialogue();
     highlight();
     s.read.push(id);
     delete s.talk;
     saveGame();
-    finish(id);
+    finish(id,direct);
   }
 
-  function finish(id){
+  function finish(id,direct){
     const s=state();
     const lesson={status:'status',goal:'goal',cockpit:'cockpit',map:'map',paid:'store',cook:'kitchen',
       failure:'trash',customer:'orders',group:'patience',clock:'clock'};
@@ -153,6 +179,8 @@ const vanStory=(()=>{
     if(id==='offer')return showMarketBell();
     if(id==='customer'){
       bellGuide.data().tips=true;
+      // Delivery renders the new queue after animating the existing guest.
+      if(direct)return saveGame();
       saveGame();
       return render();
     }
@@ -280,7 +308,7 @@ const vanStory=(()=>{
     }
     if(s.talk){
       const script=chapters[s.talk.id];
-      s.talk.index=Math.max(script[0][2]?-1:0,Math.min(s.talk.index,script.length-1));
+      s.talk.index=Math.max(0,Math.min(s.talk.index,script.length-1));
       if(s.talk.id==='clock' && !restPicker.open)showRest(true);
       draw();
       return true;
