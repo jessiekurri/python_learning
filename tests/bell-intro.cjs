@@ -41,7 +41,7 @@ const assert=require('node:assert/strict');
       assert.ok(await f.locator('main:has(#scene)').evaluate(el=>el.getAnimations().some(a=>a.id==='story-fade')));
       await f.locator('main:has(#scene)').evaluate(el=>el.getAnimations().find(a=>a.id==='story-fade')?.finished);
       assert.equal(await f.locator('.intro-line strong').innerText(),'咪咪');
-      assert.match(await f.locator('.intro-line').innerText(),/营业柜台/);
+      assert.match(await f.locator('.intro-line').innerText(),/刚刚是什么声音/);
       await click('.intro-next');
       await click('#scene .call-bell');
       assert.ok(await f.locator('#scene .bell-model canvas').isVisible());
@@ -57,7 +57,7 @@ const assert=require('node:assert/strict');
         await p.evaluate(()=>openSlot(1,false));
         assert.match(await p.locator('.intro-line').innerText(),/铃铛说话了/);
       }
-      for(const who of ['服务铃','咪咪','服务铃','咪咪','叮叮','咪咪','叮叮']){
+      for(const who of ['服务铃','咪咪','服务铃','叮叮']){
         await click(who==='咪咪'?'.intro-choice':'.intro-next');
         assert.equal(await f.locator('.intro-line strong').innerText(),who);
       }

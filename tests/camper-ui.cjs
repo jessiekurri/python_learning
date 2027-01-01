@@ -63,6 +63,9 @@ const assert=require('node:assert/strict');
       assert.deepEqual(await p.locator('#scene').boundingBox(),frame);
       assert.equal(await p.innerText('[data-act=open]'),'营业');
       assert.equal(await p.innerText('[data-act=supplies]'),'去超市');
+      await p.evaluate(()=>{Object.assign(game.stock,game.demand);render()});
+      assert.equal(await p.locator('[data-act=supplies]').count(),0);
+      assert.equal(await p.innerText('[data-act=open]'),'营业');
       assert.ok(await p.evaluate(()=>{
         current='bedroom';render();
         const canvas=document.querySelector('.outgoing .bell-model canvas');

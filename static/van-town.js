@@ -17,8 +17,8 @@ function counter() {
   const s=shift();
   let display='';
   if (game.time<s.open) {
-    display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市')+' '+button('open','营业');
+    display=(shortage()?'备货不足 · 仍可营业<br>'+button('supplies','去超市')+' ':'食材充足<br>')+
+      button('open','营业');
   } else display=game.open?'请先制作第一份料理':'今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
