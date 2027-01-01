@@ -1312,10 +1312,9 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 .intro-line strong{display:block;font-size:.86em;color:#ffe2a9;letter-spacing:.08em;margin-bottom:.25em}
 :is(#scene,#rest-picker,#night) .intro-stage button{position:absolute;color:white;font:inherit;box-shadow:none;transform:none}
 :is(#scene,#rest-picker,#night) .intro-next{inset:0;background:none;border:0;display:flex;align-items:end;justify-content:end;padding:0 5% 2%}
-#scene .intro-stage.has-action{pointer-events:none}
-#scene .intro-stage.has-action .intro-next{inset:auto 0 0 auto;pointer-events:auto}
+#scene .intro-stage:is(.has-action,.waiting){pointer-events:none}
+#scene .intro-stage:is(.has-action,.waiting) .intro-next{inset:auto 0 0 auto;pointer-events:auto}
 @media(prefers-reduced-motion:no-preference){
-  .intro-line{animation:intro-in .18s ease-out}
   @keyframes intro-in{from{opacity:0;translate:0 4px}}
 }
 @media(max-height:490px){
@@ -7047,14 +7046,14 @@ function flyToCheckout(key,index) {
 }
 function addToBasket(key) {
   const keys=key?[key]:Object.keys(game.demand);
-  let total=0,icons=0,lastFlight;
+  let total=0,icons=0;
   for (const k of keys) {
     const packs=key?1:suggestedPacks(k,game.demand[k]);
     if (!packs) continue;
     for (let i=0;i<packs;i++) act('buy',k);
     total+=packs;
     refreshMarket(k);
-    lastFlight=flyToCheckout(k,icons++);
+    flyToCheckout(k,icons++);
   }
   if (!total && !vanStory.shopping()) {
     $('footer').textContent='已按今日需求备齐，无需重复加购。';
@@ -7062,7 +7061,7 @@ function addToBasket(key) {
   }
   $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
     `已按清单加入 ${total} 包 · 请到结账台确认`;
-  if(vanStory.shopping())vanStory.purchased(key,lastFlight);
+  if(vanStory.shopping())vanStory.purchased(key);
   else saveGame();
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
@@ -8622,9 +8621,10 @@ const bellIntro=(()=>{
     }
     const turn=step==='turn', ring=step==='ring';
     scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
-    scene.querySelector('.intro-stage')?.remove();
+    if(turn)leaveDialogue();
     scene.querySelector('.intro-target')?.classList.remove('intro-target');
     for(const el of scene.querySelectorAll('button,[tabindex]')){
+      if(el.closest('.intro-stage'))continue;
       el.inert=!(turn || ring && el.matches('[data-act=bell]'));
     }
     const footer=$('footer');
@@ -8647,6 +8647,7 @@ const bellIntro=(()=>{
       return true;
     }
     if(ring){
+      holdDialogue();
       footer.textContent='点击柜台上的服务铃。';
       const bell=scene.querySelector('[data-act=bell]');
       bell.classList.add('intro-target');
@@ -8679,27 +8680,39 @@ const bellIntro=(()=>{
     ],{duration:1200,id:'story-fade'});
     stage.animate([{opacity:0},{opacity:1}],{delay:504,duration:280,easing:'ease-out',fill:'backwards'});
   }
+  // Keep the same panel across lines, actions and scene redraws.
+  const stage=document.createElement('div');
+  stage.className='intro-stage';
+  stage.innerHTML='<div class="intro-line" aria-live="polite"><strong></strong><div></div></div>'+
+    '<button class="intro-next" aria-label="继续对话">▾</button>';
+  const action=stage.querySelector('button');
+  function holdDialogue(){
+    scene.removeAttribute('data-dialogue');
+    if(!stage.isConnected)return;
+    stage.classList.add('waiting');
+    stage.classList.remove('has-action');
+    action.onclick=e=>{e.stopPropagation();leaveDialogue();};
+  }
   function leaveDialogue(){
     scene.removeAttribute('data-dialogue');
-    queueMicrotask(()=>{if(!document.querySelector('.intro-stage'))activeHost=null;});
+    stage.remove();
+    activeHost=null;
   }
   function dialogue(script,step,next,host=scene){
-    const footer=$('footer');
-    host.querySelector('.intro-stage')?.remove();
-    const [speaker,text]=script[step]||[];
-    footer.textContent='点击对话继续';
-    const stage=document.createElement('div');
+    const [speaker,text]=script[step];
+    $('footer').textContent='点击对话继续';
     stage.className='intro-stage';
-    stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
-      '<button class="intro-next" aria-label="继续对话">▾</button>';
-    host.append(stage);
+    stage.querySelector('strong').textContent=speaker;
+    stage.querySelector('.intro-line div').textContent=text;
+    if(stage.parentElement!==host)host.append(stage);
+    if(activeHost)activeHost=host;
     enterDialogue(host,stage);
-    const action=stage.querySelector('button');
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
     return true;
   }
   function enter(){
+    if(current==='lobby')leaveDialogue();
     if(current!==fadedRoom)fadedRoom=null;
     if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
       game.bellIntro=0;
@@ -8708,7 +8721,7 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance,dialogue,leaveDialogue};
+  return {enter,advance,dialogue,leaveDialogue,holdDialogue};
 })();
 
 </script>
@@ -8866,13 +8879,14 @@ const vanStory=(()=>{
       return draw();
     }
     unlock();
-    document.querySelectorAll('.intro-stage').forEach(el=>el.remove());
-    bellIntro.leaveDialogue();
+    bellIntro.holdDialogue();
     highlight();
     s.read.push(id);
     delete s.talk;
     saveGame();
     finish(id,direct);
+    // Keep the last line during a handoff. End ordinary reading only at a real break.
+    if(!direct && !active() && id!=='offer')bellIntro.leaveDialogue();
   }
 
   function finish(id,direct){
@@ -8999,12 +9013,12 @@ const vanStory=(()=>{
     ].map(transform=>({transform})),{duration:850,easing:'ease-out'});
     return afterMotion(bounce);
   }
-  function purchased(key,animation){
+  function purchased(key){
     if(!shopping())return;
     if(!key)state().restocked=true;
     saveGame();
     highlight();
-    afterMotion(animation);
+    enter();
   }
   // Selling out early also advances the clock to closing time.
   const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);
@@ -9254,6 +9268,8 @@ function render(message='') {
   const previous = scene.className;
   const openingMap = previous==='cockpit' && current==='map';
   const closingMap = previous==='map' && current==='cockpit';
+  const waiting=scene.querySelector(':scope > .intro-stage.waiting');
+  waiting?.remove();
   const cockpitItems = openingMap ? [...scene.children] : null;
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=vanStory.shopping()?(game.story.aisle??0):0;
@@ -9305,6 +9321,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
+  if(waiting && playing && previous===current && !game.story?.complete)scene.append(waiting);
   if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (vanStory.enter()) return;
