@@ -1308,8 +1308,8 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
   text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
   font:600 clamp(14px,1.85vw,20px)/1.45 system-ui,sans-serif;
 }
-.intro-line{position:absolute;left:9%;right:9%;top:73%}
-.intro-line strong{display:block;font-size:.86em;color:#ffe2a9;letter-spacing:.08em;margin-bottom:.25em}
+:is(.intro-line,.previous-line){position:absolute;left:9%;right:9%;top:73%}
+:is(.intro-line,.previous-line) strong{display:block;font-size:.86em;color:#ffe2a9;letter-spacing:.08em;margin-bottom:.25em}
 :is(#scene,#rest-picker,#night) .intro-stage button{position:absolute;color:white;font:inherit;box-shadow:none;transform:none}
 :is(#scene,#rest-picker,#night) .intro-next{inset:0;background:none;border:0;display:flex;align-items:end;justify-content:end;padding:0 5% 2%}
 #scene .intro-stage:is(.has-action,.waiting){pointer-events:none}
@@ -1318,7 +1318,7 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
   @keyframes intro-in{from{opacity:0;translate:0 4px}}
 }
 @media(max-height:490px){
-  .intro-line{top:auto;bottom:4%;left:6%;right:9%}
+  :is(.intro-line,.previous-line){top:auto;bottom:4%;left:6%;right:9%}
   :is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){background:linear-gradient(transparent 64%,#231b25b8 64%)}
 }
 @media(pointer:coarse){
@@ -1327,7 +1327,7 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 }
 
 main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shadow(0 0 7px #ffad24)}
-#scene .intro-line{pointer-events:none}
+#scene :is(.intro-line,.previous-line){pointer-events:none}
 #scene .story-focus:is(.countertop,.bed){outline:none}
 
 /* Keep the room artwork and grid dimensions while hiding unrelated controls. */
@@ -1350,6 +1350,26 @@ main:has(#scene:is([data-dialogue],[data-guided])) header > :not(.story-focus),
 }
 
 #scene .turn.story-focus{opacity:1;pointer-events:auto}
+
+/* Leave room for the highlighted control when it sits low in the scene. */
+#scene .intro-stage.above{background:linear-gradient(#231b25b8 30%,transparent 30%)}
+#scene .intro-stage.above :is(.intro-line,.previous-line){top:2%;bottom:auto}
+#scene .intro-stage.above .intro-next{align-items:start;padding-top:2%}
+#scene .intro-stage.above:is(.waiting,.has-action) .intro-next{inset:0 0 auto auto}
+
+/* The shopping lesson keeps the same shelf and dialogue positions throughout. */
+#scene.store:has(.guided-market){padding-top:0;container-type:size}
+.guided-market{box-sizing:border-box;padding:1.5cqh 0 27cqh;gap:2.5cqh}
+.guided-market .shop-sign{display:none}
+.guided-market .rack{width:min(94%,760px);padding:1.6cqh;gap:2cqh 1cqw}
+.guided-market .rack button{display:grid;grid-template-columns:30% 1fr;align-items:center;
+  padding:1.5cqh 0;font-size:clamp(12px,1.6cqw,17px)}
+.guided-market .rack big{grid-row:span 2;font-size:min(4.6cqw,10cqh)}
+.guided-market .rack small{font-size:clamp(10px,1.35cqw,14px)}
+.guided-market .market-actions{margin-top:1.5cqh}
+#scene .guided-market ~ .intro-stage{background:linear-gradient(transparent 75%,#231b25b8 75%);
+  font-size:min(2.25cqw,5cqh)}
+#scene .guided-market ~ .intro-stage :is(.intro-line,.previous-line){top:77%;bottom:auto;left:6%;right:9%}
 
 </style>
 </head>
@@ -6973,7 +6993,7 @@ function counter() {
 
 function supermarket() {
   const [name,subtitle,keys] = aisles[aisle];
-  return `<div class="market bay${aisle}">
+  return `<div class="market bay${aisle}${game.story && !game.story.read.includes('paid')?' guided-market':''}">
     <div class="aisle-tabs">${aisles.map(([label],i)=>button('aisle',label,i,i===aisle)).join('')}</div>
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
@@ -8693,7 +8713,7 @@ const bellIntro=(()=>{
     if(!stage.isConnected)return;
     stage.classList.add('waiting');
     stage.classList.remove('has-action');
-    action.onclick=e=>{e.stopPropagation();leaveDialogue();};
+    action.onclick=e=>{e.stopPropagation();fadeDialogue();};
   }
   let fadeOut;
   function fadeDialogue(){
@@ -8717,15 +8737,42 @@ const bellIntro=(()=>{
     stage.remove();
     activeHost=null;
   }
+  const line=stage.querySelector('.intro-line');
+  function setLine(host,speaker,text){
+    const name=line.querySelector('strong'), words=line.querySelector('div');
+    if(name.textContent===speaker && words.textContent===text)return;
+    stage.querySelector('.previous-line')?.remove();
+    const opacity=getComputedStyle(line).opacity;
+    line.getAnimations().forEach(animation=>animation.cancel());
+    if(stage.parentElement===host && !document.body.classList.contains('still') &&
+       !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const old=line.cloneNode(true);
+      old.className='previous-line';
+      old.removeAttribute('aria-live');
+      old.setAttribute('aria-hidden','true');
+      stage.prepend(old);
+      old.animate([{opacity},{opacity:0}],{duration:130,easing:'ease-in',fill:'forwards'})
+        .onfinish=()=>old.remove();
+      line.animate([{opacity:0},{opacity:1}],{delay:105,duration:175,easing:'ease-out',fill:'backwards'});
+    }
+    name.textContent=speaker;
+    words.textContent=text;
+  }
   function dialogue(script,step,next,host=scene){
     cancelFade();
     const [speaker,text]=script[step];
     $('footer').textContent='点击对话继续';
-    stage.className='intro-stage';
-    stage.querySelector('strong').textContent=speaker;
-    stage.querySelector('.intro-line div').textContent=text;
+    stage.className='intro-stage'+(stage.parentElement===host && stage.classList.contains('above')?' above':'');
+    setLine(host,speaker,text);
     if(stage.parentElement!==host)host.append(stage);
 
+    if(host===scene && current!=='store'){
+      const target=scene.querySelector('.story-focus[data-act]');
+      if(target){
+        const bounds=scene.getBoundingClientRect();
+        stage.classList.toggle('above',target.getBoundingClientRect().bottom>bounds.top+bounds.height*0.64);
+      }
+    }
     enterDialogue(host,stage);
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
@@ -8922,7 +8969,7 @@ const vanStory=(()=>{
     saveGame();
     finish(id,direct);
     // Keep the last line during a handoff. End ordinary reading only at a real break.
-    if(active() || id==='offer')return;
+    if(active() || id==='offer' || shopping())return;
     if(!direct)bellIntro.fadeDialogue();
     else scene.removeAttribute('data-dialogue');
   }
