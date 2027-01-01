@@ -4125,8 +4125,8 @@ function counter() {
   const s=shift();
   let display='';
   if (game.time<s.open) {
-    display=(shortage()?'备货不足 · 仍可营业':'食材充足')+'<br>'+
-      button('supplies','去超市')+' '+button('open','营业');
+    display=(shortage()?'备货不足 · 仍可营业<br>'+button('supplies','去超市')+' ':'食材充足<br>')+
+      button('open','营业');
   } else display=game.open?'请先制作第一份料理':'今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
@@ -5413,14 +5413,15 @@ const bellGuide=(()=>{
     status:['房车','状态栏与背包','顶部显示日期、时间、季节、天气和余额。点击背包查看随身物品。','点击背包查看物品。'],
     goal:['经营','攒钱修车','先采购食材、制作甜品并完成营业，用赚到的钱修理房车。','先去采购食材。'],
     trash:['料理','丢弃料理','点击垃圾桶丢弃失败产物或不需要的料理，不返还食材。','点击垃圾桶丢弃。'],
-    ding:['房车','认识叮叮','点击营业柜台上的叮叮，可以查看当前任务和已解锁的教程。','点击叮叮查看任务与教程。'],
+    ding:['房车','认识叮叮','点击营业柜台上的叮叮，打开「任务一览」查看进度和下一步，或在「教程图鉴」复习操作。','点击叮叮查看任务与教程。'],
     room:['房车','切换视角','左右滑动或点箭头，在卧室、营业窗口和驾驶区之间切换。','左右滑动到营业窗口找我吧！'],
     clock:['房车','时间与休息','拨动床头闹钟，短针调小时、长针调分钟。闹钟只能调到当天，上床最晚睡到次日。跨过营业时间会错过顾客。行动前先看标出的耗时。','拨动指针，确认前看看会错过几位顾客。'],
-    window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我查看购买清单，再去超市。'],
+    window:['经营','查看购买清单','点柜台上的服务铃，再选购买清单。核对库存与预计需求，先买够几份甜品的原料。','点我看清单，食材充足就可以直接营业。'],
     map:['出行','小镇地图','在驾驶区点导航，或在电脑打开小镇地图。每站 '+timing.costs.stop+' 分钟，每站消耗 '+fuelRules.perStop+' L，同地点不耗油。营业时不能开车。','点地图目的地，先看分钟数和耗油量。'],
-    store:['出行','采购食材','滑动切换货架。点食材逐包加购，或点超市服务铃按购买清单补齐各区预计缺货。结账后入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
-    kitchen:['料理','制作与装盘','打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。至少放两份食材，再点制作或碎冰机。点订单直接交付，空托盘可暂存成品。','做好后点订单交付，或点空托盘暂存。'],
-    orders:['经营','接待与交付','点铃查食谱。点订单切换目标，可直接交付刚做好的餐品或托盘里的餐品。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
+    store:['出行','采购食材','先在冷冻柜拿牛奶，再到水果区拿草莓。点叮叮一键备货，会扣除库存和购物篮中已有的份数，按整包补齐缺口。挑选不扣钱、不耗时，确认结账后才付款入库。结账用时 '+timing.costs.checkout+' 分钟。','左右滑动换区，点服务铃可一键备货。'],
+    cold:['料理','查看库存','制作区摆着买来的食材。打开左侧冰箱查看牛奶、冰块等冷藏食材的剩余份数。','打开冰箱查看冷藏食材。'],
+    kitchen:['料理','制作与装盘','牛奶和草莓各一份可以做草莓奶昔。打开冰箱拿冷藏食材，点水果或罐子放入碗中。点碗可退回最后一份。至少放两份食材，再点制作或碎冰机。点订单直接交付，空托盘可暂存成品。','做好后点订单交付，或点空托盘暂存。'],
+    orders:['经营','接待与交付','点铃查食谱，默认显示最早到达的顾客。点订单切换目标，可直接交付刚做好的餐品或托盘里的餐品。整单完成才结算制作耗时和收入。柜台最多 3 位，满员时按顺序补位。','点我查食谱，点订单切换或交付。'],
     patience:['经营','耐心与打烊','行动耗时会消耗耐心，每 '+timing.patientSeconds+' 秒现实时间也扣 1 分钟耐心。超时额外消耗 '+timing.costs.miss+' 分钟。打烊时未完成和未入座的顾客各记一次差评。打开服务铃暂停。','留意顾客耐心条，点铃查看时会暂停。'],
     outfit:['装饰','服务铃装饰','在服装店买专属装饰。点铃打开装饰页即可佩戴或摘下，不影响 Mimi 的穿搭。','在服装店购买服务铃装饰。'],
     lowFuel:['出行','低油量与救援','油量不足时优先前往加油站。若无法抵达，救援会收取 $'+fuelRules.rescueCost+'，耗时 '+fuelRules.rescueMinutes+' 分钟，送至加油站并补到 '+fuelRules.rescueLitres+' L。余额不足的部分记为银行欠款。','油量不足，请及时加油。'],
@@ -5475,6 +5476,7 @@ const bellGuide=(()=>{
         const rules=learn('patience');
         return first || rules;
       }
+      if(game.story && !game.story.inventory)return '';
       return learn('kitchen');
     }
     return learn(({bedroom:'room',cockpit:'cockpit',map:'map',store:'store',visit:parked()[0]})[current]);
@@ -5491,6 +5493,7 @@ const bellGuide=(()=>{
       ${daily?`<section><h3>今日首单 · 0 / 1</h3>完成一位顾客的全部料理<br>第 ${game.day} 天 ${formatTime(shift().close)} 截止 · 剩余 ${shift().close-game.time} 分钟<p>点食谱，按当前顾客的订单备餐。</p></section>`:''}`;
   }
   function tutorials() {
+    if(game.story?.inventory)learn('cold');
     const groups=new Map();
     for (const id of data().seen) {
       if (!lessons[id]) continue;
@@ -5541,7 +5544,7 @@ const bellGuide=(()=>{
   function counterBell() {
     return `<button class="call-bell" data-act="bell" aria-label="服务铃，购买清单与食谱">${model()}<span>服务铃</span></button>`;
   }
-  const tabs={tasks:'任务图鉴',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰',interior:'房车布置'};
+  const tabs={tasks:'任务一览',lessons:'教程图鉴',list:'购买清单',recipes:'食谱',style:'装饰',interior:'房车布置'};
   function page(id) {
     if (id==='toggle') {
       data().tips=!data().tips;
@@ -5746,15 +5749,12 @@ const phoneGame = (() => {
 // Chapter 01. Only openSlot creates the checkpoint, so existing saves skip it.
 const bellIntro=(()=>{
   const lines=[
-    ['咪咪','居然还有营业柜台？咦，台子上有个铃铛。'],
+    ['咪咪','刚刚是什么声音？咦，这个铃之前在这里吗？'],
     ['服务铃','呜……终于停下来了……'],
     ['咪咪','哇啊啊？！铃铛说话了？！','表示惊讶'],
     ['服务铃','你刚刚开得也太快了吧！我差点晕过去！'],
     ['咪咪','你是谁啊？','询问身份'],
-    ['服务铃','我叫叮叮，是这辆房车的……呃……'],
-    ['咪咪','的什么？','追问下去'],
-    ['叮叮','想不起来了。'],
-    ['咪咪','……？','感到疑惑'],
+    ['服务铃','我叫叮叮，是这辆房车的……呃……我忘了！'],
     ['叮叮','不过这辆房车我还是很熟悉的！要不要我带你四处看看？']
   ];
   function advance(){
@@ -5773,6 +5773,8 @@ const bellIntro=(()=>{
     show();
   }
   function show(){
+    // Older saves can point into the cut exchange after Dingding's introduction.
+    if(current!=='lobby' && game?.bellIntro>=lines.length)game.bellIntro=lines.length-1;
     const step=current==='lobby'?null:game?.bellIntro;
     $('main header').inert=step!=null && step!=='turn';
     scene.toggleAttribute('data-dialogue',step!=null && step!=='turn');
@@ -5886,11 +5888,9 @@ const vanStory=(()=>{
       ding('有什么随身物品的话，可以在背包里找到！','[data-act=bag]')
     ],
     goal:[
-      mimi('担心修车费','看来得找个地方修车了……可是我没有多少钱。'),
-      ding('你看看这里！厨房、冰箱、营业柜台，一样都不少呢。'),
-      mimi('试着猜猜','你的意思是……卖甜品？'),
-      ding('你会做吗？'),
-      mimi('自信回答','当然！我可是很擅长烘焙的！'),
+      mimi('担心修车费','看来得找个地方修车了……可是我没有带钱。'),
+      ding('你看看这里！厨房、冰箱、营业柜台，一样都不少呢。如果你会做甜品的话，我们可以试试呢！'),
+      mimi('恍然大悟','我之前怎么没想到！烘焙可是我最擅长的事情！'),
       ding('那就这么决定啦！先赚点修车的钱吧！')
     ],
     cockpit:[
@@ -5899,30 +5899,23 @@ const vanStory=(()=>{
       ding('点击这里，就能看看附近有哪些地方了！','.navigator')
     ],
     map:[ding('先去超市吧！厨房里可没有多少食材。','[data-act=drive][data-key=store]')],
-    store:[
-      mimi('决定做奶昔','第一杯就做草莓奶昔吧！'),
-      ding('好呀！先拿一盒牛奶。','[data-act=buy][data-key=milk]')
-    ],
-    fruit:[
-      mimi('寻找草莓','牛奶有了……草莓在哪儿呢？'),
-      ding('往左滑一下！也可以直接点上面的『水果区』。','[data-act=aisle][data-key="1"]')
-    ],
-    pantry:[ding('奶昔的材料齐啦。咱们再去『加工品』那边，挑一样做别的甜品吧！','[data-act=aisle][data-key="2"]')],
+    store:[ding('这里的食材挺充足的……第一杯就做草莓奶昔吧！先拿一盒牛奶。','[data-act=buy][data-key=milk]')],
+    fruit:[ding('现在去『水果区』拿上草莓吧！','[data-act=aisle][data-key="1"]')],
     offer:[
-      mimi('想不起数量','唔……刚才拿了几份牛奶来着？我还得回去数一遍……'),
-      ding('不过这样好像太麻烦了……我来帮你吧！')
+      mimi('想再拿一点','唔……好像不太够，我回去再拿一点……'),
+      ding('但这样好像太麻烦了……我来帮你吧！')
     ],
-    assist:[ding('点我一下！我记得车里还剩什么，也记得你刚才拿了什么。','[data-act=restock]')],
+    assist:[ding('点我一下！我记得你要买什么，也记得你已经拿了什么。','[data-act=restock]')],
     basket:[
       mimi('感到惊喜','咦？这么快就拿齐啦？'),
-      ding('那当然！不过付钱可得你自己来。','[data-act=basket]')
+      ding('那当然！不过我可没法帮你付钱','[data-act=basket]')
     ],
     paid:[ding('浏览和挑选商品不花时间。刚刚结账一共用了 '+timing.costs.checkout+' 分钟，食材已经入库啦！')],
-    fridge:[ding('买来的食材可以在这里查看。打开冰箱看看吧！','.icebox')],
+    fridge:[ding('买来的食材可以在这里查看。需要冷藏的食品也可以在冰箱里找到。','.countertop')],
     cook:[
       ding('点击食材，就可以把它们放进制作区域。','.countertop'),
       mimi('跃跃欲试','这个我熟悉！'),
-      ding('牛奶和草莓各一份就能做草莓奶昔。你也可以试试别的搭配！')
+      ding('牛奶和草莓各放一份就可以做出草莓奶昔。你也可以试试别的搭配！')
     ],
     made:[ding('完成啦！'),mimi('试试设备','看来这里的设备还挺好用的嘛。')],
     failure:[
@@ -5938,11 +5931,6 @@ const vanStory=(()=>{
       ['顾客','',null,'.guest'],
       ding('有客人来了！点击他的订单，就能查看需要制作的料理。手上有合适的成品就能直接交付！','.guest'),
       ding('客人不会一直等下去，记得留意他们的耐心值！','.guest meter')
-    ],
-    earned:[
-      ['顾客','谢谢！'],
-      mimi('感到惊喜','真的赚到钱了！'),
-      ding('距离修好房车又近了一点！')
     ],
     group:[
       ding('同时有好几位客人的话，也可以自己决定先接待谁！'),
@@ -5960,7 +5948,7 @@ const vanStory=(()=>{
     evening:[
       mimi('想起家乡','不知道什么时候才能回家……'),
       ding('慢慢来吧！今天不是已经赚到钱了吗？'),
-      mimi('给自己打气','也是。明天继续努力！')
+      mimi('给自己打气','也是，明天继续努力！')
     ]
   };
 
@@ -5987,7 +5975,8 @@ const vanStory=(()=>{
     const script=chapters[id];
     if(id==='customer'){
       const dishes=game.queue[0].items.map(i=>recipes[i][1]);
-      script[0][1]='你好！我想要一份'+dishes.join('和一份')+'。';
+      script[0][1]=dishes.length===1 && dishes[0]==='草莓奶昔'?'你好！请给我一杯草莓奶昔。':
+        '你好！我想要一份'+dishes.join('和一份')+'。';
     }
     const host=id==='evening'?night:id==='clock'?restPicker:scene;
     if(host===night && !night.open){
@@ -6071,6 +6060,7 @@ const vanStory=(()=>{
     }
     if(s.inventory)return guide();
     s.inventory=true;
+    bellGuide.learn('cold');
     saveGame();
     enter();
   }
@@ -6119,7 +6109,6 @@ const vanStory=(()=>{
     if(s.restocked)return 'basket';
     if(!items.milk)return 'milk';
     if(!items.berry)return 'fruit';
-    if(!aisles[2][2].some(k=>items[k]))return 'pantry';
     return s.read.includes('offer')?'assist':'offer';
   }
   function marketBellVisible(){
@@ -6159,7 +6148,11 @@ const vanStory=(()=>{
       highlight();
       return false;
     }
+    // Resume saves made during shortened or removed scenes.
+    if(s.talk && !chapters[s.talk.id])delete s.talk;
     if(s.talk){
+      const script=chapters[s.talk.id];
+      s.talk.index=Math.max(script[0][2]?-1:0,Math.min(s.talk.index,script.length-1));
       if(s.talk.id==='clock' && !restPicker.open)showRest(true);
       draw();
       return true;
@@ -6192,10 +6185,9 @@ const vanStory=(()=>{
       if(done('make') && start('made'))return true;
       if(read('made') && start('prepare'))return true;
       if(read('prepare') && game.queue.length && start('customer'))return true;
-      if(read('customer') && done('serve') && start('earned'))return true;
       if(read('customer') && game.queue.length>1 && start('group'))return true;
     }
-    if(current==='bedroom' && read('earned') && start('bedroom'))return true;
+    if(current==='bedroom' && done('serve') && start('bedroom'))return true;
     if(s.complete)return false;
     if(checkComplete())return true;
     return guide();
@@ -6221,11 +6213,10 @@ const vanStory=(()=>{
         const id=shoppingStep();
         if(id==='basket')return step('[data-act=basket]','点结账台核对总价，再确认结账。','[data-act=basket],[data-act=checkout]');
         if(id==='assist')return step('[data-act=restock]','点击叮叮，让它帮你一键备货。');
-        const index={milk:0,fruit:1,pantry:2}[id];
+        const index=id==='milk'?0:1;
         if(index!==aisle)return step('[data-act=aisle][data-key="'+index+'"]','切换到'+aisles[index][0]+'。');
         if(id==='milk')return step('[data-act=buy][data-key=milk]','先点一次牛奶，放进购物篮。');
-        if(id==='fruit')return step('[data-act=buy][data-key=berry]','点一次草莓，放进购物篮。');
-        return step('.rack [data-act=buy]','任选一种加工品，点击一次。');
+        return step('[data-act=buy][data-key=berry]','点一次草莓，放进购物篮。');
       }
       const buy='[data-act=buy],[data-act=aisle],[data-act=restock],[data-act=basket],[data-act=less],[data-act=checkout]';
       if(basketCost())return step('[data-act=basket]','可以继续选购，选好后点结账台付款。',buy);
@@ -6236,15 +6227,15 @@ const vanStory=(()=>{
       return step('.turn.prev','向右滑动或点左侧箭头，回营业窗口。');
     }
     if(current==='bedroom'){
-      if(!read('earned') && game.time<shift().close)return step('.turn.next','向左滑动或点右侧箭头，回营业窗口。');
+      if(!bellGuide.data().done.includes('serve') && game.time<shift().close)return step('.turn.next','向左滑动或点右侧箭头，回营业窗口。');
       return step('.bed','点击床上的「睡觉」，拨动指针睡到明天。','.bed,[data-act=sleep]');
     }
     if(current!=='window')return;
     if(!read('paid'))return step('.turn.next','向左滑动或点右侧箭头，去驾驶区。');
-    if(!s.inventory)return step('.icebox .door','点冰箱查看库存。','[data-act=fridge]');
+    if(!s.inventory)return step('.icebox .door','点冰箱查看冷藏食材。','[data-act=fridge]');
     if(game.made===-1)return step('[data-act=trash]','点垃圾桶丢弃失败的料理。');
     const kitchen='[data-act=add],[data-act=undo],[data-act=fridge],[data-act=make],[data-act=crush],[data-act=plate],[data-act=trash]';
-    if(read('earned') || game.time>=shift().close)
+    if(bellGuide.data().done.includes('serve') || game.time>=shift().close)
       return step('.turn.prev','向右滑动或点左侧箭头，去卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
     const hasDish=game.made!==null || game.plates.some(i=>i!==null);
     if(!game.open && !hasDish && !recipes.some(r=>canMake(game.stock,r[3])))
@@ -6287,8 +6278,8 @@ const vanStory=(()=>{
       [b.seen.includes('ding'),'认识叮叮'],
       [s.read.includes('goal'),'查看状态栏与背包'],
       [b.done.includes('drive'),'使用地图移动房车'],
-      [b.done.includes('shop'),'购买食材并结账'],
-      [s.inventory,'打开冰箱查看库存'],
+      [b.done.includes('shop'),'选牛奶和草莓，请叮叮备货并结账'],
+      [s.inventory,'打开冰箱查看冷藏食材'],
       [b.done.includes('make'),'成功制作料理'],
       [b.done.includes('serve'),'完成一份顾客订单'],
       [s.usedClock && game.day>1,'使用床头时钟并结束第一天']
@@ -6302,11 +6293,12 @@ const vanStory=(()=>{
       '<section><h3>今日首单 · 0 / 1</h3>第 '+game.day+' 天 '+formatTime(shift().close)+' 截止 · 剩余 '+Math.ceil(shift().close-game.time)+' 分钟</section>':'';
     return main+daily+'<section><h3>基础操作 · '+count+' / '+list.length+'</h3>'+
       '<progress aria-label="新手任务进度" max="'+list.length+'" value="'+count+'"></progress>'+
+      (count<list.length?'<p>下一步 · '+(instruction()?.text||list.find(([ok])=>!ok)[1])+'</p>':'')+
       list.map(([ok,label])=>'<div class="bell-step">'+(ok?'✓ ':'○ ')+label+'</div>').join('')+'</section>';
   }
   function checkComplete(){
     const s=state();
-    if(!s.read.includes('earned') || !s.read.includes('clock') || !goals().every(([done])=>done))return false;
+    if(!s.read.includes('clock') || !goals().every(([done])=>done))return false;
     s.complete=true;
     bellGuide.learn('outfit');
     saveGame();
