@@ -3,7 +3,12 @@
     <g stroke="#654238" stroke-width="8" stroke-linejoin="round" stroke-linecap="round">
       <!-- Horizon y=470. Depth converges at x=1105, width at x=15000. -->
       {% set edges=[] %}
-      {% for x in [-8,236,392,720,1028,1318,1653,1760,1928] %}
+      {# Divide the rear run in world space before projecting its four equal bays. #}
+      {% set divisions=[-8,236] %}
+      {% for i in range(5) %}
+        {% set _=divisions.append(392+1261*i*(15000-392)/((4-i)*(15000-1653)+i*(15000-392))) %}
+      {% endfor %}
+      {% for x in divisions+[1760,1928] %}
         {% set corner = [392, [x,1653]|min]|max %}
         {% set scale = (15000-corner)/(15000-1028) * (x-1105)/(corner-1105) %}
         {% set _ = edges.append((x,470-209*scale,470+188*scale)) %}
@@ -32,25 +37,52 @@
       {% macro board(f,l,r,t,b,color,weight) -%}
         <path fill="{{color}}" stroke-width="{{weight}}" d="M{{point(f,l,t)}}L{{point(f,r,t)}} {{point(f,r,b)}} {{point(f,l,b)}}Z"/>
       {%- endmacro %}
-      {% macro cabinet(f,seed,rows,count,margin) %}
+      {% macro cabinet(f,seed,rows,count,margin,depth=0) %}
+        {# Recess the spines toward the side wall, along the width axis. #}
+        {% set books=f %}
+        {% if depth %}
+          {% set ends=[] %}
+          {% for x,t,b in [f[:3],f[3:]] %}
+            {% set k=1/(1+depth*(b-t)/397) %}
+            {% set _=ends.extend([15000+(x-15000)*k,470+(t-470)*k,470+(b-470)*k]) %}
+          {% endfor %}
+          {% set books=ends %}
+        {% endif %}
         {% set colors=['#78b7ac','#a6cfb1','#f8da91','#ec9482','#da796d','#ffce8c','#95b8d4','#bba8d1','#f6cdab'] %}
         {{ board(f,0,1,0,1,'#e7a471',7) }}
         {% for row in range(rows) %}
           {% set top=0.045+0.91*row/rows %}
           {% set base=top+0.91/rows-0.035 %}
           {% set offset=seed*5+row*3 %}
-          {{ board(f,margin,1-margin,top,base,'#96614b',4) }}
+          {% if depth %}
+            {% set edge=1-margin if depth<0 else margin %}
+            <clipPath id="shelf-{{seed}}-{{row}}">
+              {{ board(f,margin,1-margin,top,base,'white',0) }}
+            </clipPath>
+            <g clip-path="url(#shelf-{{seed}}-{{row}})">
+              {{ board(f,margin,1-margin,top,base,'#be8059',0) }}
+              {% for level in [top,base] %}
+                <path fill="{{ '#996047' if level==top else '#ffd29b' }}" stroke-width="3"
+                      d="M{{point(f,margin,level)}}L{{point(f,1-margin,level)}} {{point(books,1-margin,level)}} {{point(books,margin,level)}}Z"/>
+              {% endfor %}
+              <path stroke-width="3" d="M{{point(f,edge,top)}}L{{point(books,edge,top)}} {{point(books,edge,base)}} {{point(f,edge,base)}}" fill="#ce9067"/>
+          {% endif %}
+          {{ board(books,margin,1-margin,top,base,'#96614b',4) }}
           {% set step=(1-2*margin)/count %}
           {% for i in range(count) %}
             {% set group=i//3+offset %}
             {% set l=margin+step*i %}
             {% set r=l+step %}
             {% set head=top+(base-top)*[0.16,0.27,0.11,0.21,0.14][group%5] %}
-            {{ board(f,l,r,head,base,colors[(offset+i+group)%9],3) }}
+            {{ board(books,l,r,head,base,colors[(offset+i+group)%9],3) }}
             {% if group%2 %}
-              {{ board(f,l+step*0.16,r-step*0.16,head+0.17*(base-head),head+0.25*(base-head),'#fff1cd',0) }}
+              {{ board(books,l+step*0.16,r-step*0.16,head+0.17*(base-head),head+0.25*(base-head),'#fff1cd',0) }}
             {% endif %}
           {% endfor %}
+          {% if depth %}
+            </g>
+            {{ board(f,margin,1-margin,top,base,'none',4) }}
+          {% endif %}
           {{ board(f,margin,1-margin,base,base+0.035,'#ffcd91',4) }}
         {% endfor %}
       {% endmacro %}
@@ -58,12 +90,9 @@
       {% for x,t,b in edges[:-1] %}
         {% set bay=loop.index0 %}
         {% set X,T,B=edges[bay+1] %}
-        {% set inset=7/(X-x) %}
-        {% set dt=(T-t)*inset %}
-        {% set db=(B-b)*inset %}
-        {% set face=(x+7,t+dt,b+db,X-7,T-dt,B-db) %}
-        {{ cabinet(face,bay,4,[6,6,10,10,10,11,5,5][bay],0.055 if 2<=bay<=5 else 0.075) }}
-      {% endfor %}
+        {% set depth=-0.0016 if bay<2 else (0.0016 if bay>5 else 0) %}
+        {{ cabinet((x,t,b,X,T,B),bay,4,[6,6,10,10,10,10,5,5][bay],0.06 if depth else 0.045,depth) }}
+        {% endfor %}
 
       <!-- Reading table and two stools -->
       <path fill="#c58a62" d="M1316 565L1348 579V738L1316 709Z"/>
