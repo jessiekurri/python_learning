@@ -1302,7 +1302,7 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 </style>
 <style>
 :is(#scene,#rest-picker,#night) .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
-:is(#scene,#rest-picker,#night) .intro-stage{
+:is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){
   position:absolute;inset:0;z-index:90;
   background:linear-gradient(transparent 71%,#231b25b8 71%);
   text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
@@ -1319,10 +1319,10 @@ body.afternoon #night .skylight{--orb-y:57%;background:linear-gradient(var(--sky
 }
 @media(max-height:490px){
   .intro-line{top:auto;bottom:4%;left:6%;right:9%}
-  :is(#scene,#rest-picker,#night) .intro-stage{background:linear-gradient(transparent 64%,#231b25b8 64%)}
+  :is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){background:linear-gradient(transparent 64%,#231b25b8 64%)}
 }
 @media(pointer:coarse){
-  :is(#scene,#rest-picker,#night) .intro-stage{font-size:24px}
+  :is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){font-size:24px}
   :is(#scene,#rest-picker,#night) .intro-stage button{outline:none;-webkit-tap-highlight-color:transparent}
 }
 
@@ -1331,13 +1331,16 @@ main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shado
 #scene .story-focus:is(.countertop,.bed){outline:none}
 
 /* Keep the room artwork and grid dimensions while hiding unrelated controls. */
-main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(.story-focus)),
-#scene[data-dialogue] :is(.turn,.outside .bubble,.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
-#scene[data-dialogue] .plating button:not(.story-focus),
-#scene[data-dialogue] :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)) > span:not(.bell-model),
-#scene[data-dialogue] .countertop small{visibility:hidden}
-#scene[data-dialogue] :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
+main:has(#scene[data-dialogue]) .controls button,
+main:has(#scene:is([data-dialogue],[data-guided])) header > :not(.story-focus),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.turn:not(.story-focus),.outside .bubble:not(:has(.story-focus)),.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .plating button:not(.story-focus),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)):not(.story-focus) > span:not(.bell-model),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .countertop button:not(.story-focus) small{visibility:hidden}
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
 
+#scene[data-guided] .icebox:has(.door.story-focus) .fridge-toggle{visibility:visible}
+#scene[data-guided] .outside .bubble button:not(.story-focus){visibility:hidden}
 #scene .intro-chime{position:absolute;right:6%;top:32%;z-index:4;pointer-events:none;
   background:#fff8df;color:var(--ink);border:3px solid var(--ink);border-radius:16px;
   padding:.45em 1em;font-size:clamp(16px,2vw,24px);font-weight:800}
@@ -8657,19 +8660,19 @@ const bellIntro=(()=>{
     dialogue(lines,step,advance);
     return true;
   }
-  // Only the first dialogue in each room needs a scene transition.
-  let fadedRoom;
+  // Reserve the blackout for the first meeting. Later rooms continue the same story.
+  let openingPlayed=false;
   let activeHost;
   function enterDialogue(host,stage){
     if(host===scene && rooms.includes(current))scene.setAttribute('data-dialogue','');
     if(activeHost===host)return;
     activeHost=host;
     if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if(fadedRoom===current || host!==scene){
+    if(openingPlayed || game.bellIntro!==0 || host!==scene){
       stage.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
       return;
     }
-    fadedRoom=current;
+    openingPlayed=true;
     const frame=$('main');
     // Ease each direction separately so brightness slows down at black.
     frame.animate([
@@ -8687,33 +8690,66 @@ const bellIntro=(()=>{
     '<button class="intro-next" aria-label="继续对话">▾</button>';
   const action=stage.querySelector('button');
   function holdDialogue(){
-    scene.removeAttribute('data-dialogue');
     if(!stage.isConnected)return;
     stage.classList.add('waiting');
     stage.classList.remove('has-action');
     action.onclick=e=>{e.stopPropagation();leaveDialogue();};
   }
+  let fadeOut;
+  function fadeDialogue(){
+    scene.removeAttribute('data-dialogue');
+    if(!stage.isConnected || document.body.classList.contains('still') ||
+       matchMedia('(prefers-reduced-motion: reduce)').matches)return leaveDialogue();
+    stage.inert=true;
+    fadeOut=stage.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});
+    fadeOut.onfinish=leaveDialogue;
+  }
+  function cancelFade(){
+    if(!fadeOut)return;
+    fadeOut.onfinish=null;
+    fadeOut.cancel();
+    fadeOut=null;
+    stage.inert=false;
+  }
   function leaveDialogue(){
+    cancelFade();
     scene.removeAttribute('data-dialogue');
     stage.remove();
     activeHost=null;
   }
   function dialogue(script,step,next,host=scene){
+    cancelFade();
     const [speaker,text]=script[step];
     $('footer').textContent='点击对话继续';
     stage.className='intro-stage';
     stage.querySelector('strong').textContent=speaker;
     stage.querySelector('.intro-line div').textContent=text;
     if(stage.parentElement!==host)host.append(stage);
-    if(activeHost)activeHost=host;
+
     enterDialogue(host,stage);
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
     return true;
   }
+  function changeScene(){
+    if(!activeHost)return;
+    // Crossfade the outgoing line independently of the incoming room.
+    if(stage.parentElement===scene && !document.body.classList.contains('still') &&
+       !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const outgoing=stage.cloneNode(true);
+      outgoing.inert=true;
+      outgoing.setAttribute('aria-hidden','true');
+      outgoing.className='story-outgoing';
+      outgoing.querySelector('button').remove();
+      scene.append(outgoing);
+      outgoing.animate([{opacity:getComputedStyle(stage).opacity},{opacity:0}],
+        {duration:210,easing:'ease-out',fill:'forwards'}).onfinish=()=>outgoing.remove();
+    }
+    leaveDialogue();
+  }
   function enter(){
     if(current==='lobby')leaveDialogue();
-    if(current!==fadedRoom)fadedRoom=null;
+    if(current==='lobby')openingPlayed=false;
     if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
       game.bellIntro=0;
       bellGuide.learn('room');
@@ -8721,7 +8757,7 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance,dialogue,leaveDialogue,holdDialogue};
+  return {enter,advance,dialogue,leaveDialogue,holdDialogue,fadeDialogue,changeScene};
 })();
 
 </script>
@@ -8886,7 +8922,9 @@ const vanStory=(()=>{
     saveGame();
     finish(id,direct);
     // Keep the last line during a handoff. End ordinary reading only at a real break.
-    if(!direct && !active() && id!=='offer')bellIntro.leaveDialogue();
+    if(active() || id==='offer')return;
+    if(!direct)bellIntro.fadeDialogue();
+    else scene.removeAttribute('data-dialogue');
   }
 
   function finish(id,direct){
@@ -9023,6 +9061,7 @@ const vanStory=(()=>{
   // Selling out early also advances the clock to closing time.
   const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);
   function enter(){
+    scene.removeAttribute('data-guided');
     const s=state();
     if(!s){
       highlight();
@@ -9142,6 +9181,11 @@ const vanStory=(()=>{
   }
   function guide(){
     const rule=instruction();
+    // Keep the story framing while the player navigates. Free cooking and
+    // service need the full kitchen, including controls other than the hint.
+    const guided=rule && rooms.includes(current) &&
+      (current!=='window' || !state().read.includes('cook') || rule.target.startsWith('.turn'));
+    scene.toggleAttribute('data-guided',!!guided);
     return rule?point(rule.target,rule.text):false;
   }
   function allow(control){
@@ -9321,7 +9365,10 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
-  if(waiting && playing && previous===current && !game.story?.complete)scene.append(waiting);
+  if(waiting && playing && !game.story?.complete){
+    scene.append(waiting);
+    if(previous!==current)bellIntro.changeScene();
+  }
   if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (vanStory.enter()) return;
