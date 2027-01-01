@@ -43,8 +43,8 @@ let flightStart;
 document.addEventListener('shopexit',()=>{flightStart=undefined;});
 document.addEventListener('animationstart',event=>{
   if(event.animationName!=='sky-cross' || !event.target.matches('.sky-bird:first-child')) return;
-  // Allow the first view to settle before the birds enter from offscreen.
-  flightStart ??= document.timeline.currentTime+10500;
+  // Wait one full flight cycle before the first crossing.
+  flightStart ??= document.timeline.currentTime+event.target.getAnimations()[0].effect.getTiming().duration;
   for(const animation of event.target.parentElement.getAnimations({subtree:true})){
     animation.startTime=flightStart;
   }
