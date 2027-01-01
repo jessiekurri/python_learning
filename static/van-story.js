@@ -158,7 +158,9 @@ const vanStory=(()=>{
     saveGame();
     finish(id,direct);
     // Keep the last line during a handoff. End ordinary reading only at a real break.
-    if(!direct && !active() && id!=='offer')bellIntro.leaveDialogue();
+    if(active() || id==='offer')return;
+    if(!direct)bellIntro.fadeDialogue();
+    else scene.removeAttribute('data-dialogue');
   }
 
   function finish(id,direct){
@@ -295,6 +297,7 @@ const vanStory=(()=>{
   // Selling out early also advances the clock to closing time.
   const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);
   function enter(){
+    scene.removeAttribute('data-guided');
     const s=state();
     if(!s){
       highlight();
@@ -414,6 +417,11 @@ const vanStory=(()=>{
   }
   function guide(){
     const rule=instruction();
+    // Keep the story framing while the player navigates. Free cooking and
+    // service need the full kitchen, including controls other than the hint.
+    const guided=rule && rooms.includes(current) &&
+      (current!=='window' || !state().read.includes('cook') || rule.target.startsWith('.turn'));
+    scene.toggleAttribute('data-guided',!!guided);
     return rule?point(rule.target,rule.text):false;
   }
   function allow(control){

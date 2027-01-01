@@ -1,5 +1,5 @@
 :is(#scene,#rest-picker,#night) .intro-target{outline:3px solid #fff6a0;outline-offset:3px;filter:drop-shadow(0 0 6px #ffad24)}
-:is(#scene,#rest-picker,#night) .intro-stage{
+:is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){
   position:absolute;inset:0;z-index:90;
   background:linear-gradient(transparent 71%,#231b25b8 71%);
   text-align:left;color:#fffaf1;text-shadow:0 1px 3px #241821;
@@ -16,10 +16,10 @@
 }
 @media(max-height:490px){
   .intro-line{top:auto;bottom:4%;left:6%;right:9%}
-  :is(#scene,#rest-picker,#night) .intro-stage{background:linear-gradient(transparent 64%,#231b25b8 64%)}
+  :is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){background:linear-gradient(transparent 64%,#231b25b8 64%)}
 }
 @media(pointer:coarse){
-  :is(#scene,#rest-picker,#night) .intro-stage{font-size:24px}
+  :is(#scene,#rest-picker,#night) :is(.intro-stage,.story-outgoing){font-size:24px}
   :is(#scene,#rest-picker,#night) .intro-stage button{outline:none;-webkit-tap-highlight-color:transparent}
 }
 
@@ -28,13 +28,16 @@ main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shado
 #scene .story-focus:is(.countertop,.bed){outline:none}
 
 /* Keep the room artwork and grid dimensions while hiding unrelated controls. */
-main:has(#scene[data-dialogue]) :is(#destination,.controls button,header > :not(.story-focus)),
-#scene[data-dialogue] :is(.turn,.outside .bubble,.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
-#scene[data-dialogue] .plating button:not(.story-focus),
-#scene[data-dialogue] :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)) > span:not(.bell-model),
-#scene[data-dialogue] .countertop small{visibility:hidden}
-#scene[data-dialogue] :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
+main:has(#scene[data-dialogue]) .controls button,
+main:has(#scene:is([data-dialogue],[data-guided])) header > :not(.story-focus),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.turn:not(.story-focus),.outside .bubble:not(:has(.story-focus)),.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .plating button:not(.story-focus),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)):not(.story-focus) > span:not(.bell-model),
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .countertop button:not(.story-focus) small{visibility:hidden}
+:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
 
+#scene[data-guided] .icebox:has(.door.story-focus) .fridge-toggle{visibility:visible}
+#scene[data-guided] .outside .bubble button:not(.story-focus){visibility:hidden}
 #scene .intro-chime{position:absolute;right:6%;top:32%;z-index:4;pointer-events:none;
   background:#fff8df;color:var(--ink);border:3px solid var(--ink);border-radius:16px;
   padding:.45em 1em;font-size:clamp(16px,2vw,24px);font-weight:800}

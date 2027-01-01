@@ -56,12 +56,24 @@ const assert=require('node:assert/strict');
    }
    await click('#bag form button');
    await read('goal');
+   assert.ok(await f.locator('.turn.next').isVisible());
+   assert.equal(await f.locator('.turn.prev:visible,.plating button:visible').count(),0);
    await blocked('swipe','.turn.next',/驾驶区/);
    await click('#scene .turn.next');
-   await read('cockpit');
-   await blocked('#destination','.navigator',/导航/);
-   assert.equal(await f.evaluate(()=>game.stop),'repair');
-   await click('.navigator');
+   if(!mobile){
+     await p.emulateMedia({reducedMotion:'no-preference'});
+     await click('.intro-next');
+     await click('.intro-next');
+     await direct('.navigator');
+     assert.ok(await f.evaluate(()=>game.story.talk?.id==='map' &&
+       !document.querySelector('main').getAnimations().some(a=>a.id==='story-fade')));
+     await f.waitForSelector('.story-outgoing',{state:'detached'});
+   }else{
+     await read('cockpit');
+     await blocked('#destination','.navigator',/导航/);
+     assert.equal(await f.evaluate(()=>game.stop),'repair');
+     await click('.navigator');
+   }
    await read('map');
    await blocked('[data-act=drive][data-key=bank]','[data-act=drive][data-key=store]',/超市/);
    assert.equal(await f.locator('#bag[open]').count(),0);
@@ -167,6 +179,8 @@ const assert=require('node:assert/strict');
    await click('#scene .turn.prev');
    if(mobile){
      await click('.intro-next');
+     assert.ok(await f.locator('.bed > span').isVisible());
+     assert.equal(await f.locator('.computer > span:visible').count(),0);
      await direct('.bed');
    }else{
      await read('bedroom');

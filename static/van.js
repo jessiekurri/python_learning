@@ -121,7 +121,10 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
-  if(waiting && playing && previous===current && !game.story?.complete)scene.append(waiting);
+  if(waiting && playing && !game.story?.complete){
+    scene.append(waiting);
+    if(previous!==current)bellIntro.changeScene();
+  }
   if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (vanStory.enter()) return;

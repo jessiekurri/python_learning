@@ -72,19 +72,19 @@ const bellIntro=(()=>{
     dialogue(lines,step,advance);
     return true;
   }
-  // Only the first dialogue in each room needs a scene transition.
-  let fadedRoom;
+  // Reserve the blackout for the first meeting. Later rooms continue the same story.
+  let openingPlayed=false;
   let activeHost;
   function enterDialogue(host,stage){
     if(host===scene && rooms.includes(current))scene.setAttribute('data-dialogue','');
     if(activeHost===host)return;
     activeHost=host;
     if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    if(fadedRoom===current || host!==scene){
+    if(openingPlayed || game.bellIntro!==0 || host!==scene){
       stage.animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
       return;
     }
-    fadedRoom=current;
+    openingPlayed=true;
     const frame=$('main');
     // Ease each direction separately so brightness slows down at black.
     frame.animate([
@@ -102,33 +102,66 @@ const bellIntro=(()=>{
     '<button class="intro-next" aria-label="继续对话">▾</button>';
   const action=stage.querySelector('button');
   function holdDialogue(){
-    scene.removeAttribute('data-dialogue');
     if(!stage.isConnected)return;
     stage.classList.add('waiting');
     stage.classList.remove('has-action');
     action.onclick=e=>{e.stopPropagation();leaveDialogue();};
   }
+  let fadeOut;
+  function fadeDialogue(){
+    scene.removeAttribute('data-dialogue');
+    if(!stage.isConnected || document.body.classList.contains('still') ||
+       matchMedia('(prefers-reduced-motion: reduce)').matches)return leaveDialogue();
+    stage.inert=true;
+    fadeOut=stage.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});
+    fadeOut.onfinish=leaveDialogue;
+  }
+  function cancelFade(){
+    if(!fadeOut)return;
+    fadeOut.onfinish=null;
+    fadeOut.cancel();
+    fadeOut=null;
+    stage.inert=false;
+  }
   function leaveDialogue(){
+    cancelFade();
     scene.removeAttribute('data-dialogue');
     stage.remove();
     activeHost=null;
   }
   function dialogue(script,step,next,host=scene){
+    cancelFade();
     const [speaker,text]=script[step];
     $('footer').textContent='点击对话继续';
     stage.className='intro-stage';
     stage.querySelector('strong').textContent=speaker;
     stage.querySelector('.intro-line div').textContent=text;
     if(stage.parentElement!==host)host.append(stage);
-    if(activeHost)activeHost=host;
+
     enterDialogue(host,stage);
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
     return true;
   }
+  function changeScene(){
+    if(!activeHost)return;
+    // Crossfade the outgoing line independently of the incoming room.
+    if(stage.parentElement===scene && !document.body.classList.contains('still') &&
+       !matchMedia('(prefers-reduced-motion: reduce)').matches){
+      const outgoing=stage.cloneNode(true);
+      outgoing.inert=true;
+      outgoing.setAttribute('aria-hidden','true');
+      outgoing.className='story-outgoing';
+      outgoing.querySelector('button').remove();
+      scene.append(outgoing);
+      outgoing.animate([{opacity:getComputedStyle(stage).opacity},{opacity:0}],
+        {duration:210,easing:'ease-out',fill:'forwards'}).onfinish=()=>outgoing.remove();
+    }
+    leaveDialogue();
+  }
   function enter(){
     if(current==='lobby')leaveDialogue();
-    if(current!==fadedRoom)fadedRoom=null;
+    if(current==='lobby')openingPlayed=false;
     if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
       game.bellIntro=0;
       bellGuide.learn('room');
@@ -136,5 +169,5 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance,dialogue,leaveDialogue,holdDialogue};
+  return {enter,advance,dialogue,leaveDialogue,holdDialogue,fadeDialogue,changeScene};
 })();
