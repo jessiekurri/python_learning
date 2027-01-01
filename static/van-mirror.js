@@ -68,14 +68,58 @@ function portraitMesh(cat,wear) {
       lathe([[1.35,0,0,.02],[1.41,.17,.07,.2],[1.51,.15,.07,.28],[1.57,0,0,.43]],0x71b54b);
     }
     if(wear==='scarf'){
-      for(let i=0;i<4;i++)oval(0,-.13-i*.075,0,.74,.103,.687,i%2?0xbf2035:0xd72b3d);
-      lathe([[-.87,0,0,-.4,.67],[-.81,.16,.08,-.38,.68],[-.24,.19,.1,.07,.65]],0xbd182c);
-      oval(.02,-.36,.74,.17,.24,.043,0xffc857);
-      oval(.02,-.36,.756,.14,.21,.04,0xda2432);
-      // Raised gold strokes on the lucky charm.
-      for(const [x,y,w,h] of [[-.04,-.27,.01,.075],[-.04,-.24,.04,.01],[-.04,-.29,.04,.01],[.065,-.21,.05,.01],[.08,-.24,.01,.03],[.035,-.24,.01,.03],[.065,-.28,.05,.01],[.065,-.33,.05,.01],[.025,-.30,.01,.03],[.105,-.30,.01,.03],[-.02,-.39,.04,.01],[-.055,-.44,.01,.05],[.015,-.44,.01,.05],[-.02,-.47,.01,.045],[.077,-.45,.01,.075],[.07,-.42,.05,.01],[.044,-.465,.01,.035]]){
-        oval(x,y,.796,w,h,.009,0xffdf75,8);
+      // A continuous ribbed collar, clear of the cheeks and shoulders.
+      const red=0xc91c36, gold=0xffd36b;
+      const band=[[-.46,.59,.55],[-.46,.77,.68],[-.43,.81,.715]];
+      for(let i=0;i<4;i++){
+        const y=-.43+i*.08;
+        band.push([y+.04,.825,.73],[y+.08,.81,.715]);
       }
+      band.push([-.09,.78,.69],[-.09,.59,.54],band[0]);
+      lathe(band,red,40);
+
+      // Thread the loose end through a hollow cuff on the same diagonal axis.
+      const start=faces.length;
+      lathe([[-.67,0,0,0,.85],[-.65,.145,.046,0,.85],[-.61,.18,.066,0,.85],
+        [-.28,.18,.066,0,.83],[.14,.18,.066,0,.81],[.32,.15,.06,0,.65],[.33,0,0,0,.63]],0xb81430);
+      for(let i=-2;i<=2;i++){
+        const x=i*.061,z=.066*Math.sqrt(1-(x/.18)**2);
+        lathe([[-.64,0,0,x,.84+z],[-.6,.013,.012,x,.85+z],
+          [-.28,.013,.012,x,.83+z],[-.14,0,0,x,.82+z]],0xdb2942,10);
+      }
+      lathe([[-.205,.202,.088,0,.82],[-.222,.222,.114,0,.82],
+        [-.19,.26,.156,0,.82],[.15,.26,.156,0,.82],[.19,.22,.12,0,.82],
+        [.16,.202,.088,0,.82],[-.205,.202,.088,0,.82]],red,32);
+      const moved=new Set();
+      for(let i=start;i<faces.length;i++)for(const point of faces[i].slice(0,3)){
+        if(moved.has(point))continue;
+        moved.add(point);
+        const [x,y]=point;
+        point[0]=.8*x+.6*y+.025;
+        point[1]=-.6*x+.8*y-.37;
+      }
+      // Gold embroidery on the outward face of the cuff.
+      oval(.025,-.37,.954,.145,.198,.06,gold);
+      oval(.025,-.37,.978,.125,.178,.047,0xd12232);
+      function stitch(x,y,u,v){
+        // Short segments follow the curved patch without sinking into it.
+        if(Math.hypot(u-x,v-y)>.023){
+          const midX=(x+u)/2,midY=(y+v)/2;
+          stitch(x,y,midX,midY);
+          stitch(midX,midY,u,v);
+          return;
+        }
+        const angle=Math.atan2(v-y,u-x),dx=.008*Math.sin(angle),dy=.008*Math.cos(angle);
+        const pt=(a,b)=>[.025+a,-.37+b,.981+.047*Math.sqrt(Math.max(0,1-(a/.125)**2-(b/.178)**2))];
+        const a=pt(x+dx,y-dy),b=pt(u+dx,v-dy),c=pt(u-dx,v+dy),d=pt(x-dx,y+dy);
+        faces.push([a,b,c,gold],[a,c,d,gold]);
+      }
+      for(const line of [
+        [-6,14,-6,2],[-9,11,-3,11],[-9,6,-3,8],[-2,13,7,13],[7,13,6,9],[2,13,-1,8],
+        [0,7,0,2],[0,7,7,7],[7,7,7,2],[0,2,7,2],
+        [-7,-10,-7,-3],[-7,-3,-1,-3],[-1,-3,-1,-10],[-4,-5,-4,-10],[-4,-10,-7,-13],[-4,-10,-1,-13],
+        [1,-5,9,-5],[6,-2,6,-13],[6,-13,4,-13],[5,-6,1,-11]
+      ])stitch(...line.map(v=>v*.009));
     }
     if(wear==='santa'){
       lathe([[1.05,.68],[1.36,.48,.43,-.16],[1.58,.28,.28,-.41],[1.69,0,0,-.52]],0xd72a40);
