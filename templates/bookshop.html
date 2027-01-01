@@ -6,7 +6,7 @@
       {% for x in [-8,236,392,720,1028,1318,1653,1760,1928] %}
         {% set corner = [392, [x,1653]|min]|max %}
         {% set scale = (15000-corner)/(15000-1028) * (x-1105)/(corner-1105) %}
-        {% set _ = edges.append((x,470-209*scale,470+188*scale,13*scale)) %}
+        {% set _ = edges.append((x,470-209*scale,470+188*scale)) %}
       {% endfor %}
       <path fill="#fff5d9" stroke="none" d="M0 0H1920V1080H0Z"/>
       <path fill="#ffe3bb" d="M-10 -10H71L350 120V690H-10ZM1930 23.83L1693 152V680H1930Z"/>
@@ -23,18 +23,46 @@
         <path d="M745 904L1378 877L1408 978L733 1005Z"/>
       </g>
 
-      <!-- Each shelf follows the top and bottom edges of its own wall. -->
-      {% for x,t,b,h in edges[:-1] %}
-        {% set bay=loop.index0 %}
-        {% set X,T,B,H=edges[bay+1] %}
-        <path fill="#b77b59" d="M{{x}} {{t}}L{{X}} {{T}}V{{B}}L{{x}} {{b}}Z"/>
-        {% for row in range(5) %}
-          {% set y=t+(b-t)*(row+1)/5 %}
-          {% set Y=T+(B-T)*(row+1)/5 %}
-          <path fill="#f9c88f" stroke-width="5" d="M{{x}} {{y-h}}L{{X}} {{Y-H}}V{{Y}}L{{x}} {{y}}Z"/>
+      {# Project a point on a cabinet face using the height at either end. #}
+      {% macro point(f,u,v) -%}
+        {%- set x,t,b,X,T,B=f -%}
+        {%- set q=u*(b-t)/((1-u)*(B-T)+u*(b-t)) -%}
+        {{- (x+(X-x)*q)|round(1) }} {{ (t+(T-t)*q+v*((b-t)*(1-q)+(B-T)*q))|round(1) -}}
+      {%- endmacro %}
+      {% macro board(f,l,r,t,b,color,weight) -%}
+        <path fill="{{color}}" stroke-width="{{weight}}" d="M{{point(f,l,t)}}L{{point(f,r,t)}} {{point(f,r,b)}} {{point(f,l,b)}}Z"/>
+      {%- endmacro %}
+      {% macro cabinet(f,seed,rows,count,margin) %}
+        {% set colors=['#78b7ac','#a6cfb1','#f8da91','#ec9482','#da796d','#ffce8c','#95b8d4','#bba8d1','#f6cdab'] %}
+        {{ board(f,0,1,0,1,'#e7a471',7) }}
+        {% for row in range(rows) %}
+          {% set top=0.045+0.91*row/rows %}
+          {% set base=top+0.91/rows-0.035 %}
+          {% set offset=seed*5+row*3 %}
+          {{ board(f,margin,1-margin,top,base,'#96614b',4) }}
+          {% set step=(1-2*margin)/count %}
+          {% for i in range(count) %}
+            {% set group=i//3+offset %}
+            {% set l=margin+step*i %}
+            {% set r=l+step %}
+            {% set head=top+(base-top)*[0.16,0.27,0.11,0.21,0.14][group%5] %}
+            {{ board(f,l,r,head,base,colors[(offset+i+group)%9],3) }}
+            {% if group%2 %}
+              {{ board(f,l+step*0.16,r-step*0.16,head+0.17*(base-head),head+0.25*(base-head),'#fff1cd',0) }}
+            {% endif %}
+          {% endfor %}
+          {{ board(f,margin,1-margin,base,base+0.035,'#ffcd91',4) }}
         {% endfor %}
-        <path stroke="#684538" stroke-width="19" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
-        <path stroke="#edac78" stroke-width="9" d="M{{x}} {{t}}L{{X}} {{T}}M{{x}} {{t}}V{{b}}"/>
+      {% endmacro %}
+
+      {% for x,t,b in edges[:-1] %}
+        {% set bay=loop.index0 %}
+        {% set X,T,B=edges[bay+1] %}
+        {% set inset=7/(X-x) %}
+        {% set dt=(T-t)*inset %}
+        {% set db=(B-b)*inset %}
+        {% set face=(x+7,t+dt,b+db,X-7,T-dt,B-db) %}
+        {{ cabinet(face,bay,4,[6,6,10,10,10,11,5,5][bay],0.055 if 2<=bay<=5 else 0.075) }}
       {% endfor %}
 
       <!-- Reading table and two stools -->
@@ -56,29 +84,33 @@
       <path fill="#c9b8ea" d="M69 470H143V595L69 596Z"/>
       <path fill="#9281b6" d="M143 470H257V580L143 595Z"/>
 
-      <!-- Empty recipe and newspaper racks -->
-      <path fill="#edac78" d="M691 504L1000 503V675L691 678Z"/>
+      <!-- Recipe and newspaper racks -->
+      {{ cabinet((691,504,678,1000,503,675),4,2,8,0.05) }}
       <path fill="#ffdb9e" d="M691 504L734 500H1010L1000 503Z"/>
       <path fill="#c58a62" d="M1000 503L1010 500V655L1000 675Z"/>
-      <path fill="none" stroke-width="5" d="M691 591L1000 588L1010 576"/>
-      <path fill="#ffcb92" d="M488 548L684 547V797L488 804Z"/>
+      <path fill="none" stroke-width="5" d="M1000 588L1010 576"/>
+      {{ cabinet((488,548,804,684,547,797),7,3,4,0.07) }}
       <path fill="#c58a62" d="M684 547L735 538V761L684 797Z"/>
       <path fill="#ffdb9e" d="M488 548L562 539L735 538L684 547Z"/>
-      <path fill="none" stroke-width="5" d="M488 633L684 631L735 611M488 718L684 715L735 686"/>
+      <path fill="none" stroke-width="5" d="M684 631L735 611M684 715L735 686"/>
 
       <!-- Display and blocks share the shelf vanishing points.
-           Front, block front, block rear and far edge at depths 0, .07, .215 and .25. -->
+           Front, block front, block rear and far edge at depths 0, 0.07, 0.215 and 0.25. -->
         <path fill="#ffdda4" d="M742.00 698.15L815.94 651.68L1330.84 645.09L1386.00 687.85Z"/>
         <path fill="#e5a576" d="M742.00 698.15L1386.00 687.85L1386.00 953.56L742.00 976.44Z"/>
       <g stroke-width="6">
         <path fill="#d29569" d="M969.00 621.52L985.33 603.33L985.33 654.67L969.00 679.87Z"/>
-        <path fill="#ffdda4" d="M783.00 623.53L822.12 604.88L985.33 603.33L969.00 621.52Z"/>
-        <path fill="#f5bc87" d="M783.00 623.53L969.00 621.52L969.00 679.87L783.00 682.65Z"/>
-        <path fill="#ffdda4" d="M983.00 621.37L997.64 603.21L1157.00 601.69L1164.00 619.42Z"/>
-        <path fill="#f5bc87" d="M983.00 621.37L1164.00 619.42L1164.00 676.96L983.00 679.66Z"/>
+        <path fill="#e78a76" d="M783.00 623.53L822.12 604.88L985.33 603.33L969.00 621.52Z"/>
+        <path fill="#e78a76" d="M783.00 623.53L969.00 621.52L969.00 679.87L783.00 682.65Z"/>
+        <path fill="#77b6ab" d="M983.00 621.37L997.64 603.21L1157.00 601.69L1164.00 619.42Z"/>
+        <path fill="#77b6ab" d="M983.00 621.37L1164.00 619.42L1164.00 676.96L983.00 679.66Z"/>
         <path fill="#d29569" d="M1177.00 619.28L1168.47 601.59L1168.47 652.26L1177.00 676.76Z"/>
-        <path fill="#ffdda4" d="M1177.00 619.28L1168.47 601.59L1323.94 600.11L1353.00 617.38Z"/>
-        <path fill="#f5bc87" d="M1177.00 619.28L1353.00 617.38L1353.00 674.13L1177.00 676.76Z"/>
+        <path fill="#ab98ce" d="M1177.00 619.28L1168.47 601.59L1323.94 600.11L1353.00 617.38Z"/>
+        <path fill="#ab98ce" d="M1177.00 619.28L1353.00 617.38L1353.00 674.13L1177.00 676.76Z"/>
+        {% for face in [(783,623.53,682.65,969,621.52,679.87),(983,621.37,679.66,1164,619.42,676.96),(1177,619.28,676.76,1353,617.38,674.13)] %}
+          {{ board(face,0.035,0.965,0.14,0.86,'#fff0cb',3) }}
+          {{ board(face,0.035,0.965,0.47,0.53,'#d4ae83',0) }}
+        {% endfor %}
       </g>
     </g>
   </svg>
