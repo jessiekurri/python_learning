@@ -112,7 +112,7 @@ const bellIntro=(()=>{
     scene.removeAttribute('data-dialogue');
     if(!stage.isConnected || document.body.classList.contains('still') ||
        matchMedia('(prefers-reduced-motion: reduce)').matches)return leaveDialogue();
-    stage.inert=true;
+    action.disabled=true;
     fadeOut=stage.animate([{opacity:1},{opacity:0}],{duration:240,easing:'ease-out',fill:'forwards'});
     fadeOut.onfinish=leaveDialogue;
   }
@@ -121,7 +121,7 @@ const bellIntro=(()=>{
     fadeOut.onfinish=null;
     fadeOut.cancel();
     fadeOut=null;
-    stage.inert=false;
+    action.disabled=false;
   }
   function leaveDialogue(){
     cancelFade();
@@ -154,17 +154,10 @@ const bellIntro=(()=>{
     cancelFade();
     const [speaker,text]=script[step];
     $('footer').textContent='点击对话继续';
-    stage.className='intro-stage'+(stage.parentElement===host && stage.classList.contains('above')?' above':'');
+    stage.className='intro-stage';
     setLine(host,speaker,text);
     if(stage.parentElement!==host)host.append(stage);
 
-    if(host===scene && current!=='store'){
-      const target=scene.querySelector('.story-focus[data-act]');
-      if(target){
-        const bounds=scene.getBoundingClientRect();
-        stage.classList.toggle('above',target.getBoundingClientRect().bottom>bounds.top+bounds.height*0.64);
-      }
-    }
     enterDialogue(host,stage);
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});

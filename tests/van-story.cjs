@@ -42,7 +42,20 @@ const assert=require('node:assert/strict');
      const target=f.locator(selector+'.story-focus').first();
      await f.waitForSelector('.intro-stage.has-action');
      const panel=await f.locator('.intro-stage').elementHandle();
-     if(mobile)await target.tap();else await target.click();
+     const position=await target.evaluate(el=>{
+       const r=el.getBoundingClientRect();
+       const edge=document.querySelector('.intro-next').getBoundingClientRect().top;
+       return {x:r.width/2,y:(Math.min(edge,r.bottom)-r.top)/2};
+     });
+     assert.ok(position.y>0,selector);
+     if(mobile){
+       const frame=await p.locator('#phone-game').boundingBox();
+       const [x,y]=await target.evaluate((el,pos)=>{
+         const r=el.getBoundingClientRect();
+         return [(r.left+pos.x)/innerWidth,(r.top+pos.y)/innerHeight];
+       },position);
+       await p.touchscreen.tap(frame.x+(1-y)*frame.width,frame.y+x*frame.height);
+     }else await target.click({position});
      assert.ok(await panel.evaluate(el=>el.isConnected),'dialogue panel was removed by '+selector);
    };
    if(mobile){
@@ -156,7 +169,13 @@ const assert=require('node:assert/strict');
      await click('[data-act=add][data-key=berry]');
      await click('[data-act=add][data-key=berry]');
      await act('make');
-     await read('failure');
+     await click('.intro-next');
+     await click('.intro-next');
+     const trash=f.locator('[data-act=trash]');
+     const rect=await trash.boundingBox();
+     await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
+     assert.ok(await f.evaluate(()=>game.made===-1 && !game.story.talk));
+     await f.waitForSelector('.intro-stage',{state:'detached'});
      await blocked('.turn.prev','[data-act=trash]',/垃圾桶/);
      await act('trash');
    }
@@ -206,6 +225,13 @@ const assert=require('node:assert/strict');
      await click('.intro-next');
      assert.ok(await f.locator('.bed > span').isVisible());
      assert.equal(await f.locator('.computer > span:visible').count(),0);
+     assert.ok(await f.evaluate(()=>{
+       const bed=scene.querySelector('.bed').getBoundingClientRect();
+       const panel=scene.querySelector('.intro-next').getBoundingClientRect();
+       const hit=y=>document.elementFromPoint(bed.x+bed.width/2,y);
+       return bed.top<panel.top && bed.bottom>panel.top &&
+         hit(panel.top-5).closest('.bed') && hit(panel.top+5).matches('.intro-next');
+     }));
      await direct('.bed');
    }else{
      await read('bedroom');
