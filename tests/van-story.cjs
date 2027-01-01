@@ -41,7 +41,9 @@ const assert=require('node:assert/strict');
    const direct=async selector=>{
      const target=f.locator(selector+'.story-focus').first();
      await f.waitForSelector('.intro-stage.has-action');
+     const panel=await f.locator('.intro-stage').elementHandle();
      if(mobile)await target.tap();else await target.click();
+     assert.ok(await panel.evaluate(el=>el.isConnected),'dialogue panel was removed by '+selector);
    };
    if(mobile){
      await click('.intro-next');

@@ -151,13 +151,14 @@ const vanStory=(()=>{
       return draw();
     }
     unlock();
-    document.querySelectorAll('.intro-stage').forEach(el=>el.remove());
-    bellIntro.leaveDialogue();
+    bellIntro.holdDialogue();
     highlight();
     s.read.push(id);
     delete s.talk;
     saveGame();
     finish(id,direct);
+    // Keep the last line during a handoff. End ordinary reading only at a real break.
+    if(!direct && !active() && id!=='offer')bellIntro.leaveDialogue();
   }
 
   function finish(id,direct){
@@ -284,12 +285,12 @@ const vanStory=(()=>{
     ].map(transform=>({transform})),{duration:850,easing:'ease-out'});
     return afterMotion(bounce);
   }
-  function purchased(key,animation){
+  function purchased(key){
     if(!shopping())return;
     if(!key)state().restocked=true;
     saveGame();
     highlight();
-    afterMotion(animation);
+    enter();
   }
   // Selling out early also advances the clock to closing time.
   const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);

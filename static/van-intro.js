@@ -36,9 +36,10 @@ const bellIntro=(()=>{
     }
     const turn=step==='turn', ring=step==='ring';
     scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
-    scene.querySelector('.intro-stage')?.remove();
+    if(turn)leaveDialogue();
     scene.querySelector('.intro-target')?.classList.remove('intro-target');
     for(const el of scene.querySelectorAll('button,[tabindex]')){
+      if(el.closest('.intro-stage'))continue;
       el.inert=!(turn || ring && el.matches('[data-act=bell]'));
     }
     const footer=$('footer');
@@ -61,6 +62,7 @@ const bellIntro=(()=>{
       return true;
     }
     if(ring){
+      holdDialogue();
       footer.textContent='点击柜台上的服务铃。';
       const bell=scene.querySelector('[data-act=bell]');
       bell.classList.add('intro-target');
@@ -93,27 +95,39 @@ const bellIntro=(()=>{
     ],{duration:1200,id:'story-fade'});
     stage.animate([{opacity:0},{opacity:1}],{delay:504,duration:280,easing:'ease-out',fill:'backwards'});
   }
+  // Keep the same panel across lines, actions and scene redraws.
+  const stage=document.createElement('div');
+  stage.className='intro-stage';
+  stage.innerHTML='<div class="intro-line" aria-live="polite"><strong></strong><div></div></div>'+
+    '<button class="intro-next" aria-label="继续对话">▾</button>';
+  const action=stage.querySelector('button');
+  function holdDialogue(){
+    scene.removeAttribute('data-dialogue');
+    if(!stage.isConnected)return;
+    stage.classList.add('waiting');
+    stage.classList.remove('has-action');
+    action.onclick=e=>{e.stopPropagation();leaveDialogue();};
+  }
   function leaveDialogue(){
     scene.removeAttribute('data-dialogue');
-    queueMicrotask(()=>{if(!document.querySelector('.intro-stage'))activeHost=null;});
+    stage.remove();
+    activeHost=null;
   }
   function dialogue(script,step,next,host=scene){
-    const footer=$('footer');
-    host.querySelector('.intro-stage')?.remove();
-    const [speaker,text]=script[step]||[];
-    footer.textContent='点击对话继续';
-    const stage=document.createElement('div');
+    const [speaker,text]=script[step];
+    $('footer').textContent='点击对话继续';
     stage.className='intro-stage';
-    stage.innerHTML=(speaker?'<div class="intro-line" aria-live="polite"><strong>'+speaker+'</strong><div>'+text+'</div></div>':'')+
-      '<button class="intro-next" aria-label="继续对话">▾</button>';
-    host.append(stage);
+    stage.querySelector('strong').textContent=speaker;
+    stage.querySelector('.intro-line div').textContent=text;
+    if(stage.parentElement!==host)host.append(stage);
+    if(activeHost)activeHost=host;
     enterDialogue(host,stage);
-    const action=stage.querySelector('button');
     action.onclick=event=>{event.stopPropagation();next();};
     action.focus({preventScroll:true});
     return true;
   }
   function enter(){
+    if(current==='lobby')leaveDialogue();
     if(current!==fadedRoom)fadedRoom=null;
     if(current==='window' && (game.bellIntro==='turn' || game.bellIntro===-1)){
       game.bellIntro=0;
@@ -122,5 +136,5 @@ const bellIntro=(()=>{
     }
     return show();
   }
-  return {enter,advance,dialogue,leaveDialogue};
+  return {enter,advance,dialogue,leaveDialogue,holdDialogue};
 })();

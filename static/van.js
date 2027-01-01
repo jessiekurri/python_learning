@@ -68,6 +68,8 @@ function render(message='') {
   const previous = scene.className;
   const openingMap = previous==='cockpit' && current==='map';
   const closingMap = previous==='map' && current==='cockpit';
+  const waiting=scene.querySelector(':scope > .intro-stage.waiting');
+  waiting?.remove();
   const cockpitItems = openingMap ? [...scene.children] : null;
   if (current !== 'window') fridgeOpen = false;
   if (current==='store' && previous!=='store') aisle=vanStory.shopping()?(game.story.aisle??0):0;
@@ -119,6 +121,7 @@ function render(message='') {
         data-key="${destination}" aria-label="前往${roomNames[destination]}">${step>0?'›':'‹'}</button>`);
     }
   }
+  if(waiting && playing && previous===current && !game.story?.complete)scene.append(waiting);
   if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
   if (vanStory.enter()) return;

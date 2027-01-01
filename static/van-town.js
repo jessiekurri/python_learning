@@ -103,14 +103,14 @@ function flyToCheckout(key,index) {
 }
 function addToBasket(key) {
   const keys=key?[key]:Object.keys(game.demand);
-  let total=0,icons=0,lastFlight;
+  let total=0,icons=0;
   for (const k of keys) {
     const packs=key?1:suggestedPacks(k,game.demand[k]);
     if (!packs) continue;
     for (let i=0;i<packs;i++) act('buy',k);
     total+=packs;
     refreshMarket(k);
-    lastFlight=flyToCheckout(k,icons++);
+    flyToCheckout(k,icons++);
   }
   if (!total && !vanStory.shopping()) {
     $('footer').textContent='已按今日需求备齐，无需重复加购。';
@@ -118,7 +118,7 @@ function addToBasket(key) {
   }
   $('footer').textContent=key?ingredients[key][1]+'已加入购物篮，结账后入库':
     `已按清单加入 ${total} 包 · 请到结账台确认`;
-  if(vanStory.shopping())vanStory.purchased(key,lastFlight);
+  if(vanStory.shopping())vanStory.purchased(key);
   else saveGame();
 }
 const stockLabel=key=>`库存 ${game.stock[key]} · ＋${(game.basket?.[key]||0)*packSize(key)}份`;
