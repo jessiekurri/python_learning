@@ -7024,7 +7024,9 @@ function stockPlan() {
     return `<div><span>${ingredients[k][0]} ${ingredients[k][1]}<small>库存 ${game.stock[k]} · 约需 ${amount} 份</small></span>
       <b>${packs?'约点 '+packs+' 次':'已备足'}</b></div>`;
   });
-  return `<h3>今日备货 · ${game.plan.length} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
+  const count=game.plan.length;
+  const guestsLabel=count<=10?count:'约 '+estimate(count);
+  return `<h3>今日备货 · ${guestsLabel} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
     <p>每点一次买一包，建议次数已扣除库存和购物篮</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
