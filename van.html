@@ -1351,7 +1351,8 @@ main:has(#scene[data-dialogue]) header > :not(.story-focus),
 }
 
 #scene .turn.story-focus{opacity:1;pointer-events:auto}
-#scene .computer.broken svg rect:last-child{fill:#24212d}
+.computer:not(.broken) .monitor-cracks{display:none}
+.computer.broken .monitor-screen{fill:#666574;stroke:#454453}
 #scene .computer.broken svg *{pointer-events:none}
 #scene .call-bell:focus:not(:focus-visible){outline:none}
 
@@ -1483,7 +1484,12 @@ main:has(#scene[data-dialogue]) header > :not(.story-focus),
         <g stroke="#623d35" stroke-width="5" stroke-linejoin="round">
         <path fill="#b9a3ed" d="M96 92H123V127H151V136H68V127H96Z"/>
         <rect x="17" y="8" width="187" height="105" rx="12" fill="#b9a3ed"/>
-        <rect x="28" y="18" width="165" height="80" rx="6" fill="#ffffff"/>
+        <rect class="monitor-screen" x="28" y="19" width="165" height="83" rx="6" fill="#fff" stroke="#878295"/>
+        <path class="monitor-cracks" fill="none" stroke="#cbc9d6" stroke-width="1.6" stroke-linecap="round"
+          d="M145 22L133 39 136 45 117 58 125 73 111 87 114 99
+             M117 58L97 51 84 55 60 38 50 40 31 30
+             M117 58L141 55 152 65 171 62 190 73
+             M117 58L101 68 98 77 82 85M136 45L149 41 155 33"/>
         </g>
       </svg>
       <span>电脑</span>
