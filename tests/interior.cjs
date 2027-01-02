@@ -47,6 +47,35 @@ const assert=require('node:assert/strict');
      assert.notEqual(skies[2][0],skies[3][0]);
      assert.deepEqual(skies[1][0].match(/rgb\([^)]+\)/g),skies[1][1].match(/rgb\([^)]+\)/g).slice(0,2));
    }
+   for(const sky of ['cloud','rain','storm','sun']){
+     for(const room of ['bedroom','cockpit','window','visit']){
+       await p.evaluate(({sky,room})=>{
+         game.forecast[1]=sky;
+         game.time=sky==='storm'?timing.dusk:420;
+         game.stop='market';
+         current=room;
+         render();
+       },{sky,room});
+       assert.deepEqual(await box(),frame);
+       for(const target of ['#scene','#night']){
+         const visible=await p.locator(target).evaluate(root=>{
+           const pane=root.querySelector('.scenery,.windshield,.outside,.skylight,.town-fair');
+           const clouds=pane.querySelector('.sky-clouds');
+           if(!clouds)return 0;
+           if(clouds!==pane.firstElementChild || getComputedStyle(clouds).pointerEvents!=='none')throw Error('cloud layering');
+           return [...pane.querySelectorAll('.sky-clouds i')].filter(i=>getComputedStyle(i).display!=='none').length;
+         });
+         assert.equal(visible,sky==='sun'?0:sky==='cloud'?4:7);
+       }
+       if(sky!=='sun')await shot(room+sky);
+     }
+     if(sky==='rain'){
+       await p.evaluate(()=>night.showModal());
+       await shot('rainroof');
+       await p.evaluate(()=>night.close());
+     }
+   }
+   await p.evaluate(()=>{game.stop='garage'});
    for(const room of ['window','bedroom','cockpit']){
      const skies=new Set();
      for(const period of ['day','sunset','night']){

@@ -52,6 +52,19 @@ document.addEventListener('animationstart',event=>{
 
 function addWeather(root){
   const {sky}=forecast(game);
+  // The skylight persists across days. Keep clouds below scenery and rain.
+  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair')){
+    const layer=pane.querySelector(':scope > .sky-clouds');
+    if(!['cloud','rain','storm'].includes(sky)){
+      layer?.remove();
+    }else if(!layer){
+      const clouds=document.createElement('div');
+      clouds.className='sky-clouds';
+      clouds.ariaHidden='true';
+      clouds.innerHTML='<i></i>'.repeat(7);
+      pane.prepend(clouds);
+    }
+  }
   if(sky==='sun'){
     for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.street')){
       if(pane.querySelector('.sky-flight')) continue;
