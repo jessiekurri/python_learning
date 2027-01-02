@@ -107,15 +107,6 @@ function render(message='') {
     decorateRoom(scene,current==='map'?'cockpit':current);
     addWeather(scene);
   }
-  if(current==='bedroom' && (game.bellIntro!=null || game.story && !game.story.complete)){
-    const monitor=scene.querySelector('.computer');
-    const broken=document.createElement('div');
-    broken.className='computer broken';
-    broken.setAttribute('role','img');
-    broken.setAttribute('aria-label','损坏的电脑');
-    broken.append(monitor.querySelector('svg'));
-    monitor.replaceWith(broken);
-  }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
   const tip=game?.bellIntro!=null?'':bellGuide.notice();
@@ -134,9 +125,19 @@ function render(message='') {
     scene.append(waiting);
     if(previous!==current)bellIntro.changeScene();
   }
-  if (bellIntro.enter()) return;
   if (current === 'map') placeCamper(scene);
-  if (vanStory.enter()) return;
+  // Entering the bedroom can finish the tutorial on this very frame.
+  const guided=bellIntro.enter() || vanStory.enter();
+  if(current==='bedroom' && (game.bellIntro!=null || game.story && !game.story.complete)){
+    const monitor=scene.querySelector('.computer');
+    const broken=document.createElement('div');
+    broken.className='computer broken';
+    broken.setAttribute('role','img');
+    broken.setAttribute('aria-label','损坏的电脑');
+    broken.append(monitor.querySelector('svg'));
+    monitor.replaceWith(broken);
+  }
+  if (guided) return;
   if (camper && !message) message = '左右滑动旋转 · 上下调整视角';
   const guide = !playing?'':game.open?
     '营业中 · '+formatTime(shift().close)+' 打烊 · 超时每位 +'+timing.costs.miss+' 分钟':

@@ -84,7 +84,7 @@ const vanStory=(()=>{
     document.querySelectorAll('.story-focus').forEach(el=>el.classList.remove('story-focus'));
     if(selector) document.querySelectorAll(selector).forEach(el=>el.classList.add('story-focus'));
   }
-  function draw(){
+  async function draw(){
     const {id,index}=state().talk;
     const script=chapters[id];
     if(id==='customer'){
@@ -94,8 +94,22 @@ const vanStory=(()=>{
     }
     const host=id==='evening'?night:id==='clock'?restPicker:scene;
     if(host===night && !night.open){
-      restPicker.close();
+      const transition=restPicker.open && !document.body.classList.contains('still') &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if(transition){
+        restPicker.inert=true;
+        const fade=restPicker.animate([{filter:'brightness(1)'},{filter:'brightness(0)'}],
+          {duration:320,easing:'ease-in-out',fill:'forwards',id:'bedtime-fade'});
+        await fade.finished;
+        restPicker.close();
+        fade.cancel();
+        restPicker.inert=false;
+      }else restPicker.close();
       night.showModal();
+      if(transition){
+        await night.querySelector('.ceiling').animate([{opacity:0},{opacity:1}],
+          {duration:440,easing:'ease-in-out',id:'skylight-fade'}).finished;
+      }
     }
     unlock();
     highlight(script[index]?.[2]);

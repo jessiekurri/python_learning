@@ -217,14 +217,25 @@ const assert=require('node:assert/strict');
    }
    await read('clock');
    await f.evaluate(()=>previewRest(lastWake()));
+   if(!mobile)await p.emulateMedia({reducedMotion:'no-preference'});
    await act('sleep');
+   if(!mobile){
+     for(const id of ['bedtime-fade','skylight-fade']){
+       await f.waitForFunction(id=>document.getAnimations().some(a=>a.id===id),id);
+     }
+   }
    await f.waitForSelector('#night[open] .intro-next');
    assert.equal(await f.locator('#rest-picker[open]').count(),0);
    assert.match(await f.locator('#night .intro-line').innerText(),/什么时候才能回家/);
    assert.equal(await f.evaluate(()=>game.day),1);
+   await p.emulateMedia({reducedMotion:'reduce'});
    await read('evening');
    await f.waitForFunction(()=>game.day===2);
    assert.ok(await f.evaluate(()=>game.story.complete));
+   await f.waitForSelector('#night',{state:'hidden'});
+   await act('computer');
+   await f.waitForSelector('#computer-screen[open]');
+   await f.evaluate(()=>desktop.close());
    await click('#scene .turn.next');
    await f.evaluate(()=>{game.bell.seen=game.bell.seen.filter(id=>id!=='cold')});
    await act('bell');
