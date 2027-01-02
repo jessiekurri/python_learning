@@ -1136,6 +1136,32 @@ body.afternoon[data-sky=sun]{
 body:not(.evening) .outside{background:linear-gradient(var(--sky-top),var(--sky-bottom) 70%,var(--field,#b5da85) 70%)}
 body[data-sky=storm]:not(.evening){background:linear-gradient(#7188aa,#cbd4df)}
 .outside,.skylight,.town-fair{position:relative}
+/* Layer the clouds behind the hills and window mullions. */
+.sky-clouds{position:absolute;inset:0;overflow:hidden;pointer-events:none;color:#f5f8fb}
+.windshield .sky-clouds{inset:6px;border-radius:inherit}
+.skylight :is(.sky-clouds,.precipitation){border-radius:inherit}
+.town-fair .sky-clouds,.town-fair .precipitation{z-index:1}
+.town-fair .sky-clouds{clip-path:polygon(29.4% 0,70.6% 0,52.4% 38%,47.6% 38%)}
+:is([data-sky=rain],[data-sky=storm]) .sky-clouds{color:#d4e0eb}
+[data-sky=storm] .sky-clouds{color:#a7b8ce}
+.afternoon .sky-clouds{color:#ffe7d9}
+.evening .sky-clouds{color:#666e98}
+body:is([data-sky=cloud],[data-sky=rain],[data-sky=storm]) .scenery svg> :is(path:first-child,.stars){display:none}
+.sky-clouds i{position:absolute;width:var(--w);left:var(--x);top:var(--y);aspect-ratio:6;max-height:10%;background:currentColor;border-radius:60% 65% 8% 8%/100% 100% 10% 10%}
+.sky-clouds i::before,.sky-clouds i::after{content:"";position:absolute;bottom:0;background:inherit;border-radius:60% 60% 0 0/95% 95% 0 0}
+.sky-clouds i::before{left:17%;width:43%;height:215%}
+.sky-clouds i::after{right:12%;width:35%;height:146%}
+.sky-clouds i:nth-child(1){--x:-5%;--y:26%;--w:30%}
+.sky-clouds i:nth-child(2){--x:29%;--y:14%;--w:22%;opacity:.72}
+.sky-clouds i:nth-child(3){--x:53%;--y:32%;--w:27%}
+.sky-clouds i:nth-child(4){--x:77%;--y:12%;--w:29%;opacity:.82}
+.sky-clouds i:nth-child(5){--x:12%;--y:39%;--w:30%;opacity:.8}
+.sky-clouds i:nth-child(6){--x:46%;--y:9%;--w:23%;opacity:.65}
+.sky-clouds i:nth-child(7){--x:82%;--y:38%;--w:22%}
+[data-sky=cloud] .sky-clouds i:nth-child(n+5){display:none}
+.outside .sky-clouds{top:18%}
+.skylight .sky-clouds{top:12%}
+.town-fair .sky-clouds i:nth-child(3){top:19%}
 .precipitation{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:var(--mist);container-type:size}
 .precipitation i{position:absolute;top:var(--start);width:2px;height:15px;border-radius:6px;background:#fff9;transform:rotate(12deg)}
 [data-sky=snow] .precipitation i{width:5px;height:5px;background:white;box-shadow:0 0 4px white}
@@ -8017,6 +8043,19 @@ document.addEventListener('animationstart',event=>{
 
 function addWeather(root){
   const {sky}=forecast(game);
+  // The skylight persists across days. Keep clouds below scenery and rain.
+  for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.town-fair')){
+    const layer=pane.querySelector(':scope > .sky-clouds');
+    if(!['cloud','rain','storm'].includes(sky)){
+      layer?.remove();
+    }else if(!layer){
+      const clouds=document.createElement('div');
+      clouds.className='sky-clouds';
+      clouds.ariaHidden='true';
+      clouds.innerHTML='<i></i>'.repeat(7);
+      pane.prepend(clouds);
+    }
+  }
   if(sky==='sun'){
     for(const pane of root.querySelectorAll('.scenery,.windshield,.outside,.skylight,.street')){
       if(pane.querySelector('.sky-flight')) continue;
