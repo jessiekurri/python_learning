@@ -8,7 +8,7 @@ function orderTicket() {
   const lines=Object.entries(counts(order.left)).map(([i,n])=>{
     const [,name,,needs,minutes]=recipes[i];
     const list=Object.entries(counts(needs)).map(([k,q])=>ingredients[k][1]+(q>1?'×'+q:'')).join(' ');
-    return `<div><b>${name}${n>1?' ×'+n:''} · ${minutes*n}分</b> ${list}</div>`;
+    return `<div><b>${name}${n>1?' ×'+n:''} · ${minutes*n}分</b> ${list}${needsCrusher(needs)?' · 碎冰机':''}</div>`;
   });
   return `<div class="ticket">${lines.join('')}</div>`;
 }
@@ -35,7 +35,7 @@ function recipeStrip() {
 }
 function kitchen() {
   const crusher = `<button class="crusher" data-act="crush"
-    ${game.tray.includes('ice')?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
+    ${needsCrusher(game.tray)?'':'disabled'}><i class="blender"><em>🧊</em></i>碎冰机</button>`;
   return `<div class="kitchen"><div class="recipe-strip">${recipeStrip()}</div>
     <div class="countertop">
       <div class="icebox ${fridgeOpen?'open':''} ${aisles[0][2].some(needed)?'wanted':''}">
@@ -104,10 +104,10 @@ async function crushIce(control) {
     ],{duration:115,iterations:5}).finished;
   }
   if (!control.isConnected || control.closest('[inert]')) return;
-  renderMadeDish();
+  renderMadeDish('crush');
 }
-function renderMadeDish() {
-  const message=act('make');
+function renderMadeDish(action='make') {
+  const message=act(action);
   render(saveGame()?message:'存档不可用，进度仅本次有效。');
 }
 

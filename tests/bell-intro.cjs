@@ -45,6 +45,7 @@ const assert=require('node:assert/strict');
       await click('.intro-next');
       await click('#scene .call-bell');
       assert.ok(await f.locator('#scene .bell-model canvas').isVisible());
+      assert.equal(await f.locator('.call-bell.intro-target,.call-bell:focus').count(),0);
       assert.match(await f.locator('.intro-line').innerText(),/终于停下来了/);
       assert.equal(await f.locator('.intro-choice').count(),0);
       await p.waitForTimeout(350);

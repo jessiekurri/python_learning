@@ -20,14 +20,11 @@ function arrivalTimes(g,day,count) {
   g.arrivals ??= {};
   if (g.arrivals[day]?.length!==count) {
     const s=shifts[g.mode];
-    // Keep the opening guest, then allow friends to arrive together in small groups.
+    // Sample distinct arrival minutes. Leave time for the first milkshake.
     const times=[s.open];
-    while (times.length<count) {
-      const at=randomInt(s.open,s.close-1);
-      const roll=Math.random();
-      const size=roll<.05?3:roll<.25?2:1;
-      for (let i=0;i<size && times.length<count;i++) times.push(at);
-    }
+    const first=s.open+(day===1?timing.dishes.drink+1:1);
+    const slots=Array.from({length:s.close-first},(_,i)=>first+i);
+    while(times.length<count)times.push(slots.splice(randomInt(0,slots.length-1),1)[0]);
     g.arrivals[day]=times.sort((a,b)=>a-b);
   }
   return g.arrivals[day];
@@ -127,8 +124,6 @@ function restoreDay(g) {
   g.open=g.time>=s.open && g.time<s.close;
 }
 function addScheduled() {
-  // The automatic opening can precede the cooking lesson if the player advances time.
-  if(game.story && game.story.firstDish==null && !game.cursor)return;
   while (game.queue.length<timing.capacity && game.plan[game.cursor]?.at<=game.time) {
     const q=game.plan[game.cursor++];
     const free=guests.map((_,i)=>i).filter(i=>!game.queue.some(order=>order.guest===i));

@@ -55,7 +55,7 @@ const assert=require('node:assert/strict');
       await p.waitForSelector('#scene.store');
       await click('[data-act=buy][data-key=milk]');await act('basket');await act('checkout');
       await p.evaluate(()=>{
-        game.plan=[0,1].map(guest=>({guest,items:[guest],at:600,initial:20}));
+        game.stock.mango=game.stock.ice=1;game.plan=[0,1].map(guest=>({guest,items:[guest],at:600,initial:20}));
         current='window';render();
       });
       await act('open');
@@ -74,7 +74,7 @@ const assert=require('node:assert/strict');
       await click('[data-act=serve][data-key="1"]');
       assert.match(await p.innerText('.recipe-strip'),/芒果冰沙/);
       await click('[data-act=add][data-key=mango]');await click('.door');await click('[data-act=add][data-key=ice]');
-      await act('make');await click('[data-act=plate][data-key="0"]');
+      await act('crush');await p.waitForFunction(()=>game.made===1);await click('[data-act=plate][data-key="0"]');
       await click('[data-act=serve][data-key="1"]');
       assert.equal(await p.evaluate(()=>game.served),1);
       await act('bell');await tab('tasks');

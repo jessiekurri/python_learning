@@ -14,7 +14,7 @@ const {chromium}=require('playwright');
           original.plan=Array.from({length:39},()=>original.plan[0]);
           original.visitCounts={2:39};
           original.arrivals={2:Array(39).fill(610)};
-          original.stock.milk=7;
+          original.stock.milk=7;original.stock.mango=1;
           original.cash=slot===1?30:319;
           const key=slot===5?'mimi.van.5':saveKey(slot);
           localStorage.setItem(key,JSON.stringify(original));

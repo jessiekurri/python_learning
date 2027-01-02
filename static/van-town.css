@@ -145,7 +145,7 @@
 .basket-list+p{margin:8px 0 0}
 #inventory .basket-list [data-act=less]{line-height:1.5}
 
-.market-actions{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
+.market-actions{min-height:40px;display:flex;align-items:center;justify-content:center;gap:18px;margin-top:12px}
 .market-actions [data-act=basket]{margin:0}
 .market-actions .call-bell .bell-model{width:50px}
 .market-actions strong{white-space:nowrap;color:var(--ink)}
@@ -154,10 +154,12 @@
 .supplies small{letter-spacing:0;font-size:12px;margin-top:3px}
 .supplies b{white-space:nowrap}
 @media(max-width:600px),(max-height:540px){
- .market-actions{gap:6px}
+ .market-actions{min-height:31px;gap:6px}
  .market-actions .call-bell .bell-model{width:38px}
  .market-actions strong{font-size:12px}
  .market-actions [data-act=basket]{padding:5px 7px;font-size:12px}
 }
 .afternoon .scenery{background:#ffc193}
-.market-actions .awaiting-offer{visibility:hidden;pointer-events:none}
+.market-actions .awaiting-offer{display:none}
+.market-actions > button{flex:none}
+.market-actions [data-act=basket]{font-variant-numeric:tabular-nums;min-width:15em}

@@ -107,6 +107,15 @@ function render(message='') {
     decorateRoom(scene,current==='map'?'cockpit':current);
     addWeather(scene);
   }
+  if(current==='bedroom' && (game.bellIntro!=null || game.story && !game.story.complete)){
+    const monitor=scene.querySelector('.computer');
+    const broken=document.createElement('div');
+    broken.className='computer broken';
+    broken.setAttribute('role','img');
+    broken.setAttribute('aria-label','损坏的电脑');
+    broken.append(monitor.querySelector('svg'));
+    monitor.replaceWith(broken);
+  }
   if (current==='bedroom') setHands(scene.querySelector('.clock-face'),game.time);
   if (current==='window' || current==='store') paintBell(scene);
   const tip=game?.bellIntro!=null?'':bellGuide.notice();
@@ -293,6 +302,10 @@ document.addEventListener('click', async event => {
       return requestTrip('store');
     case 'make':
       if (needsMoreIngredients()) return;
+      if(needsCrusher(game.tray)){
+        $('footer').textContent='冰沙请点击碎冰机。';
+        return;
+      }
       return renderMadeDish();
     case 'fridge':
       toggleFridge(control);
@@ -302,10 +315,7 @@ document.addEventListener('click', async event => {
     case 'crush': return crushIce(control);
     case 'aisle': return switchAisle(Number(key));
     case 'open': {
-      if(game.story && game.story.firstDish==null){
-        $('footer').textContent='先成功制作任意一份料理，第一位客人会点它。';
-        return;
-      }
+      if(game.story && !game.story.inventory)fridgeOpen=false;
       const message = act('open');
       render(saveGame()?message:'存档不可用，进度仅本次有效。');
       scene.querySelector('.guest')?.classList.add('walking');

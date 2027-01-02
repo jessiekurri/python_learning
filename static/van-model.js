@@ -60,7 +60,7 @@ function lastSlot() {
 }
 const emptyStock = () => Object.fromEntries(Object.keys(ingredients).map(k=>[k,0]));
 function freshGame(mode="easy") {
-  const g={mode,tankCapacity,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:{...emptyStock(),mango:1,ice:2}, queue:[], open:false,
+  const g={mode,tankCapacity,fuel:tankCapacity,trim:defaultTrim(),stop:"store",day:1, time:shifts[mode].start, cash:shifts[mode].cash, stock:emptyStock(), queue:[], open:false,
     served:0, tray:[], made:null, plates:[null,null,null], found:[]};
   planDay(g);
   return g;
@@ -119,6 +119,9 @@ function canMake(stock,keys) {
 function matchDish(keys) {
   const selected=counts(keys);
   return recipes.findIndex(([, , ,needs])=>needs.length===keys.length && canMake(selected,needs));
+}
+function needsCrusher(keys){
+  return recipes[matchDish(keys)]?.[1].endsWith('冰沙') ?? false;
 }
 function removeOrder(order,bad=false) {
   game.queue.splice(game.queue.indexOf(order),1);
@@ -193,9 +196,12 @@ function act(action, key) {
     case 'undo':
       game.tray.pop();
       return '已放回一份食材';
+    case 'crush':
     case 'make': {
       if (game.made!==null || !game.tray.length || !canMake(stock,game.tray)) return '请先放入食材';
       if (game.tray.length===1) return '再放点什么吧？';
+      const crush=needsCrusher(game.tray);
+      if(crush!==(action==='crush'))return crush?'冰沙请点击碎冰机。':'这份料理请点击制作。';
       delete game.selected;
       game.made=matchDish(game.tray);
       for (const k of game.tray) stock[k]--;

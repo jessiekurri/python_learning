@@ -11,7 +11,7 @@ const bellIntro=(()=>{
   ];
   function advance(){
     const step=game.bellIntro;
-    if(step==='ring') game.bellIntro=1;
+    if(step==='ring'){scene.querySelector('.call-bell')?.blur();game.bellIntro=1;}
     else if(step===0) game.bellIntro='ring';
     else if(step===lines.length-1){
       delete game.bellIntro;
@@ -28,22 +28,23 @@ const bellIntro=(()=>{
     // Older saves can point into the cut exchange after Dingding's introduction.
     if(current!=='lobby' && game?.bellIntro>=lines.length)game.bellIntro=lines.length-1;
     const step=current==='lobby'?null:game?.bellIntro;
-    $('main header').inert=step!=null && step!=='turn';
-    scene.toggleAttribute('data-dialogue',step!=null && step!=='turn');
+    $('main header').inert=typeof step==='number';
+    scene.toggleAttribute('data-dialogue',typeof step==='number');
     if(step==null){
       if(current==='lobby')activeHost=null;
       return false;
     }
-    const turn=step==='turn', ring=step==='ring';
+    const turn=step==='turn' || step==='ring' && current!=='window', ring=step==='ring';
     scene.querySelectorAll('.outside .bubble, .recipe-strip .bell-prompt').forEach(el=>el.remove());
     if(turn)leaveDialogue();
-    scene.querySelector('.intro-target')?.classList.remove('intro-target');
+    scene.querySelectorAll('.intro-target').forEach(el=>el.classList.remove('intro-target'));
     for(const el of scene.querySelectorAll('button,[tabindex]')){
       if(el.closest('.intro-stage'))continue;
-      el.inert=!(turn || ring && el.matches('[data-act=bell]'));
+      el.inert=!(turn || ring);
     }
     const footer=$('footer');
     if(turn){
+      if(step==='ring'){footer.textContent='回营业柜台，点击服务铃。';return true;}
       footer.textContent='';
       const arrow=scene.querySelector('.turn.next');
       const cue=()=>{
@@ -66,7 +67,6 @@ const bellIntro=(()=>{
       footer.textContent='点击柜台上的服务铃。';
       const bell=scene.querySelector('[data-act=bell]');
       bell.classList.add('intro-target');
-      bell.focus({preventScroll:true});
       return true;
     }
     dialogue(lines,step,advance);

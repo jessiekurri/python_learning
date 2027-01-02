@@ -193,9 +193,14 @@ const assert=require('node:assert/strict');
         const check=(v,m)=>{if(!v) throw Error(m)};
         check([0,1,2,3,4,5,6,7,8].map(estimate).join() === '0,1,1,5,5,5,5,5,10','stock estimates');
         for(const [mode,s] of Object.entries(shifts)) {
+          const sizes=new Set();
           for(let i=0;i<200;i++){
             const g=freshGame(mode);
             const [low,high]=mode==='easy'?[3,5]:mode==='normal'?[5,10]:s.count;
+            sizes.add(g.plan.length);
+            const times=arrivalTimes(g,1,g.plan.length);
+            check(times[0]===s.open && times.every((t,i)=>!i || t>times[i-1]),'separate arrival times');
+            if(i===199)check(sizes.size>1,'random opening count');
             check(g.plan.length>=low && g.plan.length<=high,'opening day');
             if (i%2) {
               const preview=visitCount(g,2);

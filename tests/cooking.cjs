@@ -44,6 +44,7 @@ const assert=require('node:assert/strict');
       await click('fridge');
       await p.waitForTimeout(450);
       await click('add','ice');await click('add','mango');await click('make');
+      assert.equal((await state()).made,null);await click('crush');await p.waitForFunction(()=>game.made===1);
       assert.equal((await state()).made,1);
       await click('plate',0);await click('plate',0);await click('plate',2);
       assert.deepEqual((await state()).plates,[null,null,1]);
@@ -101,7 +102,7 @@ const assert=require('node:assert/strict');
           game.queue.push(q);
           for (let j=0;j<2;j++) {
             for(const k of [...needs].reverse()) act('add',k);
-            act('make');act('make');
+            act(needsCrusher(needs)?'crush':'make');act('make');
             if (game.made!==i) throw Error('Wrong recipe '+i);
             act('plate',j);
           }

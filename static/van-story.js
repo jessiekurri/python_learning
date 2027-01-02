@@ -36,27 +36,20 @@ const vanStory=(()=>{
     cook:[
       ding('点击食材，就可以把它们放进制作区域。'),
       mimi('这个我熟悉！'),
-      ding('牛奶和草莓各放一份就可以做出草莓奶昔。你也可以试试别的搭配！','[data-act=add][data-key=milk]')
+      ding('牛奶和草莓各放一份就可以做出草莓奶昔。放好后点「制作」！','[data-act=add][data-key=milk]')
     ],
-    made:[ding('完成啦！'),mimi('看来这里的设备还挺好用的嘛。')],
+    made:[ding('完成啦！'),mimi('看来这里的设备还挺好用的嘛。'),ding('点客人的订单，把做好的料理交给他吧！','[data-act=serve]')],
     failure:[
       ding('……你确定这是给客人吃的吗？'),
       mimi('失误！这是失误！'),
       ding('不需要的东西可以扔进这里。丢弃后不会返还食材哦。','[data-act=trash]')
     ],
-    prepare:[
-      ding('准备好了吗？今天可是我们第一天营业！'),
-      ding('最好提前准备足够的食材，营业期间可不能开车出去采购。')
-    ],
+    prepare:[ding('准备好啦！点「开始营业」，迎接第一位客人吧！','[data-act=open]')],
     customer:[
       ['顾客',''],
+      ding('柜台最多能同时接待三位客人，可以自己决定先招待谁哦！'),
       ding('客人不会一直等下去，记得留意他们的耐心值！','.guest meter'),
-      ding('有客人来了！点击他的订单，就能查看需要制作的料理。手上有合适的成品就能直接交付！','[data-act=serve]')
-    ],
-    group:[
-      ding('同时有好几位客人的话，也可以自己决定先接待谁！'),
-      ding('默认先看最早到的订单。点其他订单可切换食谱，有成品时会直接交付。'),
-      ding('现实时间和游戏里的时间都会消耗客人的耐心哦！')
+      ding('点击订单可以查看食谱。我们先来准备第一杯奶昔吧！')
     ],
     bedroom:[
       mimi('呼……刚才忙着做甜品还没觉得，一看到床，爪子都抬不起来了……'),
@@ -109,13 +102,14 @@ const vanStory=(()=>{
     // Only the final instruction can hand off to a real control.
     const ready=index===script.length-1 && host===scene &&
       document.querySelector('main .story-focus[data-act]:not(:disabled)');
-    for(const el of [...host.children,$('main header')])lockExceptTarget(el,ready);
+    if(!ready || !['store','map'].includes(current)){
+      for(const el of [...host.children,$('main header')])lockExceptTarget(el,ready);
+    }
     bellIntro.dialogue(script,index,next,host);
     if(ready){
       host.querySelector('.intro-stage').classList.add('has-action');
-      $('footer').textContent='直接点击亮起的按钮，也可以点击对话继续。';
+      $('footer').textContent=current==='store'?'可以直接挑选食材，按钮被挡住时点对话继续。':'直接点击亮起的按钮，也可以点击对话继续。';
     }
-    if(id==='prepare' && !index)$('footer').textContent='成功制作料理 · '+recipes[state().firstDish][1];
   }
   function unlock(){
     document.querySelectorAll('[data-story-lock]').forEach(el=>{
@@ -136,6 +130,18 @@ const vanStory=(()=>{
   // Keep tapping the scene to read on. A lit button continues through the normal action handler.
   document.addEventListener('click',event=>{
     if(!active() || !scene.querySelector('.intro-stage.has-action') || event.defaultPrevented)return;
+    const button=event.target.closest('[data-act]');
+    if(current==='map' && (button?.matches('.map-dismiss') ||
+       (!button && event.target.closest('main') && !event.target.closest('.intro-stage,.onboard-map,header,footer,a')))){
+      // Closing the map is not the same as choosing a destination.
+      delete state().talk;
+      highlight();
+      bellIntro.leaveDialogue();
+      saveGame();
+      return;
+    }
+    if(current==='store' && button?.matches('[data-act=aisle]'))return;
+    if(button && ['store','map'].includes(current) && !button.matches('.story-focus'))return;
     if(event.target.closest('.story-focus[data-act]')){
       next(true);
     }else if(scene.contains(event.target) && !event.target.closest('.intro-stage')){
@@ -158,7 +164,7 @@ const vanStory=(()=>{
     saveGame();
     finish(id,direct);
     // Keep the last line during a handoff. End ordinary reading only at a real break.
-    if(active() || id==='offer' || shopping())return;
+    if(active() || id==='offer')return;
     if(!direct)bellIntro.fadeDialogue();
     else scene.removeAttribute('data-dialogue');
   }
@@ -166,7 +172,7 @@ const vanStory=(()=>{
   function finish(id,direct){
     const s=state();
     const lesson={status:'status',goal:'goal',cockpit:'cockpit',map:'map',paid:'store',cook:'kitchen',
-      failure:'trash',customer:'orders',group:'patience',clock:'clock'};
+      failure:'trash',customer:'orders',clock:'clock'};
     if(lesson[id])bellGuide.learn(lesson[id]);
     if(id==='clock'){ $('footer').textContent='拨动指针，选好起床时间再确认。'; return; }
     if(id==='evening'){
@@ -175,12 +181,9 @@ const vanStory=(()=>{
       s.usedClock=true;
       return wakeUp(minutes);
     }
-    if(id==='prepare' && !game.open && game.time<shift().open){
-      modal('营业准备',stockPlan());
-    }
-
     if(id==='offer')return showMarketBell();
     if(id==='customer'){
+      bellGuide.learn('patience');
       bellGuide.data().tips=true;
       // Delivery renders the new queue after animating the existing guest.
       if(direct)return saveGame();
@@ -205,7 +208,7 @@ const vanStory=(()=>{
   }
   function openFridge(){
     const s=state();
-    if(!s || !bellGuide.data().done.includes('shop'))return;
+    if(!s || !game.open || !s.read.includes('customer'))return;
     for(const el of scene.querySelectorAll('.cold-shelves [data-act=add]')){
       const k=el.dataset.key;
       el.querySelector('small').textContent=ingredients[k][1]+' × '+availableStock(k);
@@ -250,6 +253,7 @@ const vanStory=(()=>{
   }
   function begin(){
     game.story={read:[]};
+    setFirstOrder(0);
     saveGame();
   }
   function shopping(){
@@ -277,9 +281,12 @@ const vanStory=(()=>{
   }
   function showMarketBell(){
     const bell=scene.querySelector('[data-act=restock]');
+    const checkout=scene.querySelector('[data-act=basket]');
+    const left=checkout.offsetLeft;
     bell.classList.remove('awaiting-offer');
     $('footer').textContent='叮叮来帮忙啦！';
     if(document.body.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches)return enter();
+    checkout.animate([{translate:(left-checkout.offsetLeft)+'px 0'},{translate:'0 0'}],{duration:420,easing:'ease-in-out'});
     bell.querySelector('strong').animate([{opacity:0},{opacity:1}],{delay:470,duration:330,fill:'backwards'});
     const bounce=bell.querySelector('.bell-model').animate([
       'translate(38px,12px) scale(0)','translateY(-17px) scale(1.1)','translateY(0) scale(1,.86)',
@@ -287,9 +294,13 @@ const vanStory=(()=>{
     ].map(transform=>({transform})),{duration:850,easing:'ease-out'});
     return afterMotion(bounce);
   }
+  function changingAisle(){
+    if(shopping() && active() && scene.querySelector('.intro-stage.has-action'))next();
+  }
   function purchased(key){
     if(!shopping())return;
     if(!key)state().restocked=true;
+    if(active() && key){saveGame();return;}
     saveGame();
     highlight();
     enter();
@@ -297,12 +308,12 @@ const vanStory=(()=>{
   // Selling out early also advances the clock to closing time.
   const firstShiftOver=()=>game.day>1 || (!game.open && game.time>=shift().close);
   function enter(){
-    scene.removeAttribute('data-guided');
     const s=state();
     if(!s){
       highlight();
       return false;
     }
+    if(!s.complete && game.day===1 && !game.cursor && s.firstDish==null)setFirstOrder(0);
     // Resume saves made during shortened or removed scenes.
     if(s.talk && !chapters[s.talk.id])delete s.talk;
     if(!s.complete && !firstShiftOver() && ['bedroom','clock','evening'].includes(s.talk?.id)){
@@ -334,18 +345,18 @@ const vanStory=(()=>{
       if(shopping()){
         if(s.aisle!==aisle){s.aisle=aisle;saveGame();}
         const id=shoppingStep();
-        if(id!=='milk' && start(id))return true;
+        if(id!=='milk' && !(id==='fruit' && aisle===1) && start(id))return true;
       }
     }
-    if(current==='window' && read('paid')){
-      if(!s.inventory && start('fridge'))return true;
-      if(!s.inventory)return guide();
-      if(start('cook'))return true;
-      if(game.made===-1 && start('failure'))return true;
-      if(done('make') && start('made'))return true;
-      if(read('made') && start('prepare'))return true;
-      if(read('prepare') && game.queue.length && start('customer'))return true;
-      if(read('customer') && game.queue.length>1 && start('group'))return true;
+    if(current==='window' && read('paid') && !s.complete){
+      if(!game.open && !firstShiftOver() && start('prepare'))return true;
+      if(game.open && game.queue.length){
+        if(start('customer'))return true;
+        if(!s.inventory)return start('fridge') || guide();
+        if(start('cook'))return true;
+        if(game.made===-1 && start('failure'))return true;
+        if(done('make') && game.queue.some(q=>q.left.includes(game.made)) && start('made'))return true;
+      }
     }
     if(!s.complete && current==='bedroom' && firstShiftOver() && start('bedroom'))return true;
     if(s.complete)return false;
@@ -358,16 +369,17 @@ const vanStory=(()=>{
     if(current==='lobby' || !game)return;
     const step=(target,text,allowed=target)=>({target,text,allowed});
     if(game.bellIntro==='turn')return step('.turn.next','向左滑动或点右侧箭头，去营业柜台看看。');
+    if(game.bellIntro==='ring' && current!=='window')return step(current==='bedroom'?'.turn.next':'.turn.prev','回营业柜台，点击服务铃。');
     if(game.bellIntro==='ring')return step('.call-bell','点击柜台上的服务铃。');
     const s=state();
-    if(!s || s.complete || s.talk)return;
+    if(!s || s.complete || (s.talk && !['store','map'].includes(current)))return;
     const read=id=>s.read.includes(id);
     if(!read('goal'))return step('[data-act=bag]','打开右上角的背包，看看随身物品。');
     if(current==='visit')return step('#destination','先回房车，继续新手教程。');
     if(current==='store' && !read('map'))return step('#destination','先回驾驶区学习使用地图。');
     if(current==='map')return step('[data-act=drive][data-key=store]','剩余 '+game.fuel+' L · 点超市，再确认出发。');
     if(current==='store'){
-      if(read('paid') && recipes.some(r=>canMake(game.stock,r[3])))
+      if(read('paid'))
         return step('#destination','点「回房车」，再去营业窗口。');
       if(shopping()){
         const id=shoppingStep();
@@ -392,36 +404,23 @@ const vanStory=(()=>{
     }
     if(current!=='window')return;
     if(!read('paid'))return step('.turn.next','向左滑动或点右侧箭头，去驾驶区。');
+    const kitchen='[data-act=add],[data-act=undo],[data-act=fridge],[data-act=make],[data-act=crush],[data-act=plate],[data-act=trash],[data-act=serve]';
+    if(firstShiftOver() && !game.open)return step('.turn.prev','回卧室休息吧。',kitchen);
+    if(!game.open)return step('[data-act=open]','点击「开始营业」，迎接第一位客人。');
     if(!s.inventory)return step('.icebox .door','点冰箱查看冷藏食材。','[data-act=fridge]');
-    if(game.made===-1)return step('[data-act=trash]','点垃圾桶丢弃失败的料理。');
-    const kitchen='[data-act=add],[data-act=undo],[data-act=fridge],[data-act=make],[data-act=crush],[data-act=plate],[data-act=trash]';
-    if(game.time>=shift().close)
-      return step('.turn.prev','向右滑动或点左侧箭头，去卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
-    if(game.open && bellGuide.data().done.includes('serve'))
-      return step('[data-act=serve]','继续接待顾客，打烊后回卧室休息。','.turn.prev,'+kitchen+',[data-act=serve]');
-    const hasDish=game.made!==null || game.plates.some(i=>i!==null);
-    if(!game.open && !hasDish && !recipes.some(r=>canMake(game.stock,r[3])))
-      return step('[data-act=supplies]','食材不够了，点「去超市」补货。');
-    if(!read('made') || (!game.open && !hasDish)){
-      if(game.tray.length>=2)return step('[data-act=make]','点制作完成料理，或点碗放回食材。',kitchen);
-      const recipe=recipes.find(r=>canMake(game.stock,r[3]) && game.tray.every(k=>r[3].includes(k)));
-      if(!recipe)return step('[data-act=undo]','点碗放回食材，或继续尝试搭配。',kitchen);
-      const key=recipe[3].find(k=>!game.tray.includes(k));
-      const target=!fridgeOpen && aisles[0][2].includes(key)?'.icebox .door':'[data-act=add][data-key='+key+']';
-      return step(target,recipe[1]+' · '+recipe[3].map(k=>ingredients[k][1]).join(' ＋ ')+'，也可以自由搭配。',kitchen);
-    }
-    if(!game.open)return step('[data-act=open]','点击「营业」，迎接第一位顾客。');
+    if(game.made===-1)return step('[data-act=trash]','点垃圾桶丢弃失败的料理。',kitchen);
     const ready=game.queue.find(q=>q.left.some(i=>game.made===i || game.plates.includes(i)));
-    if(ready)return step('[data-act=serve][data-key="'+ready.guest+'"]','点击对应的顾客订单，交付做好的料理。');
-    return step('[data-act=serve]','点击订单查看食谱，做好料理后交给顾客。',kitchen+',[data-act=serve]');
+    if(ready)return step('[data-act=serve][data-key="'+ready.guest+'"]','点击对应的顾客订单，交付做好的料理。',kitchen);
+    if(needsCrusher(game.tray))return step('.crusher','点击碎冰机制作冰沙。',kitchen);
+    if(!bellGuide.data().done.includes('serve') && game.queue[0]?.left.includes(0)){
+      const missing=recipes[0][3].find(k=>!game.tray.includes(k));
+      const target=!missing?'[data-act=make]':missing==='milk' && !fridgeOpen?'.icebox .door':'[data-act=add][data-key='+missing+']';
+      return step(target,'草莓奶昔 · 牛奶 ＋ 草莓，放好后点击制作。',kitchen);
+    }
+    return step('[data-act=serve]','点击订单查看食谱，做好料理后交给顾客。',kitchen);
   }
   function guide(){
     const rule=instruction();
-    // Keep the story framing while the player navigates. Free cooking and
-    // service need the full kitchen, including controls other than the hint.
-    const guided=rule && rooms.includes(current) &&
-      (current!=='window' || !state().read.includes('cook') || rule.target.startsWith('.turn'));
-    scene.toggleAttribute('data-guided',!!guided);
     return rule?point(rule.target,rule.text):false;
   }
   function allow(control){
@@ -429,13 +428,25 @@ const vanStory=(()=>{
     if(busyMarket?.isConnected)return false;
     const rule=instruction();
     if(!rule || control?.matches(rule.allowed))return true;
+    if(current==='map' && (!control || control.matches('.map-dismiss')))return true;
+    if(current==='store' && control?.matches('[data-act=buy],[data-act=aisle],[data-act=less]'))return true;
+    if(current==='store' && state()?.read.includes('paid') && control?.matches('[data-act=basket],[data-act=checkout],[data-act=restock]'))return true;
+    if(rooms.includes(current) && control?.matches('.turn,[data-act=bag],[data-act=weather],[data-act=mirror],[data-act=closet],[data-act=drawers],[data-act=bedside],[data-act=fridge],[data-act=adjust]'))return true;
+    if(control?.matches('.navigator') && state()?.read.includes('goal'))return true;
+    if(control?.matches('[data-act=sleep]')){
+      if(firstShiftOver() || bellGuide.data().done.includes('serve'))return true;
+      const reserve=state()?.read.includes('paid')?0:trip('store').minutes+timing.costs.checkout;
+      if(targetTime+reserve<shift().open)return true;
+      $('#rest-limit').textContent='请先完成首单，再跳过营业时间哦。';
+      return false;
+    }
     const earlyBed=current==='bedroom' && control?.matches('[data-act=rest]') && !firstShiftOver();
     if(earlyBed)$('footer').textContent='现在还不能睡觉哦';
     else point(rule.target,rule.text);
     for(const el of [$('footer'),earlyBed?control:document.querySelector(rule.target)]){
       if(!el)continue;
       if(el.getAnimations().some(a=>a.id==='tutorial-nudge'))continue;
-      el.animate([0,-4,4,-3,3,0].map(x=>({transform:'translateX('+x+'px)'})),
+      el.animate([0,-4,4,-3,3,0].map(x=>el.matches('footer')?{textIndent:x*2+'px'}:{transform:'translateX('+x+'px)'}),
         {duration:320,id:'tutorial-nudge',composite:'add'});
     }
     return false;
@@ -473,5 +484,5 @@ const vanStory=(()=>{
     saveGame();
     return point(null,'基础教程完成！已解锁叮叮的装饰。');
   }
-  return {shopping,marketBellVisible,purchased,allow,begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
+  return {shopping,changingAisle,marketBellVisible,purchased,allow,begin,setFirstOrder,openFridge,enter,active,start,backpack,onRest,beforeSleep,tasks};
 })();

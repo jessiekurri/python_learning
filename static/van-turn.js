@@ -1,5 +1,5 @@
 // Capture the starting point, including the rounded corners of the scene.
-const canSwipe = () => !vanStory.active() && (game?.bellIntro==null || game.bellIntro==='turn' || game.bellIntro==='ring') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
+const canSwipe = () => (!vanStory.active() || current==='store' && scene.querySelector('.intro-stage.has-action')) && (game?.bellIntro==null || game.bellIntro==='turn' || game.bellIntro==='ring') && !scene.closest('main').inert && (rooms.includes(current) || current==='store');
 function startsInside(event) {
   if (!canSwipe() || document.querySelector('dialog[open]')) return false;
   const r = scene.closest("main").getBoundingClientRect();
@@ -9,6 +9,7 @@ function startsInside(event) {
 function switchAisle(index) {
   if (index===aisle || index<0 || index>=aisles.length) return;
   if(!vanStory.allow(scene.querySelector('[data-act=aisle][data-key="'+index+'"]')))return;
+  vanStory.changingAisle();
   const direction = Math.sign(index-aisle);
   aisle=index;
   render();

@@ -30,15 +30,13 @@ main .story-focus{outline:3px solid #fff6a0;outline-offset:2px;filter:drop-shado
 
 /* Keep the room artwork and grid dimensions while hiding unrelated controls. */
 main:has(#scene[data-dialogue]) .controls button,
-main:has(#scene:is([data-dialogue],[data-guided])) header > :not(.story-focus),
-:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.turn:not(.story-focus),.outside .bubble:not(:has(.story-focus)),.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
-:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .plating button:not(.story-focus),
-:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)):not(.story-focus) > span:not(.bell-model),
-:is(#scene,.outgoing):is([data-dialogue],[data-guided]) .countertop button:not(.story-focus) small{visibility:hidden}
-:is(#scene,.outgoing):is([data-dialogue],[data-guided]) :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
+main:has(#scene[data-dialogue]) header > :not(.story-focus),
+:is(#scene,.outgoing)[data-dialogue] :is(.turn:not(.story-focus),.outside .bubble:not(:has(.story-focus)),.plating:not(:has(.story-focus)),.fridge-toggle:not(.story-focus),.recipe-strip .bell-prompt),
+:is(#scene,.outgoing)[data-dialogue] .plating button:not(.story-focus),
+:is(#scene,.outgoing)[data-dialogue] :is(.bed,.computer,.room-mirror,.call-bell:not(.intro-target)):not(.story-focus) > span:not(.bell-model),
+:is(#scene,.outgoing)[data-dialogue] .countertop button:not(.story-focus) small{visibility:hidden}
+:is(#scene,.outgoing)[data-dialogue] :is(.storage-closet,.navigator,.crusher):not(.story-focus){color:transparent;text-shadow:none}
 
-#scene[data-guided] .icebox:has(.door.story-focus) .fridge-toggle{visibility:visible}
-#scene[data-guided] .outside .bubble button:not(.story-focus){visibility:hidden}
 #scene .intro-chime{position:absolute;right:6%;top:32%;z-index:4;pointer-events:none;
   background:#fff8df;color:var(--ink);border:3px solid var(--ink);border-radius:16px;
   padding:.45em 1em;font-size:clamp(16px,2vw,24px);font-weight:800}
@@ -48,17 +46,6 @@ main:has(#scene:is([data-dialogue],[data-guided])) header > :not(.story-focus),
 }
 
 #scene .turn.story-focus{opacity:1;pointer-events:auto}
-
-/* The shopping lesson keeps the same shelf and dialogue positions throughout. */
-#scene.store:has(.guided-market){padding-top:0;container-type:size}
-.guided-market{box-sizing:border-box;padding:1.5cqh 0 27cqh;gap:2.5cqh}
-.guided-market .shop-sign{display:none}
-.guided-market .rack{width:min(94%,760px);padding:1.6cqh;gap:2cqh 1cqw}
-.guided-market .rack button{display:grid;grid-template-columns:30% 1fr;align-items:center;
-  padding:1.5cqh 0;font-size:clamp(12px,1.6cqw,17px)}
-.guided-market .rack big{grid-row:span 2;font-size:min(4.6cqw,10cqh)}
-.guided-market .rack small{font-size:clamp(10px,1.35cqw,14px)}
-.guided-market .market-actions{margin-top:1.5cqh}
-#scene .guided-market ~ .intro-stage{--dialogue-top:75%;
-  font-size:min(2.25cqw,5cqh)}
-#scene .guided-market ~ .intro-stage :is(.intro-line,.previous-line){top:77%;bottom:auto;left:6%;right:9%}
+#scene .computer.broken svg rect:last-child{fill:#24212d}
+#scene .computer.broken svg *{pointer-events:none}
+#scene .call-bell:focus:not(:focus-visible){outline:none}

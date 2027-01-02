@@ -18,7 +18,7 @@ function counter() {
   let display='';
   if (game.time<s.open) {
     display=(shortage()?'备货不足 · 仍可营业<br>'+button('supplies','去超市')+' ':'食材充足<br>')+
-      button('open','营业');
+      button('open',game.story && !game.story.complete?'开始营业':'营业');
   } else display=game.open?'请先制作第一份料理':'今日已打烊 · 明天见！';
   const outside = prep ? `<div class="bubble">${display}</div>` :
     `<div class="line">${game.queue.map(guestCard).join('')}</div>`;
@@ -27,7 +27,7 @@ function counter() {
 
 function supermarket() {
   const [name,subtitle,keys] = aisles[aisle];
-  return `<div class="market bay${aisle}${game.story && !game.story.read.includes('paid')?' guided-market':''}">
+  return `<div class="market bay${aisle}">
     <div class="aisle-tabs">${aisles.map(([label],i)=>button('aisle',label,i,i===aisle)).join('')}</div>
     <div class="shop-sign"><small>✦　${subtitle}　✦</small>${name}</div>
     <div class="rack ${keys.length===8?'wide':''}">${keys.map(key=>{
@@ -73,7 +73,7 @@ function stockPlan() {
     return `<div><span>${ingredients[k][0]} ${ingredients[k][1]}<small>库存 ${game.stock[k]} · 约需 ${amount} 份</small></span>
       <b>${packs?'约点 '+packs+' 次':'已备足'}</b></div>`;
   });
-  return `<h3>今日备货 · 约 ${estimate(game.plan.length)} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
+  return `<h3>今日备货 · ${game.plan.length} 位顾客</h3><p>${s.label}模式 · ${formatTime(s.open)}–${formatTime(s.close)} 营业</p>
     <p>每点一次买一包，建议次数已扣除库存和购物篮</p><p>需求为估算值，建议按预算比预计需求多买一些。</p><div class="supplies">${rows.join('')}</div>
     <p>今天错过 ${game.missed} 位 · ${formatTime(s.end)} 休息</p>`;
 }
@@ -102,6 +102,14 @@ function flyToCheckout(key,index) {
   return arc;
 }
 function addToBasket(key) {
+  // Until checkout unlocks, reserve the cost of the required shopping list.
+  if(key && vanStory.shopping() && !suggestedPacks(key,game.demand[key])){
+    const reserve=Object.keys(game.demand).reduce((sum,k)=>sum+suggestedPacks(k,game.demand[k])*ingredients[k][2],0);
+    if(basketCost()+reserve+ingredients[key][2]>game.cash){
+      $('footer').textContent='先留够一键备货的钱哦。';
+      return;
+    }
+  }
   const keys=key?[key]:Object.keys(game.demand);
   let total=0,icons=0;
   for (const k of keys) {

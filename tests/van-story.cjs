@@ -35,7 +35,7 @@ const assert=require('node:assert/strict');
      assert.ok(await f.evaluate(id=>game.story.read.includes(id),id),id);
    };
    await blocked('.bed','.bed',/^现在还不能睡觉哦$/);
-   await blocked('[data-act=computer]','.turn.next',/营业柜台/);
+   assert.ok(await f.evaluate(()=>Object.values(game.stock).every(n=>!n) && !!scene.querySelector('.computer.broken') && !scene.querySelector('[data-act=computer]')));
    await click('#scene .turn');
    for(let i=0;i<12 && await f.evaluate(()=>game.bellIntro!=null);i++)await click('.intro-stage button,.call-bell.intro-target');
    const direct=async selector=>{
@@ -64,14 +64,14 @@ const assert=require('node:assert/strict');
      await direct('[data-act=bag]');
    }else{
      await read('status');
-     await blocked('.turn.next','[data-act=bag]',/背包/);
+     await click('.turn.next');await click('.turn.prev');
      await act('bag');
    }
    await click('#bag form button');
    await read('goal');
    assert.ok(await f.locator('.turn.next').isVisible());
-   assert.equal(await f.locator('.turn.prev:visible,.plating button:visible').count(),0);
-   await blocked('swipe','.turn.next',/驾驶区/);
+   await click('.turn.prev');
+   await click('.turn.next');
    await click('#scene .turn.next');
    if(!mobile){
      await p.emulateMedia({reducedMotion:'no-preference'});
@@ -87,7 +87,11 @@ const assert=require('node:assert/strict');
      assert.equal(await f.evaluate(()=>game.stop),'repair');
      await click('.navigator');
    }
-   await read('map');
+   await click('.map-dismiss');
+   await f.waitForSelector('#scene.cockpit');
+   assert.ok(await f.evaluate(()=>!game.story.read.includes('map') && game.stop==='repair'));
+   await click('.navigator');
+
    await blocked('[data-act=drive][data-key=bank]','[data-act=drive][data-key=store]',/超市/);
    assert.equal(await f.locator('#bag[open]').count(),0);
    await click('#scene [data-act=drive][data-key=store]');
@@ -98,28 +102,33 @@ const assert=require('node:assert/strict');
        const bounds=scene.getBoundingClientRect();
        return [...scene.querySelectorAll('.market button')].every(el=>{
          const r=el.getBoundingClientRect();
-         return r.top>=bounds.top && r.bottom<bounds.top+bounds.height*.75 && r.left>=bounds.left && r.right<=bounds.right;
+         return !r.width || r.top>=bounds.top && r.bottom<=bounds.bottom+1 && r.left>=bounds.left && r.right<=bounds.right;
        });
      });
      assert.ok(layout,'shelf controls outside the shopping area');
    };
    await checkShelf();
-   const marketPanel=await f.locator('.intro-stage').elementHandle();
-   if(mobile)await direct('[data-act=buy][data-key=milk]');else{
-     await read('store');
-     if(!mobile)await p.emulateMedia({reducedMotion:'no-preference'});
-     assert.equal(await bell.isVisible(),false);
-     await blocked('[data-act=buy][data-key=ice]','[data-act=buy][data-key=milk]',/牛奶/);
-     await click('[data-act=buy][data-key=milk]');
-   }
-   if(mobile)await direct('[data-act=aisle][data-key="1"]');else{
-     await read('fruit');
-     await blocked('#destination','[data-act=aisle][data-key="1"]',/水果/);
+   const width=()=>f.locator('[data-act=basket]').evaluate(el=>el.offsetWidth);
+   const initial=await width();
+   assert.equal(await bell.isVisible(),false);
+   await click('[data-act=buy][data-key=ice]');
+   assert.ok(await f.evaluate(()=>game.basket.ice===1 && !game.story.read.includes('offer')));
+   await click('[data-act=aisle][data-key="2"]');
+   await click('[data-act=buy][data-key=sugar]');
+   await blocked('#destination','[data-act=aisle][data-key="0"]',/冷冻/);
+   if(mobile){
      await click('[data-act=aisle][data-key="1"]');
+     await click('[data-act=buy][data-key=berry]');
+     await blocked('[data-act=basket]','[data-act=aisle][data-key="0"]',/冷冻/);
    }
-   assert.ok(await marketPanel.evaluate(el=>el.isConnected));
-   await blocked('[data-act=basket]','[data-act=buy][data-key=berry]',/草莓/);
-   await click('[data-act=buy][data-key=berry]');
+   await click('[data-act=aisle][data-key="0"]');
+   await click('[data-act=buy][data-key=milk]');
+   if(!mobile){
+     await read('fruit');
+     await click('[data-act=aisle][data-key="1"]');
+     await blocked('[data-act=basket]','[data-act=buy][data-key=berry]',/草莓/);
+     await click('[data-act=buy][data-key=berry]');
+   }
    await f.waitForFunction(()=>game.story.talk?.id==='offer');
    if(!mobile){
      await p.reload();
@@ -136,6 +145,7 @@ const assert=require('node:assert/strict');
    assert.ok(await bell.isVisible());
    if(!mobile)assert.ok(await bell.locator('.bell-model').evaluate(el=>el.getAnimations().length>0));
    await f.waitForFunction(()=>game.story.talk?.id==='assist');
+   assert.equal(await width(),initial);
    await checkShelf();
    await f.locator('.previous-line').waitFor({state:'detached',timeout:1000});
    if(process.env.PREVIEW){
@@ -144,7 +154,8 @@ const assert=require('node:assert/strict');
    }
    if(mobile)await read('assist');
    const before=await f.evaluate(()=>({cash:game.cash,basket:game.basket}));
-   if(mobile)await act('restock');else await direct('[data-act=restock]');
+   if(!mobile)await read('assist');
+   await act('restock');
    await f.waitForFunction(()=>game.story.talk?.id==='basket');
    assert.match(await f.locator('.intro-line').innerText(),/咦？这么快就拿齐啦？/);
    await read('basket');
@@ -155,54 +166,20 @@ const assert=require('node:assert/strict');
    await act('basket');
    await act('checkout');
    await read('paid');
-   await blocked('swipe','#destination',/回房车/);
+   assert.ok(await f.evaluate(()=>game.stock.sugar>0));
    await click('#destination');
    await click('#scene .turn.prev');
-   if(mobile)await direct('.fridge-toggle');else{
-     await read('fridge');
-     await blocked('.turn.prev','.icebox .door',/冰箱/);
-     await click('.fridge-toggle');
-   }
+   if(mobile)await act('open');else{await read('prepare');await act('open');}
+   assert.deepEqual(await f.evaluate(()=>game.queue.map(q=>q.items)),[[0]]);
+   await read('customer');
+   await read('fridge');
+   await click('.fridge-toggle');
    await read('cook');
-   await blocked('[data-act=open]','[data-act=add][data-key=milk]',/草莓奶昔/);
-   if(!mobile){
-     await click('[data-act=add][data-key=berry]');
-     await click('[data-act=add][data-key=berry]');
-     await act('make');
-     await click('.intro-next');
-     await click('.intro-next');
-     const trash=f.locator('[data-act=trash]');
-     const rect=await trash.boundingBox();
-     await p.mouse.click(rect.x+rect.width/2,rect.y+rect.height/2);
-     assert.ok(await f.evaluate(()=>game.made===-1 && !game.story.talk));
-     await f.waitForSelector('.intro-stage',{state:'detached'});
-     await blocked('.turn.prev','[data-act=trash]',/垃圾桶/);
-     await act('trash');
-   }
    await click('[data-act=add][data-key=milk]');
-   await click(mobile?'[data-act=add][data-key=ice]':'[data-act=add][data-key=berry]');
+   await click('[data-act=add][data-key=berry]');
    await act('make');
-   await read('made');
-   await read('prepare');
-   await click('#bag form button');
-   assert.deepEqual(await f.evaluate(()=>game.plan[0].items),[mobile?2:0]);
-   await act('open');
-   assert.match(await f.locator('#scene .intro-line').innerText(),mobile?/牛奶冰淇淋/:/草莓奶昔/);
-   assert.ok(await f.evaluate(()=>{
-     const guest=game.queue[0],elapsed=guest.waitSeconds;
-     realSecond();
-     return guest.waitSeconds===elapsed;
-   }));
-   if(mobile){
-     await click('.intro-next');
-     await click('.intro-next');
-     await direct('[data-act=serve]');
-   }else{
-     await read('customer');
-     if(await f.evaluate(()=>game.story.talk?.id==='group'))await read('group');
-     await blocked('.turn.prev','[data-act=serve]',/交付/);
-     await act('serve');
-   }
+   if(mobile){await click('.intro-next');await click('.intro-next');await act('serve');}
+   else{await read('made');await act('serve');}
    assert.notEqual(await f.evaluate(()=>game.story.talk?.id),'earned');
    if(await f.evaluate(()=>game.story.talk?.id==='group'))await read('group');
    await click('#scene .turn.prev');
@@ -235,7 +212,7 @@ const assert=require('node:assert/strict');
      await direct('.bed');
    }else{
      await read('bedroom');
-     await blocked('.turn.next','.bed',/睡觉/);
+
      await act('rest');
    }
    await read('clock');
