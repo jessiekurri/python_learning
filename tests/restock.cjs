@@ -18,6 +18,15 @@ const assert=require('node:assert/strict');
       const hasFlight=()=>p.evaluate(()=>!!scene.querySelector('.flying-ingredient'));
       await click('[data-act=buy][data-key=milk]');
       assert.ok(await hasFlight());
+      assert.deepEqual(await p.evaluate(()=>{
+        const plan=game.plan;
+        try {
+          return [9,10,11,12,13,15,18].map(n=>{
+            game.plan=Array(n);
+            return stockPlan().match(/今日备货 · (.+?) 位顾客/)[1];
+          });
+        } finally { game.plan=plan; }
+      }),['9','10','约 10','约 10','约 15','约 15','约 20']);
       assert.match(await p.evaluate(()=>stockPlan()),/约点 2 次/);
       await click('[data-act=restock]');
       assert.ok(await hasFlight());
