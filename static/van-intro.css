@@ -46,6 +46,7 @@ main:has(#scene[data-dialogue]) header > :not(.story-focus),
 }
 
 #scene .turn.story-focus{opacity:1;pointer-events:auto}
-#scene .computer.broken svg rect:last-child{fill:#24212d}
+.computer:not(.broken) .monitor-cracks{display:none}
+.computer.broken .monitor-screen{fill:#666574;stroke:#454453}
 #scene .computer.broken svg *{pointer-events:none}
 #scene .call-bell:focus:not(:focus-visible){outline:none}

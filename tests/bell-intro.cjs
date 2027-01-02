@@ -22,6 +22,11 @@ const assert=require('node:assert/strict');
       };
       await f.locator('#scene.bedroom').waitFor();
       await f.locator('#night').waitFor({state:'hidden'});
+      assert.ok(await f.locator('.computer.broken').evaluate(el=>{
+        const [frame,screen]=Array.from(el.querySelectorAll('rect'),r=>r.getBoundingClientRect());
+        const gaps=[screen.left-frame.left,frame.right-screen.right,screen.top-frame.top,frame.bottom-screen.bottom];
+        return Math.max(...gaps)-Math.min(...gaps)<0.1 && el.querySelector('.monitor-cracks').getBoundingClientRect().width>0;
+      }));
       await f.locator('.intro-chime').waitFor();
       assert.equal(await f.locator('.intro-chime').innerText(),'叮叮！');
       assert.equal(await f.locator('.intro-stage').count(),0);
